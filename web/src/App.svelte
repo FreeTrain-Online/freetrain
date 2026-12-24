@@ -55,7 +55,7 @@
   import SoundEffectControls from './SoundEffectControls.svelte';
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
-  import { applyScheme, initialScheme, type Scheme } from './lib/ui-preferences.ts';
+  import { applyScheme, initialScheme } from './lib/ui-preferences.ts';
   import { preferenceWriteFailed, recordPreferenceWrite } from './lib/preference-storage.svelte.ts';
   import EmptyWorldControls from './EmptyWorldControls.svelte';
   import DevScenarioControls from './DevScenarioControls.svelte';
@@ -249,7 +249,7 @@
   let gameLauncher = $state<HTMLButtonElement>();
   let menuLeft = $state(0);
   let menuTop = $state(0);
-  let scheme = $state<Scheme>(initialScheme());
+  let scheme = $state(initialScheme());
   let savedSlot = $state('slot1');
   let legacyReport = $state<string>();
   let droppedSave = $state<File>();

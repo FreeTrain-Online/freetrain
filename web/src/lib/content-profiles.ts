@@ -144,6 +144,14 @@ export interface GenericStructureData {
   population: CityProfileData['structures'][number]['population']; computerCannotBuild: boolean; playerCannotBuild: boolean;
 }
 
+export type ColorSchemeRole = 'menuBar' | 'windowBackground' | 'primaryButton' | 'alternativeButton' | 'inactiveButton' | 'titleBar';
+/** A colorScheme contribution: CSS colors for the web UI's surface roles, and image URLs for the roles that repeat a bitmap. */
+export interface ColorSchemeData {
+  id: string; name: string; nameJa: string;
+  colors: Record<ColorSchemeRole, string>;
+  tiles: Partial<Record<ColorSchemeRole, string>>;
+}
+
 export interface ComposedProfilesInfo { url: string; hash: string }
 
 export interface BundledProfilesBundle {
@@ -161,6 +169,7 @@ export interface BundledProfilesBundle {
   crossingArt: CrossingArtData;
   categoryTree: CategoryTreeNode[];
   pluginManifests: PluginManifestsData;
+  colorSchemes: ColorSchemeData[];
   /** Composed profiles only: GenericStructure selectors and each optional pack's manifest. */
   genericStructures?: GenericStructureData[];
   packManifests?: PluginManifestsData[];
@@ -340,6 +349,7 @@ export const bundledProfiles = {
   get crossingArt(): CrossingArtData { return requireBundle().crossingArt; },
   get categoryTree(): CategoryTreeNode[] { return requireBundle().categoryTree; },
   get pluginManifests(): PluginManifestsData { return requireBundle().pluginManifests; },
+  get colorSchemes(): ColorSchemeData[] { return requireBundle().colorSchemes; },
   get genericStructures(): GenericStructureData[] { return requireBundle().genericStructures ?? []; },
   get packManifests(): PluginManifestsData[] { return requireBundle().packManifests ?? []; },
 };

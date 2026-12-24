@@ -127,7 +127,8 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     {
         // The historical index also identifies plugins retired from the current pack.
         var activePlugins = PreparedContentCatalog.Bundled.PluginOrder.ToHashSet(StringComparer.Ordinal);
-        var catalog = BundledEntries().Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        // Color schemes have no ExAV counterpart, so no legacy save can name one.
+        var catalog = BundledEntries().Where(e => e.Type != "colorScheme").Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
         var indexed = LegacyIdentityIndex.Shipped.ExplicitIds("bundled")
             .Where(e => activePlugins.Contains(e.Plugin.Directory))
             .Select(e => e.Id).ToHashSet(StringComparer.Ordinal);

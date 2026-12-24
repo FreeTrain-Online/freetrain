@@ -38,13 +38,13 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/17";
+    public const string LoaderVersion = "freetrain-plugin-loader/18";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
     /// pack's content key only, so the bundled key, catalog and pinned hashes stay unchanged.
     /// </summary>
-    public const string OptionalOutputsVersion = "freetrain-optional-outputs/2";
+    public const string OptionalOutputsVersion = "freetrain-optional-outputs/3";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -584,6 +584,16 @@ public static partial class PluginPackCompiler
                 }
             }
 
+            // Copy color scheme tiles unchanged: UI art has no color key and no night variant. The browser puts
+            // these URLs in CSS, so their names come from the hash and never need escaping.
+            var tileUrls = new Dictionary<(string PluginId, string Src), string>();
+            foreach (var plugin in ordered)
+                foreach (var src in plugin.Contributions.OfType<ColorSchemeContributionRecord>().SelectMany(s => s.Tiles.Values).Distinct(StringComparer.Ordinal))
+                {
+                    var bytes = File.ReadAllBytes(PluginXmlParser.ResolveSafeFile(plugin.DirectoryPath, src, plugin.SourcePath));
+                    tileUrls[(plugin.Id, src)] = WriteFile($"media/tiles/{Sha256Hex(bytes)[..16]}.png", bytes, "image/png").Url;
+                }
+
             // Render effect surfaces & alpha masks
             var surfaceSets = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
             var masks = new Dictionary<string, string[]>(StringComparer.Ordinal);
@@ -734,8 +744,8 @@ public static partial class PluginPackCompiler
 
             // 4. Generate web client profiles.json directly from typed records (for bundled set)
             var profilesBytes = isBundled
-                ? BuildWebProfilesJson(set, ordered, allContribs, recipes, categories, stockMarket, assetsJson, pictures, GetDecoded, GetSurface, baseMedia)
-                : BuildOptionalProfilesJson(set, ordered, allContribs, recipes);
+                ? BuildWebProfilesJson(set, ordered, allContribs, recipes, categories, stockMarket, assetsJson, pictures, GetDecoded, GetSurface, baseMedia, tileUrls)
+                : BuildOptionalProfilesJson(set, ordered, allContribs, recipes, tileUrls);
             var profilesMedia = WriteFile("profiles.json", profilesBytes, "application/json");
             PreparedMediaRef? browseMedia = null;
             if (!isBundled)
@@ -1036,7 +1046,8 @@ public static partial class PluginPackCompiler
         Dictionary<string, CompiledPicture> pictures,
         Func<string, DecodedImage> getDecoded,
         Func<string, bool, byte[]> getSurface,
-        Dictionary<(string Path, bool AutoNight), PreparedMediaRef> baseMedia)
+        Dictionary<(string Path, bool AutoNight), PreparedMediaRef> baseMedia,
+        IReadOnlyDictionary<(string PluginId, string Src), string> tileUrls)
     {
         var packId = set.Id;
         var requiredPacks = new[] { new { id = packId, version = set.Version } };
@@ -1397,9 +1408,19 @@ public static partial class PluginPackCompiler
             ["crossingArt"] = crossingArt,
             ["categoryTree"] = categoryTreeOut,
             ["pluginManifests"] = pluginManifests,
+            ["colorSchemes"] = ColorSchemeRows(contribs, LocalizedJa, tileUrls),
         };
         return JsonSerializer.SerializeToUtf8Bytes(bundle, CompactJson);
     }
+
+    /// <summary>The browser's color scheme choices, in registration order. Bundled and optional packs share this row shape.</summary>
+    private static object[] ColorSchemeRows(IEnumerable<TypedContribution> contribs, Func<string, string, string, string?, string> localizedJa,
+        IReadOnlyDictionary<(string PluginId, string Src), string> tileUrls) =>
+        contribs.OfType<ColorSchemeContributionRecord>().Select(s => (object)new
+        {
+            id = s.Id, name = s.Name, nameJa = localizedJa(s.PluginId, s.Id, "name", s.Name), colors = s.Colors,
+            tiles = s.Tiles.ToDictionary(t => t.Key, t => tileUrls[(s.PluginId, t.Value)], StringComparer.Ordinal)
+        }).ToArray();
 
     private static object? SerializePopulation(FreeTrain.Online.Simulation.Population? p)
     {
@@ -1496,6 +1517,10 @@ public static partial class PluginPackCompiler
                 break;
             case BgmContributionRecord bgm:
                 dict["href"] = bgm.Href;
+                break;
+            case ColorSchemeContributionRecord scheme:
+                dict["colors"] = scheme.Colors;
+                if (!scheme.Tiles.IsEmpty) dict["tiles"] = scheme.Tiles;
                 break;
             case CoreMetaContributionRecord cm:
                 if (cm.Capacity > 0) dict["capacity"] = cm.Capacity;

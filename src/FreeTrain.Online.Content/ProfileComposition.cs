@@ -37,6 +37,7 @@ public static class ProfileComposition
             AppendTop(bundle, fragment, "roadCars");
             foreach (var part in new[] { "colorTemplates", "cars", "trains", "providers" }) Append(bundle, fragment, "fleetProfile", part);
             AppendTop(bundle, fragment, "stockCatalog");
+            AppendTop(bundle, fragment, "colorSchemes");
             foreach (var part in new[] { "definitions", "bells" }) Append(bundle, fragment, "stationProfile", part);
             foreach (var part in new[] { "structures", "ground", "roads" }) Append(bundle, fragment, "cityProfile", part);
             var extensions = bundle["cityProfile"]!["roadExtensions"]!.AsArray();

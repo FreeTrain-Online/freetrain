@@ -23,11 +23,11 @@ public class PreparedContentTests
     {
         var catalog = PreparedContentCatalog.Bundled;
         Assert.Equal("fto-bundled", catalog.PackId);
-        // 428 bundled ExAV definitions plus 29 FreeTrain Online road-car definitions.
-        Assert.Equal(428 + 29, catalog.Definitions.Length); Assert.Equal(157 + 1, catalog.Pictures.Length);
+        // 428 bundled ExAV definitions plus 29 FreeTrain Online road-car definitions and 6 color schemes.
+        Assert.Equal(428 + 35, catalog.Definitions.Length); Assert.Equal(157 + 1, catalog.Pictures.Length);
         Assert.Equal(157 + 1, catalog.Pictures.Count(p => p.HasPreparedVariants));
         Assert.All(catalog.Definitions, d => Assert.Contains(catalog.RenderRecipes, r => r.Id == d.Id));
-        Assert.Equal(43 + 1, catalog.PluginOrder.Length); Assert.False(catalog.GameplayAvailable);
+        Assert.Equal(43 + 2, catalog.PluginOrder.Length); Assert.False(catalog.GameplayAvailable);
         var sample = catalog.FindDefinition(catalog.PackId, "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}");
         Assert.NotNull(sample); Assert.Equal("train", sample.Type);
         Assert.Null(catalog.FindDefinition(catalog.PackId.ToUpperInvariant(), sample.Id));
@@ -72,6 +72,6 @@ public class PreparedContentTests
             case "runtime-enabled": node["contributions"]![0]!["status"] = "implemented"; break;
         }
         Assert.Throws<ArgumentException>(() => Read(node));
-        Assert.Equal(428 + 29, PreparedContentCatalog.Bundled.Definitions.Length);
+        Assert.Equal(428 + 35, PreparedContentCatalog.Bundled.Definitions.Length);
     }
 }

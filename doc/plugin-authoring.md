@@ -15,7 +15,7 @@
   when your files change. Nobody edits it, and it is not a public format.
 - Plugins contain no code. Each contribution `type` selects behaviour that is
   built into the game. Existing types cover buildings, stations, rail
-  accessories, trains, land covers, roads, sounds and more. A new kind of
+  accessories, trains, land covers, roads, sounds, UI color schemes and more. A new kind of
   behaviour needs a change to the game itself.
 - Errors stop loading. The message names your file and the contribution.
   Nothing is skipped silently.
@@ -288,6 +288,53 @@ A `picture` contribution names an image sheet:
   enable playback, point the entry at its Opus recording and rebuild the
   prepared pack.
 
+### Color schemes
+
+A `colorScheme` contribution adds a choice to the web client's **UI color
+scheme** menu. It changes the interface only, never the map or its sprites:
+
+```xml
+<contribution type="colorScheme" id="{…}">
+  <name>Dusk</name>
+  <menuBar color="215,206,198" />
+  <windowBackground color="222,213,205" />
+  <primaryButton color="102,59,40" />
+  <alternativeButton color="243,237,232" />
+  <inactiveButton color="209,199,190" />
+  <titleBar color="70,40,28" />
+</contribution>
+```
+
+| Element | Colors |
+| --- | --- |
+| `<menuBar>` | Command bar and tool strip |
+| `<windowBackground>` | Panels, dialogs and menus |
+| `<primaryButton>` | Enabled main action |
+| `<alternativeButton>` | Other enabled buttons |
+| `<inactiveButton>` | Disabled buttons |
+| `<titleBar>` | Window title bars. Optional; defaults to `<primaryButton>`. |
+
+- Colors are decimal `r,g,b`, as in the other contribution types. Every element
+  except `<titleBar>` is required, and an unknown element is an error.
+- Any element can repeat a bitmap instead: `<menuBar src="dots.png" />`. An
+  element takes `color` or `src`, never both. The path is relative to the plugin
+  directory, and the image must be an 8-bit RGB PNG that tiles without a seam. It
+  is drawn as is, at one image pixel per CSS pixel: UI tiles have no transparent
+  color and no night version. The tile's average color shows until it loads.
+- On a tiled `<menuBar>`, bare text such as the current funds gets the average or
+  plain color of `<windowBackground>` behind it. Other elements put text straight
+  on the tile, so use only low-contrast patterns there.
+- Text colors are fixed. Text is white on `<primaryButton>` and `<titleBar>`,
+  `#182522` on the other surfaces and `#404c46` on `<inactiveButton>`. Pick
+  colors that keep a contrast ratio of at least 4.5:1 with them; the loader does
+  not check this.
+- The menu lists the bundled schemes first, then those of each optional set. The
+  first bundled scheme is the default. A player's choice is stored in the browser
+  by contribution ID, and falls back to the default if the scheme is not
+  installed.
+- See [the bundled schemes](../plugins/online.freetrain.ui.schemes/plugin.xml)
+  for a full example with translations and two tiled menu bars.
+
 ### Contribution types
 
 The `type` attribute selects a built-in handler. Some handlers also read a
@@ -313,6 +360,7 @@ code is loaded and `codebase` is ignored.
 | `colorMapTrainPicture` | Train livery template | |
 | `trainDepartureBell` | Departure bell | WAV. |
 | `bgm` | Background music | Ogg Opus with loop metadata. |
+| `colorScheme` | Web UI color scheme | Optional PNG tiles. See [Color schemes](#color-schemes). |
 | `specialStructure` | Terrace and similar | Built-in only for now. |
 
 These types belong to the core plugins. A third-party set that declares one

@@ -44,7 +44,7 @@ public static class PluginXmlParser
         "picture", "commercial", "varHeightBuilding", "HalfVoxelStructure",
         "station", "railStationary", "railSignal", "electricPole",
         "specialRail", "road", "DummyCar", "land", "trainCar", "train",
-        "colorMapTrainPicture", "trainDepartureBell", "bgm", "specialStructure",
+        "colorMapTrainPicture", "trainDepartureBell", "bgm", "specialStructure", "colorScheme",
         // Core-only reserved types
         "contribution", "menu", "dockingContent", "newGame", "trainController",
         "accountGenre", "spriteFactory", "spriteLoader", "ColorLibrary", "anonymous",
@@ -700,17 +700,17 @@ public static class PluginXmlParser
             case "specialStructure":
                 if (string.IsNullOrEmpty(className)) throw new InvalidDataException("<specialStructure> requires <class name=\"...\"/>.");
                 return new SpecialStructureContributionRecord(id, pluginId, className, sourcePath, line, cats, Str("name"), cel);
+            case "colorScheme":
+            {
+                var (colors, tiles) = ParseColorScheme(cel, pluginDir, sourcePath);
+                return new ColorSchemeContributionRecord(id, pluginId, sourcePath, line, Str("name"), colors, tiles);
+            }
             case "ColorLibrary":
             {
                 var colors = new List<(byte R, byte G, byte B)>();
                 foreach (var el in cel.Elements("element"))
                 {
-                    var raw = el.Attribute("color")?.Value.Trim() ?? throw new InvalidDataException("Missing color attribute in ColorLibrary.");
-                    var parts = raw.Split(',');
-                    if (parts.Length != 3) throw new InvalidDataException($"Invalid RGB color '{raw}'.");
-                    colors.Add((byte.Parse(parts[0].Trim(), CultureInfo.InvariantCulture),
-                        byte.Parse(parts[1].Trim(), CultureInfo.InvariantCulture),
-                        byte.Parse(parts[2].Trim(), CultureInfo.InvariantCulture)));
+                    colors.Add(ParseRgb(el.Attribute("color")?.Value.Trim() ?? throw new InvalidDataException("Missing color attribute in ColorLibrary.")));
                 }
                 return new ColorLibraryContributionRecord(id, pluginId, sourcePath, line, Str("name"), colors.ToImmutableArray());
             }
@@ -751,6 +751,54 @@ public static class PluginXmlParser
                 issues.Add(new("error", sourcePath, line, id, $"Unhandled contribution type '{type}'."));
                 return null;
         }
+    }
+
+    private static (byte R, byte G, byte B) ParseRgb(string raw)
+    {
+        var parts = raw.Split(',');
+        if (parts.Length != 3 ||
+            !byte.TryParse(parts[0].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var r) ||
+            !byte.TryParse(parts[1].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var g) ||
+            !byte.TryParse(parts[2].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var b))
+            throw new InvalidDataException($"Invalid RGB color '{raw}'.");
+        return (r, g, b);
+    }
+
+    private static (ColorSchemeColors Colors, ImmutableSortedDictionary<string, string> Tiles) ParseColorScheme(
+        XElement cel, string pluginDir, string sourcePath)
+    {
+        var colors = new Dictionary<string, string>(StringComparer.Ordinal);
+        var tiles = ImmutableSortedDictionary.CreateBuilder<string, string>(StringComparer.Ordinal);
+        foreach (var el in cel.Elements())
+        {
+            var tag = el.Name.LocalName;
+            if (tag == "name") continue;
+            // titleBar is optional, so a misspelled element must not pass as an omitted one.
+            if (tag is not ("menuBar" or "windowBackground" or "primaryButton" or "alternativeButton" or "inactiveButton" or "titleBar"))
+                throw new InvalidDataException($"Unknown color scheme element <{tag}>.");
+            var color = el.Attribute("color")?.Value.Trim();
+            var src = el.Attribute("src")?.Value.Trim();
+            if (color == null == (src == null))
+                throw new InvalidDataException($"<{tag}> requires either color=\"r,g,b\" or src=\"tile.png\".");
+            var (r, g, b) = src != null ? TileColor(ResolveSafeFile(pluginDir, src, sourcePath), src) : ParseRgb(color!);
+            if (src != null) tiles[tag] = NormalizeSafeRelativePath(src, sourcePath);
+            if (!colors.TryAdd(tag, $"#{r:x2}{g:x2}{b:x2}")) throw new InvalidDataException($"Duplicate <{tag}>.");
+        }
+        if (string.IsNullOrWhiteSpace(cel.Element("name")?.Value)) throw new InvalidDataException("Missing <name>.");
+        string Color(string tag) => colors.GetValueOrDefault(tag) ?? throw new InvalidDataException($"Missing <{tag} color=\"r,g,b\"/>.");
+        if (!colors.ContainsKey("titleBar") && tiles.TryGetValue("primaryButton", out var primaryTile)) tiles["titleBar"] = primaryTile;
+        return (new(Color("menuBar"), Color("windowBackground"), Color("primaryButton"), Color("alternativeButton"),
+            Color("inactiveButton"), colors.GetValueOrDefault("titleBar") ?? Color("primaryButton")), tiles.ToImmutable());
+    }
+
+    /// <summary>A tile's average color, which the browser shows until the bitmap has loaded.</summary>
+    private static (byte R, byte G, byte B) TileColor(string file, string src)
+    {
+        var rgb = PluginImageCodec.DecodePng(File.ReadAllBytes(file), requireRgb8: true, owner: src).Rgb;
+        var sums = new long[3];
+        for (var i = 0; i < rgb.Length; i++) sums[i % 3] += rgb[i];
+        byte Mean(int channel) => (byte)Math.Round(sums[channel] * 3.0 / rgb.Length);
+        return (Mean(0), Mean(1), Mean(2));
     }
 
     private static BgmRecording ReadBgmRecording(string pluginDir, string metadata, string id, string href, string audioPath, string owner)

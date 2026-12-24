@@ -76,7 +76,8 @@ top layer for dirty-edit and shared-world replacement decisions; it traps focus,
 makes background controls inert and consumes dismissal gestures.
 [ui-preferences.ts](../web/src/lib/ui-preferences.ts) and
 [SchemeSelect.svelte](../web/src/SchemeSelect.svelte) own scheme validation and selection.
-[schemes.css](../web/src/schemes.css) carries the curated surface roles from UX0.
+[The bundled color scheme plugin](../plugins/online.freetrain.ui.schemes/plugin.xml)
+carries the curated surface roles from UX0.
 Existing shell-model, save-transfer and remote-session-client remain the command
 and authority boundaries; no simulation/protocol/save-format change is introduced.
 
@@ -395,7 +396,7 @@ These are distinct conceptual roles even when a preset gives them the same value
 | Active main button | `--ui-button-primary` | `#184f45`; enabled primary action and selected/pressed tool |
 | Active alternative buttons | `--ui-button-alternative` | `#eeeee8`; enabled secondary actions such as Close/Cancel |
 | Inactive button | `--ui-button-inactive` | `#d0d2cb`; disabled/unavailable actions |
-| Window title bar | `--ui-title-bar` | Defaults to `var(--ui-button-primary)`; independent override supported |
+| Window title bar | `--ui-title-bar` | Defaults to the active main button color; independent override supported |
 
 “Active” in this vocabulary means enabled; selected/pressed is still a separate
 interaction state conveyed with border/inset and `aria-pressed`. Disabled styling
@@ -403,26 +404,16 @@ wins over primary/pressed styling. The mockup is approximately three tones,
 with a further disabled shade; its green title bars differ from the gray top
 menu bar. Sharing colors must not collapse those roles into one variable.
 
-Preset stylesheets define only role values. Component styles refer to those
-properties, never to a scheme ID. Bundle the curated styles locally; a selector
-such as `:root[data-ui-scheme="classic-blue"]` makes stylesheet overrides simple:
-
-```css
-:root[data-ui-scheme="classic-blue"] {
-  --ui-menu-bar: #c0c0c0;
-  --ui-window-background: #c0c0c0;
-  --ui-button-primary: #000080;
-  --ui-button-alternative: #ececec;
-  --ui-button-inactive: #bdbdbd;
-  /* --ui-title-bar inherits the primary color unless explicitly overridden. */
-}
-```
-
-One bundled file or one local file per preset is fine; the public contract is
-the semantic property names and allowlisted scheme IDs. No arbitrary user CSS
-or remote stylesheet loading is in scope. Production keeps the root scheme
-attribute as local UI state, set before first paint from a versioned preference;
-invalid/missing/obsolete IDs fall back to Evergreen. Persist only the ID, not raw
+Schemes are `colorScheme` plugin contributions and define only role values
+([plugin authoring](plugin-authoring.md#color-schemes)); the six presets are the
+bundled `online.freetrain.ui.schemes` plugin. The server compiles them into the
+content profile, and `ui-preferences.ts` sets the properties above on the document
+root. Component styles refer to those properties, never to a scheme ID. A plugin
+supplies colors or PNG tiles only: no arbitrary CSS or remote stylesheet is loaded.
+Because a property can hold a tile, use it only in the `background` shorthand. Production
+keeps the root scheme attribute as local UI state, set from a versioned preference
+once the content profile loads and before the app mounts; invalid, missing or
+uninstalled IDs fall back to the first bundled scheme, Evergreen. Persist only the ID, not raw
 colors/CSS, in safe local preferences, never in world saves or session secrets.
 
 Text colors are not preset options: retain fixed readable dark normal text,
@@ -435,7 +426,7 @@ danger/warning semantics, borders and typography remain shared, not a full
 Windows appearance editor. A later change may theme notices without changing
 the five required roles.
 
-Apply a selection immediately by changing the root scheme attribute, without
+Apply a selection immediately by changing the root properties, without
 remounting canvas/panels, decoding assets again, resetting camera, losing form
 drafts, changing tool selection or sending commands. Scheme selection itself is
 not a dirty form requiring Apply. Keep the same scheme across demo/live and

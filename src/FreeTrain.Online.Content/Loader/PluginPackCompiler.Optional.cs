@@ -128,7 +128,8 @@ public static partial class PluginPackCompiler
     /// children are ordinary city structures marked with <c>generatedFrom</c>.
     /// </summary>
     private static byte[] BuildOptionalProfilesJson(
-        PluginSetManifest set, List<ParsedPluginManifest> ordered, List<TypedContribution> contribs, List<CompiledRecipe> recipes)
+        PluginSetManifest set, List<ParsedPluginManifest> ordered, List<TypedContribution> contribs, List<CompiledRecipe> recipes,
+        IReadOnlyDictionary<(string PluginId, string Src), string> tileUrls)
     {
         var packId = set.Id;
         var requiredPacks = new[] { new { id = packId, version = set.Version } };
@@ -314,6 +315,7 @@ public static partial class PluginPackCompiler
             ["stationProfile"] = stationProfile,
             ["cityProfile"] = cityProfile,
             ["genericStructures"] = genericStructures,
+            ["colorSchemes"] = ColorSchemeRows(contribs, LocalizedJa, tileUrls),
             ["pluginManifests"] = new
             {
                 packId, version = set.Version, sourceRevision = set.Version, engineVersion = "2.1.1.12",

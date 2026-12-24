@@ -188,6 +188,21 @@ public sealed record BgmContributionRecord(
 public sealed record BgmRecording(int PeriodFrames, int MarginFrames, string Sha256, long Bytes,
     string? Bank = null, string? Renderer = null, string? RendererVersion = null);
 
+/// <summary>
+/// A browser UI color scheme (no ExAV counterpart). Colors are the surface roles that the web client
+/// maps to its <c>--ui-*</c> CSS properties; text, focus and danger colors are fixed in the client.
+/// <c>Tiles</c> maps the roles that repeat a bitmap to its path in the plugin directory.
+/// </summary>
+public sealed record ColorSchemeContributionRecord(
+    string Id, string PluginId, string SourcePath, int Line,
+    string Name, ColorSchemeColors Colors, ImmutableSortedDictionary<string, string> Tiles)
+    : TypedContribution(Id, PluginId, "colorScheme", "", SourcePath, Line, [], Name);
+
+/// <summary>Each color is an <c>#rrggbb</c> string. A tiled role has its bitmap's average color.</summary>
+public sealed record ColorSchemeColors(
+    string MenuBar, string WindowBackground, string PrimaryButton,
+    string AlternativeButton, string InactiveButton, string TitleBar);
+
 public sealed record SpecialStructureContributionRecord(
     string Id, string PluginId, string Implementation, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,
     string Name, XElement RawXml)

@@ -38,7 +38,7 @@ test('prepared bundled catalog and decoded source sheets ship separately from th
   const bytes=await response.body(),catalog=JSON.parse(bytes.toString());
   const hash=contentIdx.bundled.catalogHash;
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
-  expect(catalog.plugins.length).toBe(44);
+  expect(catalog.plugins.length).toBe(45);
   const rail=catalog.assets.find((a:any)=>a.path==='core/res/RailRoads.bmp');
   for(const mode of ['day','night']){
     const image=await page.request.get(rail[mode].url);expect(image.ok()).toBeTruthy();

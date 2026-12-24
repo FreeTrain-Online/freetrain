@@ -46,7 +46,7 @@ Deno.test('column sorting follows ListViewItemComparer: same column flips, anoth
 Deno.test('the bundled set lists its 43 ExAV plugins and the FreeTrain Online car plugin with manifest metadata', () => {
   const en = bundledPluginRows(catalog, 'en'), ja = bundledPluginRows(catalog, 'ja');
   same(en.map(r => r.id), catalog.pluginOrder, 'load order');
-  same(en.length, 44, 'selected plugins');
+  same(en.length, 45, 'selected plugins');
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
   same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plug-in>
+  <title>Standard UI Color Schemes</title>
+  <author>FreeTrain Online contributors</author>
+  <homepage>https://github.com/FreeTrain-Online/freetrain</homepage>
+
+  <!-- The first scheme is the default. Browsers store the chosen contribution ID
+       as the player's preference, so these IDs keep the names they had before the
+       schemes became a plugin. -->
+  <contribution type="colorScheme" id="evergreen">
+    <name>Evergreen</name>
+    <menuBar color="212,212,204" />
+    <windowBackground color="212,212,204" />
+    <primaryButton color="24,79,69" />
+    <alternativeButton color="238,238,232" />
+    <inactiveButton color="208,210,203" />
+  </contribution>
+
+  <contribution type="colorScheme" id="classic-blue">
+    <name>Classic blue</name>
+    <menuBar color="192,192,192" />
+    <windowBackground color="192,192,192" />
+    <primaryButton color="0,0,128" />
+    <alternativeButton color="236,236,236" />
+    <inactiveButton color="189,189,189" />
+  </contribution>
+
+  <contribution type="colorScheme" id="slate">
+    <name>Slate</name>
+    <menuBar color="203,210,216" />
+    <windowBackground color="211,217,222" />
+    <primaryButton color="55,73,90" />
+    <alternativeButton color="237,241,244" />
+    <inactiveButton color="199,207,214" />
+  </contribution>
+
+  <contribution type="colorScheme" id="plum">
+    <name>Plum</name>
+    <menuBar color="215,206,214" />
+    <windowBackground color="222,213,220" />
+    <primaryButton color="102,59,98" />
+    <alternativeButton color="243,237,242" />
+    <inactiveButton color="209,199,207" />
+  </contribution>
+
+  <!-- The two tiles are original art, drawn by scripts/ui-scheme-tiles-art.py. -->
+  <contribution type="colorScheme" id="polka-dot">
+    <name>Polka dot</name>
+    <menuBar src="polka-dots.png" />
+    <windowBackground color="246,226,228" />
+    <primaryButton color="158,42,84" />
+    <alternativeButton color="255,244,232" />
+    <inactiveButton color="222,205,208" />
+  </contribution>
+
+  <contribution type="colorScheme" id="nineties">
+    <name>Nineties</name>
+    <menuBar src="nineties.png" />
+    <windowBackground color="224,217,236" />
+    <primaryButton color="98,52,168" />
+    <alternativeButton color="255,246,204" />
+    <inactiveButton color="206,201,214" />
+  </contribution>
+
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Standard UI Color Schemes">基本UI配色セット</text>
+      <text field="author" source="FreeTrain Online contributors">FreeTrain Onlineの貢献者</text>
+      <text contribution="evergreen" field="name" source="Evergreen">エバーグリーン</text>
+      <text contribution="classic-blue" field="name" source="Classic blue">クラシックブルー</text>
+      <text contribution="slate" field="name" source="Slate">スレート</text>
+      <text contribution="plum" field="name" source="Plum">プラム</text>
+      <text contribution="polka-dot" field="name" source="Polka dot">水玉模様</text>
+      <text contribution="nineties" field="name" source="Nineties">90年代</text>
+    </locale>
+  </localizations>
+</plug-in>

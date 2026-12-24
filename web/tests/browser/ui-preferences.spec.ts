@@ -19,7 +19,7 @@ test('schemes persist across refresh and gates without changing camera, canvas o
   const before = await canonicalState(page);
   await page.getByRole('button', { name: 'Track', exact: true }).click();
   await openPanel(page, 'settings');
-  for (const scheme of ['classic-blue', 'slate', 'plum', 'evergreen']) {
+  for (const scheme of ['classic-blue', 'slate', 'plum', 'polka-dot', 'nineties', 'evergreen']) {
     await page.getByLabel('UI color scheme', { exact: true }).selectOption(scheme);
     await expect(page.locator('html')).toHaveAttribute('data-ui-scheme', scheme);
     await expect(canvas).toHaveAttribute('data-instance', 'same'); await expect(canvas).toHaveAttribute('data-camera', camera!); await expect(canvas).toHaveAttribute('data-zoom', zoom!);
@@ -60,7 +60,7 @@ test('every preset has readable text/states in English and narrow Japanese witho
   for(const locale of ['en','ja']) {
     await page.getByLabel('Language',{exact:true}).selectOption(locale);
     await page.setViewportSize(locale==='en'?{width:1280,height:720}:{width:360,height:800}); await settled(page);
-    for(const scheme of ['evergreen','classic-blue','slate','plum']) {
+    for(const scheme of ['evergreen','classic-blue','slate','plum','polka-dot','nineties']) {
       const select=page.getByLabel(locale==='en'?'UI color scheme':'UI配色',{exact:true}); await select.focus();
       await select.selectOption(scheme); await expect(select).toBeFocused();
       const colors=await page.evaluate(()=>{

@@ -3,13 +3,12 @@
   import LanguageSelect from './LanguageSelect.svelte';
   import AboutDialog from './AboutDialog.svelte';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
-  import type { Scheme } from './lib/ui-preferences.ts';
   import { onMount, tick } from 'svelte';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { appName, messages } from './lib/localization.ts';
   import { authorize, protocolVersion } from './lib/remote-session-client.ts';
   import { primaryAction } from './lib/primary-action.ts';
-  let { model, view, renderFailed, onleave, soundOn, soundAvailable, onsound, musicOn, musicAvailable, onmusic, scheme, onscheme }: { model: ShellModel; view: ShellState; renderFailed: boolean; onleave: () => void; soundOn: boolean; soundAvailable: boolean; onsound: (on: boolean) => void; musicOn: boolean; musicAvailable: boolean; onmusic: (on: boolean) => void; scheme: Scheme; onscheme: (value: Scheme) => void } = $props();
+  let { model, view, renderFailed, onleave, soundOn, soundAvailable, onsound, musicOn, musicAvailable, onmusic, scheme, onscheme }: { model: ShellModel; view: ShellState; renderFailed: boolean; onleave: () => void; soundOn: boolean; soundAvailable: boolean; onsound: (on: boolean) => void; musicOn: boolean; musicAvailable: boolean; onmusic: (on: boolean) => void; scheme: string; onscheme: (value: string) => void } = $props();
   const text = $derived(messages[view.locale]);
   const signingIn = $derived(view.connection === 'accessRequired');
   let secret = $state(''), accessFailed = $state(false), authorizing = $state(false);

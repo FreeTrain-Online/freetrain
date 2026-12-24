@@ -74,6 +74,7 @@ contribution =
   | trainDepartureBellContribution
   | bgmContribution
   | specialStructureContribution
+  | colorSchemeContribution
   | coreReservedContribution
   | optionalExtensionContribution
 
@@ -396,6 +397,23 @@ specialStructureContribution =
     & category+
     )
   }
+
+# 19. colorScheme (web UI surfaces, each a color or a tiled PNG; titleBar defaults to primaryButton)
+colorSchemeContribution =
+  element contribution {
+    attribute type { "colorScheme" },
+    contributionId,
+    ( element name { text }
+    & element menuBar { surface }
+    & element windowBackground { surface }
+    & element primaryButton { surface }
+    & element alternativeButton { surface }
+    & element inactiveButton { surface }
+    & element titleBar { surface }?
+    )
+  }
+
+surface = attribute color { rgbText } | attribute src { text }
 
 # Core-only reserved types (rejected in third-party sets)
 reservedCoreType =

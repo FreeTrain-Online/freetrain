@@ -149,8 +149,8 @@ public sealed class PluginLoaderTests : IDisposable
         var coreDir = Path.Combine(RepoRoot(), "content/core");
         var res = PluginPackCompiler.CheckSets([pluginsDir], coreDir);
         Assert.True(res.Ok, string.Join('\n', res.Errors.Select(e => e.Message)));
-        Assert.Equal(44, res.PluginCount);
-        Assert.Equal(457, res.ContributionCount);
+        Assert.Equal(45, res.PluginCount);
+        Assert.Equal(463, res.ContributionCount);
         Assert.Empty(res.Warnings);
     }
 
@@ -279,6 +279,51 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
+    public async Task Optional_color_schemes_follow_the_bundled_ones_in_the_composed_profile()
+    {
+        var setDir = CreateMinimalValidSet("test-color-schemes", pluginXmlOverride: """
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Dusk schemes</title>
+              <author>Test Author</author>
+              <contribution type="colorScheme" id="{33333333-3333-3333-3333-333333333333}">
+                <name>Dusk</name>
+                <menuBar color="200, 190, 180" />
+                <windowBackground src="sheet.png" />
+                <primaryButton color="90,40,10" />
+                <alternativeButton color="240,235,230" />
+                <inactiveButton color="195,185,175" />
+                <titleBar color="60,20,0" />
+              </contribution>
+              <localizations schemaVersion="1" sourceLocale="en">
+                <locale lang="ja">
+                  <text contribution="{33333333-3333-3333-3333-333333333333}" field="name" source="Dusk">夕暮れ</text>
+                </locale>
+              </localizations>
+            </plug-in>
+            """);
+        var registry = await PluginStartup.Load([setDir], cacheDirectory: Path.Combine(tempRoot, "cache"),
+            coreDirectory: Path.Combine(RepoRoot(), "content/core"));
+        using var profiles = JsonDocument.Parse(registry.ReadFile(registry.Content.Profiles!.Url)!);
+        var schemes = profiles.RootElement.GetProperty("colorSchemes").EnumerateArray().ToArray();
+        Assert.Equal(["evergreen", "classic-blue", "slate", "plum", "polka-dot", "nineties", "{33333333-3333-3333-3333-333333333333}"],
+            schemes.Select(s => s.GetProperty("id").GetString()));
+        // An omitted titleBar takes the primary button color; an authored one is kept.
+        Assert.Equal("#184f45", schemes[0].GetProperty("colors").GetProperty("titleBar").GetString());
+        Assert.Equal("夕暮れ", schemes[6].GetProperty("nameJa").GetString());
+        Assert.Empty(schemes[0].GetProperty("tiles").EnumerateObject());
+        // A tile is served byte for byte, and its average color stands in until it loads.
+        var tile = Assert.Single(schemes[6].GetProperty("tiles").EnumerateObject());
+        Assert.Equal("windowBackground", tile.Name);
+        Assert.Equal(File.ReadAllBytes(Directory.GetFiles(setDir, "sheet.png", SearchOption.AllDirectories).Single()), registry.ReadFile(tile.Value.GetString()!));
+        Assert.All(schemes[4..6], s => Assert.Equal("menuBar", Assert.Single(s.GetProperty("tiles").EnumerateObject()).Name));
+        var colors = schemes[6].GetProperty("colors");
+        Assert.Equal("#c8beb4", colors.GetProperty("menuBar").GetString());
+        Assert.Equal("#5a280a", colors.GetProperty("primaryButton").GetString());
+        Assert.Equal("#3c1400", colors.GetProperty("titleBar").GetString());
+    }
+
+    [Fact]
     public async Task Server_loads_shared_picture_and_notices_with_the_same_filename()
     {
         const string pictureId = "{FBD0CD06-016A-4037-AB15-02040218CBAA}-G";
@@ -347,6 +392,16 @@ public sealed class PluginLoaderTests : IDisposable
     [InlineData("unknown-category", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"picture\" id=\"{11111111-1111-1111-1111-111111111111}\"><picture src=\"sheet.png\"/></contribution><contribution type=\"commercial\" id=\"{22222222-2222-2222-2222-222222222222}\"><name>Shop</name><price>100</price><size>1,1</size><height>1</height><sprite origin=\"0,0\" offset=\"0\"><picture ref=\"{11111111-1111-1111-1111-111111111111}\"/></sprite><category byid=\"deadbeef\"/></contribution></plug-in>", "Unknown category")]
     [InlineData("stale-localization", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>New Title</title><author>A</author><contribution type=\"picture\" id=\"{11111111-1111-1111-1111-111111111111}\"><picture src=\"sheet.png\"/></contribution><localizations schemaVersion=\"1\" sourceLocale=\"en\"><locale lang=\"ja\"><text field=\"title\" source=\"Old Title\">古い</text></locale></localizations></plug-in>", "Stale")]
     [InlineData("empty-localization", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"picture\" id=\"{11111111-1111-1111-1111-111111111111}\"><picture src=\"sheet.png\"/></contribution><localizations schemaVersion=\"1\" sourceLocale=\"en\"><locale lang=\"ja\"><text field=\"title\" source=\"T\">   </text></locale></localizations></plug-in>", "Empty translation")]
+    [InlineData("scheme-missing-color", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "Missing <menuBar")]
+    [InlineData("scheme-bad-color", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar color=\"1,2,256\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "Invalid RGB color")]
+    [InlineData("scheme-css-color", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar color=\"url(//x)\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "Invalid RGB color")]
+    [InlineData("scheme-misspelled-element", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar color=\"1,2,3\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/><titlebar color=\"1,2,3\"/></contribution></plug-in>", "Unknown color scheme element")]
+    [InlineData("scheme-missing-name", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><menuBar color=\"1,2,3\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "Missing <name>")]
+    [InlineData("scheme-no-surface", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "requires either color")]
+    [InlineData("scheme-color-and-tile", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar color=\"1,2,3\" src=\"sheet.png\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "requires either color")]
+    [InlineData("scheme-missing-tile", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar src=\"none.png\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "missing file 'none.png'")]
+    [InlineData("scheme-escaping-tile", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar src=\"../sheet.png\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "path traversal")]
+    [InlineData("scheme-tile-not-png", "<?xml version=\"1.0\" encoding=\"utf-8\"?><plug-in><title>T</title><author>A</author><contribution type=\"colorScheme\" id=\"dusk\"><name>Dusk</name><menuBar src=\"plugin.xml\"/><windowBackground color=\"1,2,3\"/><primaryButton color=\"1,2,3\"/><alternativeButton color=\"1,2,3\"/><inactiveButton color=\"1,2,3\"/></contribution></plug-in>", "invalid PNG signature")]
     public void Strict_loader_rejects_invalid_manifests(string caseName, string xml, string expectedFragment)
     {
         var setDir = CreateMinimalValidSet("bad-" + caseName, pluginXmlOverride: xml);
