@@ -119,6 +119,24 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
     await expect(nested).toBeFocused();
     // The project's own repository is linked from About's lineage only; third-party notices may link theirs.
     await expect(nested.locator('a[href*="github.com/FreeTrain-Online"]')).toHaveCount(0);
+    if (label === en.credits) {
+      // The names roll by themselves, one per line, over the original splash; scrolling by hand takes over.
+      const roll = nested.getByTestId('credits-roll'), top = () => roll.evaluate(el => el.scrollTop);
+      await expect(roll.locator('li').first()).toHaveText('川口耕介 / Kohsuke Kawaguchi');
+      await expect(nested.getByTestId('credits-thanks').locator('h3, p'))
+        .toHaveText([en.specialThanks, en.thanksATrainThread, en.thanksDevelopmentThread, en.thanksEverybody]);
+      await expect.poll(top).toBeGreaterThan(20);
+      await roll.evaluate(el => { el.scrollTop = 600; });
+      await page.screenshot({ path: evidence('content-diagnostics-en-credits.png') });
+      expect(await top()).toBe(600);
+      // Three idle seconds later the roll goes on by itself, even with fingers resting on the trackpad.
+      await roll.hover();
+      await expect.poll(async () => { await page.mouse.wheel(1, 0); return top(); }, { timeout: 8000, intervals: [100] }).toBeGreaterThan(620);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await roll.evaluate(el => { el.scrollTop = 0; });
+      await expect(roll.locator('li').first()).toBeInViewport();
+      await page.emulateMedia({ reducedMotion: null });
+    }
     await page.keyboard.press('Escape'); await expect(nested).toBeHidden();
     await expect(about).toBeVisible(); await expect(opener).toBeFocused();
   }

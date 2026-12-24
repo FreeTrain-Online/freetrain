@@ -65,7 +65,11 @@ never pauses shared time and keeps nothing between visits.
 - the LGPL 2.1 notice (free software, no warranty), in English in both languages. The notice's Free
   Software Foundation postal address is left out;
 - **Credits** and **License** buttons, which open those dialogs over About. They have no menu items of
-  their own. License shows the full LGPL 2.1 text and the third-party notices.
+  their own. License shows the full LGPL 2.1 text and the third-party notices. Credits rolls the
+  contributors, one per line, over ExAV's splash screen (`core/res/splash.jpg`), then starts again. The
+  names are in `web/src/lib/credits.ts` and read the same in both languages: a Japanese name, then its
+  romanization. The closing Special Thanks, to both 2ch threads named in readme_ftexav.txt and to everybody
+  who contributed, follows the UI language. Scrolling by hand pauses the roll for three seconds; with reduced motion it does not roll.
 
 The text is selectable, so the identity lines can be copied by hand for a bug report.
 

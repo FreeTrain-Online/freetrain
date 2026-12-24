@@ -6,6 +6,7 @@ import { messages } from '../src/lib/localization.ts';
 import { saveFormatVersion } from '../src/lib/app-identity.ts';
 import { aboutLines, bundledIdentity, deadHomepages, bundledPluginRows, diagnoseSave, excludedPlugins, initialPluginSort, installedPacks, lineage,
   lineageIcons, nextPluginSort, packPluginRows, portIcon, portLineage, readSaveIdentity, sortPlugins, type AboutLabels, type PluginRow } from '../src/lib/content-diagnostics.ts';
+import { creditSections, originalAuthor } from '../src/lib/credits.ts';
 import { sha256 } from '../src/lib/content-recipes.ts';
 const catalog = bundledCatalog() as any;
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
@@ -129,10 +130,18 @@ Deno.test('attribution matches the recorded lineage and consolidated plugin noti
   if (!license.includes("../../COPYING.txt?raw")) fail('License text source');
   for (const entry of Deno.readDirSync(new URL('doc/notices/', root)))
     if (entry.isDirectory && !license.includes(`doc/notices/${entry.name}/`)) fail('Third-party notice not in License: ' + entry.name);
-  const credits = read('web/src/CreditsDialog.svelte');
-  // Credits names the author in both languages. The browser test checks the homepage in About's lineage.
-  if (!credits.includes('{text.originalAuthorName}')) fail('Original author in Credits');
-  same([messages.en.originalAuthorName, messages.ja.originalAuthorName], [lineage[0].holder, '川口耕介'], 'Original author names');
+  // Credits names the author in both scripts. The browser test checks the homepage in About's lineage.
+  same(originalAuthor, { ja: '川口耕介', roman: lineage[0].holder }, 'Original author names');
+  // One name per line: a Japanese name always carries its romanization (an alias in brackets, as 477's, needs none),
+  // and nobody is listed twice in a section.
+  for (const { title, names } of creditSections) {
+    const lines = names.map(n => typeof n === 'string' ? n : `${n.ja} / ${n.roman}`);
+    if (!lines.length || new Set(lines).size !== lines.length) fail('Credits section ' + title);
+    for (const n of names) if (/[^\x20-\x7e]/.test(typeof n === 'string' ? n.replace(/ \(.*\)$/, '') : n.roman))
+      fail('Credits name without romanization in ' + title);
+  }
+  same(await sha256(Deno.readFileSync(new URL('web/public/ui/credits-splash.jpg', root))),
+    await sha256(Deno.readFileSync(new URL('attic/core/res/splash.jpg', root))), 'Credits background is the original splash');
 });
 
 Deno.test('the delivery record binds every P9-13 action, row and text', () => {

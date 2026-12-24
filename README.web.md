@@ -839,8 +839,9 @@ stays outside the paint loop. Build checks reject generated drift and stale file
 **Game → Settings** contains language and gesture-enabled sound.
 **Session** (also in Game on narrow screens) contains reconnect and Leave game.
 **About FreeTrain Online**, available in the Game menu and the connect dialog,
-shows the copyright lines and the LGPL notice. Its **Credits** button acknowledges the
-original author and contributors, and the English version; its **License** button
+shows the copyright lines and the LGPL notice. Its **Credits** button rolls the
+names of the original author and contributors, the English version's and this
+project's over the original FreeTrain splash screen; its **License** button
 displays the full LGPL 2.1 text and the third-party notices.
 
 **Save 15 is the current canonical format.** The Save and restore panel also imports
