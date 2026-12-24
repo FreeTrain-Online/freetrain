@@ -192,3 +192,14 @@ test('continuous diagonal tracks survive neighboring ground fills while higher t
  const result=await page.evaluate(async catalog=>{const {diagonalTrackPixels}=await import('/__tests/train-rendering.js');return diagonalTrackPixels(catalog);},catalog);
  expect(result.checked).toBeGreaterThan(1000);expect(result.hidden).toBeGreaterThan(0);
 });
+test('a panned and edited map shows the same pixels as one painted whole',async({page})=>{
+ test.setTimeout(120_000);
+ const harness=renderingHarness('train');
+ await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
+ await page.goto('/');await ready(page);
+ const catalog=bundledCatalog();
+ for(const [zoom,dpr] of [[.5,1],[.5,2],[1,2],[.7,1.5]]) {
+  const report=await page.evaluate(async({catalog,zoom,dpr})=>{const {pannedMapPixels}=await import('/__tests/train-rendering.js');return pannedMapPixels(catalog,zoom,dpr);},{catalog,zoom,dpr});
+  expect(report.edits).toBe(5);expect(report.patched).toBeGreaterThan(0);expect(report.copied).toBeGreaterThan(5);
+ }
+});

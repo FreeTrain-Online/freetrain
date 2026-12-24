@@ -80,6 +80,17 @@ Deno.test('recipe shards load once on first use; a failed shard leaves its recip
     assert(await withRecipes(loaded, ['{GS}-0:0', '{GS}-1:1']) === loaded && calls === 1);
     assert(referencedRecipes({ city: { structures: [{ definition: { packId: pack, contributionId: '{GS}-0:0', recipeId: '{GS}-0:0' } },
       { definition: { packId: 'fto-bundled', contributionId: 'x', recipeId: 'x' } }] } }, 'fto-bundled').has('{GS}-0:0'));
+    // With the previous read only replaced rows are walked; the result is the same.
+    const named = (recipeId: string) => Object.freeze({ definition: Object.freeze({ packId: pack, contributionId: recipeId, recipeId }) });
+    const first = named('a'), read = Object.freeze({ rows: Object.freeze([first, named('b')]) });
+    const known = { state: read, ids: referencedRecipes(read, 'fto-bundled') };
+    assert([...known.ids].join() === 'a,b');
+    assert([...referencedRecipes({ rows: [named('c'), first] }, 'fto-bundled', known)].sort().join() === 'a,b,c');
+    assert([...known.ids].join() === 'a,b', 'the previous result is not changed');
+    // Rows that can still change are walked again.
+    const open = { rows: [{ definition: { packId: pack, recipeId: 'a' } }] }, before = { state: open, ids: referencedRecipes(open, 'fto-bundled') };
+    open.rows[0].definition.recipeId = 'd';
+    assert(referencedRecipes(open, 'fto-bundled', before).has('d'));
 
     fail = true;
     const other = composeBrowse(base, [browse(url, await sha256(bytes))]);

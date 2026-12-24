@@ -7,7 +7,9 @@ import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
+import {cityProfile} from '../src/lib/city-state.ts';
 import {immutable} from '../src/lib/protocol.ts';
+import {fenceDefinitions} from '../src/lib/fence-edit.ts';
 const catalog=bundledCatalog() as RenderCatalog;
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
 const images=(c=catalog,onDecode=()=>{})=>new RecipeImageCache(async media=>{onDecode();const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
@@ -30,8 +32,14 @@ Deno.test('a successor city plan is reused only for the same catalog, appearance
  const read=immutable(s),plan=CityRenderPlan.prepare(read,catalog,day),city=read.mixed!.city!;
  const copy=(structures:typeof city.structures)=>immutable({...read,mixed:{...read.mixed!,city:{...city,structures}}});
  assert.equal(CityRenderPlan.prepare(copy([...city.structures]),catalog,day,plan),plan);
- // A replaced row is rebuilt even with equal contents; identity is the only evidence.
- assert.notEqual(CityRenderPlan.prepare(copy([{...city.structures[0]}]),catalog,day,plan),plan);
+ // A replaced row that draws the same, such as a repriced building, keeps the plan.
+ const row=city.structures[0];
+ assert.equal(CityRenderPlan.prepare(copy([{...row,revision:String(Number(row.revision)+1),owned:!row.owned}]),catalog,day,plan),plan);
+ // The rows just accepted are the ones the next publication is compared with.
+ assert.equal(CityRenderPlan.prepare(copy([...city.structures]),catalog,day,plan),plan);
+ for(const change of [{id:row.id+'0'},{location:{...row.location,x:row.location.x+1}},{definition:fixedDefinitions[1].reference}])
+  assert.notEqual(CityRenderPlan.prepare(copy([{...row,...change}]),catalog,day,plan),plan);
+ assert.notEqual(CityRenderPlan.prepare({...read,mixed:{...read.mixed!,city:{...city,structures:[{...row}]}}},catalog,day,plan),plan);
  assert.notEqual(CityRenderPlan.prepare(read,catalog,{season:'winter',night:false},plan),plan);
  assert.notEqual(CityRenderPlan.prepare(read,{...catalog},day,plan),plan);
  const mutable=structuredClone(s),own=CityRenderPlan.prepare(mutable,catalog,day);
@@ -238,7 +246,7 @@ Deno.test('P10-10: a building whose picture fails to load draws red X placeholde
   const cache=new RecipeImageCache(async media=>{if(broken.has(media.url))throw new MediaLoadError('decode','corrupt');const x=Object.values(catalog.surfaceSets).flatMap(Object.values).find(x=>x.image.url===media.url)!;return {image:{} as CanvasImageSource,width:x.width,height:x.height};});
   const scene=await TerrainScene.prepare(s,catalog,cache,day,31);
   const draws:unknown[]=[],strokes:string[]=[];
-  const ctx=new Proxy({drawImage:(...a:unknown[])=>draws.push(a),strokeStyle:'',stroke(){strokes.push(String(this.strokeStyle));}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;
+  const ctx=new Proxy({drawImage:(...a:unknown[])=>draws.push(a),strokeStyle:'',stroke(){strokes.push(String(this.strokeStyle));},getTransform:()=>({a:1})},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;
   const operations=[...scene.viewportOperations({x:0,y:0,zoom:1},4000,4000)].flat();
   const art=operations.filter(o=>o.target.kind==='building'&&'layer' in o);assert(art.length>0,'The building still has render operations');
   scene.paintOperations(ctx,{x:0,y:0,zoom:1},1e6,1e6,art);
@@ -249,4 +257,36 @@ Deno.test('P10-10: a building whose picture fails to load draws red X placeholde
   assert(missingAssets.list.length>0&&missingAssets.list.every(e=>e.contributionId===recipe.id&&e.reason==='decode'&&e.kind==='picture'));
  }
  missingAssets.clear();
+});
+Deno.test('a plan built from the previous one equals a fresh plan through a series of city changes',()=>{
+ const s=cityScene(),sizes=[[1,1],[2,2],[1,1],[2,2]];
+ sizes.forEach(([x,y],i)=>addCity(s,fixedDefinitions.find(d=>d.sizeX===x&&d.sizeY===y)!,6+i*7,22,i<2?undefined:i-2));
+ let read=immutable(s),plan=CityRenderPlan.prepare(read,catalog,day);
+ const city=()=>read.mixed!.city!;
+ const set=(next:object)=>({...read,mixed:{...read.mixed!,city:{...city(),...next}}}) as typeof read;
+ const swap=(i:number,next:object)=>set({structures:city().structures.map((b,n)=>n===i?{...b,...next}:b)});
+ const space=new WorldSpace(read.map.width,read.map.height,read.map.levels),at=(h:number,v:number)=>space.location({h,v,z:2});
+ const rice=cityProfile.ground.find(d=>d.handler==='rice')!.reference,hedge=fenceDefinitions.find(d=>!d.remover)!.reference;
+ const field=(variant:number,h:number,v:number)=>({id:String(80+h),revision:'0',definition:rice,location:at(h,v),owned:false,variant});
+ const fence=(side:number)=>({hostOwnerId:city().structures[0].id,location:city().structures[0].location,side,definition:hedge});
+ const removed=city().structures[1],step=(b:typeof removed,state:number)=>b.construction.map(c=>({...c,cell:{...c.cell,state}}));
+ const edits:(()=>typeof read)[]=[
+  ()=>swap(2,{construction:step(city().structures[2],2)}),
+  ()=>swap(3,{construction:step(city().structures[3],4)}),
+  ()=>swap(3,{construction:[],owned:true}),
+  ()=>set({structures:city().structures.filter(b=>b!==removed)}),
+  ()=>set({structures:[removed,...city().structures]}),
+  ()=>set({structures:[...city().structures].reverse()}),
+  ()=>swap(0,{subsidiary:{marketPrice:'1',totalLandValue:'2',callback:null}}),
+  ()=>set({ground:[field(0,8,30),field(4,9,30)],properties:[{id:'92',revision:'0',location:at(12,30)}],fences:[fence(0),fence(1)]}),
+  ()=>set({ground:[field(3,8,30),city().ground[1]],properties:[{id:'92',revision:'1',location:at(13,30)}]}),
+  ()=>set({ground:[city().ground[1]],properties:[],fences:[city().fences[1],fence(2)]}),
+  ()=>({...read,terrain:{...read.terrain!,cells:read.terrain!.cells.map(c=>({...c,ground:1}))}}),
+ ];
+ const rows=(p:CityRenderPlan)=>[...p.columnIndices].sort((a,b)=>a-b).map(i=>[i,p.operations(i,31,0,true)]);
+ for(const edit of edits){
+  read=immutable(edit());const before=plan;plan=CityRenderPlan.prepare(read,catalog,day,before);
+  const fresh=new CityRenderPlan(structuredClone(read),catalog,day);
+  assert.deepEqual(rows(plan),rows(fresh));assert.deepEqual(plan.layers,fresh.layers);
+ }
 });

@@ -20,7 +20,7 @@ import {TerrainViewport} from '../../src/lib/terrain-viewport.ts';
 import {RailwayRenderPlan} from '../../src/lib/railway-renderer.ts';
 import {railwayProfile} from '../../src/lib/mixed-state.ts';
 import {offset,WorldSpace} from '../../src/lib/map-geometry.ts';
-import { cityScene } from './city-scene.ts';
+import { addCity, cityScene, fixedDefinitions } from './city-scene.ts';
 import { crossingId } from '../../src/lib/crossing-art.ts';
 import { roadStyles } from '../../src/lib/road-art.ts';
 
@@ -663,4 +663,48 @@ export async function diagonalTrackPixels(catalog:RenderCatalog) {
  }
  if(!hidden)throw new Error('Raised terrain must still obscure lower track');
  return {checked,hidden};
+}
+
+/** A panned image copies the pixels it shares with the last one. Every image it
+ * publishes must match one painted whole at the same place, also after an edit. */
+export async function pannedMapPixels(catalog:RenderCatalog,zoom:number,dpr:number) {
+ const width=320,height=200,images=new RecipeImageCache(),variant:Variant={season:'spring',night:false},read=cityScene(200,100);
+ const tall=(size:number)=>fixedDefinitions.filter(d=>d.sizeX===size&&d.sizeY===size).sort((a,b)=>b.minimumHeight-a.minimumHeight)[0];
+ for(let v=12,n=0;v<92;v+=8)for(let h=6;h<194;h+=7,n++)addCity(read,tall(1+n%2),h,v,n%5===4?0:undefined);
+ // Steps in the ground: cliffs are painted by polygons, which clip differently.
+ read.terrain!.cells.forEach((cell,i)=>{if(i%200>90&&i%200<100&&i/200%16<8)cell.ground=1;});
+ let scene=await TerrainScene.prepare(read,catalog,images,variant,31),viewport=new TerrainViewport(scene),last:unknown,published=0,copied=0;
+ const canvas=new OffscreenCanvas(width*dpr,height*dpr),ctx=canvas.getContext('2d')! as unknown as CanvasRenderingContext2D;
+ const camera={x:width/2-3200*zoom,y:height/2-400*zoom,zoom};
+ const compare=()=>{
+  const {view,width:w,height:h}=viewport.presentation!,raster=Reflect.get(viewport,'raster') as {image:OffscreenCanvas},fresh=new OffscreenCanvas(w,h),paint=fresh.getContext('2d',{willReadFrequently:true})!;
+  paint.imageSmoothingEnabled=false;paint.fillStyle=scene.backgroundColor;paint.fillRect(0,0,w,h);
+  scene.paintOperations(paint as unknown as CanvasRenderingContext2D,view,w,h,[...scene.viewportOperations(view,w,h)].flat());
+  const flat=new OffscreenCanvas(w,h),copy=flat.getContext('2d',{willReadFrequently:true})!;copy.drawImage(raster.image,0,0);
+  const a=new Uint32Array(copy.getImageData(0,0,w,h).data.buffer),b=new Uint32Array(paint.getImageData(0,0,w,h).data.buffer);
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])throw new Error(`Image ${published} at zoom ${zoom}, DPR ${dpr} differs at ${i%w},${Math.floor(i/w)} of ${w}x${h}: ${a[i].toString(16)} != ${b[i].toString(16)}`);
+ };
+ const frame=()=>{
+  const state=viewport.draw(ctx,camera,width,height,dpr),now=viewport.presentation;
+  if(now&&now.view!==last){last=now.view;if(published++)copied++;compare();}
+  return state;
+ };
+ const settle=()=>{for(let n=0;n<20000;n++)if(!frame().pending)return;throw new Error('Panned map did not settle');};
+ settle();
+ const finished=new Set(read.mixed!.city!.structures.filter(b=>!b.construction.length).map(b=>b.id));
+ let edits=0,patched=0;
+ for(const [dx,dy,frames] of [[-5,0,30],[-61,0,8],[37.3,3.7,12],[0,-7.5,14],[3.1,9,14]]) {
+  // Wait between steps, so that the camera moves at a real speed.
+  for(let n=0;n<frames;n++){camera.x+=dx;camera.y+=dy;frame();await new Promise(resolve=>setTimeout(resolve,8));}
+  // Demolish a building in the middle of the image.
+  const buildings=viewport.presentation!.operations.filter(op=>finished.has(op.target.id)),id=buildings[buildings.length>>1].target.id;
+  const city=read.mixed!.city!,revision=String(BigInt(read.revision)+BigInt(++edits));
+  const next:Snapshot={...read,revision,entities:read.entities!.filter(e=>e.id!==id),mixed:{...read.mixed!,geometryRevision:revision,
+   city:{...city,structures:city.structures.filter(b=>b.id!==id),producers:city.producers.filter(p=>p.ownerId!==id)}}};
+  scene=await TerrainScene.prepare(next,catalog,images,variant,31,scene);viewport.setScene(scene);
+  // An edit too large to patch leaves the old image until the refill.
+  if(viewport.presentation!.scene===scene){patched++;compare();}
+  settle();
+ }
+ return {published,copied,edits,patched};
 }

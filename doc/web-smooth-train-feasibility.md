@@ -811,3 +811,34 @@ once. Clicking back into a window that stayed visible causes no refill and no ho
 
 The server keeps one unconfirmed update in flight. In a simulation with up to
 500 ms round-trip time this limit caused no holds, only more delay from 250 ms up.
+
+### Panning buffer and dense views — 24 December 2026
+
+At the smallest zoom, a pan on a large map used to run into empty map for seconds.
+The panning buffer was not too small: it is measured in viewports, so it reaches
+half a screen to each side and one screen above and below at every zoom. But at
+50% zoom that is about 287,000 draw operations, and each refill repainted all of
+them. A larger buffer at small zooms would make every refill slower.
+
+Refills now do less work instead:
+
+- A new image copies the pixels it shares with the last one. Only the newly
+  exposed strips are looked up and painted. Both images lie a whole number of
+  physical pixels apart, so the copy equals a repaint.
+- The first image after a jump covers the view with a small margin, the next one
+  part of the buffer, the last one the whole buffer.
+- While the camera moves, the image is shifted ahead of it. During a fast pan a
+  small image follows the camera, and the full buffer waits until it slows down.
+- Bare terrain is only looked up on the levels it can draw on, and the spatial
+  index of a large map fills a bucket when a query first needs it.
+- A change of the whole map, such as nightfall, also shows the view first.
+
+A dense small city has a different cost: every publication rebuilt its scene, and
+every frame replays the art around each car. Cells, grid masks, building rows and
+recipe references that a publication did not touch are now reused. The boxes
+around moving cars are painted on one sheet, so that each frame uploads one
+surface to the map canvas instead of one per box.
+
+Tests compare every image a panned, refilled and patched viewport publishes with
+one built whole at the same place: the operations and spatial queries in unit
+tests, and the pixels in Chromium at three zooms and three pixel ratios.

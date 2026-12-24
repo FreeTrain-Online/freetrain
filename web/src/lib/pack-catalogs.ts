@@ -174,16 +174,24 @@ export async function withRecipes(catalog: RenderCatalog, recipeIds: Iterable<st
   return c.merged!.catalog;
 }
 
-/** Every definition a read references outside the base pack: their recipes are the ones a scene draws. */
-export function referencedRecipes(state: unknown, basePack: string): Set<string> {
-  const ids = new Set<string>();
-  const visit = (node: unknown, depth: number) => {
+/** Every definition a read references outside the base pack: their recipes are the ones a scene draws.
+ * With the previous read and its result, only replaced rows are walked. The result then also keeps
+ * recipes no longer referenced, which are loaded already. */
+export function referencedRecipes(state: unknown, basePack: string, previous?: { state: unknown; ids: ReadonlySet<string> }): Set<string> {
+  const ids = new Set<string>(previous?.ids);
+  const visit = (node: unknown, before: unknown, depth: number) => {
     if (depth > 12 || node === null || typeof node !== 'object') return;
-    if (Array.isArray(node)) { if (node.length && typeof node[0] === 'object') for (const v of node) visit(v, depth + 1); return; }
-    const o = node as Record<string, unknown>;
+    // Live reads are deeply frozen: the same row has the same contents.
+    if (node === before && Object.isFrozen(node)) return;
+    if (Array.isArray(node)) {
+      const old: unknown[] = Array.isArray(before) ? before : [];
+      if (node.length && typeof node[0] === 'object') node.forEach((v, i) => visit(v, old[i], depth + 1));
+      return;
+    }
+    const o = node as Record<string, unknown>, old = (before && typeof before === 'object' ? before : {}) as Record<string, unknown>;
     if (typeof o.packId === 'string' && typeof o.recipeId === 'string' && o.packId !== basePack) ids.add(o.recipeId);
-    for (const v of Object.values(o)) if (v !== null && typeof v === 'object') visit(v, depth + 1);
+    for (const [key, v] of Object.entries(o)) if (v !== null && typeof v === 'object') visit(v, old[key], depth + 1);
   };
-  visit(state, 0);
+  visit(state, previous?.state, 0);
   return ids;
 }

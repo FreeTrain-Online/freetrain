@@ -32,11 +32,14 @@ export function addDamage(damage:Bounds[],box:Bounds) {
  * GPU or CPU backing by size, and each copy between the two kinds synchronizes
  * them, so keep all of them, like the cached sprite crops, on the CPU. Only the
  * finished box then goes to the map canvas. */
-function workSurface(old:OffscreenCanvas|undefined,width:number,height:number):[OffscreenCanvas,OffscreenCanvasRenderingContext2D] {
-  const surface=old??new OffscreenCanvas(width,height),paint=surface.getContext('2d',{willReadFrequently:true})!;
-  if(surface.width<width)surface.width=width;if(surface.height<height)surface.height=height;
+type Surface=[canvas:OffscreenCanvas,paint:OffscreenCanvasRenderingContext2D];
+function workSurface(old:Surface|undefined,width:number,height:number):Surface {
+  const canvas=old?.[0]??new OffscreenCanvas(width,height),paint=old?.[1]??canvas.getContext('2d',{willReadFrequently:true})!;
+  if(canvas.width<width)canvas.width=width;
+  // One crowded frame must not make every later copy of the surface large.
+  if(canvas.height<height||canvas.height>1024&&canvas.height>4*height)canvas.height=height;
   paint.setTransform(1,0,0,1,0,0);paint.clearRect(0,0,width,height);
-  return [surface,paint];
+  return [canvas,paint];
 }
 const isPlatform=(op:TerrainOperation)=>op.target.kind==='railway'&&op.target.component==='platform';
 /** Crossing gates, electric poles and pole-built station roofs draw a back and
@@ -57,9 +60,9 @@ export class TrainCompositor {
   private hidden=new Set<string>();
   private centerX=0;
   private width=0;
-  private scratch?:OffscreenCanvas;
-  private maskedImage?:OffscreenCanvas;
-  private carMasks:OffscreenCanvas[]=[];
+  private scratch?:Surface;
+  private maskedImage?:Surface;
+  private carMasks:Surface[]=[];
   private catalog?:RenderCatalog;
   private recipes=new Map<string,Recipe>();
   private positions=new Map<string,Position>();
@@ -107,7 +110,9 @@ export class TrainCompositor {
     return column*100000+p.z*100+pass;
   }
   private compose(ops:TerrainOperation[],dynamic:TerrainOperation[]) {
-    const staticOps=ops.filter(op=>op.target.kind!=='train'||!this.hidden.has(op.target.carId)).sort((a,b)=>this.spatial?this.spatial.compare(a,b):this.order.get(a)!-this.order.get(b)!);
+    const staticOps=ops.filter(op=>op.target.kind!=='train'||!this.hidden.has(op.target.carId));
+    // The shared index already answers in source order.
+    if(!this.spatial)staticOps.sort((a,b)=>this.order.get(a)!-this.order.get(b)!);
     // A fractional car overlaps sprites from multiple track cells. It keeps its
     // own depth slot; tunnel and platform foregrounds that precede that slot are
     // cut out of the car instead. Moving the car ahead of them would also move it
@@ -196,6 +201,10 @@ export class TrainCompositor {
     // Both storage levels of a ramp form one bed under the whole car.
     return this.isBed(op)&&op.target.position.z>=base&&op.target.position.z<=base+(slope?1:0);
   }
+  /** Paints on a work surface, whose own scale is always 1. */
+  private paintSource(ctx:CanvasRenderingContext2D,view:View,width:number,height:number,ops:readonly TerrainOperation[]) {
+    this.scene!.paintOperations(ctx,view,width,height,ops,undefined,1);
+  }
   /** Keep source terrain/structure order, while roadbeds stay below whole cars
    * and overlapping cars use continuous depth instead of rounded voxel slots.
    * Pixel masks leave the surrounding terrain and structural foregrounds intact. */
@@ -207,10 +216,10 @@ export class TrainCompositor {
     const level=moving[0]?.target.position.z;
     const tunnels=ops.filter(op=>op.tunnel);
     if(moving.length&&moving.every(car=>'layer' in car&&car.layer.position[2]===level)&&ops.every(op=>this.isMoving(op)||(this.isBed(op)||op.tunnel)&&op.target.position.z===level)) {
-      this.scene!.paintOperations(ctx,view,width,height,ops.filter(op=>!this.isMoving(op)));
+      this.paintSource(ctx,view,width,height,ops.filter(op=>!this.isMoving(op)));
       moving.sort((a,b)=>'layer' in a&&'layer' in b?compareTrainLayers(a.layer,b.layer):0);
       const blockers=tunnels.filter(op=>this.tunnelCovers(op,moving[0]));
-      if(!blockers.length)this.scene!.paintOperations(ctx,view,width,height,moving);
+      if(!blockers.length)this.paintSource(ctx,view,width,height,moving);
       else {
         // Paint the bed once, then clip the complete consist once. Repeating
         // tunnel masks for every ground tile floods the canvas command queue.
@@ -218,11 +227,11 @@ export class TrainCompositor {
         const left=Math.max(0,Math.floor(view.x+bounds.left*view.zoom)-1),top=Math.max(0,Math.floor(view.y+bounds.top*view.zoom)-1);
         const w=Math.min(width,Math.ceil(view.x+bounds.right*view.zoom)+1)-left,h=Math.min(height,Math.ceil(view.y+bounds.bottom*view.zoom)+1)-top;
         if(w>0&&h>0) {
-          const [mask,ink]=workSurface(this.carMasks[0],w,h);this.carMasks[0]=mask;
+          const [mask,ink]=this.carMasks[0]=workSurface(this.carMasks[0],w,h);
           const local={...view,x:view.x-left,y:view.y-top};
-          this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,moving);
+          this.paintSource(ink as unknown as CanvasRenderingContext2D,local,w,h,moving);
           ink.globalCompositeOperation='destination-out';
-          this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,blockers);
+          this.paintSource(ink as unknown as CanvasRenderingContext2D,local,w,h,blockers);
           ink.globalCompositeOperation='source-over';ctx.drawImage(mask,0,0,w,h,left,top,w,h);
         }
       }
@@ -238,11 +247,11 @@ export class TrainCompositor {
       const b=this.scene!.boundsFor(car),left=Math.max(0,Math.floor(view.x+b.left*view.zoom)-1),top=Math.max(0,Math.floor(view.y+b.top*view.zoom)-1);
       const w=Math.min(width,Math.ceil(view.x+b.right*view.zoom)+1)-left,h=Math.min(height,Math.ceil(view.y+b.bottom*view.zoom)+1)-top;
       if(w<=0||h<=0)return;
-      const [image,ink]=workSurface(this.carMasks[maskCount],w,h);this.carMasks[maskCount++]=image;
+      const [image,ink]=this.carMasks[maskCount]=workSurface(this.carMasks[maskCount],w,h);maskCount++;
       const local={...view,x:view.x-left,y:view.y-top};
-      this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,[car]);
+      this.paintSource(ink as unknown as CanvasRenderingContext2D,local,w,h,[car]);
       ink.globalCompositeOperation='destination-out';
-      this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,covers);
+      this.paintSource(ink as unknown as CanvasRenderingContext2D,local,w,h,covers);
       ink.globalCompositeOperation='source-over';
       return {image,left,top,width:w,height:h};
     };
@@ -262,17 +271,17 @@ export class TrainCompositor {
         const w=Math.min(width,Math.ceil(view.x+b.right*view.zoom)+1)-left,h=Math.min(height,Math.ceil(view.y+b.bottom*view.zoom)+1)-top;
         if(w<=0||h<=0)continue;
         const local={...view,x:view.x-left,y:view.y-top};
-        const [image,paint]=workSurface(this.maskedImage,w,h);this.maskedImage=image;
-        if(!covers.length)this.scene!.paintOperations(paint as unknown as CanvasRenderingContext2D,local,w,h,[op]);
+        const [image,paint]=this.maskedImage=workSurface(this.maskedImage,w,h);
+        if(!covers.length)this.paintSource(paint as unknown as CanvasRenderingContext2D,local,w,h,[op]);
         else if(sprite)paint.drawImage(sprite.image,0,0,sprite.width,sprite.height,sprite.left-left,sprite.top-top,sprite.width,sprite.height);
         paint.globalCompositeOperation='destination-out';
         for(const car of covered) {
-          if(!blockers.get(car)?.length){this.scene!.paintOperations(paint as unknown as CanvasRenderingContext2D,local,w,h,[car]);continue;}
+          if(!blockers.get(car)?.length){this.paintSource(paint as unknown as CanvasRenderingContext2D,local,w,h,[car]);continue;}
           const mask=maskFor(car);
           if(mask)paint.drawImage(mask.image,0,0,mask.width,mask.height,mask.left-left,mask.top-top,mask.width,mask.height);
         }
         paint.globalCompositeOperation='source-over';ctx.drawImage(image,0,0,w,h,left,top,w,h);
-      }else if(!covers.length)this.scene!.paintOperations(ctx,view,width,height,[op]);
+      }else if(!covers.length)this.paintSource(ctx,view,width,height,[op]);
       else if(sprite)ctx.drawImage(sprite.image,0,0,sprite.width,sprite.height,sprite.left,sprite.top,sprite.width,sprite.height);
       if(this.isMoving(op))cars.push(op);
     }
@@ -306,20 +315,35 @@ export class TrainCompositor {
     let operations=0;
     const density=ctx.getTransform().a;
     const rasterRegion=raster??{view:{x:view.x*density,y:view.y*density,zoom:view.zoom*density},width:Math.ceil(width*density),height:Math.ceil(height*density)};
+    // Render a halo around the copied rectangle. Clipping a stroked terrain
+    // polygon at the damage edge can otherwise change antialias coverage.
+    const halo=2,v=rasterRegion.view,boxes:{left:number;top:number;w:number;h:number;x:number;y:number}[]=[];
+    // Lay all boxes out side by side on one surface. Copying from a CPU surface
+    // to the map canvas uploads the whole surface each time it was drawn on.
+    let sheet=1024,x=0,y=0,row=0;
     for(const box of damage) {
-      // Render a halo around the copied rectangle. Clipping a stroked terrain
-      // polygon at the damage edge can otherwise change antialias coverage.
-      const v=rasterRegion.view,left=Math.max(0,Math.floor(v.x+box.left*v.zoom)),top=Math.max(0,Math.floor(v.y+box.top*v.zoom));
-      const right=Math.min(rasterRegion.width,Math.ceil(v.x+box.right*v.zoom)),bottom=Math.min(rasterRegion.height,Math.ceil(v.y+box.bottom*v.zoom));
-      if(right<=left||bottom<=top)continue;
-      const halo=2,w=right-left,h=bottom-top,region={left:(left-halo-v.x)/v.zoom,top:(top-halo-v.y)/v.zoom,right:(right+halo-v.x)/v.zoom,bottom:(bottom+halo-v.y)/v.zoom};
-      const ops=this.compose(this.query(region),this.dynamic.filter(o=>overlaps(scene.boundsFor(o),region)));operations+=ops.length;
-      const [scratch,paint]=workSurface(this.scratch,w+2*halo,h+2*halo);this.scratch=scratch;
-      paint.fillStyle=scene.backgroundColor;paint.fillRect(0,0,w+2*halo,h+2*halo);
-      this.paintOperations(paint as unknown as CanvasRenderingContext2D,{x:v.x-left+halo,y:v.y-top+halo,zoom:v.zoom},w+2*halo,h+2*halo,ops);
+      const left=Math.max(0,Math.floor(v.x+box.left*v.zoom)),top=Math.max(0,Math.floor(v.y+box.top*v.zoom));
+      const w=Math.min(rasterRegion.width,Math.ceil(v.x+box.right*v.zoom))-left,h=Math.min(rasterRegion.height,Math.ceil(v.y+box.bottom*v.zoom))-top;
+      if(w<=0||h<=0)continue;
+      if(x+w+2*halo>sheet){x=0;y+=row;row=0;}
+      boxes.push({left,top,w,h,x,y});
+      x+=w+2*halo;row=Math.max(row,h+2*halo);sheet=Math.max(sheet,w+2*halo);
+    }
+    if(boxes.length) {
+      const [scratch,paint]=this.scratch=workSurface(this.scratch,sheet,y+row);
+      for(const {left,top,w,h,x,y} of boxes) {
+        const region={left:(left-halo-v.x)/v.zoom,top:(top-halo-v.y)/v.zoom,right:(left+w+halo-v.x)/v.zoom,bottom:(top+h+halo-v.y)/v.zoom};
+        const ops=this.compose(this.query(region),this.dynamic.filter(o=>overlaps(scene.boundsFor(o),region)));operations+=ops.length;
+        const right=x+w+2*halo,bottom=y+h+2*halo;
+        paint.save();paint.beginPath();paint.rect(x,y,w+2*halo,h+2*halo);paint.clip();
+        paint.fillStyle=scene.backgroundColor;paint.fillRect(x,y,w+2*halo,h+2*halo);
+        this.paintOperations(paint as unknown as CanvasRenderingContext2D,{x:v.x-left+halo+x,y:v.y-top+halo+y,zoom:v.zoom},right,bottom,ops);
+        paint.restore();
+      }
       // Preserve the retained raster's scale and phase while the camera moves.
       const scale=view.zoom/v.zoom;ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(scratch,halo,halo,w,h,view.x+(left-v.x)*scale,view.y+(top-v.y)*scale,w*scale,h*scale);
+      for(const {left,top,w,h,x,y} of boxes)
+        ctx.drawImage(scratch,x+halo,y+halo,w,h,view.x+(left-v.x)*scale,view.y+(top-v.y)*scale,w*scale,h*scale);
     }
     return {cars:this.hidden.size,operations};
   }

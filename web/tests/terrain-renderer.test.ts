@@ -1,4 +1,5 @@
 import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
+import { shareSnapshotValidation } from '../src/lib/world-identity.ts';
 import { MapRenderer, type MapOptions } from '../src/lib/map-renderer.ts';
 import { TerrainScene, mountainPoints, treeOffset, mountainColor, terrainColor, hsv } from '../src/lib/terrain-renderer.ts';
 import { RecipeImageCache, type RenderCatalog, type Variant, type View } from '../src/lib/content-recipes.ts';
@@ -8,7 +9,10 @@ import { TerrainViewport, mergeDamage } from '../src/lib/terrain-viewport.ts';
 import { TrainCompositor } from '../src/lib/train-compositor.ts';
 import { TerrainOperationIndex } from '../src/lib/terrain-operation-index.ts';
 import { creekPreviewLayers, groundCatalogDefinitions, landQuery } from '../src/lib/land-edit.ts';
-import { parseLandPreview } from '../src/lib/protocol.ts';
+import { parseLandPreview, immutable } from '../src/lib/protocol.ts';
+import { shareTerrainValidation } from '../src/lib/terrain-state.ts';
+import { fenceDefinitions } from '../src/lib/fence-edit.ts';
+import { addCity, cityScene, fixedDefinitions } from './helpers/city-scene.ts';
 function assert(v:unknown,message='Assertion failed'):asserts v {if(!v)throw new Error(message);}
 function equal(a:unknown,b:unknown){assert(JSON.stringify(a)===JSON.stringify(b),`${JSON.stringify(a)} != ${JSON.stringify(b)}`);}
 const catalog=bundledCatalog() as RenderCatalog;
@@ -174,7 +178,8 @@ Deno.test('geometry replacement retains the completed viewport and matching pick
     settle();assert(viewport.pick(point,camera)?.position.z===3);
     viewport.setScene(raised);assert(viewport.draw(ctx,camera,128,96,1).ready);
     settle();assert(viewport.pick(point,camera)?.position.z===2);
-    assert(canvases.filter(c=>c.width===256&&c.height===288).length===2,'Geometry revisions must reuse the two viewport buffers');
+    // A staged reveal can leave the spare smaller than the full 256x288 buffer.
+    assert(canvases.filter(c=>c.width>=160&&c.height>=120).length===2,'Geometry revisions must reuse the two viewport buffers');
   });
 });
 Deno.test('cached terrain covers small pans and refreshes before the buffered edge is exposed',async()=>{
@@ -859,7 +864,8 @@ Deno.test('map sprite changes retain the front buffer through preparation and pr
         settle();assert(images[0]!==front,'The completed replacement must flip buffers');
         front=images[0];
       }
-      assert(canvases.filter(c=>c.width===256&&c.height===288).length===2,'Sprite changes must reuse the two viewport buffers');
+      // A staged reveal can leave the spare smaller than the full 256x288 buffer.
+      assert(canvases.filter(c=>c.width>=160&&c.height>=120).length===2,'Sprite changes must reuse the two viewport buffers');
       renderer.setRead({...read,worldEpoch:'another-world'});
       assert(!draw(),'A different world must not retain the previous world buffer');
       assert(images.length===0);
@@ -928,4 +934,95 @@ Deno.test('certified local terrain edits patch the completed raster and picks at
   viewport.setScene(await TerrainScene.prepare(changed,catalog,cache(),day,5,edited));
   assert(viewport.draw(ctx,camera,128,96,1).pending,'A global water change must use the full redraw');
  });
+});
+
+/** Uneven ground with buildings, whose tall art reaches far from its own cell. */
+function skyline(width:number,height:number):Snapshot {
+  const s=cityScene(width,height);
+  const definition=(size:number)=>fixedDefinitions.filter(d=>d.sizeX===size&&d.sizeY===size).sort((a,b)=>b.minimumHeight-a.minimumHeight)[0];
+  for(let v=12,n=0;v<height-8;v+=12)for(let h=6;h<width-6;h+=9,n++)addCity(s,definition(1+n%2),h,v,n%5===4?0:undefined);
+  return s;
+}
+/** The world without one of its buildings, as a later publication gives it. */
+function demolish(read:Snapshot,id:string,edit:number):Snapshot {
+  const city=read.mixed!.city!,revision=String(BigInt(read.revision)+BigInt(edit));
+  return {...read,revision,entities:read.entities!.filter(e=>e.id!==id),mixed:{...read.mixed!,geometryRevision:revision,
+    city:{...city,structures:city.structures.filter(b=>b.id!==id),producers:city.producers.filter(p=>p.ownerId!==id)}}};
+}
+const structure=(operations:readonly unknown[])=>operations.map(op=>JSON.stringify(op));
+Deno.test('panned, refilled and patched images hold exactly what a fresh image of the same view holds',async()=>{
+  await withViewport(async(_scene,_viewport,ctx)=>{
+    for(const [width,height] of [[200,100],[64,72]]) {
+      const images=cache(),read=skyline(width,height);
+      const finished=new Set(read.mixed!.city!.structures.filter(b=>!b.construction.length).map(b=>b.id));
+      let scene=await TerrainScene.prepare(read,catalog,images,day,31);
+      assert(scene.boundedCells===(width===200));
+      const viewport=new TerrainViewport(scene),now=performance.now;
+      // Every reading takes time, so that images are built over many frames.
+      let time=0;performance.now=()=>time+=.4;
+      let edited:ReturnType<TerrainScene['boundsFor']>|undefined;
+      const check=()=>{
+        const p=viewport.presentation!,reaches=(op:(typeof p.operations)[number])=>{
+          const b=scene.boundsFor(op),v=p.view;
+          return v.x+b.right*v.zoom>=0&&v.y+b.bottom*v.zoom>=0&&v.x+b.left*v.zoom<=p.width&&v.y+b.top*v.zoom<=p.height;
+        };
+        assert(p.scene===scene);
+        const fresh=[...scene.viewportOperations(p.view,p.width,p.height)].flat().filter(reaches);
+        assert(fresh.length>100);
+        equal(structure(p.operations),structure(fresh));
+        const boxes=Array.from({length:6},(_,n)=>{const left=(p.width*n/7-p.view.x)/p.view.zoom,top=(p.height*n/7-p.view.y)/p.view.zoom;return {left,top,right:left+90,bottom:top+70};});
+        for(const box of edited?[...boxes,edited]:boxes) {
+          equal(structure(p.index.query(box)),structure(p.operations.filter(op=>{const b=scene.boundsFor(op);return b.left<=box.right&&b.right>=box.left&&b.top<=box.bottom&&b.bottom>=box.top;})));
+        }
+      };
+      try {
+        const camera={x:width===200?-1500:-250,y:-60,zoom:.5};let published=0,last:unknown,edits=0,patched=0;
+        const frame=()=>{time+=16;const state=viewport.draw(ctx,camera,240,160,1);if(viewport.presentation&&viewport.presentation.view!==last){last=viewport.presentation.view;published++;check();}return state;};
+        const settle=()=>{for(let n=0;n<4000;n++)if(!frame().pending)return;throw new Error('Viewport never settled');};
+        settle();
+        // A slow and a fast pan each way, partly over the map's edges.
+        for(const [dx,dy,frames] of [[-3,0,40],[-30,0,14],[25,2,20],[0,-9,14],[4,3,30]]) {
+          const before=published;
+          for(let n=0;n<frames;n++){camera.x+=dx;camera.y+=dy;frame();}
+          // An edit while an image is still being filled.
+          const buildings=viewport.presentation!.operations.filter(op=>finished.has(op.target.id)),middle=buildings[buildings.length>>1];
+          edited=scene.boundsFor(middle);check();
+          const next=demolish(read,middle.target.id,++edits);
+          scene=await TerrainScene.prepare(next,catalog,images,day,31,scene);viewport.setScene(scene);
+          // An edit too large to patch leaves the old image until the refill.
+          if(viewport.presentation!.scene===scene){patched++;check();}
+          settle();check();assert(published>before);
+        }
+        assert(patched>0);
+      }finally{performance.now=now;}
+    }
+  });
+});
+Deno.test('a small map scene that keeps unchanged cells equals a fresh scene after each edit',async()=>{
+  const images=cache();let read=immutable(skyline(40,60)),scene=await TerrainScene.prepare(read,catalog,images,day,31);
+  const row=<T,>(rows:readonly T[],i:number,value:T)=>rows.map((v,n)=>n===i?value:v);
+  const terrain=(next:Partial<NonNullable<Snapshot['terrain']>>)=>({terrain:{...read.terrain!,...next}});
+  const city=(next:object)=>({mixed:{...read.mixed!,city:{...read.mixed!.city!,...next}}});
+  const entities=read.entities!,{structures:buildings,producers}=read.mixed!.city!,site=buildings.findIndex(b=>b.construction.length);
+  const edits:(()=>object)[]=[
+    ()=>terrain({cells:row(read.terrain!.cells,24*40+10,{...read.terrain!.cells[24*40+10],ground:3})}),
+    ()=>city({structures:row(read.mixed!.city!.structures,site,{...buildings[site],construction:row(buildings[site].construction,0,{...buildings[site].construction[0],cell:{...buildings[site].construction[0].cell,state:1}})})}),
+    ()=>({...city({structures:buildings.slice(1),producers:producers.filter(p=>p.ownerId!==buildings[0].id)}),entities:entities.filter(e=>e.id!==buildings[0].id)}),
+    ()=>({...city({structures:buildings,producers}),entities}),
+    ()=>terrain({cells:read.terrain!.cells.map((c,i)=>i%7?c:{...c,ground:2})}),
+    ()=>city({fences:[{hostOwnerId:buildings[0].id,location:buildings[0].location,side:2,definition:fenceDefinitions.find(d=>!d.remover)!.reference}]}),
+    ()=>city({fences:[]}),
+    ()=>({revision:'99'}),
+  ];
+  for(const edit of edits) {
+    const before=read;read=immutable({...read,...edit()} as Snapshot);
+    // A live publication certifies terrain it did not touch, which allows the reuse.
+    if(read.terrain===before.terrain){shareTerrainValidation(before,read);shareSnapshotValidation(before,read);}
+    const next=await TerrainScene.prepare(read,catalog,images,day,31,scene),fresh=await TerrainScene.prepare(structuredClone(read),catalog,images,day,31);
+    equal(structure(next.operations),structure(fresh.operations));
+    // Every column that differs is reported, or its pixels would stay outdated.
+    const changed=new Set(next.changedColumns(scene));
+    for(let i=0;i<40*60;i++)if(!changed.has(i))equal(structure(next.columnOperations(i)),structure(scene.columnOperations(i)));
+    scene=next;
+  }
 });

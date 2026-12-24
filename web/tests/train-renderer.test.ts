@@ -1,4 +1,6 @@
 import { bundledCatalog } from './helpers/prepared-content.ts';
+import { shareSnapshotValidation } from '../src/lib/world-identity.ts';
+import {shareTerrainValidation} from '../src/lib/terrain-state.ts';
 import {trainSceneFixture} from './helpers/train-scene.ts';
 import assert from 'node:assert/strict';
 import {trainCarLayer,carOutgoing} from '../src/lib/train-renderer.ts';
@@ -165,6 +167,10 @@ Deno.test('a frozen successor plan keeps untouched columns and matches a fresh p
  // Cached bounds are hidden: they never change an operation's structure.
  for(const op of shared.operations)shared.boundsFor(op);
  assert.deepEqual(shared.operations,await fresh(after));
+ // A live publication also certifies the terrain: columns without the car are taken as they are.
+ const certified=immutable({...after});shareTerrainValidation(before,certified);shareSnapshotValidation(before,certified);
+ const kept=await TerrainScene.prepare(certified,catalog,images,day,5,scene);
+ assert.deepEqual(kept.operations,await fresh(after));assert.deepEqual(new Set(kept.changedColumns(scene)),new Set(shared.changedColumns(scene)));
  // Changed track art in a reused column replaces its grid masks too.
  const bent=immutable({...after,mixed:{...after.mixed!,voxels:after.mixed!.voxels.map((v,i,all)=>i===all.length-1?
   {...v,traffic:{...v.traffic!,rail:{...v.traffic!.rail!,pattern:11,definition:definition('system:pattern/11')}}}:v)}});
@@ -203,7 +209,7 @@ Deno.test('offscreen and height-cut cars preflight exact recipes/variants and im
  const scene=await TerrainScene.prepare(s,catalog,broken,day,5);assert.equal(JSON.stringify(s),before);
  const ops=[...scene.viewportOperations({x:0,y:0,zoom:1},8000,8000)].flat(),cars=ops.filter(o=>o.target.kind==='train'&&'layer' in o);
  assert(cars.length>0);const draws:unknown[]=[];let strokes=0;
- scene.paintOperations(new Proxy({drawImage:(...a:unknown[])=>draws.push(a),stroke:()=>{strokes++;}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D,{x:0,y:0,zoom:1},1e6,1e6,cars);
+ scene.paintOperations(new Proxy({drawImage:(...a:unknown[])=>draws.push(a),stroke:()=>{strokes++;},getTransform:()=>({a:1})},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D,{x:0,y:0,zoom:1},1e6,1e6,cars);
  assert.equal(draws.length,0);assert(strokes>0,'Placeholders are drawn');assert(missingAssets.list.some(e=>e.contributionId===id&&e.kind==='picture'));missingAssets.clear();
 });
 

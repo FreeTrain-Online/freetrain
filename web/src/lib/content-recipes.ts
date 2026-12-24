@@ -133,25 +133,56 @@ async function browserDecode(media:Media):Promise<SpriteImage> {
     return {image,width:image.naturalWidth,height:image.naturalHeight};
   } finally { URL.revokeObjectURL(url); }
 }
-/** Rasters by key within a byte budget, evicting the least recently used. */
+const nameLimit=65536,names=new Map<string,number>(),pairs=new Map<number,number>(),phases=new Map<number,Map<number,number>>();
+let nextName=0,nextPhase=0,phaseCount=0;
+/** A whole number for a raster's description. A zoomed-out map looks up some
+ * 300,000 rasters, and hashing a newly joined string each time took longer than
+ * drawing. Numbers are never reused, so forgetting one only repeats a raster. */
+export function rasterName(description:string):number {
+  let name=names.get(description);
+  if(name===undefined){if(names.size>=nameLimit)names.clear();names.set(description,name=++nextName);}
+  return name;
+}
+/** A name for two named things drawn together. */
+export function rasterPair(a:number,b:number):number {
+  const key=a*2**26+b;let name=pairs.get(key);
+  if(name===undefined){if(pairs.size>=nameLimit)pairs.clear();pairs.set(key,name=++nextName);}
+  return name;
+}
+/** The cache key of a named raster at a scale and a phase from pixelPhase. */
+export function rasterKey(name:number,scale:number,fx:number,fy:number):number {
+  let known=phases.get(scale);
+  if(!known)phases.set(scale,known=new Map());
+  const at=Math.round(fx*1e7)*2**24+Math.round(fy*1e7);
+  let phase=known.get(at);
+  if(phase===undefined) {
+    if(phaseCount>=nameLimit){phases.clear();phaseCount=0;phases.set(scale,known=new Map());}
+    known.set(at,phase=++nextPhase);phaseCount++;
+  }
+  return name*2**26+phase;
+}
+/** Rasters by key within a byte budget. A raster used since the last eviction
+ * reached it gets another round, so the ones evicted are not in recent use. */
 export class RasterCache {
-  private rasters=new Map<string,{image:OffscreenCanvas;bytes:number}>();
+  private rasters=new Map<string|number,{image:OffscreenCanvas;bytes:number;used:boolean}>();
   private bytes=0;
   constructor(private budget=64*1024*1024) {}
   /** Undefined for a single raster above 16 MiB: the caller paints directly. */
-  get(key:string,width:number,height:number,draw:(paint:OffscreenCanvasRenderingContext2D)=>void):OffscreenCanvas|undefined {
-    const bytes=width*height*4;if(bytes>16*1024*1024)return;
+  get(key:string|number,width:number,height:number,draw:(paint:OffscreenCanvasRenderingContext2D)=>void):OffscreenCanvas|undefined {
     const cached=this.rasters.get(key);
-    if(cached){this.rasters.delete(key);this.rasters.set(key,cached);return cached.image;}
+    if(cached){cached.used=true;return cached.image;}
+    const bytes=width*height*4;if(bytes>16*1024*1024)return;
     while(this.bytes+bytes>this.budget&&this.rasters.size) {
-      const first=this.rasters.keys().next().value!;this.bytes-=this.rasters.get(first)!.bytes;this.rasters.delete(first);
+      const [first,raster]=this.rasters.entries().next().value!;this.rasters.delete(first);
+      if(raster.used){raster.used=false;this.rasters.set(first,raster);}
+      else this.bytes-=raster.bytes;
     }
     // CPU-backed on purpose. Chrome accelerates only large 2D canvases, so crops
     // would land on either side by size. Drawing a GPU raster into a CPU-backed
     // target (small compositor scratch and mask canvases) reads it back per
     // call, about 35x slower; CPU rasters are cheap into either kind.
     const image=new OffscreenCanvas(width,height);draw(image.getContext('2d',{willReadFrequently:true})!);
-    this.rasters.set(key,{image,bytes});this.bytes+=bytes;return image;
+    this.rasters.set(key,{image,bytes,used:false});this.bytes+=bytes;return image;
   }
 }
 /** Concurrent requests share a decode; failed get() loads can be retried. Owned by a
@@ -304,7 +335,7 @@ function voxelOrigin(l:Layer,view:View) {
 }
 export class ReadyScene {
   private normalImages=new Map<string,CanvasImageSource>();
-  private frameKeys=new WeakMap<object,string>();
+  private spriteNames=new Map<string,WeakMap<object,number>>();
   constructor(private catalog:RenderCatalog, readonly layers:readonly Layer[], readonly variant:Variant, private images:Map<string,SpriteImage>,private crops=new RasterCache(),
     /** Recipes whose media failed (P10-10): their layers draw and pick as placeholders. */
     readonly placeholders:ReadonlySet<string>=new Set()) {}
@@ -332,14 +363,18 @@ export class ReadyScene {
   }
   /** Names a layer's source pixels. Rasters keyed by it can outlive this scene,
    * so it includes the decoded image's identity, not just its surface set id. */
-  spriteKey(l:Layer):string {
-    const f=l.frame;let key=this.frameKeys.get(f);
-    if(!key) {
-      const image=this.normalImage(f.surfaceSet!);
+  spriteName(l:Layer):number {
+    // Placed frames are often copies with their own anchor, but share the rectangle.
+    const {surfaceSet,rectangle}=l.frame;
+    let known=this.spriteNames.get(surfaceSet!);
+    if(!known)this.spriteNames.set(surfaceSet!,known=new WeakMap());
+    let name=known.get(rectangle!);
+    if(name===undefined) {
+      const image=this.normalImage(surfaceSet!);
       let id=imageIds.get(image);if(id===undefined){id=++nextImageId;imageIds.set(image,id);}
-      key=f.surfaceSet!+'/'+f.rectangle!.join(',')+'#'+id;this.frameKeys.set(f,key);
+      known.set(rectangle!,name=rasterName(surfaceSet!+'/'+rectangle!.join(',')+'#'+id));
     }
-    return key;
+    return name;
   }
   /** Draws a layer's crop into a raster at a subpixel phase, as paintNormal's
    * pixel-stable path caches it. */
@@ -347,21 +382,21 @@ export class ReadyScene {
     const [sx,sy,w,h]=l.frame.rectangle!;
     paint.imageSmoothingEnabled=false;paint.drawImage(this.normalImage(l.frame.surfaceSet!),sx,sy,w,h,fx,fy,w*scale,h*scale);
   }
-  paintNormal(ctx:CanvasRenderingContext2D,view:View,l:Layer,pixelStable=false) {
+  /** `density` is the context's own scale. Reading it for each of thousands of sprites is slow. */
+  paintNormal(ctx:CanvasRenderingContext2D,view:View,l:Layer,pixelStable=false,density?:number) {
     if(this.lacksArt(l)){this.paintPlaceholder(ctx,view,l);return;}
-    const f=l.frame,image=this.normalImage(f.surfaceSet!);
-    const [x,y,z]=l.position,[ax,ay]=f.anchor!,[sx,sy,w,h]=f.rectangle!;
+    const f=l.frame,[x,y,z]=l.position,[ax,ay]=f.anchor!,[sx,sy,w,h]=f.rectangle!;
     const left=view.x+(16*(x+y)-ax)*view.zoom,top=view.y+(8*(y-x)-16*z-ay)*view.zoom;
     if(pixelStable&&typeof OffscreenCanvas!=='undefined') {
       // Rasterize a crop at its subpixel phase once, then copy physical pixels.
       // This avoids GPU nearest-neighbor tie rounding changing as the same
       // scaled sprite moves across a large canvas, and makes scroll reuse exact.
-      const dpr=ctx.getTransform().a,scale=view.zoom*dpr,[ix,fx]=pixelPhase(left*dpr),[iy,fy]=pixelPhase(top*dpr);
+      const dpr=density??ctx.getTransform().a,scale=view.zoom*dpr,[ix,fx]=pixelPhase(left*dpr),[iy,fy]=pixelPhase(top*dpr);
       const width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy);
-      const crop=this.crops.get(this.spriteKey(l)+'/'+[scale,fx,fy].join(','),width,height,paint=>this.rasterize(paint,l,fx,fy,scale));
+      const crop=this.crops.get(rasterKey(this.spriteName(l),scale,fx,fy),width,height,paint=>this.rasterize(paint,l,fx,fy,scale));
       if(crop){ctx.drawImage(crop,ix/dpr,iy/dpr,width/dpr,height/dpr);return;}
     }
-    ctx.drawImage(image,sx,sy,w,h,left,top,w*view.zoom,h*view.zoom);
+    ctx.drawImage(this.normalImage(f.surfaceSet!),sx,sy,w,h,left,top,w*view.zoom,h*view.zoom);
   }
   draw(ctx:CanvasRenderingContext2D,view:View, effect:DrawEffect={kind:'normal'}, ordered=traversal(this.layers,view.heightCut)) {
     if(!Number.isFinite(view.zoom)||view.zoom<=0) throw new Error('Invalid sprite zoom');

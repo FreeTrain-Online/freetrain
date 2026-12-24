@@ -13,13 +13,25 @@ const maximumPixels=16_777_216;
 const overscanX=.5,overscanY=1;
 // Zoom-out reveals new terrain before paying for the full panning buffer.
 const revealOverscan=.125;
+// A zoomed-out buffer holds many times more cells for the same screen area. Fill
+// it in two steps, so that a pan soon after a reveal already finds some margin.
+// Less than the refresh margin, so that the full buffer always follows.
+const partialOverscanX=.2,partialOverscanY=.4;
+// While the camera moves faster than this, in viewports per second, a small image
+// moves along with it. The buffer grows again once the camera slows down.
+const followSpeed=.25;
+// The share of a margin moved from behind the camera to ahead of it at full lead.
+// The rest must still satisfy the refresh margins, except in a small image.
+const smallLead=.8,bufferLead=.3;
 export function terrainRasterZoom(zoom:number):number {
   return scales.reduce((best,scale)=>Math.abs(Math.log(scale/zoom))<Math.abs(Math.log(best/zoom))?scale:best);
 }
 type Raster={image:OffscreenCanvas;scene:TerrainScene;view:View;cameraZoom:number;width:number;height:number;operations:readonly TerrainOperation[];index:TerrainOperationIndex;drawn:number};
 type Region={view:View;width:number;height:number};
 type Bounds={left:number;top:number;right:number;bottom:number};
-type Work=Region&{key:string;publication:number;scene:TerrainScene;image:OffscreenCanvas;steps:Generator<void,Raster>};
+type Work=Region&{key:string;publication:number;small:boolean;scene:TerrainScene;image:OffscreenCanvas;steps:Generator<void,Raster>};
+/** The part of a new image already copied from the front, and what is left to paint. */
+type Kept={operations:readonly TerrainOperation[];exposed:readonly Bounds[]};
 
 const envelope=(a:Bounds,b:Bounds):Bounds=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)});
 // Regions this close are cheaper to repaint together than to query and clip twice.
@@ -68,6 +80,7 @@ export class TerrainViewport {
   private revealUpdate=false;
   private completedKey='';
   private updateKind='full';
+  private motion={x:0,y:0,zoom:0,at:-Infinity,speedX:0,speedY:0};
   constructor(private scene:TerrainScene) {}
 
   setScene(scene:TerrainScene) {
@@ -81,7 +94,8 @@ export class TerrainViewport {
     this.scene=scene;this.publication++;
     const patched=old&&columns&&this.patch(old,scene,columns);
     this.updateKind=patched?'local':'full';
-    this.revealUpdate=!!columns&&!patched;
+    // Also when the whole map changes, as at nightfall: show the view first.
+    this.revealUpdate=!!old&&!patched;
     if(patched) {
       this.raster=patched;this.displayed=this.publication;
       scene.retainViewportOperations(patched.operations);
@@ -165,37 +179,135 @@ export class TerrainViewport {
     candidate.scene.retainViewportOperations(candidate.operations);
   }
 
-  private *render(scene:TerrainScene,image:OffscreenCanvas,view:View,width:number,height:number,dpr:number,cameraZoom:number):Generator<void,Raster> {
+  /** Copies the front pixels a new image shares with it. Both have the same scale
+   * and scene and lie a whole number of pixels apart, so the copy is exactly what
+   * painting would give. Do this at once: the next publication patches the front. */
+  private keep(image:OffscreenCanvas,view:View,width:number,height:number):Kept|undefined {
+    const front=this.raster;
+    if(!front||front.scene!==this.scene||front.view.zoom!==view.zoom)return;
+    const dx=Math.round(view.x-front.view.x),dy=Math.round(view.y-front.view.y);
+    const left=Math.max(0,dx),top=Math.max(0,dy),right=Math.min(width,front.width+dx),bottom=Math.min(height,front.height+dy);
+    if(right<=left||bottom<=top)return;
     const paint=image.getContext('2d')!;
-    paint.setTransform(dpr,0,0,dpr,0,0);paint.imageSmoothingEnabled=false;
-    paint.fillStyle=scene.backgroundColor;paint.fillRect(0,0,width,height);
+    paint.setTransform(1,0,0,1,0,0);paint.imageSmoothingEnabled=false;
+    paint.fillStyle=this.scene.backgroundColor;paint.fillRect(0,0,width,height);
+    paint.drawImage(front.image,dx,dy);
+    return {operations:front.operations,exposed:[
+      {left:0,top:0,right:width,bottom:top},{left:0,top:bottom,right:width,bottom:height},
+      {left:0,top,right:left,bottom},{left:right,top,right:width,bottom},
+    ].filter(b=>b.right>b.left&&b.bottom>b.top)};
+  }
+
+  private *render(scene:TerrainScene,image:OffscreenCanvas,view:View,width:number,height:number,cameraZoom:number,kept?:Kept):Generator<void,Raster> {
+    const paint=image.getContext('2d')!;
+    if(!kept) {
+      paint.setTransform(1,0,0,1,0,0);paint.imageSmoothingEnabled=false;
+      paint.fillStyle=scene.backgroundColor;paint.fillRect(0,0,width,height);
+    }
     yield;
-    const operations:TerrainOperation[]=[];
-    // A complete scene yields the entire map in one batch. Only index the
-    // raster's contents, plus car sources that may interpolate into the view.
-    for(const batch of scene.viewportOperations(view,width,height)) {
+    // Only index the raster's contents, plus car sources that may interpolate
+    // into the view. A small map yields all its operations in one batch.
+    const wanted=(op:TerrainOperation)=>op.target.kind==='train'||visible(scene.boundsFor(op),view,width,height);
+    const cells=kept&&scene.viewportCells(view,kept.exposed);
+    const built:TerrainOperation[]=[];
+    for(const batch of cells?cells.operations():scene.viewportOperations(view,width,height)) {
       for(let i=0;i<batch.length;i++) {
-        const op=batch[i];
-        if(op.target.kind==='train'||visible(scene.boundsFor(op),view,width,height))operations.push(op);
+        if(wanted(batch[i]))built.push(batch[i]);
         if(i%512===511)yield;
       }
       yield;
     }
-    let drawn=0;
-    for(let i=0;i<operations.length;i+=64) {
-      drawn+=scene.paintOperations(paint as unknown as CanvasRenderingContext2D,view,width,height,operations.slice(i,i+64));
-      yield;
+    let operations=built;
+    if(cells) {
+      // Every operation that reaches an exposed strip was just built. The front
+      // holds the rest: merge the two in column order.
+      operations=[];let next=0;
+      const old=kept.operations;
+      for(let i=0;i<old.length;i++) {
+        const op=old[i];
+        if(wanted(op)) {
+          const column=scene.columnIndex(op);
+          if(!cells.contains(column)) {
+            while(next<built.length&&scene.columnIndex(built[next])<column)operations.push(built[next++]);
+            operations.push(op);
+          }
+        }
+        if(i%2048===2047)yield;
+      }
+      while(next<built.length)operations.push(built[next++]);
     }
+    for(const clip of kept?.exposed??[undefined]) {
+      for(let i=0;i<built.length;i+=64) {
+        const batch=built.slice(i,i+64);
+        if(!clip)scene.paintOperations(paint as unknown as CanvasRenderingContext2D,view,width,height,batch);
+        else {
+          // Clip each batch: abandoned work must not leave a clip on its canvas.
+          paint.save();paint.beginPath();paint.rect(clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top);paint.clip();
+          scene.paintOperations(paint as unknown as CanvasRenderingContext2D,view,width,height,batch,[clip]);paint.restore();
+        }
+        yield;
+      }
+    }
+    let drawn=0;
+    for(const op of operations)if(op.target.kind!=='train'||visible(scene.boundsFor(op),view,width,height))drawn++;
     return {image,scene,view,cameraZoom,width,height,operations,index:new TerrainOperationIndex(scene,operations),drawn};
   }
+  /** Measures the camera's speed over at least a tenth of a second, in viewports per second. */
+  private track(view:View,width:number,height:number) {
+    const m=this.motion,now=performance.now(),seconds=(now-m.at)/1000;
+    if(view.zoom!==m.zoom||seconds>.5)this.motion={x:view.x,y:view.y,zoom:view.zoom,at:now,speedX:0,speedY:0};
+    else if(seconds>=.1)this.motion={x:view.x,y:view.y,zoom:view.zoom,at:now,speedX:(view.x-m.x)/width/seconds,speedY:(view.y-m.y)/height/seconds};
+  }
+  /** Whether to finish pending work for this camera instead of starting over. */
+  private useful(work:Work,view:View,width:number,height:number):boolean {
+    if(covers(work,view,width,height))
+      // Do not leave a hole on screen until a whole panning buffer is complete.
+      return work.small||!this.raster||covers(this.raster,view,width,height);
+    // A fast pan outruns every reveal. Finish one that still shows part of the
+    // view: the next one then only has to add what is missing.
+    const scale=work.view.zoom/view.zoom,left=work.view.x-view.x*scale,top=work.view.y-view.y*scale;
+    return work.small&&!!this.raster&&!covers(this.raster,view,width,height)&&
+      left<work.width&&top<work.height&&left+width*scale>0&&top+height*scale>0;
+  }
+  /** Starts the next image: which part of the map it covers, and what it keeps. */
+  private start(view:View,width:number,height:number,zoom:number,key:string) {
+    const front=this.raster,ratio=zoom/view.zoom;
+    // Reveal newly exposed terrain before filling the much larger panning
+    // buffer. This matters for cold views and long pans as well as zoom-out.
+    const reveal=this.revealUpdate||!front||view.zoom!==front.cameraZoom||!covers(front,view,width,height);
+    const partial=!reveal&&!covers(front,view,width,height,overscanX/4,overscanY/4);
+    const {speedX,speedY}=this.motion,follow=partial&&Math.max(Math.abs(speedX),Math.abs(speedY))>followSpeed,small=reveal||follow;
+    const marginX=small?revealOverscan:partial?partialOverscanX:overscanX,marginY=small?revealOverscan:partial?partialOverscanY:overscanY;
+    const pixelWidth=Math.max(1,Math.floor(width*(1+2*marginX)*ratio)),pixelHeight=Math.max(1,Math.floor(height*(1+2*marginY)*ratio));
+    // The map moves against the camera, so its direction needs the smaller margin.
+    const lead=(speed:number)=>1+Math.max(-1,Math.min(1,speed/(2*followSpeed)))*(small?smallLead:bufferLead);
+    // Whole-pixel margins: later images keep this one's sprite phase, so it must be the camera's.
+    const target={x:view.x*ratio+Math.round((pixelWidth-width*ratio)/2*lead(speedX)),y:view.y*ratio+Math.round((pixelHeight-height*ratio)/2*lead(speedY)),zoom};
+    if(front?.view.zoom===zoom) {
+      // A whole-pixel distance keeps every sprite phase, so pixels can be copied.
+      target.x=front.view.x+Math.round(target.x-front.view.x);
+      target.y=front.view.y+Math.round(target.y-front.view.y);
+    }
+    // Following in tiny steps would copy the image more than it paints.
+    if(follow&&Math.abs(target.x-front!.view.x)<width*ratio*.04&&Math.abs(target.y-front!.view.y)<height*ratio*.04) {
+      if(this.work){this.spare=this.work.image;this.work=undefined;}
+      return;
+    }
+    const image=this.work?.image??this.spare??new OffscreenCanvas(pixelWidth,pixelHeight);
+    this.spare=undefined;
+    if(image.width!==pixelWidth)image.width=pixelWidth;
+    if(image.height!==pixelHeight)image.height=pixelHeight;
+    const kept=this.keep(image,target,pixelWidth,pixelHeight);
+    this.work={key,publication:this.publication,small,scene:this.scene,image,view:target,width:pixelWidth,height:pixelHeight,steps:this.render(this.scene,image,target,pixelWidth,pixelHeight,view.zoom,kept)};
+  }
   draw(ctx:CanvasRenderingContext2D,view:View,width:number,height:number,dpr:number) {
+    this.track(view,width,height);
     // The nearest-scale ratio squared is at most 1.5. Reserve that headroom
     // once per window so effective sprite scale stays fixed throughout a gesture.
     const paddedWidth=width*(1+2*overscanX),paddedHeight=height*(1+2*overscanY);
     const density=Math.min(dpr,Math.sqrt(maximumPixels/(paddedWidth*paddedHeight*1.5)));
     let zoom=terrainRasterZoom(view.zoom*density);
     while(paddedWidth*paddedHeight*(zoom/view.zoom)**2>maximumPixels)zoom/=2;
-    const ratio=zoom/view.zoom;
     // Translation is handled by coverage, so small pans keep the same work.
     const key=JSON.stringify([view.zoom,width,height,dpr,zoom]);
     const outdated=this.displayed!==this.publication;
@@ -206,23 +318,13 @@ export class TerrainViewport {
     if(!outdated&&key===this.completedKey&&this.raster&&covers(this.raster,view,width,height,overscanX/2,overscanY/2)) {
       // Returning to the safe interior cancels an obsolete edge refresh too.
       if(this.work){this.spare=this.work.image;this.work=undefined;}
-    }else if(!this.work||obsolete||key!==this.work.key||!covers(this.work,view,width,height)) {
-      // Reveal newly exposed terrain before filling the much larger panning
-      // buffer. This matters for cold views and long pans as well as zoom-out.
-      const reveal=this.revealUpdate||!this.raster||view.zoom!==this.raster.cameraZoom||!covers(this.raster,view,width,height);
-      const renderWidth=reveal?width*(1+2*revealOverscan):paddedWidth;
-      const renderHeight=reveal?height*(1+2*revealOverscan):paddedHeight;
-      const pixelWidth=Math.max(1,Math.floor(renderWidth*ratio)),pixelHeight=Math.max(1,Math.floor(renderHeight*ratio));
-      const target={x:view.x*ratio+(pixelWidth-width*ratio)/2,y:view.y*ratio+(pixelHeight-height*ratio)/2,zoom};
-      const image=this.work?.image??this.spare??new OffscreenCanvas(pixelWidth,pixelHeight);
-      this.spare=undefined;
-      if(image.width!==pixelWidth)image.width=pixelWidth;
-      if(image.height!==pixelHeight)image.height=pixelHeight;
-      this.work={key,publication:this.publication,scene:this.scene,image,view:target,width:pixelWidth,height:pixelHeight,steps:this.render(this.scene,image,target,pixelWidth,pixelHeight,1,view.zoom)};
+    }else if(!this.work||obsolete||key!==this.work.key||!this.useful(this.work,view,width,height)) {
+      this.start(view,width,height,zoom,key);
       // Give the camera's first frame to the cached image before doing refinement.
     }else if(this.work) {
-      // Leave half a 60 Hz frame for presentation and incoming publications.
-      const deadline=performance.now()+8;
+      // Leave half a 60 Hz frame for presentation and incoming publications,
+      // or a quarter while part of the view is missing or outdated.
+      const deadline=performance.now()+(this.work.small?12:8);
       do {
         const step=this.work.steps.next();
         if(step.done) {

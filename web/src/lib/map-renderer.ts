@@ -25,15 +25,19 @@ import { bundledPackId } from './object-provenance.ts';
 // Every required pack: a composed world changes identity when any pack changes.
 const packKeyOf = (read: { requiredPacks: readonly { id: string; version: string }[] }) =>
   read.requiredPacks.map(p => `${p.id}@${p.version}`).sort().join(',');
+/** The optional recipes a read needed and the catalog they gave, to walk only what changed next time. */
+type References = { state: ReadState['mixed']; ids: ReadonlySet<string>; base: RenderCatalog; ready: Promise<RenderCatalog> };
 // The composed catalog plus the recipe shards of every optional definition the world references
 // (mixed state plus terrain forests, terraces, creeks and entities).
-function worldCatalog(catalog: RenderCatalog, read: ReadState) {
-  const ids = referencedRecipes(read.mixed, bundledPackId);
+function worldCatalog(catalog: RenderCatalog, read: ReadState, previous?: References): References {
+  const ids = referencedRecipes(read.mixed, bundledPackId, previous);
   for (const o of read.terrain?.occupants ?? [])
     if (o.forest && o.forest.definition.packId !== bundledPackId) ids.add(o.forest.definition.recipeId);
   for (const e of read.entities ?? [])
     if (e.definition.packId !== bundledPackId) ids.add(e.definition.recipeId);
-  return withRecipes(catalog, ids);
+  // References only accumulate, so the same number is the same set.
+  const ready = previous?.base === catalog && previous.ids.size === ids.size ? previous.ready : withRecipes(catalog, ids);
+  return { state: read.mixed, ids, base: catalog, ready };
 }
 import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
 import { DemoRailway } from './demo-railway.ts';
@@ -104,6 +108,7 @@ export class MapRenderer {
   private terrainCache=new RecipeImageCache();
   private colorCatalog=new TrainColorCatalog(this.terrainCache);
   private catalog?:Promise<RenderCatalog>;
+  private references?:References;
   private packKey='';
   private terrainKey='';
   private terrainPreparedKey='';
@@ -164,7 +169,7 @@ export class MapRenderer {
     const currentPack = this.packKey === packKeyOf(read);
     const cache = currentPack ? this.terrainCache : new RecipeImageCache();
     const colors = currentPack ? this.colorCatalog : new TrainColorCatalog(cache);
-    const catalog = await worldCatalog(await (currentPack ? this.catalog ?? bundledCatalog() : bundledCatalog()), read);
+    const { ready } = worldCatalog(await (currentPack ? this.catalog ?? bundledCatalog() : bundledCatalog()), read), catalog = await ready;
     const colored = await colors.prepare(catalog, read.mixed?.fleet?.colorTest);
     const scene = await TerrainScene.prepare(read, colored, cache, variant, heightCut, this.terrainScene);
 
@@ -225,12 +230,12 @@ export class MapRenderer {
         this.canvas.dataset.presentation='pending';
         // Keep the front buffer during edits and sprite/cut changes in this world.
         // setScene renders into the spare buffer and flips only when complete.
-        if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.terrainViewport=undefined;this.demoRailway=undefined;this.terrainView=undefined;}
+        if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.terrainViewport=undefined;this.demoRailway=undefined;this.terrainView=undefined;this.references=undefined;}
         this.terrainKey=key;this.terrainWorldKey=worldKey;this.terrainError=undefined;
         const packKey=packKeyOf(read);
-        if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
+        if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.references=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
         this.catalog??=bundledCatalog();
-        this.catalog.then(c=>worldCatalog(c,read)).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
+        this.catalog.then(c=>(this.references=worldCatalog(c,read,this.references)).ready).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
           if(this.terrainKey===key){
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;
             if(!decorative&&scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
@@ -239,7 +244,7 @@ export class MapRenderer {
             }else this.terrainViewport=undefined;
             this.demoRailway=railway;this.invalidate();
           }
-        }).catch(error=>{if(this.terrainKey===key){this.terrainError=error;this.invalidate();}});
+        }).catch(error=>{this.references=undefined;if(this.terrainKey===key){this.terrainError=error;this.invalidate();}});
       }
       if(this.terrainError){this.canvas.dataset.assets='failed';throw this.terrainError;}
       this.canvas.dataset.assets=this.terrainScene?'ready':'loading';
