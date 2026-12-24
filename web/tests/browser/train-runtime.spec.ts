@@ -144,7 +144,7 @@ test('running speed changes keep visible poses and settle after one refill in bo
  await testInfo.attach('speed-transition.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
 });
 
-test('foreground return refills once, and interrupted animation frames continue without a refill',async({page},testInfo)=>{
+test('visibility return refills once, and focus or interrupted animation frames continue without a refill',async({page},testInfo)=>{
  test.setTimeout(90_000);
  await page.setViewportSize({width:1920,height:1080});
  const before=await canonicalState(page),save=wideMovingFleetSave(2);
@@ -159,7 +159,7 @@ test('foreground return refills once, and interrupted animation frames continue 
  await expect(canvas).toHaveAttribute('data-train-motion-phase','playing');
  const report=[];
  for(const reason of ['focus','visibility','heavyFrame','withheldFrames']) {
-  const refill=reason==='focus'||reason==='visibility';
+  const refill=reason==='visibility',interrupted=reason==='heavyFrame'||reason==='withheldFrames';
   await page.evaluate(refill=>{
    (window as any).foregroundMeasurement=new Promise(resolve=>{
     const c=document.querySelector('.world-canvas') as HTMLCanvasElement,start=performance.now();
@@ -192,10 +192,13 @@ test('foreground return refills once, and interrupted animation frames continue 
    // Withhold animation callbacks without emitting focus or visibility events.
    const until=performance.now()+750;while(performance.now()<until){ /* Withhold frames. */ }
   });else if(reason==='withheldFrames')await page.evaluate(async()=>{
-   // A covered window: no frames and no events, but publications still arrive.
+   // A covered window that does not report document.hidden: no frames, but
+   // publications still arrive. Clicking it focuses it before the first frame.
+   window.dispatchEvent(new Event('blur'));
    const native=window.requestAnimationFrame,held:FrameRequestCallback[]=[];
    window.requestAnimationFrame=callback=>held.push(callback);
    await new Promise(resolve=>setTimeout(resolve,750));
+   window.dispatchEvent(new Event('focus'));
    window.requestAnimationFrame=native;for(const callback of held)native.call(window,callback);
   });else await page.evaluate(async reason=>{
    window.dispatchEvent(new Event('blur'));
@@ -208,15 +211,15 @@ test('foreground return refills once, and interrupted animation frames continue 
    }
    window.dispatchEvent(new Event('focus'));
    if(reason==='visibility') {
-    // Native focus/visibility notifications may arrive in adjacent frames.
+    // Native focus may also arrive some frames after visibility.
     await new Promise(resolve=>setTimeout(resolve,50));
-    document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('focus'));
    }
   },reason);
   const sample=await page.evaluate(()=>(window as any).foregroundMeasurement);report.push({reason,...sample});
   expect(sample.refills,reason).toBe(refill?1:0);expect(sample.settled,reason).toBe(true);expect(sample.frames,reason).toBeGreaterThan(60);
   expect(sample.missing).toBe(0);expect(sample.maxHold).toBeLessThan(100);expect(sample.maxJump).toBeLessThan(.7);
-  if(refill)expect(sample.maxFrame,reason).toBeLessThan(200);else expect(sample.maxFrame,reason).toBeGreaterThan(700);
+  if(interrupted)expect(sample.maxFrame,reason).toBeGreaterThan(700);else expect(sample.maxFrame,reason).toBeLessThan(200);
   await expect(page.getByTestId('clock-state')).toHaveText('Running');
  }
  await page.getByRole('button',{name:'Pause',exact:false}).first().click();

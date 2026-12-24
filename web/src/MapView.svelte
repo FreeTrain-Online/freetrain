@@ -612,7 +612,7 @@
       if (!dirty && readyDraw && canvas.dataset.renderedReducedMotion === String(reduced.matches) && width === bounds.width && height === bounds.height) return;
       await new Promise<void>((resolve, reject) => drawWaiters.add({ resolve, reject }));
     };
-    let resumeMotion=false,lastFrame:number|undefined,lastMotionResume=-Infinity;
+    let resumeMotion=false,lastFrame:number|undefined;
     let demoTime=0,lastDemoTick:number|undefined,lastDemoPaint=-Infinity;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const motion=()=>{lastDemoTick=undefined;renderer?.resetTrainMotion();dirty=true;};reduced.addEventListener('change',motion);
@@ -625,15 +625,14 @@
     dirty = true;
     const paint = (now:number) => {
       if (!active) return;
-      // Refill once after focus or visibility returns, coalescing both events.
-      // A frame gap alone is one heavy frame, or a covered window that does not
-      // report document.hidden. Its confirmed route is still valid: play on.
+      // Refill once after a hidden page returns. A frame gap alone is one heavy
+      // frame, or a covered window that does not report document.hidden. Its
+      // confirmed route is still valid: play on. Window focus says nothing about
+      // missed frames, because an unfocused window can stay visible.
       const missed=lastFrame===undefined?0:now-lastFrame;lastFrame=now;
       if(liveScene&&!document.hidden&&renderer) {
-        if(resumeMotion) {
-          if(now-lastMotionResume>250){renderer.resumeTrainMotion(now);lastMotionResume=now;}
-          resumeMotion=false;dirty=true;
-        }else if(missed>motionInterruptionMs){renderer.recoverTrainMotion(now,missed);dirty=true;}
+        if(resumeMotion){renderer.resumeTrainMotion(now);resumeMotion=false;dirty=true;}
+        else if(missed>motionInterruptionMs){renderer.recoverTrainMotion(now,missed);dirty=true;}
       }
       const animate=!liveScene&&!document.hidden&&!reduced.matches;
       if(animate) {
@@ -675,10 +674,9 @@
       frame = requestAnimationFrame(paint);
     }; frame = requestAnimationFrame(paint);
     const blur = () => { cancelGesture(); };
-    const focus = () => { resumeMotion=true;dirty=true; };
     const visibility = () => {
       lastDemoTick=undefined;blur();frameMeter.reset();
-      if(document.hidden){renderer?.resetTrainMotion();lastMotionResume=-Infinity;}
+      if(document.hidden)renderer?.resetTrainMotion();
       resumeMotion=!document.hidden;lastFrame=undefined;dirty=true;
     };
     const classifyWheel = createWheelClassifier();
@@ -697,12 +695,12 @@
       }
       dirty = true;
     };
-    canvas.addEventListener('wheel', wheel, { passive: false }); window.addEventListener('blur', blur); window.addEventListener('focus', focus); document.addEventListener('visibilitychange', visibility);
+    canvas.addEventListener('wheel', wheel, { passive: false }); window.addEventListener('blur', blur); document.addEventListener('visibilitychange', visibility);
     return () => {
       delete observedCanvas.__freetrainWaitForDraw;
       for (const waiter of drawWaiters) waiter.reject(new Error('Map was destroyed before its draw'));
       drawWaiters.clear();
-      compact.removeEventListener('change', density);reduced.removeEventListener('change',motion); active = false; resetInteraction(); cancelAnimationFrame(frame); resize.disconnect(); canvas.removeEventListener('wheel', wheel); window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); document.removeEventListener('visibilitychange', visibility);
+      compact.removeEventListener('change', density);reduced.removeEventListener('change',motion); active = false; resetInteraction(); cancelAnimationFrame(frame); resize.disconnect(); canvas.removeEventListener('wheel', wheel); window.removeEventListener('blur', blur); document.removeEventListener('visibilitychange', visibility);
     };
   });
 </script>

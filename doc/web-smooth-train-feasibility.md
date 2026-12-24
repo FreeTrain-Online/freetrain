@@ -679,8 +679,8 @@ current train after the camera resets so it continues checking visible motion.
 
 ### Foreground animation recovery — 4 November 2026
 
-> Since 23 December 2026, a frame gap alone no longer refills the buffer. See
-> [Frame-gap recovery](#frame-gap-recovery--23-december-2026).
+> Since 23 December 2026, neither a frame gap nor window focus alone refills
+> the buffer. See [Frame-gap recovery](#frame-gap-recovery--23-december-2026).
 
 Returning from another window or a hidden page now uses the same calibrated
 600–1,500 ms refill. Visibility restoration previously reset the player to nominal
@@ -791,9 +791,10 @@ paused/running pan and zoom journeys with an optional saved-world override via
 ### Frame-gap recovery — 23 December 2026
 
 A gap over 250 ms between animation callbacks used to discard the buffered route
-and refill for 600–1,500 ms, so one heavy frame stopped every train. Only window
-focus and visibility restoration refill now. A frame gap alone continues the
-confirmed route:
+and refill for 600–1,500 ms, so one heavy frame stopped every train. Window focus
+did the same, even if the window had stayed visible, for example on a second
+monitor. Only visibility restoration refills now. Focus does nothing to train
+motion, and a frame gap alone continues the confirmed route:
 
 - A route with less than one buffer left moves later by the shortfall, at most by
   the missed time. Trains continue without a hold or a step back.
@@ -803,6 +804,10 @@ confirmed route:
 - New steps play 15% faster while a retained route reaches more than the largest
   buffer (400 ms) ahead, until the delay is gone.
 - After more than two seconds with no confirmed route left, the refill still runs.
+
+A headed Chromium on macOS, with native windows and no simulated events, reports a
+covered window as hidden after about one second. Uncovering it therefore refills
+once. Clicking back into a window that stayed visible causes no refill and no hold.
 
 The server keeps one unconfirmed update in flight. In a simulation with up to
 500 ms round-trip time this limit caused no holds, only more delay from 250 ms up.
