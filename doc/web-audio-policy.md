@@ -166,8 +166,15 @@ Settings item. It carries ExAV's 音楽 and 効果音 items together (owner dire
   or null for None) reads as Choose track or None. A refused write shows the usual
   preference alert.
 - **Start and pause.** A remembered track starts at the first click or key press.
-  Music pauses while the tab is hidden or the game view is not live (session gate,
-  disconnected, leaving), and resumes where it stopped.
+  Music pauses while the tab is hidden or the game is interrupted (disconnected,
+  leaving), and resumes where it stopped.
+- **Connection screen.** (Owner direction 24 December 2026.) Before a game is entered,
+  the connection screen loops 開拓 (Pioneers) from the first click or key press, unless
+  this browser's stored music choice is None. Entering the game changes to the player's
+  own choice. The screen's Options group has separate Sound effects and Music switches,
+  stored as the in-game choices. Music off stores None. Music on returns to the latest
+  other choice, Ambient or the chosen track, which the record keeps as `resume` while
+  music is off. Without one it is Ambient.
 - **Independence.** Music is separate from the Sound effects switch, as BGM and 効果音
   are in ExAV. The Sound effects section holds that switch, an effects volume (default
   100 %, the same squared curve) for the effects and departure bells, and the
@@ -180,8 +187,10 @@ Settings item. It carries ExAV's 音楽 and 効果音 items together (owner dire
 - **Local choice.** ExAV writes `currentBGM` into each world save. The port keeps the
   choice per player and browser, so one player's music never changes another's in a
   shared world.
-- **Default.** A new ExAV world starts silent, and so does a browser with no stored
-  choice.
+- **Default.** A browser with no stored choice starts with Ambient music and sound
+  effects on (owner direction 24 December 2026). A new ExAV world started silent, and
+  so did the port until then. It stored that default None on the first visit, so such a
+  browser still counts as music off.
 - **User files.** ファイルから選択 (user files) stays excluded.
 
 **Acceptance — 15 December 2026.** The owner listened in Chrome, Firefox and Safari.

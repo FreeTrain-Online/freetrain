@@ -7,6 +7,9 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,openMenu,closeMenus,closePanel} from './browser-helpers.ts';
 
+// Other contexts start with None (fixtures.ts), because music starts at the first real click.
+test.use({music:true});
+
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 type Start={loop:boolean;loopStart:number;loopEnd:number;offset:number;length:number|null;duration:number};
@@ -43,11 +46,17 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  test.setTimeout(120000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await witness(page);await page.goto('/');await ready(page);
- // Default silence (a new ExAV world has no BGM): nothing plays and no music context exists.
- expect(await stored(page)).toEqual({mode:'none',track:ids.map,volume:.7});
+ // Ambient by default (owner direction 24 December 2026), but nothing plays before a click and no music context exists.
+ expect(await stored(page)).toEqual({mode:'ambient',track:ids.map,volume:.7,resume:'ambient'});
+ expect(await starts(page)).toEqual([]);expect(await page.evaluate(()=>(window as any).__contexts)).toBe(0);
  await openSound(page);
  const panel=page.getByTestId('music-controls'),select=page.getByTestId('music-track');
- await expect(page.getByTestId('music-mode-none')).toBeChecked();
+ await expect(page.getByTestId('music-mode-ambient')).toBeChecked();
+ await expect(status(page)).toHaveAttribute('data-state','playing');
+ expect(await starts(page)).toHaveLength(1);
+ await page.getByTestId('music-mode-none').check();
+ await expect(status(page)).toHaveAttribute('data-state','off');
+ await page.evaluate(()=>{(window as any).__musicStarts=[];});
  await expect(panel.getByRole('radio')).toHaveCount(3);
  for(const name of [en.musicNone,en.musicAmbient,en.musicChooseTrack])await expect(panel.getByRole('radio',{name:new RegExp('^'+name)})).toBeVisible();
  await expect(select.locator('option')).toHaveText(['Pioneers','Housing Boom','Metropolis']);
@@ -65,7 +74,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  expect(first.loop).toBe(true);
  expect([first.loopStart,first.loopEnd,first.offset].map(v=>+v.toFixed(4))).toEqual([.1,24.1,.1]);
  expect(first.duration).toBeCloseTo(24.2,2);
- expect(await stored(page)).toEqual({mode:'track',track:ids.map,volume:.7});
+ expect(await stored(page)).toEqual({mode:'track',track:ids.map,volume:.7,resume:'track'});
 
  // Volume is local and applies at once.
  await page.getByTestId('music-volume').fill('40');
@@ -92,7 +101,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  expect(+ambient.offset.toFixed(4)).toBe(.1);
  expect(periods.map(v=>+v.toFixed(1))).toContain(+(ambient.loopEnd-ambient.loopStart).toFixed(1));
  expect(ambient.length).toBeNull();
- expect(await stored(page)).toEqual({mode:'ambient',track:ids.toshi,volume:.4});
+ expect(await stored(page)).toEqual({mode:'ambient',track:ids.toshi,volume:.4,resume:'ambient'});
 
  // None stops; choosing from the drop-down chooses Choose track again.
  await page.getByTestId('music-mode-none').check();
@@ -141,14 +150,18 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect(page.getByTestId('sound-volume-value')).toHaveText('50%');
  await closePanel(page);
 
- // A JA player in another browser keeps its own choice (silence) and reads the panel in Japanese.
+ // A JA player in another browser keeps its own choice (the Ambient default) and reads the panel in Japanese.
  const context=await browser.newContext({baseURL,locale:'ja-JP'});const peer=await context.newPage();
  try{
   await witness(peer);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await peer.goto('/');await ready(peer,'ja');
   await openSound(peer,ja);
-  await expect(peer.getByTestId('music-mode-none')).toBeChecked();
+  await expect(peer.getByTestId('music-mode-ambient')).toBeChecked();
+  await expect(status(peer)).toHaveAttribute('data-state','playing');
+  await peer.getByTestId('music-mode-none').check();
+  await expect(status(peer)).toHaveAttribute('data-state','off');
+  await peer.evaluate(()=>{(window as any).__musicStarts=[];});
   await expect(peer.getByTestId('music-track').locator('option').first()).toHaveText('開拓');
   await peer.getByTestId('music-mode-track').check();
   await expect(peer.getByTestId('music-composer')).toHaveText(`${ja.musicComposer}: 後援者Ａさん`);
@@ -166,4 +179,53 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
   await closeMenus(peer);
  }finally{await context.close();}
  expect(errors).toEqual([]);
+});
+
+test('BGM: the connection screen loops Pioneers behind its own Music switch, which resumes the latest choice',async({page})=>{
+ await witness(page);
+ let signedOut=true;
+ await page.route('**/api/bootstrap?*',route=>signedOut?route.fulfill({status:401,json:{anonymousAccess:false}}):route.continue());
+ await page.route('**/api/access',route=>{signedOut=false;return route.fulfill({status:204});});
+ await page.goto('/');
+ const options=page.getByRole('group',{name:en.options,exact:true});
+ const effects=options.getByRole('switch',{name:en.soundEffects,exact:true}),music=options.getByRole('switch',{name:en.music,exact:true});
+ const key=page.getByLabel(en.operatorSecret,{exact:true}),effectsOn=async()=>(await stored(page,'freetrain-online.sound.v1')).effects;
+ // Page loads here take close to the default five seconds.
+ await expect(music).toBeChecked({timeout:15000});await expect(effects).not.toBeChecked();
+ // Sound effects, Music, Language and the color scheme, inside one outline.
+ await expect(options.locator('label')).toHaveCount(4);
+ await expect(options.locator('label').nth(0)).toHaveText(en.soundEffects);await expect(options.locator('label').nth(1)).toHaveText(en.music);
+ await expect(options.locator('select')).toHaveCount(2);
+ // Nothing plays before a gesture; the first click loops 開拓, whatever the in-game choice. Effects are separate.
+ expect(await starts(page)).toEqual([]);
+ await effects.click();await expect(effects).toBeChecked();await expect.poll(effectsOn).toBe(true);
+ await expect.poll(async()=>(await starts(page)).length).toBe(1);
+ const [first]=await starts(page);
+ expect(first.loop).toBe(true);expect(+(first.loopEnd-first.loopStart).toFixed(3)).toBe(24);
+ expect((await stored(page)).mode).toBe('ambient');
+ await test.info().attach('connection-options-en.png',{body:await page.locator('.session-dialog').screenshot(),contentType:'image/png'});
+ // Music off is stored, leaves the effects alone and survives a reload; without another choice, on is Ambient.
+ await music.click();await expect(music).not.toBeChecked();
+ await expect.poll(async()=>(await stored(page)).mode).toBe('none');expect(await effectsOn()).toBe(true);
+ await page.reload();await expect(music).not.toBeChecked({timeout:15000});await expect(effects).toBeChecked();
+ await key.click();
+ // Intentional bounded absence window: no music may start late after a gesture with the switch off.
+ await page.waitForTimeout(600);expect(await starts(page)).toEqual([]);
+ await music.click();await expect(music).toBeChecked();
+ await expect.poll(async()=>(await starts(page)).length).toBe(1);
+ expect((await stored(page)).mode).toBe('ambient');
+ // A track chosen before None is resumed after a reload. As the page's first gesture, turning music off plays nothing.
+ await page.evaluate(track=>localStorage.setItem('freetrain-online.music.v1',JSON.stringify({mode:'track',track,volume:.7})),ids.toshi);
+ await page.reload();await expect(music).toBeChecked({timeout:15000});
+ await music.click();await expect(music).not.toBeChecked();
+ await page.waitForTimeout(600);expect(await starts(page)).toEqual([]);
+ await page.reload();await expect(music).not.toBeChecked({timeout:15000});
+ await music.click();await expect(music).toBeChecked();
+ await expect.poll(async()=>(await starts(page)).length).toBe(1);
+ expect(await stored(page)).toEqual({mode:'track',track:ids.toshi,volume:.7,resume:'track'});
+ // Entering the game changes from 開拓 to that track.
+ await key.fill('test');await page.getByRole('button',{name:en.connect,exact:true}).click();await ready(page);
+ await expect.poll(async()=>(await starts(page)).length).toBe(2);
+ const entered=(await starts(page))[1];expect(+(entered.loopEnd-entered.loopStart).toFixed(3)).toBe(117.708);
+ await openSound(page);await expect(page.getByTestId('music-mode-track')).toBeChecked();
 });

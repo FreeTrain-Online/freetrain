@@ -9,7 +9,7 @@
   import { appName, messages } from './lib/localization.ts';
   import { authorize, protocolVersion } from './lib/remote-session-client.ts';
   import { primaryAction } from './lib/primary-action.ts';
-  let { model, view, renderFailed, onleave, scheme, onscheme }: { model: ShellModel; view: ShellState; renderFailed: boolean; onleave: () => void; scheme: Scheme; onscheme: (value: Scheme) => void } = $props();
+  let { model, view, renderFailed, onleave, soundOn, soundAvailable, onsound, musicOn, musicAvailable, onmusic, scheme, onscheme }: { model: ShellModel; view: ShellState; renderFailed: boolean; onleave: () => void; soundOn: boolean; soundAvailable: boolean; onsound: (on: boolean) => void; musicOn: boolean; musicAvailable: boolean; onmusic: (on: boolean) => void; scheme: Scheme; onscheme: (value: Scheme) => void } = $props();
   const text = $derived(messages[view.locale]);
   const signingIn = $derived(view.connection === 'accessRequired');
   let secret = $state(''), accessFailed = $state(false), authorizing = $state(false);
@@ -84,8 +84,13 @@
       {#if renderFailed}<p role="alert">{text.assetsFailed}</p><button class:primary={!signingIn} onclick={() => location.reload()}>{text.reload}</button>{/if}
       <p role="status" aria-live="polite" aria-atomic="true" hidden={view.feedback === 'unavailable' || (view.feedback === 'idle' && view.connection !== 'loading')}>{text[view.feedback === 'idle' && view.connection === 'loading' ? 'loading' : view.feedback]}</p>
       {#if !view.leaving && view.feedback !== 'leaveFailed' && (view.role || view.authRequiredAgain)}<button disabled={authorizing} onclick={onleave}>{text.leaveGame}</button>{/if}
-      <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
-      <SchemeSelect locale={view.locale} {scheme} onchange={onscheme}/>
+      <fieldset class="session-options">
+        <legend>{text.options}</legend>
+        <label class="session-switch">{text.soundEffects}<input type="checkbox" role="switch" checked={soundOn} disabled={!soundAvailable} onchange={event => onsound(event.currentTarget.checked)}/></label>
+        <label class="session-switch" data-music-switch>{text.music}<input type="checkbox" role="switch" checked={musicOn} disabled={!musicAvailable} onchange={event => onmusic(event.currentTarget.checked)}/></label>
+        <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
+        <SchemeSelect locale={view.locale} {scheme} onchange={onscheme}/>
+      </fieldset>
       <div class="form-actions">
         <button aria-haspopup="dialog" onclick={() => { aboutOpen = true; }}>{text.menuAbout}</button>
       </div>

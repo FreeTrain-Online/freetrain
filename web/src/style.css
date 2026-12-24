@@ -167,6 +167,17 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .session-scrim { position: absolute; inset: 0; background: #17241e55; display: grid; place-items: center; padding: 8px; z-index: 50; }
 .session-dialog { display: flex; flex-direction: column; width: min(440px, 100%); max-height: calc(100% - 8px); min-height: 0; }
 .session-logo { display: block; max-width: 100%; height: auto; margin: 0 auto 8px; }
+.session-options { min-width: 0; margin: 8px 0; padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; }
+.session-options legend { font-weight: 600; padding: 0 4px; }
+/* A horizontal switch: green when on, grey when off. */
+.session-switch { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--target); }
+.session-switch input { appearance: none; flex: none; position: relative; width: 34px; height: 18px; min-height: 0; margin: 0; padding: 0; border-radius: 9px; background: #8a918d; cursor: pointer; transition: background-color .15s; }
+.session-switch input::after { content: ''; position: absolute; inset-block-start: 1px; inset-inline-start: 1px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .35); transition: transform .15s; }
+.session-switch input:checked { background: #2e8540; }
+.session-switch input:checked::after { transform: translateX(16px); }
+.session-switch input:checked:dir(rtl)::after { transform: translateX(-16px); }
+.session-switch input:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .session-switch input, .session-switch input::after { transition: none; } }
 .session-connect:disabled { box-shadow: inset 1px 1px #7d877f, inset -1px -1px #fff; text-shadow: 1px 1px #fff; }
 .brand img { image-rendering: pixelated; }
 .save-controls { padding: 0; }

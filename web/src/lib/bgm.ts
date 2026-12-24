@@ -4,9 +4,11 @@
 //   loopStart/loopEnd inside wrap-around margins.
 // - The choice is local to each player and browser (freetrain-online.music.v1), never world state:
 //   in a shared world one player's music must not change another's (adaptation of the World.cs save).
-//   Default silence, as for a new ExAV world.
+//   Default Ambient (owner direction 24 December 2026); a new ExAV world was silent.
+// - The connection screen before a game loops Pioneers (owner direction 24 December 2026) unless this
+//   browser's stored choice is None. Entering the game changes to the player's own choice.
 // - Browsers allow audio only after a click or key press, so a remembered track starts at the first one.
-//   A hidden tab or a game view that is not live (session gate, disconnected, leaving) suspends the
+//   A hidden tab or an interrupted game (disconnected, leaving) suspends the
 //   music; it resumes where it stopped. Music is independent of the Sound effects switch.
 // - A volume control (local, default 70 %) balances the music against the effects.
 // - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
@@ -35,17 +37,21 @@ export function loopRegion(track: MusicTrack): { start: number; end: number } {
 /** None (silence), Ambient (an occasional random piece) or one chosen track, looped. */
 export type MusicMode = 'none' | 'ambient' | 'track';
 export const musicModes: readonly MusicMode[] = ['none', 'ambient', 'track'];
-/** `track` is the Choose track selection, remembered while another mode is chosen. */
-export interface MusicPreferences { mode: MusicMode; track: string; volume: number }
+/** `track` is the Choose track selection, remembered while another mode is chosen. `resume` is the latest
+ * mode other than None, which the connection screen's Music switch turns back on. */
+export interface MusicPreferences { mode: MusicMode; track: string; volume: number; resume: Exclude<MusicMode, 'none'> }
 export const musicPreferencesKey = 'freetrain-online.music.v1';
-export const defaultMusicPreferences: MusicPreferences = { mode: 'none', track: '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}', volume: 0.7 };
+export const defaultMusicPreferences: MusicPreferences = { mode: 'ambient', track: '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}', volume: 0.7, resume: 'ambient' };
+/** 開拓 (Pioneers), looped on the connection screen. */
+export const connectionTrack = '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}';
 export function resolveMusicPreferences(value: unknown, tracks: readonly MusicTrack[] | null = null): MusicPreferences {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof MusicPreferences, unknown>>;
   const known = typeof v.track === 'string' && v.track.trim() && (tracks === null || tracks.some(t => t.id === v.track)) ? v.track : undefined;
   // Before 15 December 2026 the record held only a track (null for silence) and a volume.
-  const mode = musicModes.includes(v.mode as MusicMode) ? v.mode as MusicMode : known ? 'track' : 'none';
+  const mode = musicModes.includes(v.mode as MusicMode) ? v.mode as MusicMode : known ? 'track' : v.track === null ? 'none' : defaultMusicPreferences.mode;
   const volume = typeof v.volume === 'number' && Number.isFinite(v.volume) ? Math.min(1, Math.max(0, v.volume)) : defaultMusicPreferences.volume;
-  return { mode, track: known ?? tracks?.[0]?.id ?? defaultMusicPreferences.track, volume };
+  const resume = mode !== 'none' ? mode : v.resume === 'track' ? 'track' : defaultMusicPreferences.resume;
+  return { mode, track: known ?? tracks?.[0]?.id ?? defaultMusicPreferences.track, volume, resume };
 }
 export function loadMusicPreferences(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
   tracks: readonly MusicTrack[] | null = null): MusicPreferences {
@@ -279,7 +285,7 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
       volume = Math.min(1, Math.max(0, value));
       if (gain && context) gain.gain.setTargetAtTime(musicGain(volume), context.currentTime, 0.03);
     },
-    /** The game view is live (true) or replaced by the gate, a disconnect or leaving (false). */
+    /** The game view or connection screen is showing (true), or a disconnect or leaving interrupts the game (false). */
     setActive(value: boolean) { active = value; apply(); },
     /** Call on visibilitychange. */
     visibility() { apply(); },

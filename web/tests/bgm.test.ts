@@ -4,7 +4,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 // failure behavior.
 import assert from 'node:assert/strict';
 import {
-  ambientFadeSeconds, ambientIntervalMs, ambientMinimumRestMs, ambientPlaybackMinutes, bundledMusic, createMusicPlayer, defaultMusicPreferences,
+  ambientFadeSeconds, ambientIntervalMs, ambientMinimumRestMs, ambientPlaybackMinutes, bundledMusic, connectionTrack, createMusicPlayer, defaultMusicPreferences,
   loadMusicPreferences, loopRegion, musicCredit, musicGain, musicPreferencesKey, musicSampleRate, musicTitle,
   resolveMusicPreferences, saveMusicPreferences, type MusicState, type MusicTimers, type MusicTrack,
 } from '../src/lib/bgm.ts';
@@ -48,22 +48,28 @@ Deno.test('loop regions are one ExAV loop period inside the wrap-around margins'
   assert.equal(loopRegion(map).end - loopRegion(map).start, 24);
 });
 
-Deno.test('music preferences are local, default to silence, migrate the track-only record and repair invalid values', () => {
-  assert.deepEqual(defaultMusicPreferences, { mode: 'none', track: map.id, volume: 0.7 });
+Deno.test('music preferences are local, default to Ambient, migrate the track-only record and repair invalid values', () => {
+  assert.deepEqual(defaultMusicPreferences, { mode: 'ambient', track: map.id, volume: 0.7, resume: 'ambient' });
   assert.deepEqual(resolveMusicPreferences(null), defaultMusicPreferences);
-  assert.deepEqual(resolveMusicPreferences({ mode: 'ambient', track: toshi.id, volume: 0.25 }), { mode: 'ambient', track: toshi.id, volume: 0.25 });
-  assert.deepEqual(resolveMusicPreferences({ mode: 'track', track: jutaku.id, volume: 0.5 }), { mode: 'track', track: jutaku.id, volume: 0.5 });
+  assert.deepEqual(resolveMusicPreferences({ mode: 'ambient', track: toshi.id, volume: 0.25 }), { mode: 'ambient', track: toshi.id, volume: 0.25, resume: 'ambient' });
+  assert.deepEqual(resolveMusicPreferences({ mode: 'track', track: jutaku.id, volume: 0.5 }), { mode: 'track', track: jutaku.id, volume: 0.5, resume: 'track' });
   // The record before 15 December 2026: a track (Choose track) or null (None), and a volume.
-  assert.deepEqual(resolveMusicPreferences({ track: jutaku.id, volume: 0.25 }), { mode: 'track', track: jutaku.id, volume: 0.25 });
-  assert.deepEqual(resolveMusicPreferences({ track: null, volume: 0.4 }), { mode: 'none', track: map.id, volume: 0.4 });
-  assert.deepEqual(resolveMusicPreferences({ track: 'unknown', volume: 3 }, musicTracks), { mode: 'none', track: map.id, volume: 1 });
-  assert.deepEqual(resolveMusicPreferences({ mode: 'track', track: 'unknown' }, musicTracks), { mode: 'track', track: map.id, volume: 0.7 });
+  assert.deepEqual(resolveMusicPreferences({ track: jutaku.id, volume: 0.25 }), { mode: 'track', track: jutaku.id, volume: 0.25, resume: 'track' });
+  assert.deepEqual(resolveMusicPreferences({ track: null, volume: 0.4 }), { mode: 'none', track: map.id, volume: 0.4, resume: 'ambient' });
+  assert.deepEqual(resolveMusicPreferences({ track: 'unknown', volume: 3 }, musicTracks), { mode: 'ambient', track: map.id, volume: 1, resume: 'ambient' });
+  assert.deepEqual(resolveMusicPreferences({ mode: 'track', track: 'unknown' }, musicTracks), { mode: 'track', track: map.id, volume: 0.7, resume: 'track' });
   assert.deepEqual(resolveMusicPreferences({ mode: 'loud', track: 7, volume: Number.NaN }), defaultMusicPreferences);
+  // None keeps the latest other choice; an older record without one resumes Ambient.
+  assert.equal(resolveMusicPreferences({ ...resolveMusicPreferences({ mode: 'track', track: toshi.id }), mode: 'none' }).resume, 'track');
+  assert.equal(resolveMusicPreferences({ mode: 'none', track: toshi.id, volume: 0.5 }).resume, 'ambient');
+  assert.equal(resolveMusicPreferences({ mode: 'ambient', resume: 'track' }).resume, 'ambient');
+  assert.equal(resolveMusicPreferences({ mode: 'none', resume: 'none' }).resume, 'ambient');
   const store = new Map<string, string>();
   const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
-  assert.equal(saveMusicPreferences({ mode: 'ambient', track: toshi.id, volume: 0.5 }, storage), true);
-  assert.deepEqual(JSON.parse(store.get(musicPreferencesKey)!), { mode: 'ambient', track: toshi.id, volume: 0.5 });
-  assert.deepEqual(loadMusicPreferences(storage), { mode: 'ambient', track: toshi.id, volume: 0.5 });
+  assert.equal(connectionTrack, map.id);
+  assert.equal(saveMusicPreferences({ mode: 'ambient', track: toshi.id, volume: 0.5, resume: 'ambient' }, storage), true);
+  assert.deepEqual(JSON.parse(store.get(musicPreferencesKey)!), { mode: 'ambient', track: toshi.id, volume: 0.5, resume: 'ambient' });
+  assert.deepEqual(loadMusicPreferences(storage), { mode: 'ambient', track: toshi.id, volume: 0.5, resume: 'ambient' });
   store.set(musicPreferencesKey, '{broken');
   assert.deepEqual(loadMusicPreferences(storage), defaultMusicPreferences);
   assert.equal(saveMusicPreferences(defaultMusicPreferences, { setItem: () => { throw new Error('full'); } }), false);

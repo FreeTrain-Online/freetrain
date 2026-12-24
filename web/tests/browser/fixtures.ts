@@ -74,8 +74,11 @@ const hideNewsTicker = `(() => { try { if (localStorage.getItem('freetrain-onlin
 // (src/lib/dev-mode.ts); specs place by coordinates, so every context starts with them shown unless a spec sets test.use({ coordinateFields: false }).
 const showCoordinateFields = `(() => { try { if (localStorage.getItem('freetrain-online.dev.v1') === null) localStorage.setItem('freetrain-online.dev.v1', '{"coordinateFields":true}'); } catch { /* opaque origin */ } })()`;
 const muteEffects = `(() => { try { if (localStorage.getItem('freetrain-online.sound.v1') === null) localStorage.setItem('freetrain-online.sound.v1', '{"effects":false}'); } catch { /* opaque origin */ } })()`;
+// Music defaults to Ambient and likewise starts at the first real click, so every context starts with None
+// unless a spec opts in with test.use({ music: true }).
+const muteMusic = `(() => { try { if (localStorage.getItem('freetrain-online.music.v1') === null) localStorage.setItem('freetrain-online.music.v1', '{"mode":"none"}'); } catch { /* opaque origin */ } })()`;
 
-export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean; soundEffects: boolean; coordinateFields: boolean }, { worldServer: WorldServer }>({
+export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean; soundEffects: boolean; music: boolean; coordinateFields: boolean }, { worldServer: WorldServer }>({
   sessions: async ({}, use, testInfo) => { await use(new SessionFixture(testInfo)); },
   diagnostics: [async ({ browser }, use, testInfo) => {
     clearCompletedTraceScratch(browser, testInfo);
@@ -86,11 +89,12 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
   minimap: [false, { option: true }],
   newsTicker: [false, { option: true }],
   soundEffects: [false, { option: true }],
+  music: [false, { option: true }],
   coordinateFields: [true, { option: true }],
-  minimapDefault: [async ({ browser, minimap, newsTicker, soundEffects, coordinateFields, diagnostics: _diagnostics }, use) => {
-    if (minimap && newsTicker && soundEffects && !coordinateFields) { await use(); return; }
+  minimapDefault: [async ({ browser, minimap, newsTicker, soundEffects, music, coordinateFields, diagnostics: _diagnostics }, use) => {
+    if (minimap && newsTicker && soundEffects && music && !coordinateFields) { await use(); return; }
     const original = browser.newContext;
-    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); if (!soundEffects) await context.addInitScript(muteEffects); if (coordinateFields) await context.addInitScript(showCoordinateFields); return context; };
+    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); if (!soundEffects) await context.addInitScript(muteEffects); if (!music) await context.addInitScript(muteMusic); if (coordinateFields) await context.addInitScript(showCoordinateFields); return context; };
     try { await use(); } finally { browser.newContext = original; }
   }, { auto: true }],
   processEvidence: [async ({}, use, testInfo) => {

@@ -69,7 +69,7 @@
   import MessageSettings from './MessageSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, effectGain, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
   import { baseCatalog, bundledCatalog } from './lib/bundled-catalog.ts';
-  import { bundledMusic, createMusicPlayer, loadMusicPreferences, resolveMusicPreferences, saveMusicPreferences, type MusicEntry, type MusicMode, type MusicState } from './lib/bgm.ts';
+  import { bundledMusic, connectionTrack, createMusicPlayer, loadMusicPreferences, resolveMusicPreferences, saveMusicPreferences, type MusicEntry, type MusicMode, type MusicState } from './lib/bgm.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
@@ -116,12 +116,14 @@
   const music = createMusicPlayer({ tracks: availableMusic, onstate: value => { musicState = value; } });
   const storedMusic = loadMusicPreferences();
   let musicPreferences = $state(storedMusic);
+  const connectionMusicOn = $derived(musicPreferences.mode !== 'none');
   music.setVolume(storedMusic.volume);
   function syncMusic() {
     const tracks = availableMusic();
     const preferences = resolveMusicPreferences(musicPreferences, baseMusicLoaded && packMusicLoaded ? tracks : null);
     if (preferences.track !== musicPreferences.track) musicPreferences = preferences;
-    music.choose(preferences.mode, preferences.track);
+    if (connecting) music.choose(connectionMusicOn ? 'track' : 'none', connectionTrack);
+    else music.choose(preferences.mode, preferences.track);
   }
   async function loadBaseMusic() {
     musicCatalogFailed = false;
@@ -134,7 +136,7 @@
     } catch { if (!disposed) musicCatalogFailed = true; }
   }
   $effect(() => { recordPreferenceWrite('music', 'sound', saveMusicPreferences($state.snapshot(musicPreferences))); });
-  function chooseMusic(mode: MusicMode, track: string) { musicPreferences = { ...musicPreferences, mode, track }; music.choose(mode, track); music.unlock(); }
+  function chooseMusic(mode: MusicMode, track: string) { musicPreferences = resolveMusicPreferences({ ...musicPreferences, mode, track }); music.choose(mode, track); music.unlock(); }
   function setMusicVolume(volume: number) { musicPreferences = { ...musicPreferences, volume }; music.setVolume(volume); }
   // Only from a trusted click or key press: browsers refuse audio started anywhere else.
   function startSound() {
@@ -149,6 +151,12 @@
     soundPreferences = { ...soundPreferences, effects: on };
     if (on) startSound();
     else { soundStarted = false; audio.disable(); effectOutput.disable(); effects.reset(); }
+  }
+  // The connection screen's Music switch: None, or the latest other choice (Ambient without one).
+  function setConnectionMusic(on: boolean) {
+    musicPreferences = resolveMusicPreferences({ ...musicPreferences, mode: on ? musicPreferences.resume : 'none' });
+    syncMusic();
+    if (on) music.unlock();
   }
   let enabledContentHash = $state('');
   let enabledPacks = $state<PluginPack[]>([]);
@@ -266,7 +274,12 @@
   // A same-socket state transfer keeps the completed world on screen.
   const synchronizing = $derived(view.connection === 'loading' && view.connectionStage === 'synchronizing');
   const live = $derived((view.connection === 'ready' || synchronizing) && !!read && !view.leaving && !view.signedOut && renderState === 'ready');
-  $effect(() => { music.setActive(live); });
+  // The connection screen before a game, as opposed to an interruption of one that was entered.
+  let entered = $state(false);
+  $effect(() => { if (live) entered = true; else if (!read) entered = false; });
+  const connecting = $derived(!live && !entered && !view.leaving);
+  $effect(() => { void connecting; untrack(syncMusic); });
+  $effect(() => { music.setActive(live || connecting); });
   const train = $derived(mapSelection?.kind === 'train' ? read?.trains.find(item => item.id === mapSelection?.id) : undefined);
   const fleetTrain = $derived(mapSelection?.kind === 'train' ? read?.mixed?.fleet?.trains.find(item=>item.id===mapSelection?.id) : undefined);
   const selectedCarId = $derived(mapSelection?.kind === 'train' && 'carId' in mapSelection ? mapSelection.carId : undefined);
@@ -668,8 +681,9 @@
     window.addEventListener('error', pageError); window.addEventListener('unhandledrejection', rejection);
     const audioVisibility = () => { music.visibility(); if (document.hidden) { audio.cancel(); effectOutput.stop(); } };
     document.addEventListener('visibilitychange', audioVisibility);
-    // P9-09-A02: the first trusted click or key press with the switch on starts sound output.
-    const soundGesture = (event: Event) => { if (!event.isTrusted) return; music.unlock(); if (!soundStarted) startSound(); };
+    // P9-09-A02: the first trusted click or key press with the switch on starts sound output. The connection
+    // screen's Music switch starts music itself, so turning it off first plays nothing.
+    const soundGesture = (event: Event) => { if (!event.isTrusted) return; if (!(event.target instanceof Element && event.target.closest('[data-music-switch]'))) music.unlock(); if (!soundStarted) startSound(); };
     window.addEventListener('pointerdown', soundGesture, true); window.addEventListener('keydown', soundGesture, true);
     const pagehide = (event: PageTransitionEvent) => { if (!event.persisted) dispose(); };
     const viewport = () => {
@@ -942,7 +956,7 @@
       {/snippet}
     </DecisionModal>
   {/if}
-  {#if !live}<SessionGate {model} {view} renderFailed={renderState === 'failed'} onleave={leaveNow} {scheme} onscheme={value => { scheme = value; }}/>{/if}
+  {#if !live}<SessionGate {model} {view} renderFailed={renderState === 'failed'} onleave={leaveNow} soundOn={soundAvailable && soundPreferences.effects} {soundAvailable} onsound={setSoundEffects} musicOn={music.available && connectionMusicOn} musicAvailable={music.available} onmusic={setConnectionMusic} {scheme} onscheme={value => { scheme = value; }}/>{/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'manual'}<ManualDialog locale={view.locale} src={manualStart} onclose={() => { infoDialog = undefined; }}/>{/if}
