@@ -265,15 +265,21 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   }
   return [...groups.values()];
 }
+const recipeIndexes = new WeakMap<object, Map<string, { reference: { contributionId: string } }>>();
+function definitionByRecipe(rows: readonly { reference: { recipeId: string; contributionId: string } }[]) {
+  let index = recipeIndexes.get(rows);
+  if (!index) { index = new Map(rows.map(d => [d.reference.recipeId, d])); recipeIndexes.set(rows, index); }
+  return index;
+}
 export function catalogItems(category: CatalogCategory, locale: Locale, content?: RenderCatalog, options: CatalogOptions | Record<string, CityCatalogChoice> = {}): CatalogItem[] {
   if (!content || category === 'platform' || category === 'passage' || category === 'speed') return [];
   const contributions = new Map(content.contributions?.map(c => [c.id, c]) ?? []);
   const contributionId = (id: string) => {
     // A GenericStructure child's categories are its parent's.
     if (category === 'city') { const d = fixedCityDefinition(id); return d?.generatedFrom ?? d?.reference.contributionId; }
-    if (category === 'station') return stationDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
-    if (category === 'ground') return groundCatalogDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
-    if (category === 'fence') return fenceDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
+    if (category === 'station') return definitionByRecipe(stationDefinitions).get(id)?.reference.contributionId;
+    if (category === 'ground') return definitionByRecipe(groundCatalogDefinitions).get(id)?.reference.contributionId;
+    if (category === 'fence') return definitionByRecipe(fenceDefinitions).get(id)?.reference.contributionId;
     return id;
   };
   return unclassifiedCatalogItems(category, locale, content, options).flatMap(item => {
@@ -340,11 +346,19 @@ export function inCatalogFilter(variant: CatalogVariant, filter: CatalogFilter):
   return (filter.group === '*' || (variant.sourceGroup ?? '') === filter.group) &&
     (filter.subgroup === '*' || (variant.sourceSubgroup ?? '') === filter.subgroup);
 }
+const searchTexts = new WeakMap<object,{locale:Locale;text:string}>();
+const searchText = (key: object, locale: Locale, make: () => string): string => {
+  let cached = searchTexts.get(key);
+  if (cached?.locale !== locale) { cached = {locale,text:make().toLocaleLowerCase(locale)}; searchTexts.set(key,cached); }
+  return cached!.text;
+};
+const catalogText = (item: CatalogItem, variants: readonly CatalogVariant[], locale: Locale): string =>
+  `${item.title.toLocaleLowerCase(locale)} ${variants.map(v => searchText(v,locale,() => `${v.title} ${v.detail} ${v.search ?? ''}`)).join(' ')}`;
 export function visibleCatalogItems(items: readonly CatalogItem[], filter: CatalogFilter, query: string, locale: Locale): CatalogItem[] {
   const q = query.trim().toLocaleLowerCase(locale);
   return items.flatMap(item => {
     const variants = item.variants.filter(v => inCatalogFilter(v, filter));
-    if (!variants.length || !`${item.title} ${variants.map(v => `${v.title} ${v.detail} ${v.search ?? ''}`).join(' ')}`.toLocaleLowerCase(locale).includes(q)) return [];
+    if (!variants.length || q && !catalogText(item,variants,locale).includes(q)) return [];
     return [{...item,variants}];
   });
 }
@@ -373,8 +387,26 @@ export function catalogTree(locale: Locale, itemsOf: (category: CatalogCategory)
   queries: Partial<Record<CatalogCategory, string>> = {}): CatalogTreeNode[] {
   const text = messages[locale];
   const families = catalogBrowsableCategories.map(({id}) => ({id,items:itemsOf(id),query:queries[id] ?? ''}));
-  const count = (filter: CatalogFilter, searching: boolean) => families.reduce((sum,family) =>
-    sum + visibleCatalogItems(family.items,filter,searching ? family.query : '',locale).length,0);
+  // Visit each card once, with only the nodes its variants name: a scan of every card per node
+  // costs (nodes x cards), which stalls on thousands of optional-pack cards.
+  const known = new Set([...exavCategories.map(c => c.id), '00']);
+  const memberCounts = new Map<string,number>(), matchCounts = new Map<string,number>();
+  for (const {items,query} of families) {
+    const q = query.trim().toLocaleLowerCase(locale);
+    for (const item of items) {
+      const byNode = new Map<string,CatalogVariant[]>();
+      for (const variant of item.variants) {
+        const ids = new Set<string>();
+        for (const id of variant.categoryIds ?? []) for (let end=1; end<=id.length; end++) if (known.has(id.slice(0,end))) ids.add(id.slice(0,end));
+        for (const id of ids) { const list=byNode.get(id); if (list) list.push(variant); else byNode.set(id,[variant]); }
+      }
+      for (const [id,variants] of byNode) {
+        memberCounts.set(id,(memberCounts.get(id) ?? 0)+1);
+        if (!q || catalogText(item,variants,locale).includes(q)) matchCounts.set(id,(matchCounts.get(id) ?? 0)+1);
+      }
+    }
+  }
+  const count = (filter: CatalogFilter, searching: boolean) => (searching ? matchCounts : memberCounts).get(filter.group.slice(4)) ?? 0;
   const nodes = new Map<string,CatalogTreeNode>();
   for (const source of exavCategories) {
     const filter = {group:`tax:${source.id}`,subgroup:'*'};

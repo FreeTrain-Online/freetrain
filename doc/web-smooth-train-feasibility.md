@@ -869,3 +869,23 @@ per publication, and no publication of the same replays took more than 11 ms.
 Replays of a recorded snapshot must share equal terrain cells, as the live client does
 when it unpacks the terrain. With 1.6 million separate cells the same rebuild takes
 about a second, which does not happen in play.
+
+### Building catalog with large plugin sets — 24 December 2026
+
+With AdditionalPluginSet loaded, opening the building catalog froze the client and
+then lost the connection. The shell replaces its view on every publication, and the
+catalog read its inputs straight from it, so each publication rebuilt every card list
+and the category tree. On a 1500×1090 save that took about 880 ms per publication. The
+client could not acknowledge what it received, and the server ended the session
+(`outputLag`). Nothing had asked for plugin art yet, so loading art on demand did not
+help.
+
+The catalog now rebuilds only when one of its inputs changes. Building it is cheaper
+too: the tree visits each card once instead of once per category, and search text and
+matched languages are kept. The list renders 60 cards at a time and adds more as it
+scrolls, because the 3,201 cards of "By tool" made 45,057 page elements. In the same
+Chrome session the longest freeze on opening fell from 995 to 169 ms, and typing in the
+search stayed within 64 ms. The map alone takes about 60 ms per publication on this save.
+
+One pause remains: the first preview from a very large plugin validates its recipe file
+(up to 31 MB) on the main thread, for up to 333 ms.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {catalogCategories,catalogBrowsableCategories,catalogItems,catalogTree,catalogNodePath,catalogVariantFilter,prunedCatalogTree,
- visibleCatalogItems,allCatalogFilter,emptyCatalogFilters,type CatalogCategory,type CatalogTreeNode} from '../src/lib/building-catalog.ts';
+ visibleCatalogItems,allCatalogFilter,emptyCatalogFilters,type CatalogCategory,type CatalogItem,type CatalogTreeNode} from '../src/lib/building-catalog.ts';
 import {type Locale} from '../src/lib/localization.ts';
 import {createFixtureService} from './helpers/fixture-service.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
@@ -100,4 +100,32 @@ Deno.test('every displayed tree node has an inherited or declared ExAV icon',asy
  }
  const walk=(nodes:readonly CatalogTreeNode[],inherited?:CatalogIcon)=>{for(const n of nodes){const icon=catalogNodeIcon(n,inherited);assert.ok(icon,n.id);walk(n.children,icon);}};
  walk(t);
+});
+
+Deno.test('tree counts equal the cards each node shows, searching or not',()=>{
+ // Real optional-pack shapes: a card spanning several branches, nested and duplicate IDs, and text split between its variants.
+ const optional:CatalogItem[]=[
+  {id:'a',title:'Mixed block',variants:[{id:'a1',title:'North',label:'1',detail:'tall',categoryIds:['0101','10']},{id:'a2',title:'South',label:'2',detail:'low',categoryIds:['101002','1010']}]},
+  {id:'b',title:'Loose shed',variants:[{id:'b1',title:'Shed',label:'1',detail:'',categoryIds:['00']}]},
+  {id:'c',title:'Unknown branch',variants:[{id:'c1',title:'Tower',label:'1',detail:'',search:'author name',categoryIds:['0199','zz']}]},
+ ];
+ for(const locale of ['en','ja'] as const){
+  const items=Object.fromEntries(catalogBrowsableCategories.map(({id})=>[id,[...catalogItems(id,locale,catalog),...(id==='city'?optional:[])]])) as Record<CatalogCategory,CatalogItem[]>;
+  for(const query of ['','south','SOUTH','author name','station','駅','no such item']){
+   const shown=(node:CatalogTreeNode,q:string)=>catalogBrowsableCategories.filter(({id})=>!node.category||node.category===id)
+    .reduce((sum,{id})=>sum+visibleCatalogItems(items[id],node.filter!,q,locale).length,0);
+   const queries=Object.fromEntries(catalogBrowsableCategories.map(({id})=>[id,query]));
+   const check=(nodes:readonly CatalogTreeNode[]):void=>{for(const node of nodes){
+    assert.equal(node.members,shown(node,''),`${locale} ${node.id} members`);assert.equal(node.count,shown(node,query),`${locale} ${node.id} "${query}"`);check(node.children);}};
+   check(catalogTree(locale,c=>items[c],queries));
+  }
+ }
+});
+
+Deno.test('building the tree reads each card once, however many categories exist',()=>{
+ let reads=0;
+ const items:CatalogItem[]=Array.from({length:500},(_,i)=>({id:`${i}`,title:`Card ${i}`,variants:[{id:`${i}`,title:`Card ${i}`,label:'',detail:'',
+  get categoryIds(){reads++;return [taxonomy[i%taxonomy.length].id];}}]}));
+ catalogTree('en',c=>c==='city'?items:[],{city:'card'});
+ assert(reads<=2*items.length,`${reads} category reads for ${items.length} cards`);
 });

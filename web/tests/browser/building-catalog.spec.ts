@@ -1,6 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { expect,extended,test,type Page } from './fixtures.ts';
 import { canonicalState,chooseCatalogNode,closePanel,expectCatalogNode,openPanel,ready,expectTask } from './browser-helpers.ts';
+import type { TestObservationWindow } from '../../src/lib/test-observation.ts';
 
 test.use({ actionTimeout: 10_000 });
 const map = (page: Page) => page.locator('canvas.world-canvas');
@@ -222,4 +223,53 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   await chooseCatalogNode(catalog, 'signal'); await expect(search).toHaveValue('');
   await chooseCatalogNode(catalog, 'station'); await expect(search).toHaveValue('no such station');
   await assertExact(await save(page),before,"await save(page)");
+});
+
+test('an open catalog is not rebuilt by publications that leave it unchanged', async ({ page }) => {
+  // The shell replaces its whole view on every publication. With thousands of optional-pack cards,
+  // rebuilding the lists each time stalls the client until the server drops it (outputLag).
+  await page.addInitScript(() => {
+    const w = window as Window & TestObservationWindow & { __lowerCased?: number };
+    w.__freetrainObserveApplied = true; w.__lowerCased = 0;
+    // Every pass over the cards normalizes the search text.
+    const original = String.prototype.toLocaleLowerCase;
+    String.prototype.toLocaleLowerCase = function (...args: Parameters<typeof original>) { w.__lowerCased!++; return original.apply(this, args); };
+  });
+  await page.goto('/'); await ready(page);
+  await openPanel(page, 'catalog');
+  const catalog = page.locator('#building-catalog');
+  await chooseCatalogNode(catalog, 'tools');
+  await expect(catalog.locator('.catalog-item').first()).toBeVisible();
+  const passes = () => page.evaluate(() => (window as Window & { __lowerCased?: number }).__lowerCased!);
+  const revision = () => page.evaluate(() => (window as Window & TestObservationWindow).__freetrainAppliedSession!().state!.revision);
+  await page.getByRole('button', { name: 'Run', exact: false }).first().click();
+  await expect(page.getByTestId('clock-state')).toHaveText('Running');
+  const before = await passes();
+  for (let i = 0, last = await revision(); i < 5; i++) {
+    await expect.poll(revision).not.toBe(last); last = await revision();
+  }
+  expect(await passes()).toBe(before);
+  // A changed input still rebuilds the lists, so the count above observes them.
+  await catalog.getByLabel('Search catalog', { exact: true }).fill('pier');
+  await expect(catalog.getByRole('button', { name: 'Brick pier · 2', exact: true })).toBeVisible();
+  expect(await passes()).toBeGreaterThan(before);
+});
+
+test('a long card list renders in pages while scrolling and restarts for another list', async ({ page }) => {
+  await page.goto('/'); await ready(page); await openPanel(page, 'catalog');
+  const catalog = page.locator('#building-catalog'), cards = catalog.locator('.catalog-item'), content = catalog.locator('.catalog-content');
+  await chooseCatalogNode(catalog, 'tools');
+  const count = Number(await catalog.locator(`[data-catalog-node="tools"]`).getAttribute('data-count'));
+  expect(count).toBeGreaterThan(120);
+  await expect(cards).toHaveCount(60);
+  await expect(catalog.locator('.catalog-count')).toContainText(String(count));
+  await expect.poll(async () => {
+    await content.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    return cards.count();
+  }).toBe(count);
+  // The search covers cards that are not rendered yet, and a new list starts at its top.
+  const search = catalog.getByLabel('Search catalog', { exact: true });
+  await search.fill('Soccer'); await expect(cards.first()).toContainText('Soccer');
+  await search.fill(''); await expect(cards).toHaveCount(60);
+  expect(await content.evaluate(element => element.scrollTop)).toBe(0);
 });

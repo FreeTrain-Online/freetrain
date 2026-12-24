@@ -6,14 +6,19 @@
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import { untrack } from 'svelte';
-  let { locale, category, selections, signalDirection, platformDirection = 2, roadPattern = 0, randomDesign = false, cityChoices, queries, filters, showAll = true, treeOpen = $bindable(false), reveal = 0, pending, onquery, onfilter, onshowall, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
+  let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, roadPattern: roadPatternProp = 0, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, showAll: showAllProp = true, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, onshowall, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
     { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;showAll?:boolean;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;onshowall?:(showAll:boolean)=>void;
       oncategory: (category: CatalogCategory) => void; onselect: (category: CatalogCategory, id: string, direction?: SignalDirection) => void;
       oncitychoice?: (id: string, patch: Partial<CityCatalogChoice>) => void; onroadpattern?: (pattern: number) => void;
       onrandomdesign?: (enabled: boolean) => void; onrandomize?: (designs: string[]) => void; onclose: () => void } = $props();
+  // The shell replaces its view on every publication. A derived value stops an unchanged member
+  // from invalidating the catalog's lists and cards.
+  const locale = $derived(localeProp), selections = $derived(selectionsProp), cityChoices = $derived(cityChoicesProp), queries = $derived(queriesProp);
+  const signalDirection = $derived(signalDirectionProp), platformDirection = $derived(platformDirectionProp), roadPattern = $derived(roadPatternProp);
+  const randomDesign = $derived(randomDesignProp), showAll = $derived(showAllProp), pending = $derived(pendingProp);
   const text = $derived(messages[locale]);
   let expanded = $state(false);
-  let content = $state<Awaited<ReturnType<typeof bundledCatalog>>>();
+  let content = $state.raw<Awaited<ReturnType<typeof bundledCatalog>>>();
   $effect(() => { let active = true; void bundledCatalog().then(value => { if (active) content = value; }); return () => { active = false; }; });
   const itemsByCategory = $derived(Object.fromEntries(catalogCategories.map(c => [c.id, catalogItems(c.id, locale, content, { cityChoices, platformDirection })])) as Record<CatalogCategory, CatalogItem[]>);
   const items = $derived(itemsByCategory[category]);
@@ -30,6 +35,19 @@
   const visible = $derived(catalogBrowsableCategories.filter(({id}) => !selectedEntry?.category || selectedEntry.category===id).flatMap(({id}) =>
     visibleCatalogItems(itemsByCategory[id],selectedFilter,queries[category],locale).map(item => ({category:id,item}))));
   const total = $derived(catalogBrowsableCategories.filter(({id}) => !selectedEntry?.category || selectedEntry.category===id).reduce((sum,{id}) => sum + visibleCatalogItems(itemsByCategory[id],selectedFilter,'',locale).length,0));
+  // Thousands of cards cost style and layout on every frame: add a page as the list's end nears.
+  const pageSize = 60;
+  let limit = $state(pageSize), more = $state<HTMLElement>(), list = $state<HTMLElement>();
+  const listKey = $derived(`${selectedNode}\n${queries[category]}\n${locale}`);
+  $effect.pre(() => { void listKey; untrack(() => { limit = pageSize; if (list) list.scrollTop = 0; }); });
+  const shownCards = $derived(visible.slice(0, limit));
+  $effect(() => {
+    if (!more || typeof IntersectionObserver === 'undefined') return;
+    void limit;
+    const observer = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) limit += pageSize; }, { root: list, rootMargin: '1200px' });
+    observer.observe(more);
+    return () => observer.disconnect();
+  });
   const shownTree = $derived(prunedCatalogTree(tree, showAll, selectedNode));
   let catalogTreeView = $state<ReturnType<typeof CatalogTree>>();
   export function focusTree() { return catalogTreeView?.focusSelected(); }
@@ -67,9 +85,9 @@
     {/if}
   </div>
   <p class="catalog-count" role="status">{text.catalogResults.replace('{count}', visible.length.toLocaleString(locale)).replace('{total}', total.toLocaleString(locale))}</p>
-  <div id="catalog-content" class="catalog-content">
+  <div id="catalog-content" class="catalog-content" bind:this={list}>
     <ul class="catalog" aria-label={text.buildings}>
-      {#each visible as entry (`${entry.category}:${entry.item.id}`)}
+      {#each shownCards as entry (`${entry.category}:${entry.item.id}`)}
         {@const item = entry.item}
         {@const cardCategory = entry.category}
         {@const active = item.variants.some(variant => variant.id === selections[cardCategory])}
@@ -154,6 +172,7 @@
         </li>
       {/each}
     </ul>
+    {#if shownCards.length < visible.length}<div bind:this={more} class="catalog-more" aria-hidden="true"></div>{/if}
     {#if !visible.length}<p>{text.catalogNoResults}</p>{/if}
   </div>
   <p class="catalog-help hint">{text.catalogBuildHelp}</p>
