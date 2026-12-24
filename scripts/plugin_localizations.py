@@ -1,7 +1,7 @@
 """Read presentation-only translations embedded in a plugin manifest."""
 import re
 
-FIELDS = {'title', 'author', 'name', 'group', 'subgroup', 'description', 'company', 'type'}
+FIELDS = {'title', 'author', 'name', 'group', 'subgroup', 'design', 'description', 'company', 'type'}
 LOCALE = re.compile(r'^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$')
 
 

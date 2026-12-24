@@ -195,6 +195,7 @@ credits and its notices:
 | --- | --- | --- |
 | `<name>` | almost all | Player-visible name. Can be localized. |
 | `<group>`, `<subgroup>` | buildings, accessories, land | Grouping text shown in pickers. Can be localized. |
+| `<design>` | `GenericStructure` | Variant name, shown after the building name in the catalog. Can be localized. |
 | `<description>` | trains and others | Longer text. Can be localized. |
 | `<price>` | buildable things | Integer, in yen. |
 | `<category byid="…"/>` | the 12 catalog types below | Building catalog placement. At least one is required. |
@@ -224,7 +225,7 @@ block at the end:
 - `<text field="…" source="…">translation</text>`, where:
   - `field` is `title`, `author` or `description` at plugin level. With
     `contribution="{id}"` it can also be `name`, `group`, `subgroup`,
-    `description`, `author`, `company` or `type`.
+    `design`, `description`, `author`, `company` or `type`.
   - `source` repeats the current English text. If you change the English text
     and forget the translation, loading fails. That catches stale translations.
 - A missing translation falls back to English.

@@ -14,6 +14,7 @@ import { bundledProfiles } from '../src/lib/content-profiles.ts';
 import type { ReadState } from '../src/lib/session-client.ts';
 import { localizedPluginField } from '../src/lib/content-localization.ts';
 import { bundledMusic, catalogMusic } from '../src/lib/bgm.ts';
+import { fixedCityCatalog, fixedCityDefinitions } from '../src/lib/fixed-city-edit.ts';
 import { uncomposedCatalog } from '../src/lib/pack-catalogs.ts';
 import { bundledPackId } from '../src/lib/object-provenance.ts';
 function assert(value: unknown, message = 'Assertion failed'): asserts value { if (!value) throw new Error(message); }
@@ -97,6 +98,19 @@ Deno.test('recipe shards load once on first use; a failed shard leaves its recip
     const missing = await withRecipes(other, ['{GS}-1:0']);
     assert(missing[missingArtRecipes]?.has('{GS}-1:0'), 'failed shard recipes are drawn as placeholders');
   } finally { globalThis.fetch = original; }
+});
+
+Deno.test('a GenericStructure design is shown in the selected language', () => {
+  const document = browse(`/api/content/${pack}/${key}/recipes/a.json`, 'd'.repeat(64));
+  Object.assign(document.contributions[0], { design: 'Type A' });
+  document.localizations['plugin.a'].locales.ja['{GS}/design'] = { source: 'Type A', text: 'タイプA' };
+  const catalog = composeBrowse(base, [document]);
+  const id = genericChildId('{GS}', 0, 0);
+  fixedCityDefinitions.push({ ...fixedCityDefinitions[0], reference: { packId: pack, contributionId: id, recipeId: id }, generatedFrom: '{GS}', color: 0, sprite: 0 });
+  try {
+    const design = (locale: string) => fixedCityCatalog(catalog, locale).find(d => d.reference.contributionId === id)?.orientation;
+    assert(design('en') === 'Type A' && design('ja') === 'タイプA');
+  } finally { fixedCityDefinitions.pop(); }
 });
 
 Deno.test('a GenericStructure card picks children by color and facing; random design keeps the facing', () => {

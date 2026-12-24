@@ -175,6 +175,29 @@ public sealed class MultiPackContentTests : IDisposable
     }
 
     [Fact]
+    public void Generic_structure_design_is_localizable_and_reaches_the_browse_document()
+    {
+        static string Localized(string source) => GenericPlugin($$"""
+            <localizations schemaVersion="1" sourceLocale="en">
+              <locale lang="ja">
+                <text contribution="{{Fixed}}" field="design" source="{{source}}">タイプA</text>
+              </locale>
+            </localizations>
+            """);
+        var pack = Prepare("test-design", Localized("Type A"));
+        using var browse = Read(pack, "browse.json");
+        var row = browse.RootElement.GetProperty("contributions").EnumerateArray().Single(r => r.GetProperty("id").GetString() == Fixed);
+        Assert.Equal("Type A", row.GetProperty("design").GetString());
+        var entry = browse.RootElement.GetProperty("localizations").GetProperty("com.example.generic")
+            .GetProperty("locales").GetProperty("ja").GetProperty(Fixed + "/design");
+        Assert.Equal("Type A", entry.GetProperty("source").GetString());
+        Assert.Equal("タイプA", entry.GetProperty("text").GetString());
+
+        var error = Assert.Throws<PluginLoadException>(() => Prepare("test-stale-design", Localized("Type B")));
+        Assert.Contains("Stale localization for 'design'", error.Message);
+    }
+
+    [Fact]
     public void Mixed_fixed_and_variable_sprite_nodes_are_a_preparation_error()
     {
         var xml = GenericPlugin().Replace("""<sprite origin="0,0" offset="32"><picture ref="{GS-PICTURE}" /></sprite>""",

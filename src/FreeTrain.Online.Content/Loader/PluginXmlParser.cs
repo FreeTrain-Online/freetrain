@@ -36,7 +36,7 @@ public static class PluginXmlParser
 
     public static readonly FrozenSet<string> LocalizationFields = new[]
     {
-        "title", "author", "name", "group", "subgroup", "description", "company", "type"
+        "title", "author", "name", "group", "subgroup", "design", "description", "company", "type"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     public static readonly FrozenSet<string> KnownContributionTypes = new[]
