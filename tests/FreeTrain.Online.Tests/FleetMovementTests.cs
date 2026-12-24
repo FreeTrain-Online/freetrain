@@ -243,6 +243,29 @@ public partial class FleetMovementTests
     }
 
     [Fact]
+    public async Task Junction_turn_changes_only_the_leading_cars_provisional_exit()
+    {
+        var s=BuildRing();var junction=new Location(24,17,2);
+        var plan=NormalRailwayConstruction.PreviewBuild(s.World,junction,new(27,14,2));
+        Assert.True(plan.Legal,plan.Reason);
+        s=s.Successor(s.Revision,NormalRailwayConstruction.Apply(s.Construction,plan,s.Clock.Time),false);
+        s=Timetableize(s,junctions:[new(junction,FleetJunctionRoute.Curve)]);
+        using var host=SessionComposition.CreateSavedHost(SaveCodec.Write(s));
+        var run=host.Enqueue(new("operator-1"),new("junction-motion",host.WorldEpoch,new RunCommand()));
+        host.Pump();Assert.IsType<AcceptedMessage>(await run);host.Pump(8);
+        var steps=host.Snapshot().TrainMotion!.Steps.Select(TrainMotionDecoder.Cars).ToArray();Assert.Equal(4,steps.Length);
+        Assert.Equal(new PositionRead(24,17,2),steps[0][0].To.Position);Assert.Equal(0,steps[0][0].To.Outgoing);
+        Assert.Equal(new PositionRead(25,16,2),steps[1][0].To.Position);Assert.Equal(1,steps[1][0].From.Outgoing);
+        // The client joins steps by everything except that one exit.
+        for(var n=1;n<steps.Length;n++)for(var car=0;car<3;car++)
+        {
+            var before=steps[n-1][car].To;var after=steps[n][car].From;
+            if(n==1&&car==0)before=before with{Outgoing=1};
+            Assert.Equal(before,after);
+        }
+    }
+
+    [Fact]
     public async Task Slope_motion_records_every_car_through_flat_joins_in_both_directions_and_orientations()
     {
         foreach(var climbIndex in new[]{0,2,4,6})foreach(var underground in new[]{false,true})

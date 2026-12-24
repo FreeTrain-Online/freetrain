@@ -76,6 +76,9 @@ public sealed partial class SessionHost
         if (train.Cars[index].State is not FleetCarState.Inside pose || world.At(pose.Location)?.Traffic?.Rail is not {} rail) return null;
         var handler = world.Profile.Resolve(rail.Definition).Handler;
         var predecessor = index == 0 ? (Location?)null : (train.Cars[index-1].State as FleetCarState.Inside)?.Location;
+        // The leading car follows nobody, so on a junction this is only the straight
+        // exit. The controller picks the real one when the train leaves, and the next
+        // step's departure records it. The client then corrects this one.
         var outgoing = FleetRailGuidance.Guide(handler,rail.Pattern,pose.Heading,predecessor:predecessor,location:pose.Location);
         var slope = handler == RailwayHandler.Slope ? SlopeRailwayConstruction.Pattern(rail.Pattern) : default;
         return new(pose.Location,pose.Heading.Index,outgoing.Index,

@@ -26,8 +26,20 @@ const deliverySettleMs=100;
 const maximumQueuedSteps=32;
 export type MovingCar={trainId:string;carId:string;from:Pose;to:Pose;progress:number};
 const same=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
-const samePose=(a:Pose,b:Pose)=>same(a.position,b.position)&&a.heading===b.heading&&a.outgoing===b.outgoing&&a.reversed===b.reversed&&
+/** Whether a step starts where the last one ended. The exit is left out: the
+ * controller picks a junction's exit when the train leaves it, so until then the
+ * recorded exit of the leading car is only the straight-ahead guess. */
+const joins=(a:Pose,b:Pose)=>same(a.position,b.position)&&a.heading===b.heading&&a.reversed===b.reversed&&
   a.slope?.climb===b.slope?.climb&&a.slope?.level===b.slope?.level;
+/** The step with its cars leaving by the exits that the next step took. */
+function withExits(step:Step,next:Step):Step {
+  const exits=new Map(next.cars.map(c=>[c.carId,c.from.outgoing]));
+  if(step.cars.every(c=>(exits.get(c.carId)??c.to.outgoing)===c.to.outgoing))return step;
+  return {...step,cars:step.cars.map(c=>{
+    const outgoing=exits.get(c.carId)??c.to.outgoing;
+    return outgoing===c.to.outgoing?c:{...c,to:{...c.to,outgoing}};
+  })};
+}
 
 /** Plays only complete confirmed steps on a buffered, contiguous timeline.
  * No extrapolation, controller calls, occupancy writes, or simulation clock. */
@@ -144,13 +156,18 @@ export class TrainMotionPlayer {
       const queue=this.queues.get(step.trainId)??[];
       const tail=queue.at(-1)?.step;
       const prior=before.mixed?.fleet?.trains.find(t=>t.id===step.trainId);
-      const continuous=tail?step.cars.every(c=>tail.cars.some(p=>p.carId===c.carId&&samePose(p.to,c.from))):
+      const continuous=tail?step.cars.every(c=>tail.cars.some(p=>p.carId===c.carId&&joins(p.to,c.from))):
         step.cars.every(c=>prior?.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.from.position)&&p.state.heading===c.from.heading)&&prior.isReversed===c.from.reversed);
       // Without animation frames nothing consumes the queue. Drop travel that
       // is already over instead of losing the route at its length limit.
       if(!this.startup&&queue.length>=maximumQueuedSteps)while(queue.length>1&&now>=queue[0].end)queue.shift();
       if(!continuous||queue.length>=maximumQueuedSteps||step.cars.length!==train.cars.length){this.queues.delete(step.trainId);continue;}
       const previous=queue.at(-1);
+      if(previous) {
+        const confirmed=withExits(previous.step,step),held=this.startup?.held?.get(step.trainId);
+        if(held?.step===previous.step)held.step=confirmed;
+        previous.step=confirmed;
+      }
       const wait=previous?Math.max(0,Number(BigInt(step.minute)-BigInt(previous.step.minute))-previous.step.duration)*this.wallMinute:0;
       const start=previous?previous.end+wait:now+buffer;
       const native=step.duration*this.wallMinute;

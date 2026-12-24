@@ -372,6 +372,56 @@ Deno.test('a sequenced discontinuity suppresses subsequent travel in the same pu
  const d=advance(c);player.update(d,50);assert.equal(player.sample(60).length,3);
 });
 
+/** Three cars go straight up to a junction, where the train turns. The server
+ * records the straight exit for the leading car until it leaves the junction. */
+function junctionRoute(turn:number) {
+ const directions=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]],junction=4,start=initial();start.playbackRate=1;
+ const train=start.mixed!.fleet!.trains[0],outgoing=(n:number)=>n<junction?0:(turn+8)%8,at=[{...train.cars[2].state.location!}];
+ for(let n=0;n<14;n++){const [dx,dy]=directions[outgoing(n)],p=at[n];at.push({x:p.x+dx,y:p.y+dy,z:p.z});}
+ const pose=(n:number,exit=outgoing(n)):TrainMotionPose=>({position:at[n],heading:n?outgoing(n-1):0,outgoing:exit,reversed:false});
+ const place=(s:Snapshot,moves:number)=>s.mixed!.fleet!.trains[0].cars.forEach((c,i)=>{c.state={kind:'inside',location:at[moves+2-i],heading:pose(moves+2-i).heading,countdown:null};});
+ place(start,0);
+ return {start,junction,move(s:Snapshot,count:number):Snapshot {
+  const next=structuredClone(s),done=Number(s.trainMotion!.sequence);
+  const steps=Array.from({length:count},(_,k)=>{
+   const n=done+k;
+   return {sequence:String(n+1),minute:String(BigInt(start.tick)+BigInt(2*(n+1))),trainId:train.id,duration:2,cars:train.cars.map((c,i)=>{
+    const from=n+2-i;return {carId:c.id,from:pose(from),to:pose(from+1,i===0&&from+1===junction?0:undefined)};
+   })};
+  });
+  place(next,done+count);next.tick=steps.at(-1)!.minute;next.trainMotion={sequence:String(done+count),reset:false,steps};return next;
+ }};
+}
+Deno.test('a train that turns at a junction keeps its buffered route, however its steps are split into publications',()=>{
+ const recipe=catalog.renderRecipes.find(r=>r.handler==='train-car')!;
+ for(const turn of [-1,1])for(const batch of [1,2,3,5]) {
+  const {start,move,junction}=junctionRoute(turn),player=new TrainMotionPlayer(),name=`${turn}/${batch}`;
+  player.update(start,0);let state=start,previous:number[][]|undefined,corrected=false;
+  for(let now=10;now<10*100;now+=10) {
+   const done=Number(state.trainMotion!.sequence);
+   if((now-10)%(batch*100)===0&&done<10) {
+    state=move(state,batch);assert(validTrainMotion(state.trainMotion,state.tick));
+    const bytes=JSON.stringify(state);player.update(state,now);assert.equal(JSON.stringify(state),bytes,'playback changed the publication');
+   }
+   const cars=player.sample(now);assert.equal(cars.length,3,`${name}: lost the route at ${now}`);
+   for(const car of cars)if(car.carId===cars[0].carId&&car.to.heading===0&&car.to.outgoing!==0)corrected=true;
+   const drawn=cars.map(car=>movingCarLayer(recipe,car,15).position);
+   if(previous)for(const [i,p] of drawn.entries())assert(Math.hypot(p[0]-previous[i][0],p[1]-previous[i][1])<.2,`${name}: jumped at ${now}`);
+   previous=drawn;
+  }
+  assert(corrected,`${name}: the leading car aimed straight ahead at voxel ${junction}`);
+ }
+});
+Deno.test('a junction exit confirmed during a speed-change refill keeps the held fractional pose',()=>{
+ const {start,move}=junctionRoute(1),player=new TrainMotionPlayer();player.update(start,0);
+ let state=move(start,2);player.update(state,10);
+ const pose=player.sample(360);assert.equal(pose[0].progress,.5); // On the last step, into the junction.
+ state={...state,playbackRate:.5};player.update(state,360);assert(player.buffering);
+ state=move(state,1);player.update(state,560);
+ const held=player.sample(570);
+ assert.deepEqual(held.map(c=>[c.carId,c.from,c.progress]),pose.map(c=>[c.carId,c.from,c.progress]));
+ assert.equal(held[0].to.outgoing,1);
+});
 Deno.test('all slow rates join confirmed steps continuously through publication jitter and slightly slower server pacing',()=>{
  for(const rate of [.125,.25,.5])for(const pacing of [1,1.08]) {
   const player=new TrainMotionPlayer();let state=initial();state.playbackRate=rate;player.update(state,0);

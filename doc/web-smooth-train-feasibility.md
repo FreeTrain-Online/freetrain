@@ -870,6 +870,22 @@ Replays of a recorded snapshot must share equal terrain cells, as the live clien
 when it unpacks the terrain. With 1.6 million separate cells the same rebuild takes
 about a second, which does not happen in play.
 
+### Trains turning at junctions — 24 December 2026
+
+A train that turned at a junction jumped several voxels ahead. A recorded step ends with
+the exit that each car will take. For the leading car on a junction this is only the
+straight-ahead guess, because the controller chooses when the train leaves. The player
+compared that guess with the exit in the next step, found a break in the route, and
+dropped every buffered step, so the train appeared at its published position.
+
+The player now joins steps by position, heading, orientation and slope. It takes the exit
+from the later step and corrects the end of the earlier one, so the curve is right too.
+In 1,200 recorded publications of each of two large saves, all 188 breaks between moves
+were this guess. Replaying 600 of them at 5 Hz, moving cars lost their route 782 and 800
+times before the change, and 8 and 18 times after it. The rest are reversals and trains leaving
+the map, which the server marks as breaks. Every correction arrived before its step
+started to play.
+
 ### Building catalog with large plugin sets — 24 December 2026
 
 With AdditionalPluginSet loaded, opening the building catalog froze the client and

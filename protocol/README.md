@@ -27,9 +27,10 @@ now name the change instead of the row:
 - **Train motion.** A `trainMotion` step has the train's `reversed`, its car IDs in
   `cars`, and six numbers per car in `path`: the x, y, z and heading the car left, the
   heading it moved with, and the heading it will leave the arrival voxel with. The
-  arrival voxel follows from these. `slopes` has two numbers per car, departure then
-  arrival: climb × 2 + level on a slope voxel, else −1; it is absent when no car
-  touches a slope. Empty `cars` still marks a discontinuity.
+  arrival voxel follows from these. On a junction, the leading car's last number is
+  provisional (straight ahead) until its next step records the exit taken. `slopes`
+  has two numbers per car, departure then arrival: climb × 2 + level on a slope voxel,
+  else −1; it is absent when no car touches a slope. Empty `cars` still marks a discontinuity.
 
 The client expands every compact member and then applies the same validation as before.
 Snapshots keep complete rows; only their `trainMotion` has the new form.
