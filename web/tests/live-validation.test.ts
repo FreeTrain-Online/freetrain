@@ -255,3 +255,29 @@ Deno.test('rebuilt rows keep the identity that full comparison would keep',async
  assert.equal(retainWhole(row,{...row}),row);assert.notEqual(retainWhole(row,{...row,a:2} as typeof row),row);
  assert(sameExcept(row,{a:2,b:Object.freeze([1,2])} as typeof row,'a'));assert(!sameExcept(row,{a:1,b:Object.freeze([2,1])} as typeof row,'a'));
 });
+
+const frozenThroughout=(value:unknown,path='state'):void=>{
+ if(!value||typeof value!=='object')return;
+ assert(Object.isFrozen(value),`${path} is not frozen`);
+ for(const [key,child] of Object.entries(value))frozenThroughout(child,`${path}.${key}`);
+};
+Deno.test('every publication is frozen throughout, down to its smallest rows',async()=>{
+ for(const [i,world] of (await construction()).worlds.entries())frozenThroughout(world,`publication ${i}`);
+ // A frozen outside proves nothing about the inside.
+ frozenThroughout(immutable(Object.freeze({small:{x:1},rows:Object.freeze([{at:{x:1}}])})));
+});
+
+Deno.test('freezing records large values only and does not walk them again',()=>{
+ const calls=(target:Draft,name:string,run:()=>void)=>{
+  const original=target[name];let n=0;target[name]=function(this:unknown,...args:unknown[]){n++;return original.apply(this,args);};
+  try{run();}finally{target[name]=original;}
+  return n;
+ };
+ // One entry per row or car position made V8 stop the page to rebuild the table.
+ const cells=Array.from({length:5000},()=>({ground:2,surface:'natural'})),cars=Array.from({length:5000},(_,i)=>({carId:String(i),from:{position:{x:i,y:0,z:0}}}));
+ const state={terrain:{cells},cars,wide:{sites:Array.from({length:20},()=>({x:0}))}};
+ const recorded=calls(WeakSet.prototype,'add',()=>immutable(state));
+ assert(recorded>0&&recorded<10,`${recorded} values recorded`);frozenThroughout(state);
+ const frozen=calls(Object,'freeze',()=>immutable({...state,terrain:{...state.terrain},tick:'1'}));
+ assert(frozen<10,`${frozen} values frozen again`);
+});

@@ -856,3 +856,16 @@ so the shortcut never causes a refusal of its own.
 A .NET test records a short construction session as a fixture. Web tests replay it,
 compare the result with the server's last world, and compare the verdict on damaged
 copies with full validation.
+
+### Smaller freeze bookkeeping — 24 December 2026
+
+The client freezes every world it applies and keeps a set of the values that are frozen
+throughout, so that it does not walk them again. That set held every row and car
+position and grew by one to two thousand entries per publication. Each time V8 rebuilt
+its table, the publication took 17–54 ms in a Chrome replay, about every 10–15 seconds
+of play. The set now holds only values that are costly to walk again, 107 to 144
+per publication, and no publication of the same replays took more than 11 ms.
+
+Replays of a recorded snapshot must share equal terrain cells, as the live client does
+when it unpacks the terrain. With 1.6 million separate cells the same rebuild takes
+about a second, which does not happen in play.

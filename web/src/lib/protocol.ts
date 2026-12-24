@@ -158,15 +158,22 @@ export function parseMessageValue(value:unknown):WireMessage {
   }
   return value as WireMessage;
 }
-export function immutable<T extends object>(value: T): T { return freeze(value,undefined); }
-// The members that are a frozen predecessor's own need no visit.
-function freeze<T extends object>(value:T,before:unknown):T {
-  if(frozenObjects.has(value))return value;
+// Records only values that are costly to walk again; the others are simply walked.
+// With every row and car position in it, the set grew by thousands of entries a second,
+// and the page stopped for up to 50 ms each time V8 rebuilt the set's table.
+const recordedCost=16;
+export function immutable<T extends object>(value: T): T { freeze(value);frozenObjects.add(value);return value; }
+// Returns about how many visits another walk of the frozen value takes. The members
+// that are a frozen predecessor's own need no visit.
+function freeze(value:object,before?:unknown):number {
+  if(frozenObjects.has(value))return 1;
   const old=before&&typeof before==='object'&&frozenObjects.has(before)?before as Record<string,unknown>:undefined;
-  const visit=(child:unknown,prior:unknown)=>{if(child&&typeof child==='object'&&child!==prior)freeze(child,prior);};
-  if(Array.isArray(value)){const rows=old as unknown as unknown[]|undefined;for(let i=0;i<value.length;i++)visit(value[i],rows?.[i]);}
+  let cost=1;
+  const visit=(child:unknown,prior:unknown)=>{if(child&&typeof child==='object')cost+=child===prior?recordedCost:freeze(child,prior);};
+  if(Array.isArray(value)){const rows=old as unknown as unknown[]|undefined;cost+=value.length;for(let i=0;i<value.length;i++)visit(value[i],rows?.[i]);}
   else for(const key of Object.keys(value))visit((value as Record<string,unknown>)[key],old?.[key]);
-  frozenObjects.add(value);return Object.freeze(value);
+  if(cost>=recordedCost)frozenObjects.add(value);
+  Object.freeze(value);return cost;
 }
 type Accounts=NonNullable<NonNullable<ReadState['mixed']>['accounts']>;
 // The retained journal slides forward. Entries both reads retain must match by
@@ -297,7 +304,7 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     Object.freeze(result);frozenObjects.add(result);shareEntityPositions(before,result);shareIdOrder(before,result);return result;
   }
   const terrainCells=terrain&&delta.terrain!.cells.length?state.terrain!.cells.slice():undefined;
-  if(terrainCells){for(const c of delta.terrain!.cells)terrainCells[c.index]=immutable({ground:c.ground,surface:c.surface});Object.freeze(terrainCells);frozenObjects.add(terrainCells);}
+  if(terrainCells){for(const c of delta.terrain!.cells)terrainCells[c.index]=Object.freeze({ground:c.ground,surface:c.surface});Object.freeze(terrainCells);frozenObjects.add(terrainCells);}
 
   const terrainState=terrain?{...state.terrain!,...delta.terrain!,
     cells:delta.terrain!.cells.length?terrainCells!:state.terrain!.cells,
