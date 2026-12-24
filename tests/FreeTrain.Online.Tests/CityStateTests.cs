@@ -61,12 +61,13 @@ public class CityStateTests
         var retired=new[]{"jp.co.tripod.chiname.lib.generic/","jp.co.tripod.chiname.lib/","jp.co.tripod.chiname.lib.halfvoxel/","org.kohsuke.freetrain.land.bulldoze/","org.kohsuke.freetrain.tools.lvinspect/"};
         var rows=review.RootElement.GetProperty("contributions").EnumerateArray()
             .Where(r=>!retired.Any(p=>r.GetProperty("sourceContribution").GetProperty("path").GetString()!.Contains(p,StringComparison.Ordinal))).ToArray();
-        Assert.Equal(rows.Select(r=>r.GetProperty("sourceContribution").GetProperty("contributionId").GetString()).Order(),
+        static string BoundId(string id) => StructureContributionAliases.GeneratedChild(id) ?? id;
+        Assert.Equal(rows.Select(r=>BoundId(r.GetProperty("sourceContribution").GetProperty("contributionId").GetString()!)).Order(),
             Profile.Bindings.Select(b=>b.Reference.ContributionId).Order());
         foreach(var row in rows)
         {
             var source=row.GetProperty("sourceContribution");
-            var b=Profile.Bindings.Single(b=>b.Reference.ContributionId==source.GetProperty("contributionId").GetString());
+            var b=Profile.Bindings.Single(b=>b.Reference.ContributionId==BoundId(source.GetProperty("contributionId").GetString()!));
             Assert.Equal(source.GetProperty("contributionType").GetString(),b.SourceType);
             if(row.GetProperty("computerCannotBuild").ValueKind!=JsonValueKind.Null)
                 Assert.Equal(row.GetProperty("computerCannotBuild").GetBoolean(),b.ComputerCannotBuild);
@@ -91,10 +92,22 @@ public class CityStateTests
         {
             var input=row.GetProperty("input");var expected=row.GetProperty("expected");
             var source=input.GetProperty("definition").GetString()!;var id=source[(source.LastIndexOf(':')+1)..];
-            var d=Profile.Structures.Single(d=>d.Reference.ContributionId==id);var h=input.GetProperty("height").GetInt32();
+            var child=StructureContributionAliases.GeneratedChild(id);
+            var d=Profile.Structures.Single(d=>d.Reference.ContributionId==(child??id));var h=input.GetProperty("height").GetInt32();
             Assert.Equal(expected.GetProperty("size").EnumerateArray().Select(n=>n.GetInt32()),new[]{d.SizeX,d.SizeY,h});
-            Assert.Equal(expected.GetProperty("price").GetInt64(),d.Price(h));
-            Assert.Equal(expected.GetProperty("pricePerArea").GetInt64(),d.PricePerArea);
+            if (child == null)
+            {
+                Assert.Equal(expected.GetProperty("price").GetInt64(),d.Price(h));
+                Assert.Equal(expected.GetProperty("pricePerArea").GetInt64(),d.PricePerArea);
+            }
+            else
+            {
+                var parent = child[..child.LastIndexOf('-')];
+                var selector = PreparedContentCatalog.Bundled.FindDefinition(d.Reference.PackId, parent)!;
+                var unitPrice = selector.Declaration.GetProperty("price").GetInt64();
+                Assert.Equal(d.Kind == CityStructureKind.Variable ? unitPrice * h : unitPrice, d.Price(h));
+                Assert.Equal(unitPrice / (d.SizeX * d.SizeY), d.PricePerArea);
+            }
             Assert.Equal(expected.GetProperty("occupied").GetInt32(),d.Footprint(h).Members.Length);
             Assert.Equal(expected.GetProperty("computerEligible").GetBoolean(),!d.ComputerCannotBuild);
             var s=Complete(d,location:Point(input.GetProperty("base")),height:h,owned:false);

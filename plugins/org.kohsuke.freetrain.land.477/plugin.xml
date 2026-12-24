@@ -2,7 +2,7 @@
 <plug-in>
 	<title>Farmhouses &amp; Greenhouses</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	<author>477</author>
+	<author>477@2-ryome</author>
 
 	<contribution type="picture" id="{5981B3EA-5CCF-4DB2-94DC-B7EC854987D7}">
 		<picture src="vinylhouse.png" />
@@ -33,53 +33,30 @@
 	</contribution>
 
 
-
-
-
 	<contribution type="picture" id="{BBDB4BE4-FAFE-490B-916F-4B11DCFB8182}">
 		<picture src="farmhouse01.png">
 			<override when="winter" src="farmhouse01.WIN.png" />
 		</picture>
 	</contribution>
 
-	<contribution type="commercial" id="{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}">
-		<name>Farmhouse (L)</name>
-		<price>2000000</price>
+	<contribution type="GenericStructure" id="{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}">
+		<name>Farmhouse</name>
+		<design>Large A</design>
+		<price>1000000</price>
 		<size>2,2</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="16">
 			<picture ref="{BBDB4BE4-FAFE-490B-916F-4B11DCFB8182}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="30" />
-		<category byid="0101" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{B7C82C4E-015A-407D-9F10-5D198384B702}">
-		<name>Large farmhouse</name>
-		<price>2000000</price>
-		<size>2,2</size>
-		<height>1</height>
 		<sprite origin="64,0" offset="16">
 			<picture ref="{BBDB4BE4-FAFE-490B-916F-4B11DCFB8182}" />
 		</sprite>
-
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001" />
-
-
+		<category byid="0101" />
 	</contribution>
-
-
 
 
 	<contribution type="picture" id="{29ECCBC4-BCCB-4E72-AF90-7325A811194E}">
@@ -88,44 +65,24 @@
 		</picture>
 	</contribution>
 
-	<contribution type="commercial" id="{01799382-3860-4BF6-BE11-F2E40DA093E7}">
-		<name>Farmhouse (L)</name>
-		<price>2000000</price>
+	<contribution type="GenericStructure" id="{01799382-3860-4BF6-BE11-F2E40DA093E7}">
+		<name>Farmhouse</name>
+		<design>Large B</design>
+		<price>1000000</price>
 		<size>2,2</size>
 		<height>1</height>
 		<sprite origin=" 0,0" offset="16">
 			<picture ref="{29ECCBC4-BCCB-4E72-AF90-7325A811194E}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="30" />
-		<category byid="0101" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{F7043E4A-402D-43D1-8732-C30F52979B08}">
-		<name>Large farmhouse</name>
-		<price>2000000</price>
-		<size>2,2</size>
-		<height>1</height>
 		<sprite origin="64,0" offset="16">
 			<picture ref="{29ECCBC4-BCCB-4E72-AF90-7325A811194E}" />
 		</sprite>
-
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001" />
-
-
+		<category byid="0101" />
 	</contribution>
-
-
 
 
 	<contribution type="picture" id="{171F794F-5305-4DCE-8BBD-9CFEB33BC5C2}">
@@ -134,80 +91,30 @@
 		</picture>
 	</contribution>
 
-	<contribution type="commercial" id="{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}">
-		<name>Farmhouse (M)</name>
-		<price>1500000</price>
+	<contribution type="GenericStructure" id="{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}">
+		<name>Farmhouse</name>
+		<design>Medium A</design>
+		<price>1000000</price>
 		<size>2,1</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="32">
 			<picture ref="{171F794F-5305-4DCE-8BBD-9CFEB33BC5C2}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="30" />
-		<category byid="0101" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{D6454FB2-A717-4862-A1B2-1A5113D686E0}">
-		<name>Medium farmhouse</name>
-		<price>1500000</price>
-		<size>1,2</size>
-		<height>2</height>
-		<sprite origin="48,0" offset="24">
+		<sprite origin="48,0" offset="24" opposite="true">
 			<picture ref="{171F794F-5305-4DCE-8BBD-9CFEB33BC5C2}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="3001" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{238A1579-28EB-45FF-ADEC-71D65C067435}">
-		<name>Medium farmhouse</name>
-		<price>1500000</price>
-		<size>2,1</size>
-		<height>2</height>
 		<sprite origin="96,0" offset="32">
 			<picture ref="{171F794F-5305-4DCE-8BBD-9CFEB33BC5C2}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="3001" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{1D84E1CA-E46A-4E1D-952E-071DB6AAFD39}">
-		<name>Medium farmhouse</name>
-		<price>1500000</price>
-		<size>1,2</size>
-		<height>2</height>
-		<sprite origin="144,0" offset="24">
+		<sprite origin="144,0" offset="24" opposite="true">
 			<picture ref="{171F794F-5305-4DCE-8BBD-9CFEB33BC5C2}" />
 		</sprite>
-
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001" />
-
-
+		<category byid="0101" />
 	</contribution>
-
-
 
 
 	<contribution type="picture" id="{8A2DF9AA-92CA-4760-8064-7973A52AF760}">
@@ -216,95 +123,44 @@
 		</picture>
 	</contribution>
 
-	<contribution type="commercial" id="{D730EC7C-97BD-471D-A4C1-BB2CCD17EAE7}">
-		<name>Farmhouse (M)</name>
-		<price>1500000</price>
+	<contribution type="GenericStructure" id="{D730EC7C-97BD-471D-A4C1-BB2CCD17EAE7}">
+		<name>Farmhouse</name>
+		<design>Medium B</design>
+		<price>1000000</price>
 		<size>2,1</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="32">
 			<picture ref="{8A2DF9AA-92CA-4760-8064-7973A52AF760}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="30" />
-		<category byid="0101" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{DC418AA8-1D26-4B85-92DD-22938607D708}">
-		<name>Medium farmhouse</name>
-		<price>1500000</price>
-		<size>1,2</size>
-		<height>2</height>
-		<sprite origin="48,0" offset="24">
+		<sprite origin="48,0" offset="24" opposite="true">
 			<picture ref="{8A2DF9AA-92CA-4760-8064-7973A52AF760}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="3001" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{28548323-07D9-476F-8B91-99F033FE117F}">
-		<name>Medium farmhouse</name>
-		<price>1500000</price>
-		<size>2,1</size>
-		<height>2</height>
 		<sprite origin="96,0" offset="32">
 			<picture ref="{8A2DF9AA-92CA-4760-8064-7973A52AF760}" />
 		</sprite>
-
-		<population>
-			<class name="freetrain.contributions.population.ResidentialPopulation" />
-			<base>10</base>
-		</population>
-		<category byid="3001" />
-
-
-	</contribution>
-
-	<contribution type="commercial" id="{8D849B40-605F-4807-AB0C-5708CFA8D682}">
-		<name>Medium farmhouse</name>
-		<price>1500000</price>
-		<size>1,2</size>
-		<height>2</height>
-		<sprite origin="144,0" offset="24">
+		<sprite origin="144,0" offset="24" opposite="true">
 			<picture ref="{8A2DF9AA-92CA-4760-8064-7973A52AF760}" />
 		</sprite>
-
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001" />
-
-
+		<category byid="0101" />
 	</contribution>
+
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Farmhouses &amp; Greenhouses">農家とビニールハウス</text>
-      <text field="author" source="477">477さん</text>
-      <text contribution="{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}" field="name" source="Farmhouse (L)">農家(大)</text>
-      <text contribution="{B7C82C4E-015A-407D-9F10-5D198384B702}" field="name" source="Large farmhouse">農家(大)</text>
-      <text contribution="{01799382-3860-4BF6-BE11-F2E40DA093E7}" field="name" source="Farmhouse (L)">農家(大)</text>
-      <text contribution="{F7043E4A-402D-43D1-8732-C30F52979B08}" field="name" source="Large farmhouse">農家(大)</text>
-      <text contribution="{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}" field="name" source="Farmhouse (M)">農家(中)</text>
-      <text contribution="{D6454FB2-A717-4862-A1B2-1A5113D686E0}" field="name" source="Medium farmhouse">農家(中)</text>
-      <text contribution="{238A1579-28EB-45FF-ADEC-71D65C067435}" field="name" source="Medium farmhouse">農家(中)</text>
-      <text contribution="{1D84E1CA-E46A-4E1D-952E-071DB6AAFD39}" field="name" source="Medium farmhouse">農家(中)</text>
-      <text contribution="{D730EC7C-97BD-471D-A4C1-BB2CCD17EAE7}" field="name" source="Farmhouse (M)">農家(中)</text>
-      <text contribution="{DC418AA8-1D26-4B85-92DD-22938607D708}" field="name" source="Medium farmhouse">農家(中)</text>
-      <text contribution="{28548323-07D9-476F-8B91-99F033FE117F}" field="name" source="Medium farmhouse">農家(中)</text>
-      <text contribution="{8D849B40-605F-4807-AB0C-5708CFA8D682}" field="name" source="Medium farmhouse">農家(中)</text>
+      <text field="author" source="477@2-ryome">477@２両目</text>
+      <text contribution="{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}" field="name" source="Farmhouse">農家</text>
+      <text contribution="{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}" field="design" source="Large A">(大)A</text>
+      <text contribution="{01799382-3860-4BF6-BE11-F2E40DA093E7}" field="name" source="Farmhouse">農家</text>
+      <text contribution="{01799382-3860-4BF6-BE11-F2E40DA093E7}" field="design" source="Large B">(大)B</text>
+      <text contribution="{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}" field="name" source="Farmhouse">農家</text>
+      <text contribution="{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}" field="design" source="Medium A">(中)A</text>
+      <text contribution="{D730EC7C-97BD-471D-A4C1-BB2CCD17EAE7}" field="name" source="Farmhouse">農家</text>
+      <text contribution="{D730EC7C-97BD-471D-A4C1-BB2CCD17EAE7}" field="design" source="Medium B">(中)B</text>
       <text contribution="{66B81CAD-8B41-416C-8624-137C2D8110F2}" field="group" source="Greenhouse">ビニールハウス</text>
       <text contribution="{4F97D7DD-749E-4B65-BF13-5733B10D8570}" field="group" source="Greenhouse">ビニールハウス</text>
     </locale>

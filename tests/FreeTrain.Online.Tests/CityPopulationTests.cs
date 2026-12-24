@@ -12,7 +12,7 @@ namespace FreeTrain.Online.Tests;
 public class CityPopulationTests
 {
     static readonly Location At=new(14,12,2);
-    static CityStructureDefinition Apartment=>RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{C7536844-7CD0-49e0-8982-2819F5792B32}");
+    static CityStructureDefinition Apartment=>RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{C7536844-7CD0-49e0-8982-2819F5792B32}-0:0");
     static StationDefinition Station=>RailwayProfiles.Bundled.Stations!.Definitions.First(d=>d.SizeX==1&&d.SizeY==1&&d.Height==1);
     static CityCandidate Capture(MixedSessionState s)=>new(s.Construction,s.Clock.Capture(),s.Random.Capture());
     static MixedSessionState Open(byte[] bytes)=>SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;

@@ -5,15 +5,13 @@
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 
-
-
 	<contribution type="picture" id="{2D8E28EB-4D14-4BCA-AC25-C7A210A58A14}">
 		<picture src="house.png" />
 	</contribution>
 
-	<contribution type="commercial" id="{3D8FA264-BE4A-4a4f-97E6-950779C89599}">
-		<group>Single house</group>
-		<price>10000000</price>
+	<contribution type="GenericStructure" id="{3D8FA264-BE4A-4a4f-97E6-950779C89599}">
+		<group>Detached house</group>
+		<price>1000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="10">
@@ -23,12 +21,12 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="0101"/>
+		<category byid="0101" />
 	</contribution>
 
-	<contribution type="commercial" id="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}">
-		<group>Single house</group>
-		<price>10000000</price>
+	<contribution type="GenericStructure" id="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}">
+		<group>Detached house</group>
+		<price>1000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="32,0" offset="10">
@@ -38,12 +36,12 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="0101"/>
+		<category byid="0101" />
 	</contribution>
 
-	<contribution type="commercial" id="{982E924F-BA22-4ace-A71C-4523719A8444}">
-		<group>Single house</group>
-		<price>10000000</price>
+	<contribution type="GenericStructure" id="{982E924F-BA22-4ace-A71C-4523719A8444}">
+		<group>Detached house</group>
+		<price>1000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,0" offset="10">
@@ -53,12 +51,12 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="0101"/>
+		<category byid="0101" />
 	</contribution>
 
-	<contribution type="commercial" id="{F193C000-DFEB-4588-B658-D11CD80C39D5}">
-		<group>Single house</group>
-		<price>10000000</price>
+	<contribution type="GenericStructure" id="{F193C000-DFEB-4588-B658-D11CD80C39D5}">
+		<group>Detached house</group>
+		<price>1000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="96,0" offset="10">
@@ -68,17 +66,17 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="0101"/>
+		<category byid="0101" />
 	</contribution>
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="Hima">暇さん</text>
-      <text contribution="{3D8FA264-BE4A-4a4f-97E6-950779C89599}" field="group" source="Single house">一戸建て</text>
-      <text contribution="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}" field="group" source="Single house">一戸建て</text>
-      <text contribution="{982E924F-BA22-4ace-A71C-4523719A8444}" field="group" source="Single house">一戸建て</text>
-      <text contribution="{F193C000-DFEB-4588-B658-D11CD80C39D5}" field="group" source="Single house">一戸建て</text>
+      <text contribution="{3D8FA264-BE4A-4a4f-97E6-950779C89599}" field="group" source="Detached house">一戸建て</text>
+      <text contribution="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}" field="group" source="Detached house">一戸建て</text>
+      <text contribution="{982E924F-BA22-4ace-A71C-4523719A8444}" field="group" source="Detached house">一戸建て</text>
+      <text contribution="{F193C000-DFEB-4588-B658-D11CD80C39D5}" field="group" source="Detached house">一戸建て</text>
     </locale>
   </localizations>
 </plug-in>

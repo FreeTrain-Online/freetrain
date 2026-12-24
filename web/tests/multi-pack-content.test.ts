@@ -5,7 +5,7 @@ import { expandGenericStructures, genericChildId, type BundledProfilesBundle, ty
 import { composeBrowse, recipeOwner, referencedRecipes, withRecipes, type BrowseDocument } from '../src/lib/pack-catalogs.ts';
 import { missingArtRecipes, sha256, type RenderCatalog } from '../src/lib/content-recipes.ts';
 import { catalogContribution, catalogHasPack, genericParentOf } from '../src/lib/catalog-index.ts';
-import { cityDesigns, genericVariant, groundGroup, poleTitle, signalTitle, type CatalogItem } from '../src/lib/building-catalog.ts';
+import { catalogItems, cityDesigns, genericVariant, groundGroup, poleTitle, signalTitle, type CatalogItem } from '../src/lib/building-catalog.ts';
 import { fenceLabel } from '../src/lib/fence-edit.ts';
 import { roadGroupText, roadTitle } from '../src/lib/road-art.ts';
 import { messages } from '../src/lib/localization.ts';
@@ -17,6 +17,7 @@ import { bundledMusic, catalogMusic } from '../src/lib/bgm.ts';
 import { fixedCityCatalog, fixedCityDefinitions } from '../src/lib/fixed-city-edit.ts';
 import { uncomposedCatalog } from '../src/lib/pack-catalogs.ts';
 import { bundledPackId } from '../src/lib/object-provenance.ts';
+import { bundledCatalog } from './helpers/prepared-content.ts';
 function assert(value: unknown, message = 'Assertion failed'): asserts value { if (!value) throw new Error(message); }
 
 const pack = 'exav-additional-v2-nonfree';
@@ -37,6 +38,17 @@ Deno.test('GenericStructure children expand from selector rows like the server p
   // Idempotent: a reload of the same bundle adds nothing.
   assert(expandGenericStructures(bundle).cityProfile.structures.length === 4);
   assert(genericParentOf('{GS}-1:0') === '{GS}' && genericParentOf('{GS}') === undefined);
+});
+
+Deno.test('bundled Osaka Castle has one localized catalog card with both facings', () => {
+  const parent = '{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}';
+  const cards = catalogItems('city', 'ja', bundledCatalog()).filter(card =>
+    card.variants.some(variant => variant.generic?.parent === parent));
+  assert(cards.length === 1 && cards[0].title === '大阪城 · 天守閣');
+  const variants = cards[0].variants;
+  assert(variants.length === 2);
+  assert(variants.every((variant, sprite) =>
+    variant.id === genericChildId(parent, 0, sprite) && variant.categoryIds?.join() === '590111'));
 });
 
 const base: RenderCatalog = {

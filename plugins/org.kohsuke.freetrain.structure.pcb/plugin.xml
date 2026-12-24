@@ -8,8 +8,9 @@
 		<picture src="park.png" />
 	</contribution>
 
-	<contribution type="varHeightBuilding" id="{72AF542C-3251-43ad-9094-43E6FDDE9420}">
-		<group>Parking garage</group>
+	<contribution type="GenericStructure" id="{72AF542C-3251-43ad-9094-43E6FDDE9420}">
+		<group>Multistory parking garage</group>
+		<!-- ExAV price per floor. AdditionalPluginSet lists 240000000. -->
 		<price>24000000</price>
 		<size>2,2</size>
 		<minHeight>2</minHeight>
@@ -25,13 +26,13 @@
 				<picture ref="{10146B06-4D3C-40E2-BA95-AE51FA611DA5}" />
 			</bottom>
 		</pictures>
-		<category byid="8101"/>
+		<category byid="8101" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="Bankare">ばんかれさん</text>
-      <text contribution="{72AF542C-3251-43ad-9094-43E6FDDE9420}" field="group" source="Parking garage">立体駐車場</text>
+      <text contribution="{72AF542C-3251-43ad-9094-43E6FDDE9420}" field="group" source="Multistory parking garage">立体駐車場</text>
     </locale>
   </localizations>
 </plug-in>

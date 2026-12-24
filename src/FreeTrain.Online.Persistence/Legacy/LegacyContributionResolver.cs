@@ -7,7 +7,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // set plus the enabled packs), in tiers:
 //   1. exact: the catalog registers the ID;
 //   2. generated: a GenericStructure child {parent}-{color}:{sprite} whose parent is installed and
-//      whose indexes are within the parent's recipe (prepared optional packs list parents only);
+//      whose indexes are within the parent's recipe, including a legacy ID aliased to a child;
 //   3. default bell: a departure bell only (OWNER-IMPORT-D1);
 //   4. omitted: P10-06 applies the family cascade.
 // ExAV aborts the load on the first unresolved ID (IMPORT-F01); visiting every reference first is
@@ -79,7 +79,7 @@ public enum LegacyResolutionTier
 {
     /// <summary>The catalog registers the ID.</summary>
     Exact,
-    /// <summary>A GenericStructure child resolved through its installed parent's recipe.</summary>
+    /// <summary>A GenericStructure child resolved through its installed parent's recipe, directly or by alias.</summary>
     Generated,
     /// <summary>An unresolved departure bell, replaced by the bundled default bell (D1).</summary>
     DefaultBell,
@@ -89,7 +89,7 @@ public enum LegacyResolutionTier
 
 /// <summary>How one ID resolved. <see cref="TargetId"/> is the installed contribution: the ID itself
 /// (exact), the GenericStructure parent (generated, with <see cref="Color"/> and <see cref="Sprite"/>),
-/// or the default bell. <see cref="TargetType"/> is its prepared type, for P10-06's revalidation.</summary>
+/// the child (aliased), or the default bell. <see cref="TargetType"/> is its prepared type, for P10-06's revalidation.</summary>
 public sealed record LegacyResolvedId(string Id, LegacyResolutionTier Tier, string? TargetId, string? TargetType, string? PackId,
     int? Color = null, int? Sprite = null)
 {
@@ -151,14 +151,27 @@ public static class LegacyContributionResolver
     /// <summary>Resolves one ID in the tiers above. <paramref name="bell"/>: the reference is a departure bell.</summary>
     public static LegacyResolvedId Resolve(string id, bool bell, LegacyContributionCatalog catalog)
     {
-        if (catalog.TryGet(id, out var exact))
+        // A ported structure can retain its original ID as a selector. A saved
+        // structure needs its placeable child when it refers to that selector.
+        var childId = StructureContributionAliases.GeneratedChild(id);
+        if (catalog.TryGet(id, out var exact) &&
+            (childId == null || exact.Type != LegacyGeneratedRecipe.GenericStructureType))
             return new(id, LegacyResolutionTier.Exact, id, exact.Type, exact.PackId);
+        if (ResolveGenerated(id, catalog) is { } generated)
+            return generated;
+        if (childId != null && ResolveGenerated(childId, catalog) is { } alias)
+            return alias with { Id = id, TargetId = childId };
+        if (bell && catalog.TryGet(DefaultBellId, out var defaultBell))
+            return new(id, LegacyResolutionTier.DefaultBell, DefaultBellId, defaultBell.Type, defaultBell.PackId);
+        return new(id, LegacyResolutionTier.Omitted, null, null, null);
+    }
+
+    private static LegacyResolvedId? ResolveGenerated(string id, LegacyContributionCatalog catalog)
+    {
         if (LegacyGeneratedId.TryParse(id, out var parent, out var color, out var sprite) &&
             catalog.TryGet(parent, out var generator) && generator.Recipe is { } recipe &&
             color < recipe.Colors && sprite < recipe.Sprites)
             return new(id, LegacyResolutionTier.Generated, parent, generator.Type, generator.PackId, color, sprite);
-        if (bell && catalog.TryGet(DefaultBellId, out var defaultBell))
-            return new(id, LegacyResolutionTier.DefaultBell, DefaultBellId, defaultBell.Type, defaultBell.PackId);
-        return new(id, LegacyResolutionTier.Omitted, null, null, null);
+        return null;
     }
 }

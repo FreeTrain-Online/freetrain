@@ -170,7 +170,7 @@ export interface BundledProfilesBundle {
   categoryTree: CategoryTreeNode[];
   pluginManifests: PluginManifestsData;
   colorSchemes: ColorSchemeData[];
-  /** Composed profiles only: GenericStructure selectors and each optional pack's manifest. */
+  /** GenericStructure selectors. Optional packs expand their city structure definitions on load. */
   genericStructures?: GenericStructureData[];
   packManifests?: PluginManifestsData[];
 }

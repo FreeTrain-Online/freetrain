@@ -17,7 +17,7 @@ public class StadiumConstructionTests
     static RailwayProfile Rail => RailwayProfiles.Bundled;
     static CityProfile City => Rail.City!;
     static CityStructureDefinition Stadium => City.Structures.Single(d => d.Kind == CityStructureKind.Stadium);
-    static CityStructureDefinition House => City.Structures.Single(d => d.Reference.ContributionId == "{27D6D0C0-2B1A-4494-9257-14C208168075}");
+    static CityStructureDefinition House => City.Structures.Single(d => d.Reference.ContributionId == "{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0");
     // 64x24 flat terrain (ground 2). The lot's anchor is 19 (truncated) from a
     // station at (12,12,2): inside the special reach of 20, outside the ordinary 10.
     static readonly Location Lot = new(26, 26, 2);

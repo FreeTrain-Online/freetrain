@@ -26,7 +26,7 @@ public class CityPassengerFeedbackTests
         var world=StationCatchment.Detach(s.World,s.World.Stations!.Listeners.Single().ProviderId);
         s=s.Successor(s.Revision,new(world,s.Construction.Accounts),false);
         s=CityHeat.Enable(s);
-        var apartment=RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{C7536844-7CD0-49e0-8982-2819F5792B32}");
+        var apartment=RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{C7536844-7CD0-49e0-8982-2819F5792B32}-0:0");
         s=FixedCityConstruction.Commit(s,FixedCityConstruction.Preview(new(s.Construction,s.Clock.Capture(),s.Random.Capture()),
             new(22,11,2),apartment.Reference,selectedHeight:5));
         for(var n=0;n<15000 && s.World.City!.State.Producers.IsEmpty;n++)s.AdvanceOneMinute();

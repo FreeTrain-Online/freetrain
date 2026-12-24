@@ -49,9 +49,9 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
     {
         var s = h.Snapshot(); var (e, g, m, c) = (s.WorldEpoch, s.Mixed!.GeometryRevision, s.Tick, s.ContentVersion);
         var corner = new CornerTerrainQuery(e, g, P(At.X, At.Y), "raise", ExpectedMinute: m);
-        var road = new RailwayQuery(e, g, c, P(36, At.Y + 1), P(41, At.Y + 1), "lay", "source", Infrastructure: "road",
+        var road = new RailwayQuery(e, g, c, P(36, At.Y), P(41, At.Y), "lay", "source", Infrastructure: "road",
             ExpectedMinute: m, RoadDefinition: Read(RailwayProfiles.Bundled.City!.Roads[0].Reference));
-        var land = new LandQuery(e, g, m, c, "buy", P(At.X, At.Y), P(At.X + 1, At.Y + 1));
+        var land = new LandQuery(e, g, m, c, "buy", P(At.X, At.Y), P(At.X + 1, At.Y));
         var building = new FixedCityQuery(e, g, m, c, "place", P(At.X, At.Y), Read(M.Developed), 0, 0);
         var stationDefinition = RailwayProfiles.Bundled.Stations!.Definitions.First(d => d.SizeX == 1 && d.SizeY == 1 && d.Height == 1).Reference;
         var station = new StationBuildingQuery(e, g, m, c, "place", P(At.X, At.Y), Read(stationDefinition), 0, 0);
@@ -311,7 +311,12 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
         var (before, site, _) = await Scenes();
         var fault = For(kind); var start = fault.Site ? site : before;
         var transparent = fault.Transparent;
-        var clean = M.Open(start); var faulty = fault.Inject(M.Open(start));
+        var clean = M.Open(start);
+        // A second site starts before the first one completes. Inject completion
+        // and allocator faults after that earlier construction has been admitted.
+        if (fault.Site)
+            while (clean.Clock.Time.AbsoluteMinute < M.CompletedMinute - 1) clean.AdvanceOneMinute();
+        var faulty = fault.Inject(M.Open(SaveCodec.Write(clean)));
         while (clean.Clock.Time.AbsoluteMinute < faulty.Clock.Time.AbsoluteMinute) clean.AdvanceOneMinute();
         for (var i = 0; i < 1500; i++)
         {
@@ -361,7 +366,8 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
         if (kind is "completion" or "allocator")
         {
             // Cancelling the failing site is still available and lets time continue.
-            var s = h.Snapshot(); var site = s.Mixed!.City!.Structures.Single(x => x.Caller == "automated");
+            var s = h.Snapshot();
+            var site = s.Mixed!.City!.Structures.Single(x => x.Caller == "automated" && x.Location == P(At.X, At.Y));
             Assert.IsType<AcceptedMessage>(await M.Send(h, new CancelCityConstructionCommand(
                 new(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, site.Id, site.Revision))));
             Assert.IsType<AcceptedMessage>(await M.Send(h, new StepCommand()));

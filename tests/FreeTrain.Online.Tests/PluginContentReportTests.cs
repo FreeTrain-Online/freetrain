@@ -58,7 +58,7 @@ public sealed class PluginContentReportTests : IDisposable
         // Land builders were missing from priceList.xsl; they are development candidates.
         Assert.Equal(29, report.Entries.Count(e => e.Kind == "land" && e.Pool == PluginContentReport.StructuresPool));
         // Variable-height price is per floor; price per tile divides it by the footprint.
-        var mitsui = report.Entries.First(e => e.ContributionId == "{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}");
+        var mitsui = report.Entries.Single(e => e.ContributionId == "{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}-0:0");
         Assert.Equal("variable", mitsui.Kind);
         Assert.Equal(mitsui.Price / (mitsui.SizeX * mitsui.SizeY), mitsui.PricePerTile);
         // Combination populations (no top-level <base>) are expanded and totalled.

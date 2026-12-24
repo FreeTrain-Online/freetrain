@@ -92,6 +92,67 @@ public class CityPersistenceTests
     {var task=h.Enqueue(p??new("owner"),new(Guid.NewGuid().ToString(),epoch??h.WorldEpoch,payload));h.Pump(0);return await task;}
     static CityQuery Query(SnapshotMessage s)=>new(s.WorldEpoch,s.Revision,s.Tick,s.ContentVersion,20,s.Mixed!.City!.Structures.Single(o=>o.Id==20).Revision);
 
+    [Theory]
+    [InlineData("{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}", 0)]
+    [InlineData("{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}", 1)]
+    public void Save15_city_restores_the_original_castle_facing(string oldId, int facing)
+    {
+        var saved = CityWire.Read(Fixture().World.City)!;
+        var oldCastle = new CityStructureRead(21, 0, new(PreparedContentCatalog.BundledPackId, oldId, oldId),
+            new(18, 24, 2), 4, true, new(500000000, 0, null), [], [], "catalogplayer");
+        var restored = CityWire.Restore(saved with { Structures = [.. saved.Structures, oldCastle] }, City)!;
+        var castle = Assert.Single(restored.State.Structures, s => s.Id == oldCastle.Id);
+        Assert.Equal($"{{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}}-0:{facing}", castle.Definition.RecipeId);
+        Assert.Equal(new Location(18, 24, 2), castle.Location);
+    }
+
+    [Theory]
+    [InlineData("{551BB418-4604-4fca-88AC-5F71068FE04A}", 4, 240_000_000L)]
+    [InlineData("{8BC1629A-BD98-462c-985A-CCD03F1B8C22}", 6, 272_000_000L)]
+    public void Converted_miha_tower_restores_from_its_former_id(string oldId, int height, long price)
+    {
+        var saved = CityWire.Read(Fixture().World.City)!;
+        var old = new DefinitionRead(PreparedContentCatalog.BundledPackId, oldId, oldId);
+        var tower = new CityStructureRead(21, 0, old, new(18, 24, 2), height, true, new(price, 0, null), [], [], "catalogplayer");
+        var residents = new CityProducerRead(tower.Id, old, height);
+        var restored = CityWire.Restore(saved with
+        {
+            Structures = [.. saved.Structures, tower],
+            Producers = [.. saved.Producers, residents],
+        }, City)!.State;
+        var structure = Assert.Single(restored.Structures, s => s.Id == tower.Id);
+        Assert.Equal(oldId + "-0:0", structure.Definition.RecipeId);
+        Assert.Equal(structure.Definition, restored.Producers.Single(p => p.OwnerId == tower.Id).InitialDefinition);
+        Assert.Equal(price, City.Structure(structure.Definition).UnitPrice);
+    }
+
+    [Theory]
+    [InlineData(PreparedContentCatalog.BundledPackId, "{BC43CE38-601A-42c7-992A-6049CCD29B94}")]
+    [InlineData("exav-additional-v2-nonfree", "{BC43CE38-601A-42c7-992A-6049CCD29B94}-gs-0:0")]
+    public void Ported_building_restores_its_structure_producer_and_pending_plan(string packId, string oldId)
+    {
+        var saved = CityWire.Read(Fixture().World.City)!;
+        var old = new DefinitionRead(packId, oldId, oldId);
+        var structure = saved.Structures.Single(s => s.Id == 10) with { Definition = old };
+        var producer = saved.Producers.Single(p => p.OwnerId == structure.Id) with { InitialDefinition = old };
+        var plan = Assert.Single(saved.Plans);
+        var restored = CityWire.Restore(saved with
+        {
+            Structures = saved.Structures.Select(s => s.Id == structure.Id ? structure : s).ToArray(),
+            Producers = saved.Producers.Select(p => p.OwnerId == producer.OwnerId ? producer : p).ToArray(),
+            Plans = [plan with { Selected = plan.Selected! with { Definition = old, Value = 20_000_000, FinalPrice = 20_000_000 } }],
+        }, City)!.State;
+
+        const string child = "{BC43CE38-601A-42c7-992A-6049CCD29B94}-0:0";
+        var expected = new DefinitionReference(PreparedContentCatalog.BundledPackId, child, child);
+        Assert.Equal(expected, restored.Structures.Single(s => s.Id == structure.Id).Definition);
+        Assert.Equal(expected, restored.Producers.Single(p => p.OwnerId == producer.OwnerId).InitialDefinition);
+        var selected = Assert.Single(restored.Plans).Selected!;
+        Assert.Equal(expected, selected.Definition);
+        Assert.Equal((2_000_000L, 2_000_000L), (selected.Value, selected.FinalPrice));
+        Assert.Equal(2_000_000, City.Structure(expected).UnitPrice);
+    }
+
     [Fact]
     public void Current_save_roundtrip_preserves_all_city_fields_queue_random_and_both_asymmetric_listener_directions()
     {

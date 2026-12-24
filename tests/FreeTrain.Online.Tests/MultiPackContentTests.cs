@@ -263,7 +263,12 @@ public sealed class MultiPackContentTests : IDisposable
         var composed = JsonDocument.Parse(registry.ComposedProfilesBytes!).RootElement;
         Assert.Equal(profile.Terrain.Packs.Select(p => p.Id), composed.GetProperty("cityProfile").GetProperty("requiredPacks")
             .EnumerateArray().Select(p => p.GetProperty("id").GetString()));
-        Assert.Equal(2, composed.GetProperty("genericStructures").GetArrayLength());
+        var selectors = composed.GetProperty("genericStructures").EnumerateArray().ToArray();
+        Assert.Equal(65, selectors.Length);
+        var bundledSelector = Assert.Single(selectors, row =>
+            row.GetProperty("reference").GetProperty("packId").GetString() == PreparedContentCatalog.BundledPackId &&
+            row.GetProperty("reference").GetProperty("contributionId").GetString() == "{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}");
+        Assert.Equal(2, bundledSelector.GetProperty("sprites").GetInt32());
         Assert.Equal(registry.ComposedProfilesBytes, registry.ReadFile(registry.Content.Profiles!.Url));
     }
 

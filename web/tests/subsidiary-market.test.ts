@@ -39,8 +39,8 @@ Deno.test('inconsistent or stale market observations are refused',()=>{
 
 Deno.test('company status follows owned, ownedHalves and the BUY listing',()=>{
  const r=read();
- assert.deepEqual(companyStatus(r,'1'),{owned:true,listed:false,marketPrice:'164867450'});
- assert.deepEqual(companyStatus(r,'2'),{owned:false,listed:true,marketPrice:'96433730'});
+ assert.deepEqual(companyStatus(r,'1'),{owned:true,listed:false,marketPrice:'162767530'});
+ assert.deepEqual(companyStatus(r,'2'),{owned:false,listed:true,marketPrice:'101241560'});
  assert.deepEqual(companyStatus(r,'3'),{owned:false,listed:false,marketPrice:'149910130'});
  // A half owner is entity-owned (protected) but not a subsidiary until bought.
  const half=read().mixed!.city!.structures.find(s=>s.id==='4')!;
@@ -48,7 +48,7 @@ Deno.test('company status follows owned, ownedHalves and the BUY listing',()=>{
  assert.equal(companyStatus(read(x=>{x.mixed.economy.subsidiaries.ownedHalves=['4'];x.mixed.economy.subsidiaries.listed=[x.mixed.economy.subsidiaries.listed[0]];}),'4')!.owned,true);
  assert.equal(companyStatus(r,'99'),undefined);
  // A world without economy state is the empty market.
- assert.deepEqual(companyStatus(read(x=>{delete x.mixed.economy;}),'2'),{owned:false,listed:false,marketPrice:'96433730'});
+ assert.deepEqual(companyStatus(read(x=>{delete x.mixed.economy;}),'2'),{owned:false,listed:false,marketPrice:'101241560'});
 });
 
 Deno.test('the refresh key moves with listings, trades and repricing but not with the clock',()=>{

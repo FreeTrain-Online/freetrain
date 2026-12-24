@@ -2,7 +2,7 @@
 <plug-in>
 	<title>Osaka Castle</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	<author>477</author>
+	<author>477@2-ryome</author>
 
 	<contribution type="picture" id="{4F129DD1-CCCF-4C2C-B317-0874AD9F77B7}">
 		<picture src="osaka_castle.png">
@@ -10,39 +10,28 @@
 		</picture>
 	</contribution>
 
-	<contribution type="commercial" id="{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}">
+	<contribution type="GenericStructure" id="{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}">
 		<group>Osaka Castle</group>
-		<name>Castle keep 1</name>
+		<design>Castle keep</design>
 		<price>500000000</price>
 		<size>2,2</size>
 		<height>4</height>
 		<sprite origin="0,0" offset="64">
 			<picture ref="{4F129DD1-CCCF-4C2C-B317-0874AD9F77B7}" />
 		</sprite>
-		<computerCannotBuild /><category byid="5901"/>
-
-	</contribution>
-
-	<contribution type="commercial" id="{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}">
-		<group>Osaka Castle</group>
-		<name>Castle keep 2</name>
-		<price>500000000</price>
-		<size>2,2</size>
-		<height>4</height>
 		<sprite origin="64,0" offset="64">
 			<picture ref="{4F129DD1-CCCF-4C2C-B317-0874AD9F77B7}" />
 		</sprite>
-		<computerCannotBuild /><category byid="5901"/>
-
+		<computerCannotBuild />
+		<category byid="590111" />
 	</contribution>
+
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Osaka Castle">大阪城</text>
-      <text field="author" source="477">477さん</text>
+      <text field="author" source="477@2-ryome">477@２両目</text>
       <text contribution="{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}" field="group" source="Osaka Castle">大阪城</text>
-      <text contribution="{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}" field="name" source="Castle keep 1">天守閣1</text>
-      <text contribution="{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}" field="group" source="Osaka Castle">大阪城</text>
-      <text contribution="{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}" field="name" source="Castle keep 2">天守閣2</text>
+      <text contribution="{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}" field="design" source="Castle keep">天守閣</text>
     </locale>
   </localizations>
 </plug-in>

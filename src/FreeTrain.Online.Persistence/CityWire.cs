@@ -74,7 +74,49 @@ public static class CityWire
         if(data == null) return null;
         if(profile == null) throw new InvalidDataException("incompatibleSave");
         ValidateLimits(data);
-        return new(profile,new(data.Properties.Select(M).ToImmutableArray(), data.Structures.Select(M).ToImmutableArray(), data.Ground.Select(M).ToImmutableArray(), data.Producers.Select(M).ToImmutableArray(), data.Fences.Select(M).ToImmutableArray(), M(data.Heat), M(data.Settings), data.Plans.Select(M).ToImmutableArray(), data.LandCache.Select(M).ToImmutableArray(), data.FenceHosts.Select(M).ToImmutableArray(), T(data.HeatCallback), T(data.DevelopmentCallback)));
+        return new(profile,new(data.Properties.Select(M).ToImmutableArray(), data.Structures.Select(RestoreStructure).ToImmutableArray(),
+            data.Ground.Select(M).ToImmutableArray(), data.Producers.Select(RestoreProducer).ToImmutableArray(),
+            data.Fences.Select(M).ToImmutableArray(), M(data.Heat), M(data.Settings), data.Plans.Select(RestorePlan).ToImmutableArray(),
+            data.LandCache.Select(M).ToImmutableArray(), data.FenceHosts.Select(M).ToImmutableArray(), T(data.HeatCallback), T(data.DevelopmentCallback)));
+
+        DefinitionReference RestoreDefinition(DefinitionReference saved)
+        {
+            var bundled = profile.PropertyDefinition.PackId;
+            if (saved.ContributionId != saved.RecipeId ||
+                (saved.PackId != bundled && saved.PackId != "exav-additional-v2-nonfree") ||
+                StructureContributionAliases.GeneratedChild(saved.ContributionId) is not { } childId ||
+                profile.HasStructure(saved))
+                return saved;
+
+            var target = new DefinitionReference(bundled, childId, childId);
+            return profile.HasStructure(target) ? target : saved;
+        }
+
+        CityStructure RestoreStructure(CityStructureRead row)
+        {
+            var structure = M(row);
+            return structure with { Definition = RestoreDefinition(structure.Definition) };
+        }
+
+        CityProducer RestoreProducer(CityProducerRead row)
+        {
+            var producer = M(row);
+            return producer with { InitialDefinition = RestoreDefinition(producer.InitialDefinition) };
+        }
+
+        CitySearchPlan RestorePlan(CitySearchPlanRead row)
+        {
+            var plan = M(row);
+            if (plan.Selected is not { } selected) return plan;
+            var definition = RestoreDefinition(selected.Definition);
+            if (definition == selected.Definition) return plan;
+
+            // A pending development plan must agree with the installed building's price.
+            if (selected.Value < 0 || selected.Value != selected.FinalPrice)
+                throw new ArgumentException("Invalid city structure plan price.");
+            var price = profile.Structure(definition).Price(selected.Height);
+            return plan with { Selected = selected with { Definition = definition, Value = price, FinalPrice = price } };
+        }
     }
     public static IEnumerable<MixedActionRead> Timers(CityRead? c) => c == null ? [] :
         c.Structures.SelectMany(s=>s.Construction.Select(v=>v.Callback).Append(s.Subsidiary?.Callback))

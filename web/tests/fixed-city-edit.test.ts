@@ -2,6 +2,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {fixedCityInspection,completedFixedCityOwner,fixedCityDefinitions,fixedCityCatalog,fixedCityAt,fixedCityQuery,fixedCityFence,halfVoxelPolygon,halfVoxelFrontEdge,halfPointerSide,resolveHalfPointerSelection,cityCatalogChoice} from '../src/lib/fixed-city-edit.ts';
 import {catalogItems} from '../src/lib/building-catalog.ts';
+import {catalogContribution} from '../src/lib/catalog-index.ts';
 import {parseFixedCityPreview} from '../src/lib/protocol.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 Deno.test('fixed catalog binds authored dimensions, prices, localized names and supported variants',async()=>{
@@ -68,7 +69,7 @@ Deno.test('P7-12 all 129 registered cards preserve source categories, identities
   assert(!variants.some(v=>v.id.includes('null-contrib')));
   for(const d of fixedCityDefinitions){
    const row=variants.find(v=>v.id===d.reference.recipeId)!;
-   const source=content.contributions.find((c:any)=>c.id===d.reference.contributionId);
+   const source=catalogContribution(content,d.reference.contributionId)!;
    const field=(tag:string)=>String(source[tag]??'');
    assert.equal(row.sourceGroup,field('group'));assert.equal(row.sourceSubgroup,field('subgroup'));
    assert(row.search!.includes(d.reference.contributionId));

@@ -13,8 +13,8 @@ public class FixedCityConstructionTests
     static RailwayProfile Rail=>RailwayProfiles.Bundled;
     static CityProfile City=>Rail.City!;
     static readonly Location P=new(14,12,2);
-    // Pinned bundled residential declaration: 1x1x1, ¥11m, 10 residents.
-    static CityStructureDefinition House=>City.Structures.Single(d=>d.Reference.ContributionId=="{27D6D0C0-2B1A-4494-9257-14C208168075}");
+    // Pinned bundled residential declaration: 1x1x1, ¥1.1m, 10 residents.
+    static CityStructureDefinition House=>City.Structures.Single(d=>d.Reference.ContributionId=="{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0");
     static CityCandidate Capture(MixedSessionState s)=>new(s.Construction,s.Clock.Capture(),s.Random.Capture());
     static MixedSessionState Empty(bool station=true,int water=0)
     {
@@ -73,7 +73,7 @@ public class FixedCityConstructionTests
         Assert.Equal(bytes,SaveCodec.Write(s));Assert.Empty(plan.Candidate.Construction.World.City!.State.Producers);
         Assert.Empty(plan.Candidate.Construction.World.Stations!.Listeners);
         s=FixedCityConstruction.Commit(s,plan);Assert.Same(plan.Candidate.Construction,s.Construction);
-        Assert.Equal(11_000_000,s.Construction.Accounts.Transactions.Last().Expenditure);
+        Assert.Equal(1_100_000,s.Construction.Accounts.Transactions.Last().Expenditure);
         var site=Assert.Single(s.World.City!.State.Structures);Assert.False(site.Owned);Assert.Null(site.Subsidiary);
         var restored=Reopen(s);
         for(var i=0;i<15000 && !s.World.City.State.Structures.Single().Construction.IsEmpty;i++)
@@ -95,7 +95,7 @@ public class FixedCityConstructionTests
         Assert.Single(s.Clock.Capture().Pending.Where(a=>a.HandlerId==CityHandlers.Subsidiary(owner.Id)));
     }
     [Theory]
-    [InlineData(CityConstructionCaller.CatalogPlayer,true,11_000_000)]
+    [InlineData(CityConstructionCaller.CatalogPlayer,true,1_100_000)]
     [InlineData(CityConstructionCaller.LegacyPlayer,true,0)]
     [InlineData(CityConstructionCaller.Automated,false,0)]
     public void Caller_controls_ownership_and_source_start_spend(CityConstructionCaller caller,bool owned,long price)

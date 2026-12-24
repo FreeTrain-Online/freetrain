@@ -218,8 +218,8 @@ Deno.test('the authored Mitsui sheets provide in-bounds crops and preserve blank
   }
  }
  const blankCells=[
-  {id:'{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}',invisible:'middle/4',transparent:['top/0/0','middle/0','middle/3','middle/9']},
-  {id:'{488D9D06-46B1-45EA-8DCE-61B1041254A2}',invisible:'middle/5',transparent:['middle/4','middle/11']},
+  {id:'{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}-0:0',invisible:'middle/4',transparent:['top/0/0','middle/0','middle/3','middle/9']},
+  {id:'{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}-0:3',invisible:'middle/5',transparent:['middle/4','middle/11']},
  ];
  for(const {id,invisible,transparent} of blankCells){
   const {frames}=mitsui.find(r=>r.id===id)!;

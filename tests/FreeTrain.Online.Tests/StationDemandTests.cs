@@ -91,7 +91,7 @@ public class StationDemandTests
         var nodes = 0;
         void Count(Population p) { nodes++; foreach (var c in p.Children.IsDefault ? [] : p.Children) Count(c); }
         foreach (var p in bindings.Values) { p.Validate(); Count(p); Assert.True(p.Residents >= 0); Assert.True(p.Outgoing(new(GameTime.StartMinute)) >= 0); }
-        Assert.Equal(169, nodes);
+        Assert.Equal(226, nodes);
         Assert.Contains(bindings.Values, p => p.Kind == "CombinationPopulation");
         Assert.Single(bindings.Values.Where(p => p.Kind == "StadiumPopulation"));
     }

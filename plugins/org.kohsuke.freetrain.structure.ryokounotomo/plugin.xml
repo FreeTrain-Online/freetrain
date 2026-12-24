@@ -4,8 +4,9 @@
 	<author>Ryokounotomo</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
-	<contribution type="commercial" id="{8361A9CC-DC1D-4432-8E21-7FB3564FA5CF}">
-		<name>Condominium</name>
+	<contribution type="GenericStructure" id="{8361A9CC-DC1D-4432-8E21-7FB3564FA5CF}">
+		<name>Condominium (2×2)</name>
+		<design>Built-in</design>
 		<price>300000000</price>
 		<size>2,2</size>
 		<height>3</height>
@@ -16,24 +17,25 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>150</base>
 		</population>
-		<category byid="010401"/>
+		<category byid="010401" />
 	</contribution>
 
-	<contribution type="commercial" id="{9DEDC549-A1A8-4a14-A7A5-D18F388BE975}">
+	<contribution type="GenericStructure" id="{9DEDC549-A1A8-4a14-A7A5-D18F388BE975}">
 		<name>Park</name>
-		<price>100000000</price>
+		<price>10000000</price>
 		<size>2,2</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="11">
 			<picture src="s_c-kouen01x.png" />
 		</sprite>
-		<category byid="5040"/>
+		<category byid="5040" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="Ryokounotomo">旅行の友さん</text>
-      <text contribution="{8361A9CC-DC1D-4432-8E21-7FB3564FA5CF}" field="name" source="Condominium">分譲マンション</text>
+      <text contribution="{8361A9CC-DC1D-4432-8E21-7FB3564FA5CF}" field="name" source="Condominium (2×2)">分譲マンション(2x2)</text>
+      <text contribution="{8361A9CC-DC1D-4432-8E21-7FB3564FA5CF}" field="design" source="Built-in">組込</text>
       <text contribution="{9DEDC549-A1A8-4a14-A7A5-D18F388BE975}" field="name" source="Park">公園</text>
     </locale>
   </localizations>

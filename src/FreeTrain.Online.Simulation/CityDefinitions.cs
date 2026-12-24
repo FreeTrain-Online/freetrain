@@ -146,6 +146,7 @@ public sealed class CityProfile
     // strings per lookup). Weak keys never retain a structure's reference.
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DefinitionReference,CityStructureDefinition> structureCache=new();
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DefinitionReference,CityGroundDefinition> groundCache=new();
+    public bool HasStructure(DefinitionReference reference) => structures.ContainsKey(reference);
     public CityStructureDefinition Structure(DefinitionReference reference)
     {
         if(reference!=null && structureCache.TryGetValue(reference,out var cached)) return cached;

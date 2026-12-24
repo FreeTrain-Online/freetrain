@@ -4,8 +4,9 @@
 	<author>ima</author>
 	<homepage>mailto:ima@imaden.bizland.com</homepage>
 
-	<contribution type="commercial" id="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}">
-		<name>McDonald’s</name>
+	<contribution type="GenericStructure" id="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}">
+		<name>Burger Shop</name>
+		<design>McDonald's</design>
 		<price>1900000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -16,13 +17,14 @@
 		<sprite origin="0,0" offset="10">
 			<picture src="McDonals.png" />
 		</sprite>
-		<category byid="401101"/>
+		<category byid="401101" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="ima">imaさん</text>
-      <text contribution="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}" field="name" source="McDonald’s">マクドナルド</text>
+      <text contribution="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}" field="name" source="Burger Shop">ハンバーガーショップ</text>
+      <text contribution="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}" field="design" source="McDonald's">マクドナルド</text>
     </locale>
   </localizations>
 </plug-in>

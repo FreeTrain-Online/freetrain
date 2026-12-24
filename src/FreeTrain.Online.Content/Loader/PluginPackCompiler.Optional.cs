@@ -269,15 +269,7 @@ public static partial class PluginPackCompiler
                     }).ToArray()
                 });
             else if (c is GenericStructureContributionRecord gs)
-                genericStructures.Add(new
-                {
-                    reference = Def(gs.Id), pluginId = gs.PluginId, name = gs.Name, design = gs.Design,
-                    kind = gs.Variable ? "variable" : "fixed", colors = gs.Colors, sprites = gs.Sprites,
-                    directions = gs.Directions.ToArray(), opposite = gs.Opposite.ToArray(),
-                    sizeX = gs.SizeX, sizeY = gs.SizeY, minimumHeight = gs.MinHeight, maximumHeight = gs.MaxHeight,
-                    unitPrice = gs.Price.ToString(CultureInfo.InvariantCulture), population = ProfilePopulation(gs.Population),
-                    computerCannotBuild = gs.ComputerCannotBuild, playerCannotBuild = gs.PlayerCannotBuild
-                });
+                genericStructures.Add(GenericStructureProfile(gs, Def(gs.Id)));
         }
         var cityGround = contribs.OfType<LandContributionRecord>().Select(l =>
         {
@@ -325,6 +317,16 @@ public static partial class PluginPackCompiler
         };
         return JsonSerializer.SerializeToUtf8Bytes(bundle, CompactJson);
     }
+
+    private static object GenericStructureProfile(GenericStructureContributionRecord gs, object reference) => new
+    {
+        reference, pluginId = gs.PluginId, name = gs.Name, design = gs.Design,
+        kind = gs.Variable ? "variable" : "fixed", colors = gs.Colors, sprites = gs.Sprites,
+        directions = gs.Directions.ToArray(), opposite = gs.Opposite.ToArray(),
+        sizeX = gs.SizeX, sizeY = gs.SizeY, minimumHeight = gs.MinHeight, maximumHeight = gs.MaxHeight,
+        unitPrice = gs.Price.ToString(CultureInfo.InvariantCulture), population = ProfilePopulation(gs.Population),
+        computerCannotBuild = gs.ComputerCannotBuild, playerCannotBuild = gs.PlayerCannotBuild
+    };
 
     /// <summary>Serializes a population expression with the exact browser profile row shape.</summary>
     private static object? ProfilePopulation(FreeTrain.Online.Simulation.Population? p)

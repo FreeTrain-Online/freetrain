@@ -28,7 +28,7 @@ public class StationBuildingSessionTests
     public async Task Station_placement_and_removal_near_completed_city_providers_keep_spatial_revisions_and_connections_coherent()
     {
         var state=CityHeat.Enable(Build(Empty(now:1980),at:new(12,12,2)));
-        var house=state.World.City!.Profile.Structures.Single(d=>d.Reference.ContributionId=="{27D6D0C0-2B1A-4494-9257-14C208168075}");
+        var house=state.World.City!.Profile.Structures.Single(d=>d.Reference.ContributionId=="{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0");
         state=FixedCityConstruction.Commit(state,FixedCityConstruction.Preview(
             new(state.Construction,state.Clock.Capture(),state.Random.Capture()),new(14,12,2),house.Reference));
         for(var i=0;i<15000&&state.World.City!.State.Producers.IsEmpty;i++)state.AdvanceOneMinute();

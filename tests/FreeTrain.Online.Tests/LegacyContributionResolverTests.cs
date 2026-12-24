@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
+using FreeTrain.Online.Simulation;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -25,6 +27,8 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     private const string UnknownId = "{00000000-0000-0000-0000-000000000000}";
     private static readonly string[] P10Suites = ["bundled", "v2", "v1", "extra"];
     private const string HypotheticalV2 = "hypothetical-v2";
+    private const string OsakaCastle = "{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}";
+    private const string OsakaCastleSecondCommercial = "{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}";
 
     private static string RepositoryRoot()
     {
@@ -132,9 +136,43 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
         var indexed = LegacyIdentityIndex.Shipped.ExplicitIds("bundled")
             .Where(e => activePlugins.Contains(e.Plugin.Directory))
             .Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        var installed = BaseOnly();
+        foreach (var id in indexed.ToArray())
+        {
+            if (StructureContributionAliases.GeneratedChild(id) is not { } child) continue;
+            var resolved = LegacyContributionResolver.Resolve(id, false, installed);
+            Assert.Equal(child, resolved.TargetId);
+            if (!installed.TryGet(id, out _)) indexed.Remove(id);
+            indexed.Add(child);
+        }
         Assert.Equal(indexed.Order(StringComparer.Ordinal), catalog.Order(StringComparer.Ordinal));
         Assert.True(BaseOnly().TryGet(LegacyContributionResolver.DefaultBellId, out var bell));
         Assert.Equal("trainDepartureBell", bell.Type);
+    }
+
+    [Theory]
+    [InlineData(OsakaCastle, 0)]
+    [InlineData(OsakaCastleSecondCommercial, 1)]
+    [InlineData(OsakaCastle + "-gs-0:0", 0)]
+    [InlineData(OsakaCastle + "-gs-0:1", 1)]
+    public void OsakaCastleAliasesBindTheMatchingPlaceableSprite(string sourceId, int sprite)
+    {
+        var catalog = BaseOnly();
+        var definitions = LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled);
+        var childId = OsakaCastle + "-0:" + sprite;
+        var aliased = LegacyContributionResolver.Resolve(sourceId, bell: false, catalog);
+        Assert.Equal(LegacyResolutionTier.Generated, aliased.Tier);
+        Assert.Equal(sourceId, aliased.Id);
+        Assert.Equal(childId, aliased.TargetId);
+        Assert.Equal(sprite, aliased.Sprite);
+        var structure = Assert.IsType<CityStructureDefinition>(definitions.Structure(aliased));
+        Assert.Equal((childId, 2, 2, 4, 500000000L), (structure.Reference.ContributionId,
+            structure.SizeX, structure.SizeY, structure.MaximumHeight, structure.UnitPrice));
+        Assert.True(structure.ComputerCannotBuild);
+        Assert.Equal(structure, definitions.Structure(LegacyContributionResolver.Resolve(childId, bell: false, catalog)));
+
+        var empty = LegacyContributionCatalog.Create([]);
+        Assert.Equal(LegacyResolutionTier.Omitted, LegacyContributionResolver.Resolve(sourceId, bell: false, empty).Tier);
     }
 
     [Fact]

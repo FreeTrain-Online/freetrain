@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
-const house='{27D6D0C0-2B1A-4494-9257-14C208168075}';
+const house='{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0';
 const stations=bundledProfilesData().stationProfile;
 const station=stations.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===1&&d.height===1);
 const catalog=bundledCatalog();
@@ -101,7 +101,7 @@ test('P7-09 Observer, clock advancement, late response and locale fences preserv
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.locator(`[data-catalog-variant="${house}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   let query:any;await page.route('**/api/city/fixed/preview?*',async r=>{query=r.request().postDataJSON();await r.continue();});
   await quote(page,t);const baseline=await bytes(page);
-  expect((await observedSession.command({type:'command',requestId:'observer-city',expectedWorldEpoch:query.expectedWorldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'11000000'}})).code).toBe('notAuthorized');await assertExact(await bytes(page),baseline,"await bytes(page)");
+  expect((await observedSession.command({type:'command',requestId:'observer-city',expectedWorldEpoch:query.expectedWorldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'1100000'}})).code).toBe('notAuthorized');await assertExact(await bytes(page),baseline,"await bytes(page)");
   const tick=BigInt((await state(page)).tick);
   await stepClock(page);
   await expect.poll(async()=>BigInt((await state(page)).tick)).toBe(tick+1n);
@@ -119,7 +119,7 @@ test('P7-09 Observer, clock advancement, late response and locale fences preserv
  }finally{await context.close();}
 });
 
-const apartment='{C7536844-7CD0-49e0-8982-2819F5792B32}';
+const apartment='{C7536844-7CD0-49e0-8982-2819F5792B32}-0:0';
 const apartmentDefinition=bundledProfilesData().cityProfile.structures.find((d:any)=>d.reference.recipeId===apartment);
 for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':'EN keyboard'} min max quotes natural scaled demand gray cut demolition peers and continuation`,async({page,browser,baseURL})=>{
  test.setTimeout(180000);const t=texts[ja?1:0],locale=ja?'ja':'en';if(ja)await page.setViewportSize({width:430,height:860});

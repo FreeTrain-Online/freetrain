@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/18";
+    public const string LoaderVersion = "freetrain-plugin-loader/19";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
@@ -1248,13 +1248,32 @@ public static partial class PluginPackCompiler
             if (p.Kind == "StadiumPopulation") return new { kind = "StadiumPopulation", @base = 10, factor = 1, entering = 10, children = Array.Empty<object>(), tables = Array.Empty<object>() };
             return new { kind = p.Kind, @base = p.Kind == "CombinationPopulation" ? 0 : p.Base, factor = 1, entering = 0, children = p.Children.IsDefaultOrEmpty ? Array.Empty<object>() : p.Children.Select(PopObj).ToArray(), tables = Array.Empty<object>() };
         }
+        object FixedOrVariableStructure(string id, string kind, int sizeX, int sizeY, int minHeight, int maxHeight,
+            long price, FreeTrain.Online.Simulation.Population? population, bool computerCannotBuild, GenericStructureChild? generated)
+        {
+            var row = new Dictionary<string, object?>
+            {
+                ["reference"] = Def(id), ["kind"] = kind, ["sizeX"] = sizeX, ["sizeY"] = sizeY,
+                ["minimumHeight"] = minHeight, ["maximumHeight"] = maxHeight, ["unitPrice"] = price.ToString(CultureInfo.InvariantCulture),
+                ["population"] = PopObj(population), ["computerCannotBuild"] = computerCannotBuild, ["halfVariants"] = Array.Empty<object>(),
+            };
+            if (generated != null)
+            {
+                row["generatedFrom"] = generated.ParentId;
+                row["color"] = generated.Color;
+                row["sprite"] = generated.Sprite;
+            }
+            return row;
+        }
         var cityStructures = new List<object>();
         foreach (var c in contribs)
         {
             if (c is CommercialContributionRecord com)
-                cityStructures.Add(new { reference = Def(com.Id), kind = "fixed", sizeX = com.SizeX, sizeY = com.SizeY, minimumHeight = com.Height, maximumHeight = com.Height, unitPrice = com.Price.ToString(CultureInfo.InvariantCulture), population = PopObj(com.Population), computerCannotBuild = com.ComputerCannotBuild, halfVariants = Array.Empty<object>() });
+                cityStructures.Add(FixedOrVariableStructure(com.Id, "fixed", com.SizeX, com.SizeY, com.Height, com.Height,
+                    com.Price, com.Population, com.ComputerCannotBuild, com.Generated));
             else if (c is VarHeightBuildingContributionRecord vh)
-                cityStructures.Add(new { reference = Def(vh.Id), kind = "variable", sizeX = vh.SizeX, sizeY = vh.SizeY, minimumHeight = vh.MinHeight, maximumHeight = vh.MaxHeight, unitPrice = vh.Price.ToString(CultureInfo.InvariantCulture), population = PopObj(vh.Population), computerCannotBuild = vh.ComputerCannotBuild, halfVariants = Array.Empty<object>() });
+                cityStructures.Add(FixedOrVariableStructure(vh.Id, "variable", vh.SizeX, vh.SizeY, vh.MinHeight, vh.MaxHeight,
+                    vh.Price, vh.Population, vh.ComputerCannotBuild, vh.Generated));
             else if (c is HalfVoxelContributionRecord hv)
                 cityStructures.Add(new
                 {
@@ -1404,6 +1423,8 @@ public static partial class PluginPackCompiler
             ["stockMarket"] = stockMarketOut,
             ["stationProfile"] = stationProfile,
             ["cityProfile"] = cityProfile,
+            ["genericStructures"] = contribs.OfType<GenericStructureContributionRecord>()
+                .Select(gs => GenericStructureProfile(gs, Def(gs.Id))).ToArray(),
             ["landPropertyArt"] = landArt,
             ["crossingArt"] = crossingArt,
             ["categoryTree"] = categoryTreeOut,
@@ -1469,6 +1490,8 @@ public static partial class PluginPackCompiler
             case GenericStructureContributionRecord gs:
                 // Selector record: what the catalog card and the legacy resolver read. Its children
                 // are {id}-{color}:{sprite} for every color and sprite index.
+                // Let the catalog use the localized group when the manifest has no explicit name.
+                dict["name"] = gs.RawXml.Element("name")?.Value.Trim();
                 dict["design"] = gs.Design;
                 dict["structureKind"] = gs.Variable ? "variable" : "fixed";
                 dict["price"] = gs.Price; dict["size"] = new[] { gs.SizeX, gs.SizeY };

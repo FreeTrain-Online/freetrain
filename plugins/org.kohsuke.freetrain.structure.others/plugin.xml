@@ -4,8 +4,9 @@
 	<author>Sonota no Nanashi</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
-	<contribution type="commercial" id="{B83A15E9-9284-4569-A1BF-266DF9B1560A}">
-		<name>Hokka Hokka Tei</name>
+	<contribution type="GenericStructure" id="{B83A15E9-9284-4569-A1BF-266DF9B1560A}">
+		<name>Bento Shop</name>
+		<design>Hokka Hokka Tei</design>
 		<price>2100000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -16,12 +17,13 @@
 		<sprite origin="0,0" offset="16">
 			<picture src="store_h.png" />
 		</sprite>
-		<category byid="401101"/>
+		<category byid="401101" />
 	</contribution>
 
 
-	<contribution type="commercial" id="{8CE18936-7C28-4a91-8B40-9CCED1F48968}">
-		<name>Luxury condo</name>
+	<contribution type="GenericStructure" id="{8CE18936-7C28-4a91-8B40-9CCED1F48968}">
+		<name>Apartment Building (4×2)</name>
+		<design>Luxury condo</design>
 		<price>400000000</price>
 		<size>4,2</size>
 		<height>3</height>
@@ -32,14 +34,16 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>220</base>
 		</population>
-		<category byid="010401"/>
+		<category byid="010401" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="Sonota no Nanashi">その他の名無しさん</text>
-      <text contribution="{B83A15E9-9284-4569-A1BF-266DF9B1560A}" field="name" source="Hokka Hokka Tei">ほっかほっか亭</text>
-      <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="name" source="Luxury condo">高級マンション</text>
+      <text contribution="{B83A15E9-9284-4569-A1BF-266DF9B1560A}" field="name" source="Bento Shop">弁当屋</text>
+      <text contribution="{B83A15E9-9284-4569-A1BF-266DF9B1560A}" field="design" source="Hokka Hokka Tei">ほっかほっか亭</text>
+      <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="name" source="Apartment Building (4×2)">マンション(4x2)</text>
+      <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="design" source="Luxury condo">高級マンション</text>
     </locale>
   </localizations>
 </plug-in>

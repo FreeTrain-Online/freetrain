@@ -93,8 +93,10 @@ export async function checkLocales() {
   }>;
   const preparedById = new Map(preparedPlugins.map(plugin => [plugin.id, plugin]));
   const contributions = prepared.contributions as Record<string, unknown>[];
-  const reviewedContent = JSON.parse(await Deno.readTextFile(new URL('../../content/localization/fto-bundled/source.json', import.meta.url)));
+  const { entries: reviewed }: { entries: Record<string, { originalText: string; localizedText?: string; replacedBy?: string }> } =
+    JSON.parse(await Deno.readTextFile(new URL('../../content/localization/fto-bundled/source.json', import.meta.url)));
   const delivered = new Set<string>();
+  const localized = new Set<string>();
 
   function contributionField(c: Record<string, unknown> | undefined, field: string): string | undefined {
     if (!c) return undefined;
@@ -129,8 +131,10 @@ export async function checkLocales() {
         }
         if (id === 'ja' && contributionId) {
           const identity = `${plugin.id}/${key}`;
-          if (reviewedContent.entries[identity]) {
-            if (reviewedContent.entries[identity].originalText !== entry.text) {
+          if (contributionField(contrib, field) !== undefined) localized.add(identity);
+          if (reviewed[identity]) {
+            const review = reviewed[identity];
+            if ((review.localizedText ?? review.originalText) !== entry.text) {
               throw new Error(`Source review text mismatch for ${identity}`);
             }
             delivered.add(identity);
@@ -140,10 +144,11 @@ export async function checkLocales() {
     }
   }
 
-  for (const identity of Object.keys(reviewedContent.entries)) {
+  for (const [identity, { replacedBy }] of Object.entries(reviewed)) {
     const pluginId = identity.slice(0, identity.indexOf('/'));
     if (!preparedById.has(pluginId)) continue; // excluded plugin
-    if (!delivered.has(identity)) throw new Error(`Missing reviewed localization entry: ${identity}`);
+    if (!delivered.has(identity) && !(replacedBy && localized.has(replacedBy)))
+      throw new Error(`Missing reviewed localization entry: ${identity}`);
   }
   console.log(`Localization checks passed: ${Object.keys(locales).length} UI locales, ${glossary.terms.length} glossary terms, ${delivered.size} reviewed content strings, ${Object.keys(blocks).length} localized plugins`);
 }

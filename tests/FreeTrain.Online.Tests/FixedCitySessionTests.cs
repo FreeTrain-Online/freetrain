@@ -15,13 +15,13 @@ public class FixedCitySessionTests
     {
         var s=h.Snapshot();var b=s.Mixed?.City?.Structures.FirstOrDefault();
         return new(s.WorldEpoch,s.Mixed?.GeometryRevision??s.Terrain!.GeometryRevision,s.Tick,s.ContentVersion,remove?"remove":"place",
-            new(14,12,2),remove?null:new("fto-bundled","{27D6D0C0-2B1A-4494-9257-14C208168075}","{27D6D0C0-2B1A-4494-9257-14C208168075}"),remove?b!.Id:0,remove?b!.Revision:0);
+            new(14,12,2),remove?null:new("fto-bundled","{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0","{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0"),remove?b!.Id:0,remove?b!.Revision:0);
     }
     [Fact]
     public async Task Completed_fixed_city_demolition_reviews_the_actual_charge_and_detaches_the_real_station_provider()
     {
         var state=CityHeat.Enable(StationBuildingConstructionTests.Build(StationBuildingConstructionTests.Empty(now:1980),at:new(12,12,2)));
-        var d=state.World.City!.Profile.Structures.Single(d=>d.Reference.ContributionId=="{27D6D0C0-2B1A-4494-9257-14C208168075}");
+        var d=state.World.City!.Profile.Structures.Single(d=>d.Reference.ContributionId=="{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0");
         state=FixedCityConstruction.Commit(state,FixedCityConstruction.Preview(new(state.Construction,state.Clock.Capture(),state.Random.Capture()),new(14,12,2),d.Reference));
         for(var i=0;i<15000&&state.World.City!.State.Producers.IsEmpty;i++)state.AdvanceOneMinute();
         Assert.Single(state.World.City!.State.Producers);Assert.Single(state.World.Stations!.Listeners);
@@ -81,7 +81,7 @@ public class FixedCitySessionTests
     {
         using var h=new SessionHost(StationBuildingConstructionTests.Empty(),"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
         var original=await Save(h);var q=Query(h);var p=h.PreviewFixedCity(q);
-        Assert.True(p.Legal,p.Reason);Assert.Equal(11_000_000,p.Cost);Assert.Single(p.Positions);Assert.Equal(original,await Save(h));
+        Assert.True(p.Legal,p.Reason);Assert.Equal(1_100_000,p.Cost);Assert.Single(p.Positions);Assert.Equal(original,await Save(h));
         var observer=new ParticipantContext("viewer",ParticipantRole.Observer);h.RegisterParticipant(observer);
         Assert.Equal("notAuthorized",Assert.IsType<RejectedMessage>(await Send(h,new EditFixedCityCommand(q,p.Cost),observer)).Code);
         Assert.Equal("staleRevision",Assert.IsType<RejectedMessage>(await Send(h,new EditFixedCityCommand(q,p.Cost+1))).Code);

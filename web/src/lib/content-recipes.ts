@@ -40,6 +40,7 @@ export interface RenderCatalog {
     href?: string; soundHref?: string;
     style?: string; sidewalk?: string; lanes?: number;
     playerCannotBuild?: boolean; computerCannotBuild?: boolean;
+    generatedFrom?: string;
     categories?: { byid: string; hide: boolean }[];
     declaration?: { children: { tag: string; text: string; attributes: Record<string, string> }[] };
   }[];

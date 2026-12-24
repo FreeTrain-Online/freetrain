@@ -4,10 +4,10 @@
 	<author>C477@2-ryome</author>
 	<homepage>https://www7b.biglobe.ne.jp/~nao8140/freetrain/</homepage>
 
-	<contribution type="commercial" id="{BC43CE38-601A-42c7-992A-6049CCD29B94}">
-		<group>Convenience store</group>
-		<name>7-Eleven</name>
-		<price>20000000</price>
+	<contribution type="GenericStructure" id="{BC43CE38-601A-42c7-992A-6049CCD29B94}">
+		<group>Residence with Convenience Store</group>
+		<design>7-Eleven</design>
+		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<population>
@@ -19,12 +19,13 @@
 				<override when="night" src="store_s01_n.png" />
 			</picture>
 		</sprite>
-		<category byid="101002"/>
+		<category byid="0101" hide="true" />
+		<category byid="101002" />
 	</contribution>
 
-	<contribution type="commercial" id="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}">
-		<name>Shinise Department Store</name>
-		<price>280000000</price>
+	<contribution type="GenericStructure" id="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}">
+		<name>Old-fashioned department store</name>
+		<price>28000000</price>
 		<size>2,2</size>
 		<height>3</height>
 		<population>
@@ -36,12 +37,13 @@
 				<override when="night" src="store_m01_n.png" />
 			</picture>
 		</sprite>
-		<category byid="1022"/>
+		<category byid="1022" />
 	</contribution>
 
-	<contribution type="commercial" id="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}">
-		<name>Condominium</name>
-		<price>240000000</price>
+	<contribution type="GenericStructure" id="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}">
+		<name>Condominium (2×2)</name>
+		<design>Built-in</design>
+		<price>24000000</price>
 		<size>2,2</size>
 		<height>3</height>
 		<sprite origin="0,0" offset="40">
@@ -53,12 +55,12 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>200</base>
 		</population>
-		<category byid="010401"/>
+		<category byid="010401" />
 	</contribution>
 
-	<contribution type="commercial" id="{27D6D0C0-2B1A-4494-9257-14C208168075}">
-		<name>Detached house</name>
-		<price>11000000</price>
+	<contribution type="GenericStructure" id="{27D6D0C0-2B1A-4494-9257-14C208168075}">
+		<name>Tract House</name>
+		<price>1100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="16">
@@ -68,178 +70,39 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="0101"/>
+		<category byid="0101" />
 	</contribution>
 
-	<contribution type="picture" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-		<picture src="bldg_m01.png">
-			<override when="night" src="bldg_m01_n.png" />
-		</picture>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0">
+	<contribution type="GenericStructure" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}">
 		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
+		<price>16000000</price>
 		<size>2,2</size>
 		<height>3</height>
 		<population>
 			<class name="freetrain.contributions.population.OfficePopulation" />
 			<base>300</base>
 		</population>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="190,190,190" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="166,189,203" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="90,90,90" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="127,74,57" />
+		</spriteType>
 		<sprite origin="0,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
+			<picture src="bldg_m01.png">
+				<override when="night" src="bldg_m01_n.png" />
+			</picture>
 		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-1">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
 		<sprite origin="64,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
 			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
 		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-2">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
-		<sprite origin="0,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
-		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-3">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
-		<sprite origin="64,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
-		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-4">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
-		<sprite origin="0,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="90,90,90" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
-		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-5">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
-		<sprite origin="64,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="90,90,90" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
-		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-6">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
-		<sprite origin="0,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="127,74,57" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
-		</sprite>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-7">
-		<name>Mid-rise mixed-use office building</name>
-		<price>160000000</price>
-		<size>2,2</size>
-		<height>3</height>
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>300</base>
-		</population>
-		<sprite origin="64,0" offset="48">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="127,74,57" />
-	</spriteType>
-
-			<picture ref="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" />
-		</sprite>
-		<category byid="1101"/>
+		<category byid="1101" />
 	</contribution>
 
 
@@ -247,202 +110,87 @@
 		<picture src="bldgVH01.png" />
 	</contribution>
 
-	<contribution type="varHeightBuilding" id="{442C7E12-A3BA-4c25-9129-C3803EA760BC}">
+	<contribution type="GenericStructure" id="{442C7E12-A3BA-4c25-9129-C3803EA760BC}">
 		<group>Office building (A)</group>
-		<price>390000000</price>
+		<price>39000000</price>
 		<size>3,2</size>
 		<minHeight>2</minHeight>
 		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
+		<population>
+			<class name="freetrain.contributions.population.OfficePopulation" />
+			<base>200</base>
+		</population>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="188,174,144" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="144,158,188" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="190,190,190" />
+		</spriteType>
 		<pictures>
-
 			<top origin=" 0,  0" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</top>
 			<middle origin=" 0, 48" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</middle>
 			<bottom origin=" 0, 96" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>2,3</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
+		<pictures opposite="true">
 			<top origin="80,  0" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</top>
 			<middle origin="80, 48" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</middle>
 			<bottom origin="80, 96" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{1E3FC997-DD98-4b47-82E0-D1C5914B9537}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>3,2</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
 		<pictures>
 			<top origin="160,  0" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</top>
 			<middle origin="160, 48" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</middle>
 			<bottom origin="160, 96" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{615FF4AA-898E-466f-8004-1855F82C1B5B}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>2,3</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
+		<pictures opposite="true">
 			<top origin="240,  0" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</top>
 			<middle origin="240, 48" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</middle>
 			<bottom origin="240, 96" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
+		<category byid="1101" />
 	</contribution>
-
-
-
-
-
-
-
-
-
-
-
 
 
 	<contribution type="picture" id="{16D97ECA-5387-4D2C-B51D-E54663B21B2B}">
 		<picture src="bldgVH02.png" />
 	</contribution>
 
-	<contribution type="varHeightBuilding" id="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}">
-		<group>Office building (with heliport)</group>
-		<price>480000000</price>
+	<contribution type="GenericStructure" id="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}">
+		<group>Office building with heliport</group>
+		<price>48000000</price>
 		<size>3,2</size>
 		<minHeight>3</minHeight>
 		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>250</base>
-	</population>
-
+		<population>
+			<class name="freetrain.contributions.population.OfficePopulation" />
+			<base>250</base>
+		</population>
 		<pictures>
 			<top origin="  0,  0" offset="24">
 				<picture ref="{16D97ECA-5387-4D2C-B51D-E54663B21B2B}" />
@@ -454,23 +202,7 @@
 				<picture ref="{16D97ECA-5387-4D2C-B51D-E54663B21B2B}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{5E12C371-F928-40f4-B661-FFC2DC71750E}">
-		<group>Office building with heliport</group>
-		<price>480000000</price>
-		<size>2,3</size>
-		<minHeight>3</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>250</base>
-	</population>
-
-		<pictures>
+		<pictures opposite="true">
 			<top origin=" 80,  0" offset="16">
 				<picture ref="{16D97ECA-5387-4D2C-B51D-E54663B21B2B}" />
 			</top>
@@ -481,13 +213,10 @@
 				<picture ref="{16D97ECA-5387-4D2C-B51D-E54663B21B2B}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
+		<category byid="1002" hide="true" />
+		<category byid="1101" />
+		<category byid="4001" hide="true" />
 	</contribution>
-
-
-
-
-
 
 
 	<!-- Both Mitsui sheets have transparent margins of 32 px left, 31 px right, and 8 rows at y=88.
@@ -498,25 +227,24 @@
 		</picture>
 	</contribution>
 
-	<contribution type="varHeightBuilding" id="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}">
-
-	<group>Shinjuku Mitsui Building</group>
-	<price>3900000000</price>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
+	<contribution type="GenericStructure" id="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}">
+		<group>Shinjuku Mitsui Building</group>
+		<price>390000000</price>
+		<minHeight>3</minHeight>
+		<maxHeight>10</maxHeight>
 		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1200</base>
+			<class name="freetrain.contributions.population.CombinationPopulation" />
+			<population>
+				<class name="freetrain.contributions.population.OfficePopulation" />
+				<base>1200</base>
+			</population>
+			<population>
+				<class name="freetrain.contributions.population.ShopperPopulation" />
+				<base>300</base>
+			</population>
 		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>300</base>
-		</population>
-	</population>
-
 		<size>5,6</size>
+		<!-- Keep the corrected crops for the bundled Mitsui sheets in AdditionalPluginSet facing order. -->
 		<pictures>
 			<top origin="0,0" offset="24">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
@@ -528,30 +256,17 @@
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-
-	<contribution type="varHeightBuilding" id="{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}">
-
-	<group>Shinjuku Mitsui Building</group>
-	<price>3900000000</price>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1200</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>300</base>
-		</population>
-	</population>
-
-		<size>5,6</size>
+		<pictures opposite="true">
+			<top origin="208,0" offset="48" height="88">
+				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
+			</top>
+			<middle origin="208,96" offset="32">
+				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
+			</middle>
+			<bottom origin="208,176" offset="40">
+				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
+			</bottom>
+		</pictures>
 		<pictures>
 			<top origin="32,0" offset="40" height="88">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
@@ -563,66 +278,7 @@
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-
-	<contribution type="varHeightBuilding" id="{6E3D2FBA-4A74-426C-88E3-4787E3946543}">
-
-	<group>Shinjuku Mitsui Building</group>
-	<price>3900000000</price>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1200</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>300</base>
-		</population>
-	</population>
-
-		<size>6,5</size>
-		<pictures>
-			<top origin="208,0" offset="48" height="88">
-				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
-			</top>
-			<middle origin="208,96" offset="32">
-				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
-			</middle>
-			<bottom origin="208,176" offset="40">
-				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-
-	<contribution type="varHeightBuilding" id="{488D9D06-46B1-45EA-8DCE-61B1041254A2}">
-
-	<group>Shinjuku Mitsui Building</group>
-	<price>3900000000</price>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1200</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>300</base>
-		</population>
-	</population>
-
-		<size>6,5</size>
-		<pictures>
+		<pictures opposite="true">
 			<top origin="240,0" offset="32">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</top>
@@ -633,599 +289,90 @@
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
+		<category byid="10" hide="true" />
+		<category byid="1101" />
+		<category byid="4001" hide="true" />
 	</contribution>
-
-
-
-
-
 
 
 	<contribution type="picture" id="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}">
 		<picture src="bldgVH04.png" />
 	</contribution>
 
-	<contribution type="varHeightBuilding" id="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
+	<contribution type="GenericStructure" id="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}">
+		<group>Shinjuku Sumitomo Building</group>
+		<price>300000000</price>
+		<size>5,5</size>
+		<minHeight>3</minHeight>
+		<maxHeight>10</maxHeight>
 		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
+			<class name="freetrain.contributions.population.CombinationPopulation" />
+			<population>
+				<class name="freetrain.contributions.population.OfficePopulation" />
+				<base>1000</base>
+			</population>
+			<population>
+				<class name="freetrain.contributions.population.ShopperPopulation" />
+				<base>200</base>
+			</population>
 		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="188,174,144" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="190,190,190" />
+		</spriteType>
+		<spriteType name="hueTransform">
+			<map from="*,0,0" to="166,189,203" />
+		</spriteType>
 		<pictures>
 			<top origin="  0, 88" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</top>
 			<middle origin="  0,272" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</middle>
 			<bottom origin="  0,448" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
 		<pictures>
 			<top origin="  0,  8" offset="40" height="80">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</top>
 			<middle origin="  0,192" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</middle>
 			<bottom origin="  0,368" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{5BD744B4-195B-4609-91A0-42B69A747349}">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
 		<pictures>
 			<top origin="160, 88" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</top>
 			<middle origin="160,272" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</middle>
 			<bottom origin="160,448" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
 		<pictures>
 			<top origin="160,  8" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</top>
 			<middle origin="160,192" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</middle>
 			<bottom origin="160,368" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="188,174,144" />
-	</spriteType>
-
 				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
 			</bottom>
 		</pictures>
-		<category byid="1101"/>
+		<category byid="10" hide="true" />
+		<category byid="1101" />
+		<category byid="4001" hide="true" />
 	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-a">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="  0, 88" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="  0,272" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="  0,448" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-a">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="  0,  8" offset="40" height="80">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="  0,192" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="  0,368" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{5BD744B4-195B-4609-91A0-42B69A747349}-a">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="160, 88" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="160,272" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="160,448" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-a">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="160,  8" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="160,192" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="160,368" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-b">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="  0, 88" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="  0,272" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="  0,448" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-b">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="  0,  8" offset="40" height="80">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="  0,192" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="  0,368" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{5BD744B4-195B-4609-91A0-42B69A747349}-b">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="160, 88" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="160,272" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="160,448" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-b">
-
-	<group>Shinjuku Sumitomo Building</group>
-	<price>3000000000</price>
-	<size>5,5</size>
-	<minHeight>3</minHeight>
-	<maxHeight>10</maxHeight>
-	<population>
-		<class name="freetrain.contributions.population.CombinationPopulation" />
-		<population>
-			<class name="freetrain.contributions.population.OfficePopulation" />
-			<base>1000</base>
-		</population>
-		<population>
-			<class name="freetrain.contributions.population.ShopperPopulation" />
-			<base>200</base>
-		</population>
-	</population>
-
-		<pictures>
-			<top origin="160,  8" offset="40">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</top>
-			<middle origin="160,192" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</middle>
-			<bottom origin="160,368" offset="32">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="166,189,203" />
-	</spriteType>
-
-				<picture ref="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-
 
 
 	<contribution type="picture" id="{0E9D085D-056B-4057-8C64-74952C003256}">
@@ -1285,10 +432,6 @@
 	</contribution>
 
 
-
-
-
-
 	<contribution type="picture" id="{FE37C123-F23E-448A-872A-E05F0E82B070}">
 		<picture src="bldg_s02.png" />
 	</contribution>
@@ -1344,10 +487,6 @@
 		</pictures>
 		<category byid="1101"/>
 	</contribution>
-
-
-
-
 
 
 	<contribution type="picture" id="{0E9F632F-78F8-4B61-8B5B-450D85856D92}">
@@ -1409,398 +548,27 @@
 	</contribution>
 
 
-
-
-
-
-
-
-	<contribution type="varHeightBuilding" id="{40CBC11A-36B2-40BB-9A2D-EAA48973C478}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>3,2</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin=" 0,  0" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin=" 0, 48" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin=" 0, 96" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{8495D468-B2EF-4816-9C2A-67D8D68F0002}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>2,3</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin="80,  0" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin="80, 48" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin="80, 96" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{1E3FC997-DD98-4b47-82E0-D1C5914B0002}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>3,2</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin="160,  0" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin="160, 48" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin="160, 96" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{615FF4AA-898E-466f-8004-1855F82C0002}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>2,3</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin="240,  0" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin="240, 48" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin="240, 96" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="144,158,188" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{40CBC11A-36B2-40BB-C477-EAA48973C478}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>3,2</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin=" 0,  0" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin=" 0, 48" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin=" 0, 96" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-	<contribution type="varHeightBuilding" id="{8495D468-B2EF-4816-C477-67D8D68F0002}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>2,3</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin="80,  0" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin="80, 48" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin="80, 96" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{1E3FC997-DD98-4b47-C477-D1C5914B0002}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>3,2</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin="160,  0" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin="160, 48" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin="160, 96" offset="24">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
-
-	<contribution type="varHeightBuilding" id="{615FF4AA-898E-466f-C477-1855F82C0002}">
-		<group>Office building (A)</group>
-		<price>390000000</price>
-		<size>2,3</size>
-		<minHeight>2</minHeight>
-		<maxHeight>10</maxHeight>
-
-	<population>
-		<class name="freetrain.contributions.population.OfficePopulation" />
-		<base>200</base>
-	</population>
-
-		<pictures>
-			<top origin="240,  0" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</top>
-			<middle origin="240, 48" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</middle>
-			<bottom origin="240, 96" offset="16">
-
-	<spriteType name="hueTransform">
-		<map from="*,0,0" to="190,190,190" />
-	</spriteType>
-
-				<picture ref="{2E8E24AC-4242-4801-A4DD-2947A0800794}" />
-			</bottom>
-		</pictures>
-		<category byid="1101"/>
-	</contribution>
-
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Structure Set">建物セット</text>
-      <text field="author" source="C477@2-ryome">C477@ニ両目</text>
-      <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="group" source="Convenience store">コンビニ</text>
-      <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="name" source="7-Eleven">セブンイレブン</text>
-      <text contribution="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}" field="name" source="Shinise Department Store">老舗百貨店</text>
-      <text contribution="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}" field="name" source="Condominium">分譲マンション</text>
-      <text contribution="{27D6D0C0-2B1A-4494-9257-14C208168075}" field="name" source="Detached house">分譲住宅一戸建て</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-1" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-2" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-3" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-4" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-5" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-6" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
-      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-7" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
+      <text field="author" source="C477@2-ryome">C477@２両目</text>
+      <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="group" source="Residence with Convenience Store">住居兼コンビニ</text>
+      <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="design" source="7-Eleven">セブンイレブン</text>
+      <text contribution="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}" field="name" source="Old-fashioned department store">老舗百貨店</text>
+      <text contribution="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}" field="name" source="Condominium (2×2)">分譲マンション(2x2)</text>
+      <text contribution="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}" field="design" source="Built-in">組込</text>
+      <text contribution="{27D6D0C0-2B1A-4494-9257-14C208168075}" field="name" source="Tract House">分譲住宅</text>
+      <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
       <text contribution="{442C7E12-A3BA-4c25-9129-C3803EA760BC}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{1E3FC997-DD98-4b47-82E0-D1C5914B9537}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{615FF4AA-898E-466f-8004-1855F82C1B5B}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}" field="group" source="Office building (with heliport)">貸しビル(ヘリポート付)</text>
-      <text contribution="{5E12C371-F928-40f4-B661-FFC2DC71750E}" field="group" source="Office building with heliport">貸しビル(ヘリポート付)</text>
+      <text contribution="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}" field="group" source="Office building with heliport">貸しビル(ヘリポート付)</text>
       <text contribution="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>
-      <text contribution="{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>
-      <text contribution="{6E3D2FBA-4A74-426C-88E3-4787E3946543}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>
-      <text contribution="{488D9D06-46B1-45EA-8DCE-61B1041254A2}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>
       <text contribution="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{5BD744B4-195B-4609-91A0-42B69A747349}" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-a" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-a" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{5BD744B4-195B-4609-91A0-42B69A747349}-a" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-a" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-b" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-b" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{5BD744B4-195B-4609-91A0-42B69A747349}-b" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
-      <text contribution="{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-b" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
       <text contribution="{1F81CA6C-4D44-418B-A242-A9E4104648D3}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{736F1D68-3796-43F7-8495-11AE63F86F8E}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{813736D4-63A5-44DE-884C-7B10CFAEA582}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{542C633F-5F59-495E-9CF2-9BB46980F9EA}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{346B2781-75A7-4EE3-BF36-9C8B212DD678}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
-      <text contribution="{40CBC11A-36B2-40BB-9A2D-EAA48973C478}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{8495D468-B2EF-4816-9C2A-67D8D68F0002}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{1E3FC997-DD98-4b47-82E0-D1C5914B0002}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{615FF4AA-898E-466f-8004-1855F82C0002}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{40CBC11A-36B2-40BB-C477-EAA48973C478}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{8495D468-B2EF-4816-C477-67D8D68F0002}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{1E3FC997-DD98-4b47-C477-D1C5914B0002}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{615FF4AA-898E-466f-C477-1855F82C0002}" field="group" source="Office building (A)">貸しビル(A)</text>
     </locale>
   </localizations>
 </plug-in>

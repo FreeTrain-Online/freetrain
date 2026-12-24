@@ -16,159 +16,114 @@
 		<picture src="sohko.png" origin="0,0" offset="16" />
 	</contribution>
 
-	<contribution type="commercial" id="{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}">
-		<group>Container wharf</group>
+	<contribution type="GenericStructure" id="{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}">
+		<group>Port facilities (container terminal)</group>
 		<price>100000000</price>
 		<size>2,4</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="8">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img01}" />
 		</sprite>
-		<computerCannotBuild /><category byid="2801"/>
-
-	</contribution>
-
-	<contribution type="commercial" id="{24146DB8-A1CB-4355-8B26-705F2FB885D7}">
-		<group>Container wharf</group>
-		<price>100000000</price>
-		<size>4,2</size>
-		<height>2</height>
-		<sprite origin="96,0" offset="24">
+		<sprite origin="96,0" offset="24" opposite="true">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img01}" />
 		</sprite>
-		<computerCannotBuild /><category byid="2801"/>
-
+		<computerCannotBuild />
+		<category byid="280110" />
 	</contribution>
 
-	<contribution type="commercial" id="{B32B765C-C74C-4BD9-84C6-E75A3E6DFC27}">
-		<group>Railroad pier</group>
+
+	<contribution type="GenericStructure" id="{B32B765C-C74C-4BD9-84C6-E75A3E6DFC27}">
+		<group>Port facilities (railway pier)</group>
 		<price>50000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild /><category byid="2801"/>
-
-	</contribution>
-
-	<contribution type="commercial" id="{82B5ED65-8576-4494-BCD2-E2B9233FD787}">
-		<group>Railroad pier</group>
-		<price>50000000</price>
-		<size>1,1</size>
-		<height>1</height>
 		<sprite origin="32,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild /><category byid="2801"/>
-
+		<computerCannotBuild />
+		<category byid="280120" />
 	</contribution>
 
-	<contribution type="commercial" id="{E0F69A4B-A3EE-4605-8987-7E63737EA481}">
-		<group>Passenger wharf</group>
+
+	<contribution type="GenericStructure" id="{E0F69A4B-A3EE-4605-8987-7E63737EA481}">
+		<group>Port facilities (passenger terminal)</group>
 		<price>200000000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild /><category byid="2801"/>
-
-	</contribution>
-
-	<contribution type="commercial" id="{472DCA58-DE17-487C-BD22-BEACFBBC8C0B}">
-		<group>Passenger wharf</group>
-		<price>200000000</price>
-		<size>1,1</size>
-		<height>1</height>
 		<sprite origin="96,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild /><category byid="2801"/>
-
+		<computerCannotBuild />
+		<category byid="280120" />
 	</contribution>
 
-	<contribution type="commercial" id="{32D21DEE-99A5-414F-BAF7-6BBD705A7485}">
-		<group>Warehouses</group>
+
+	<contribution type="GenericStructure" id="{32D21DEE-99A5-414F-BAF7-6BBD705A7485}">
+		<group>Warehouse</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
+		<design>Red brick 1</design>
 		<sprite origin="0,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
-		<category byid="280190"/>
-	</contribution>
-
-	<contribution type="commercial" id="{6DFD12E5-505C-43CA-9E07-23D737D408FB}">
-		<group>Warehouses</group>
-		<price>10000000</price>
-		<size>1,1</size>
-		<height>1</height>
 		<sprite origin="32,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
-		<category byid="280190"/>
+		<category byid="2901" />
 	</contribution>
 
-	<contribution type="commercial" id="{29D7FEFA-2491-4ED0-8479-596FD805ED03}">
-		<group>Warehouses</group>
+
+	<contribution type="GenericStructure" id="{29D7FEFA-2491-4ED0-8479-596FD805ED03}">
+		<group>Warehouse</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
+		<design>Red brick 2</design>
 		<sprite origin="64,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
-		<category byid="280190"/>
-	</contribution>
-
-	<contribution type="commercial" id="{76EA313D-CA8B-4C93-94FF-3452054615D4}">
-		<group>Warehouses</group>
-		<price>10000000</price>
-		<size>1,1</size>
-		<height>1</height>
 		<sprite origin="96,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
-		<category byid="280190"/>
+		<category byid="2901" />
 	</contribution>
 
-	<contribution type="commercial" id="{D7A9451D-6EAB-4A50-8B4F-F1F30764C105}">
-		<group>Warehouses</group>
+
+	<contribution type="GenericStructure" id="{D7A9451D-6EAB-4A50-8B4F-F1F30764C105}">
+		<group>Warehouse</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
+		<design>Red brick 3</design>
 		<sprite origin="128,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
-		<category byid="280190"/>
-	</contribution>
-
-	<contribution type="commercial" id="{B7E5EE5A-0F6F-463B-ABFF-6968EE9F655D}">
-		<group>Warehouses</group>
-		<price>10000000</price>
-		<size>1,1</size>
-		<height>1</height>
 		<sprite origin="160,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
-		<category byid="280190"/>
+		<category byid="2901" />
 	</contribution>
+
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Structure Plugin">建物プラグイン</text>
       <text field="author" source="Hiro Ayase">綾瀬ヒロ</text>
-      <text contribution="{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}" field="group" source="Container wharf">港湾施設(コンテナ埠頭)</text>
-      <text contribution="{24146DB8-A1CB-4355-8B26-705F2FB885D7}" field="group" source="Container wharf">港湾施設(コンテナ埠頭)</text>
-      <text contribution="{B32B765C-C74C-4BD9-84C6-E75A3E6DFC27}" field="group" source="Railroad pier">港湾施設(鉄道桟橋)</text>
-      <text contribution="{82B5ED65-8576-4494-BCD2-E2B9233FD787}" field="group" source="Railroad pier">港湾施設(鉄道桟橋)</text>
-      <text contribution="{E0F69A4B-A3EE-4605-8987-7E63737EA481}" field="group" source="Passenger wharf">港湾施設(客船埠頭)</text>
-      <text contribution="{472DCA58-DE17-487C-BD22-BEACFBBC8C0B}" field="group" source="Passenger wharf">港湾施設(客船埠頭)</text>
-      <text contribution="{32D21DEE-99A5-414F-BAF7-6BBD705A7485}" field="group" source="Warehouses">倉庫</text>
-      <text contribution="{6DFD12E5-505C-43CA-9E07-23D737D408FB}" field="group" source="Warehouses">倉庫</text>
-      <text contribution="{29D7FEFA-2491-4ED0-8479-596FD805ED03}" field="group" source="Warehouses">倉庫</text>
-      <text contribution="{76EA313D-CA8B-4C93-94FF-3452054615D4}" field="group" source="Warehouses">倉庫</text>
-      <text contribution="{D7A9451D-6EAB-4A50-8B4F-F1F30764C105}" field="group" source="Warehouses">倉庫</text>
-      <text contribution="{B7E5EE5A-0F6F-463B-ABFF-6968EE9F655D}" field="group" source="Warehouses">倉庫</text>
+      <text contribution="{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}" field="group" source="Port facilities (container terminal)">港湾施設(コンテナ埠頭)</text>
+      <text contribution="{B32B765C-C74C-4BD9-84C6-E75A3E6DFC27}" field="group" source="Port facilities (railway pier)">港湾施設(鉄道桟橋)</text>
+      <text contribution="{E0F69A4B-A3EE-4605-8987-7E63737EA481}" field="group" source="Port facilities (passenger terminal)">港湾施設(客船埠頭)</text>
+      <text contribution="{32D21DEE-99A5-414F-BAF7-6BBD705A7485}" field="group" source="Warehouse">倉庫</text>
+      <text contribution="{32D21DEE-99A5-414F-BAF7-6BBD705A7485}" field="design" source="Red brick 1">赤レンガ1</text>
+      <text contribution="{29D7FEFA-2491-4ED0-8479-596FD805ED03}" field="group" source="Warehouse">倉庫</text>
+      <text contribution="{29D7FEFA-2491-4ED0-8479-596FD805ED03}" field="design" source="Red brick 2">赤レンガ2</text>
+      <text contribution="{D7A9451D-6EAB-4A50-8B4F-F1F30764C105}" field="group" source="Warehouse">倉庫</text>
+      <text contribution="{D7A9451D-6EAB-4A50-8B4F-F1F30764C105}" field="design" source="Red brick 3">赤レンガ3</text>
     </locale>
   </localizations>
 </plug-in>

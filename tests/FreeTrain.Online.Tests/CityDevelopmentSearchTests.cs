@@ -69,7 +69,7 @@ public class CityDevelopmentSearchTests
     static string Key(RandomStreamState x) => x.Id + ":" + x.State.Index + ":" + string.Join(',', x.State.Values);
     // The stock market's own streams (P8-14) advance with its opening and updates.
     static string Others(RandomStreamsState r) =>
-        string.Join("|", r.Streams.Where(x => x.Id is not (CityDevelopment.RandomStream or "land-selection") && !x.Id.StartsWith("stock-", StringComparison.Ordinal)).Select(Key));
+        string.Join("|", r.Streams.Where(x => x.Id is not (CityDevelopment.RandomStream or "land-selection" or "construction") && !x.Id.StartsWith("stock-", StringComparison.Ordinal)).Select(Key));
     static string Stream(RandomStreamsState r, bool development) =>
         string.Join("|", r.Streams.Where(x => (x.Id == CityDevelopment.RandomStream) == development).Select(Key));
     // Scripted draws: Next(0) consumes a sample and returns 0, like GameRandom.
@@ -141,11 +141,11 @@ public class CityDevelopmentSearchTests
         (plan, state) = CityDevelopmentSearch.Process(w, state, plan, 1, pools, Script([3, 1, 0, 2], draws));
         var site = new Location(23, 14, 2);
         Assert.Equal((CitySearchPhase.SelectStruct1, 6, site, 24.0), (plan.Phase, plan.Budget, plan.Scanning!.Value, plan.Strength));
-        // Hour 2: land 20 gives the V2 window 200000..350000, work [0,26,0,0].
+        // Hour 2: land 20 gives the V2 window 200000..350000, work [0,30,0,0].
         Assert.Equal((200000L, 350000L), CityDevelopment.PriceWindow(CityHeat.Value(w, site), state.Settings));
         (plan, state) = CityDevelopmentSearch.Process(w, state, plan, 2, pools, Script([], draws));
-        Work(plan, 0, 26, 0, 0); Assert.Equal((CitySearchPhase.SelectStruct2, 5), (plan.Phase, plan.Budget));
-        // Hour 3: Next(26)=0 is a greenhouse land builder; its plan draws 4+0-1 by 4+1-0.
+        Work(plan, 0, 30, 0, 0); Assert.Equal((CitySearchPhase.SelectStruct2, 5), (plan.Phase, plan.Budget));
+        // Hour 3: Next(30)=0 is a greenhouse land builder; its plan draws 4+0-1 by 4+1-0.
         var greenhouse = pools.Structures[0];
         Assert.Equal((CityBuilderKind.Land, "vinyl", 200000L), (greenhouse.Kind, Profile.GroundDefinition(greenhouse.Reference).Handler, greenhouse.Price));
         (plan, state) = CityDevelopmentSearch.Process(w, state, plan, 3, pools, Script([0, 0, 1, 1, 0], draws));
@@ -166,7 +166,7 @@ public class CityDevelopmentSearchTests
         Assert.Equal((CitySearchPhase.Build, 0), (plan.Phase, plan.Budget));
         var spent = plan;
         Assert.Same(spent, CityDevelopmentSearch.Process(w, state, plan, 8, pools, Script([], draws)).Plan);
-        Assert.Equal(new (int, int)[] { (12, 3), (12, 1), (12, 0), (12, 2), (26, 0), (2, 0), (2, 1), (2, 1), (2, 0) }, draws);
+        Assert.Equal(new (int, int)[] { (12, 3), (12, 1), (12, 0), (12, 2), (30, 0), (2, 0), (2, 1), (2, 1), (2, 0) }, draws);
         // The saved continuation is admissible at every phase.
         _ = new CityGraph(Profile, state with { Plans = [plan] });
 
@@ -180,7 +180,7 @@ public class CityDevelopmentSearchTests
     {
         var s = Scn023(GameTime.StartMinute);
         var site = new Location(23, 14, 2); var pools = CityBuilderPools.For(Profile);
-        var plan = new CitySearchPlan(Id(s), CitySearchPhase.FitPlace, 24, 3, [0, 26, 0, 0], site,
+        var plan = new CitySearchPlan(Id(s), CitySearchPhase.FitPlace, 24, 3, [0, 30, 0, 0], site,
             new(pools.Structures[0].Reference, site, 3, 5, 1, 800000, 3000000));
         // An owned parcel inside the cube is not replaceable.
         var city = s.World.City!.State;
@@ -294,8 +294,10 @@ public class CityDevelopmentSearchTests
         public Location? Scanning = new Location(0, 0, 0); public CitySelectedPlan? Selected;
         public List<CitySearchPhase> Seen { get; } = [];
         public Dictionary<(int, int), DefinitionReference> Built { get; } = [];
+        public Dictionary<Location, DefinitionReference> Structures { get; } = [];
+        readonly HashSet<(int, int)> structureCells = [];
         bool Inside(int x, int y) => space.ContainsHorizontal(new(x, y, 0));
-        bool Blocked(int x, int y) => owned(x, y) || Built.ContainsKey((x, y));
+        bool Blocked(int x, int y) => owned(x, y) || Built.ContainsKey((x, y)) || structureCells.Contains((x, y));
         public void Midnight(double strength, int budget) { Strength = strength; Budget = budget; }
         public void Hour(int hour)
         {
@@ -320,11 +322,19 @@ public class CityDevelopmentSearchTests
                     break;
                 case CitySearchPhase.SelectStruct1: Phase = CitySearchPhase.SelectStruct2; break;
                 case CitySearchPhase.SelectStruct2:
-                    var builder = pools.Structures[next(26)];
-                    Assert.Equal(CityBuilderKind.Land, builder.Kind);
-                    int Size() { var a = next(2); var b = next(2); return 4 + a - b; }
-                    var sx = Size(); var sy = Size();
-                    Selected = new(builder.Reference, Scanning!.Value, sx, sy, 1, builder.Price * 4, builder.Price * sx * sy);
+                    var builder = pools.Structures[next(30)];
+                    if (builder.Kind == CityBuilderKind.Land)
+                    {
+                        int Size() { var a = next(2); var b = next(2); return 4 + a - b; }
+                        var sx = Size(); var sy = Size();
+                        Selected = new(builder.Reference, Scanning!.Value, sx, sy, 1, builder.Price * 4, builder.Price * sx * sy);
+                    }
+                    else
+                    {
+                        Assert.Equal(CityBuilderKind.Fixed, builder.Kind);
+                        var d = Profile.Structure(builder.Reference);
+                        Selected = new(builder.Reference, Scanning!.Value, d.SizeX, d.SizeY, d.MinimumHeight, d.UnitPrice, d.UnitPrice);
+                    }
                     Phase = CitySearchPhase.FitPlace;
                     break;
                 case CitySearchPhase.FitPlace:
@@ -334,10 +344,19 @@ public class CityDevelopmentSearchTests
                     var blocked = false;
                     for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++) blocked |= Blocked(x, y);
                     if (blocked) { Strength += int.MinValue; Phase = CitySearchPhase.Start; break; } // value^5 >> Int32
-                    // LandPlan.build: x outer, y inner; random land draws one selection per cell.
-                    var d = Profile.GroundDefinition(c.Definition);
-                    for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++)
-                        Built[(x, y)] = d.Handler == "random-land" ? d.Selections[land(d.Selections.Length)] : d.Reference;
+                    if (Profile.HasStructure(c.Definition))
+                    {
+                        Structures.Add(c.Site, c.Definition);
+                        for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++)
+                            structureCells.Add((x, y));
+                    }
+                    else
+                    {
+                        // LandPlan.build: x outer, y inner; random land draws one selection per cell.
+                        var d = Profile.GroundDefinition(c.Definition);
+                        for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++)
+                            Built[(x, y)] = d.Handler == "random-land" ? d.Selections[land(d.Selections.Length)] : d.Reference;
+                    }
                     Strength -= Math.Min(Math.Pow(c.FinalPrice, 5), Strength);
                     Phase = CitySearchPhase.End;
                     break;
@@ -405,6 +424,8 @@ public class CityDevelopmentSearchTests
                 Key(s.Random.Capture().Streams.Single(x => x.Id == "land-selection")));
             Assert.Equal(oracle.Built.OrderBy(b => b.Key), s.World.City!.State.Ground.Select(g => KeyValuePair.Create((g.Location.X, g.Location.Y), g.Definition))
                 .OrderBy(b => b.Key));
+            Assert.Equal(oracle.Structures.OrderBy(b => (b.Key.X, b.Key.Y)), s.World.City.State.Structures
+                .Select(g => KeyValuePair.Create(g.Location, g.Definition)).OrderBy(b => (b.Key.X, b.Key.Y)));
             Assert.All(s.World.City.State.Ground, g => Assert.False(g.Owned));
             var bytes = SaveCodec.Write(s);
             Assert.Equal(bytes, SaveCodec.Write(reopened));
@@ -416,7 +437,7 @@ public class CityDevelopmentSearchTests
         Assert.Equal(others, Others(s.Random.Capture())); // no other stream draws
         Assert.Contains(CitySearchPhase.FitPlace, oracle.Seen);
         Assert.Contains(CitySearchPhase.SelectStruct2, oracle.Seen);
-        if (period == 8) Assert.NotEmpty(oracle.Built); // these seeds reach accepted fits and build
+        if (period == 8) Assert.True(oracle.Built.Count + oracle.Structures.Count > 0);
         Assert.Empty(s.Construction.Accounts.Transactions.Where(t => t.Operation == "cityDevelopment"));
     }
 

@@ -20,10 +20,10 @@
     "open": "web/tests/fixtures/balance-sheet-v16.json",
     "stepped": "web/tests/fixtures/balance-sheet-v16.json.stepped.json"
   },
-  "catalogSha256": "b12d8c2c4c2e1ad555d919240a902b05b92e5f860c43491806a7d18d7fe012a9",
+  "catalogSha256": "57ec0ae17f7a49b9ed133a6ecc6e22da878fc92ce9e8d2f575597184b5ea0c3f",
   "saves": {
-    "open": "318f8f5215a1b5bdc03a6ffb50e00002e800103ac70f30da0e53e561b54af904",
-    "stepped": "361424b9e0bf822719eb2110e06593500abb7576191b86ef9301c1cbdc5b81e9"
+    "open": "8a77d22b7b22e85d49773c4f6ce7ebc7bd8fd78c5d12e9436e83f5ddac4cada6",
+    "stepped": "6984d8ddaf2ec101d6b25c7b0679bde2c0d6bdc24fa9be5b4f5d82b433015b0f"
   },
   "sheets": {
     "open": {
@@ -38,7 +38,7 @@
         "count": 2
       },
       "subsidiaries": {
-        "amount": "225379900",
+        "amount": "223279980",
         "count": 2
       },
       "land": {
@@ -49,13 +49,13 @@
         "amount": "90000000",
         "count": 2
       },
-      "assets": "15574860245",
+      "assets": "15572760325",
       "loans": {
         "amount": "500000000",
         "count": 1
       },
       "liabilities": "500000000",
-      "net": "15074860245"
+      "net": "15072760325"
     },
     "stepped": {
       "minute": 133260,
@@ -69,7 +69,7 @@
         "count": 2
       },
       "subsidiaries": {
-        "amount": "225379900",
+        "amount": "223279980",
         "count": 2
       },
       "land": {
@@ -80,14 +80,14 @@
         "amount": "90000000",
         "count": 2
       },
-      "assets": "15574861995",
+      "assets": "15572762075",
       "loans": {
         "amount": "500000000",
         "count": 1
       },
       "liabilities": "500000000",
-      "net": "15074861995"
+      "net": "15072762075"
     }
   },
-  "sha256": "43100f9747a3f5acd63803d85880f5eb6cf2c5f258091f6a7452364a865020f2"
+  "sha256": "e43ec6c1766c7e67fc9928a7a97ffc791c7bbc41499cf19a313c4a03df48d3ba"
 }

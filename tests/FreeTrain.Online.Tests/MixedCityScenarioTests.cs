@@ -16,15 +16,15 @@ namespace FreeTrain.Online.Tests;
 public class MixedCityScenarioTests(ITestOutputHelper output)
 {
     internal const int Seed = 3;
-    const long Start = 480, Horizon = 14640;
+    const long Start = 480, Horizon = 15840;
     static RailwayProfile Rail => RailwayProfiles.Bundled;
     static CityProfile City => Rail.City!;
     static DefinitionRead Read(DefinitionReference d) => new(d.PackId, d.ContributionId, d.RecipeId);
     static PositionRead P(int x, int y, int z = 2) => new(x, y, z);
     internal static readonly DefinitionReference FixedHouse =
-        City.Structures.Single(d => d.Reference.ContributionId == "{27D6D0C0-2B1A-4494-9257-14C208168075}").Reference;
+        City.Structures.Single(d => d.Reference.ContributionId == "{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0").Reference;
     static readonly DefinitionReference Apartment =
-        City.Structures.Single(d => d.Reference.ContributionId == "{C7536844-7CD0-49e0-8982-2819F5792B32}").Reference;
+        City.Structures.Single(d => d.Reference.ContributionId == "{C7536844-7CD0-49e0-8982-2819F5792B32}-0:0").Reference;
     static readonly DefinitionReference Half = City.Structures.First(d => d.Kind == CityStructureKind.Half).Reference;
     static readonly DefinitionReference Hedge = City.Ground.First(d => d.Handler == "fence" && d.Reference.ContributionId.EndsWith('4')).Reference;
     static readonly DefinitionReference Farm = City.Ground.First(d => d.Handler == "land-0d" && !d.ComputerCannotBuild).Reference;
@@ -35,8 +35,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
     static readonly Cube Parcel = new(new(16, 24, 2), 3, 3, 1), FarmCube = new(new(24, 26, 2), 3, 3, 1);
     internal static readonly Location FixedAt = new(22, 18, 2);
     static readonly Location ApartmentAt = new(42, 18, 2), HalfAt = new(38, 24, 2), Corner = new(36, 30, 2);
-    // Accepted Owner setting (P7-28): maps land value 20-30 onto the 500k-750k
-    // fixed buildings and 40 onto an empty window.
+    // Owner setting used throughout the scenario's development trace.
     internal const double LandPriceScale = 2.5;
 
     internal static async Task<WireMessage> Send(SessionHost h, CommandPayload p, ParticipantContext? who = null)
@@ -393,8 +392,9 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
             var automated = city.Structures.Where(x => x.Caller == CityConstructionCaller.Automated).ToArray();
             if (automated.Any(x => x.Construction.Length > 0) && facts.TryAdd("site", minute))
             { Fact("site-id", automated.Single().Id); Mark("site"); }
-            if (facts.ContainsKey("site") && automated.Any(x => x.Construction.IsEmpty) && facts.TryAdd("completed", minute))
-            { Fact("completed-id", automated.Single(x => x.Construction.IsEmpty).Id); Mark("completed"); }
+            if (facts.ContainsKey("site") && automated.FirstOrDefault(x => x.Location == DevelopedAt && x.Construction.IsEmpty) is { } completed
+                && facts.TryAdd("completed", minute))
+            { Fact("completed-id", completed.Id); Mark("completed"); }
             Assert.All(protectedOwners, id => Assert.True(w.Spatial.Entities.Any(e => e.Id == id && e.Owned), $"owned {id} kept at {minute}"));
         }
         Mark("horizon");
@@ -403,9 +403,9 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
 
     // Pinned results of seed 3 with the accepted settings; every hourly plan,
     // draw and weekly score up to them was checked against the model above.
-    internal const long SiteMinute = 13200, CompletedMinute = 13857, RejectedMinute = 14640;
+    internal const long SiteMinute = 13200, CompletedMinute = 15092, SecondSiteMinute = 14640;
     internal static readonly DefinitionReference Developed =
-        City.Structures.Single(d => d.Reference.ContributionId == "{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}").Reference;
+        City.Structures.Single(d => d.Reference.ContributionId == "{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}-0:2").Reference;
     internal static readonly Location DevelopedAt = new(39, 18, 2);
 
     [Fact]
@@ -423,12 +423,12 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
         Assert.True(f["fixed-complete"] < f[$"export-{west}"] || f["variable-complete"] < f[$"export-{east}"]);
         Assert.Equal((8640L, 8640L), (f["rotation"], f["plans"]));
         Assert.Equal((SiteMinute, CompletedMinute), (f["site"], f["completed"]));
-        // Empty price windows, blocked picks and a rejected fit precede and follow the build.
+        // Empty price windows and blocked picks precede both accepted sites.
         Assert.Contains(events, e => e.EndsWith("empty-window", StringComparison.Ordinal));
         Assert.Contains(events, e => e.Contains(" pick-blocked ", StringComparison.Ordinal));
         Assert.Equal($"{SiteMinute} {east} accepted {Developed.ContributionId} at {DevelopedAt}",
-            Assert.Single(events, e => e.Contains(" accepted ", StringComparison.Ordinal)));
-        Assert.Equal($"{RejectedMinute} {west} rejected", events[^1]);
+            events.First(e => e.Contains(" accepted ", StringComparison.Ordinal)));
+        Assert.Contains(events, e => e.StartsWith($"{SecondSiteMinute} {west} accepted ", StringComparison.Ordinal));
 
         var milestones = trace.Milestones.ToDictionary(m => m.Name);
         // Both catalog buildings completed into real providers with station listeners.
@@ -444,12 +444,12 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
         // The site: one automated, unowned, uncharged owner at the selected place.
         var building = Assert.Single(site.World.City!.State.Structures, x => x.Caller == CityConstructionCaller.Automated);
         Assert.Equal((f["site-id"], Developed, DevelopedAt, false), (building.Id, building.Definition, building.Location, building.Owned));
-        Assert.Equal(City.Structure(Developed).SizeX * City.Structure(Developed).SizeY, building.Construction.Length);
+        Assert.Equal(City.Structure(Developed).Footprint(building.Height).Members.Length, building.Construction.Length);
         Assert.DoesNotContain(site.Construction.Accounts.Transactions, t => t.Operation == "cityDevelopment");
         Assert.Equal(CitySearchPhase.End, site.World.City.State.Plans.Single(p => p.StationId == east).Phase);
         Assert.Equal(0.0, site.World.City.State.Plans.Single(p => p.StationId == east).Strength);
         // Completion attaches the real provider and raises the east station's demand.
-        var completed = Assert.Single(done.World.City!.State.Structures, x => x.Caller == CityConstructionCaller.Automated);
+        var completed = Assert.Single(done.World.City!.State.Structures, x => x.Caller == CityConstructionCaller.Automated && x.Location == DevelopedAt);
         Assert.Equal((f["completed-id"], Developed, DevelopedAt, true), (completed.Id, completed.Definition, completed.Location, completed.Construction.IsEmpty));
         Assert.Contains(done.World.City.State.Producers, p => p.OwnerId == completed.Id);
         Assert.Contains(east, done.World.Stations!.Listeners.Single(l => l.ProviderId == completed.Id).Stations);
@@ -496,7 +496,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
         var bytes = trace.Milestones.Single(m => m.Name == "completed").Save;
         using var h = Host(bytes);
         var start = Open(bytes); var east = start.World.Stations!.Buildings.Select(b => b.Id).Order().Last();
-        var developed = start.World.City!.State.Structures.Single(x => x.Caller == CityConstructionCaller.Automated);
+        var developed = start.World.City!.State.Structures.Single(x => x.Caller == CityConstructionCaller.Automated && x.Location == DevelopedAt);
         int Demand() { var s = Open(Save(h).Result); return StationCatchment.Demand(s.World.Stations!, east, s.Clock.Time); }
         async Task Reopened(string what)
         {

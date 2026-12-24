@@ -36,7 +36,7 @@ Deno.test('the catalog contains only plugin contributions with strict category I
 
 Deno.test('the populated ExAV taxonomy filters at every level',()=>{
  const en=tree('en'),ja=tree('ja');
- assert.deepEqual(en.map(n=>n.id),[...['01','10','11','21','28','30','40','50','59','70','80','81','82','85'].map(id=>`tax:${id}`),'tools']);
+ assert.deepEqual(en.map(n=>n.id),[...['01','10','11','21','28','29','30','40','50','59','70','80','81','82','85'].map(id=>`tax:${id}`),'tools']);
  assert.deepEqual(en.map(n=>n.id),ja.map(n=>n.id));
  assert(!ids(en).some(id=>['platform','passage','speed'].includes(id)));
  assert.deepEqual(catalogNodePath(en,tax('city','101002')).map(n=>n.label),['Stores','Regional Convenience Chain Stores','Convenience Stores']);

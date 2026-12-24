@@ -271,25 +271,24 @@ public class CityDevelopmentCandidateTests
                 if (pool[i - 1].PricePerArea == pool[i].PricePerArea)
                     Assert.True(string.CompareOrdinal(pool[i - 1].Reference.ContributionId, pool[i].Reference.ContributionId) < 0);
             }
-        // Literal bundled prices at the low end: two greenhouses, 20 static
-        // lands and five random lands, then four 2x2 commercial at 500000.
-        long[] low = [200000, 200000, ..Enumerable.Repeat(300000L, 25), 500000, 500000, 500000, 500000];
-        Assert.Equal(low, pools.Structures.Take(31).Select(b => b.PricePerArea));
-        Assert.Equal(6000000, pools.Variable[0].PricePerArea);
+        // Two greenhouses, four large farmhouse facings, then 25 land builders.
+        long[] low = [200000, 200000, ..Enumerable.Repeat(250000L, 4), ..Enumerable.Repeat(300000L, 25)];
+        Assert.Equal(low, pools.Structures.Take(low.Length).Select(b => b.PricePerArea));
+        Assert.Equal(3500000, pools.Variable[0].PricePerArea);
     }
 
     // Independently traced from the source searches over the bundled sorted
-    // price lists (not by calling production): note the 4000 window's upper
-    // index 78 points past the last in-window builder; last-first excludes it.
+    // price lists. A window is empty when the difference between its upper
+    // and lower indexes is zero or negative.
     [Theory]
     [InlineData(0, 0L, 150000L, 0, 0, 0, 0)]
-    [InlineData(20, 200000L, 350000L, 0, 26, 0, 0)]
-    [InlineData(30, 300000L, 450000L, 2, 26, 0, 0)]
-    [InlineData(50, 500000L, 650000L, 27, 30, 0, 0)]
-    [InlineData(150, 1500000L, 1800000L, 39, 40, 0, 0)]
-    [InlineData(1000, 10000000L, 12000000L, 46, 56, 1, 1)]
-    [InlineData(4000, 40000000L, 48000000L, 68, 78, 18, 17)]
-    [InlineData(8000, 80000000L, 96000000L, 86, 86, 35, 37)]
+    [InlineData(20, 200000L, 350000L, 0, 30, 0, 0)]
+    [InlineData(30, 300000L, 450000L, 6, 30, 0, 0)]
+    [InlineData(50, 500000L, 650000L, 31, 38, 0, 0)]
+    [InlineData(150, 1500000L, 1800000L, 44, 54, 0, 0)]
+    [InlineData(1000, 10000000L, 12000000L, 74, 80, 25, 37)]
+    [InlineData(4000, 40000000L, 48000000L, 80, 80, 51, 51)]
+    [InlineData(8000, 80000000L, 96000000L, 86, 86, 53, 53)]
     public void Bundled_price_windows_reach_source_work_indexes(int land, long min, long max, int w0, int w1, int w2, int w3)
     {
         var window = CityDevelopment.PriceWindow(land, new());
@@ -396,7 +395,7 @@ public class CityDevelopmentCandidateTests
     public void World_replacement_protects_owned_and_sites_uses_live_centre_land_and_inclusive_ground_value()
     {
         var terrain = Terrain(); var g = StaticLand;
-        var one = Profile.Structures.Single(d => d.Reference.ContributionId == "{487900B6-EBCA-4c98-9E28-194050E9706D}");
+        var one = Profile.Structures.Single(d => d.Reference.ContributionId == "{487900B6-EBCA-4c98-9E28-194050E9706D}-0:0");
         Assert.Equal((1, 1, 1, 2_000_000L), (one.SizeX, one.SizeY, one.MinimumHeight, one.UnitPrice));
         var structures = new[] { Completed(1, one, P, 7, owned: false), Completed(2, one, P with { X = P.X + 1 }, 7, owned: true),
             Site(3, one, P with { X = P.X + 2 }) };
@@ -468,10 +467,10 @@ public class CityDevelopmentCandidateTests
         Assert.Equal((200000L, 350000L), window);
         var pools = CityBuilderPools.For(Profile);
         var work = CityDevelopment.Work(pools, window);
-        Assert.Equal(new[] { 0, 26, 0, 0 }, work);
-        // The one selection draw uses the saved development stream, bound 26.
+        Assert.Equal(new[] { 0, 30, 0, 0 }, work);
+        // The one selection draw uses the saved development stream, bound 30.
         var random = s.Random.Capture();
-        var expected = RandomStreams.Restore(random)[CityDevelopment.RandomStream].Next(26);
+        var expected = RandomStreams.Restore(random)[CityDevelopment.RandomStream].Next(30);
         var restored = RandomStreams.Restore(random);
         var selection = CityDevelopment.Select(pools, work, restored);
         Assert.Equal(pools.Structures[expected], selection.Builder);
@@ -503,7 +502,7 @@ public class CityDevelopmentCandidateTests
         Assert.Equal(new CityUlv(150, 0), land.Ulv);
         Assert.Equal(new CityLandCache(site, 3, 5, 150, 0), Assert.Single(land.State.LandCache));
 
-        var variable = pools.Variable.Single(b => b.Reference.ContributionId == "{C7536844-7CD0-49e0-8982-2819F5792B32}");
+        var variable = pools.Variable.Single(b => b.Reference.ContributionId == "{C7536844-7CD0-49e0-8982-2819F5792B32}-0:0");
         var d = Profile.Structure(variable.Reference);
         Assert.Equal((2, 5, 25_000_000L), (d.MinimumHeight, d.MaximumHeight, d.UnitPrice));
         var grown = CityDevelopment.Plan(world, land.State, variable, P, Script([], draws));

@@ -21,7 +21,8 @@ public static class ProfileComposition
         var bundle = JsonNode.Parse(bundledProfiles)!.AsObject();
         var required = new List<JsonNode>();
         foreach (var pack in bundle["terrainProfile"]!["requiredPacks"]!.AsArray()) required.Add(pack!.DeepClone());
-        var generic = new JsonArray();
+        if (bundle["genericStructures"] is not JsonArray generic)
+            bundle["genericStructures"] = generic = new JsonArray();
         var manifests = new JsonArray();
         foreach (var (id, version, bytes) in packs)
         {
@@ -72,7 +73,6 @@ public static class ProfileComposition
                 if (landOwners.TryGetValue(cid, out var owner)) sel["packId"] = owner;
             }
         }
-        bundle["genericStructures"] = generic;
         bundle["packManifests"] = manifests;
         return JsonSerializer.SerializeToUtf8Bytes(bundle, Json);
     }

@@ -4,9 +4,9 @@
 	<author>cozy@E.G.R.</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
-	<contribution type="commercial" id="{487900B6-EBCA-4c98-9E28-194050E9706D}">
-		<group>Convenience store</group>
-		<name>FamilyMart</name>
+	<contribution type="GenericStructure" id="{487900B6-EBCA-4c98-9E28-194050E9706D}">
+		<group>Convenience stores</group>
+		<design>FamilyMart</design>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -17,12 +17,13 @@
 			<class name="freetrain.contributions.population.ShopperPopulation" />
 			<base>35</base>
 		</population>
-		<category byid="101002"/>
+		<category byid="101002" />
 	</contribution>
 
-	<contribution type="commercial" id="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}">
-		<name>Yamada Denki</name>
-		<price>160000000</price>
+	<contribution type="GenericStructure" id="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}">
+		<group>Consumer Electronics Store</group>
+		<design>Yamada Denki</design>
+		<price>16000000</price>
 		<size>2,2</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="35">
@@ -32,16 +33,17 @@
 			<class name="freetrain.contributions.population.ShopperPopulation" />
 			<base>160</base>
 		</population>
-		<category byid="1030"/>
+		<category byid="1030" />
 	</contribution>
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="cozy@E.G.R.">cozy@E.G.R.さん</text>
-      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="group" source="Convenience store">コンビニ</text>
-      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="name" source="FamilyMart">ファミリーマート</text>
-      <text contribution="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}" field="name" source="Yamada Denki">ヤマダ電機</text>
+      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="group" source="Convenience stores">コンビニ</text>
+      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="design" source="FamilyMart">ファミリーマート</text>
+      <text contribution="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}" field="group" source="Consumer Electronics Store">家電量販店</text>
+      <text contribution="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}" field="design" source="Yamada Denki">ヤマダ電機</text>
     </locale>
   </localizations>
 </plug-in>

@@ -11,7 +11,7 @@ namespace FreeTrain.Online.Tests;
 public class VariableCityConstructionTests
 {
     static readonly Location At=new(14,12,2);
-    static CityStructureDefinition Apartment=>RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{C7536844-7CD0-49e0-8982-2819F5792B32}");
+    static CityStructureDefinition Apartment=>RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{C7536844-7CD0-49e0-8982-2819F5792B32}-0:0");
     static CityCandidate Capture(MixedSessionState s)=>new(s.Construction,s.Clock.Capture(),s.Random.Capture());
     static MixedSessionState Empty()
     {
@@ -31,12 +31,14 @@ public class VariableCityConstructionTests
         foreach(var row in f.RootElement.GetProperty("groups").GetProperty("definitions").GetProperty("cases").EnumerateArray())
         {
             var input=row.GetProperty("input");var id=input.GetProperty("definition").GetString()!.Split(':')[^1];
-            var d=s.World.City!.Profile.Structures.Single(d=>d.Reference.ContributionId==id);if(d.Kind!=CityStructureKind.Variable)continue;
+            var childId=StructureContributionAliases.GeneratedChild(id)??id;
+            var d=s.World.City!.Profile.Structures.Single(d=>d.Reference.ContributionId==childId);if(d.Kind!=CityStructureKind.Variable)continue;
             var h=input.GetProperty("height").GetInt32();var expected=row.GetProperty("expected");
             var p=FixedCityConstruction.Preview(Capture(s),At,d.Reference,selectedHeight:h);
             var after=FixedCityConstruction.Commit(s,p);var site=Assert.Single(after.World.City!.State.Structures);
             Assert.Equal(expected.GetProperty("occupied").GetInt32(),site.Construction.Length);
-            Assert.Equal(expected.GetProperty("price").GetInt64(),after.Construction.Accounts.Transactions[^1].Expenditure);
+            var price=childId==id?expected.GetProperty("price").GetInt64():d.UnitPrice*h;
+            Assert.Equal(price,after.Construction.Accounts.Transactions[^1].Expenditure);
             Assert.Empty(after.World.City.State.Producers);Assert.Empty(after.World.Stations!.Listeners);
             Assert.Equal(h,site.Height);Assert.Equal(site.Id,after.World.Spatial.At(At with {Z=At.Z+h-1}).Entity!.Id);
             Assert.Throws<ArgumentException>(()=>FixedCityConstruction.Preview(Capture(after),At,d.Reference,selectedHeight:h));
@@ -52,7 +54,7 @@ public class VariableCityConstructionTests
     [InlineData(8)]
     public void Natural_variable_completion_multiplies_after_child_truncation_binds_scales_and_continues_exactly(int height)
     {
-        var d=height==8?RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{985CAC71-11BD-44b7-917E-D6D455CE0143}"):Apartment;
+        var d=height==8?RailwayProfiles.Bundled.City!.Structures.Single(d=>d.Reference.ContributionId=="{985CAC71-11BD-44b7-917E-D6D455CE0143}-0:0"):Apartment;
         var population=height==8?500:120;var area=height==8?4:1;
         var s=Empty();var plan=FixedCityConstruction.Preview(Capture(s),At,d.Reference,selectedHeight:height);
         s=FixedCityConstruction.Commit(s,plan);var restored=Open(SaveCodec.Write(s));
