@@ -55,6 +55,20 @@ Deno.test('completed train poses cover a retained scene until its replacement is
  const other=new TrainMotionPlayer();other.update(a,0);other.update(b,10);other.sample(310,true);
  other.update(withdrawn,320);assert.deepEqual(other.sample(321,true),[],'withdrawn cars remained over the raster');
 });
+Deno.test('a departing train is held where it stands until its travel plays, although its published location is ahead',()=>{
+ const player=new TrainMotionPlayer(),a=initial();a.playbackRate=1;
+ const train=a.mixed!.fleet!.trains[0],head=train.cars[0],rest={...head.state.location!};
+ player.update(a,0);assert.equal(player.heldPosition(train.id,head.id,5),undefined,'a train at rest has no travel');
+ const b=advance(a,2);player.update(b,10);
+ assert.notDeepEqual(b.mixed!.fleet!.trains[0].cars[0].state.location,rest);
+ assert.deepEqual(player.heldPosition(train.id,head.id,10),rest);
+ assert.deepEqual(player.heldPosition(train.id,head.id,10+trainMotionBufferMs),rest);
+ // Asking consumes nothing: the first step still plays from the start.
+ const second=b.trainMotion!.steps[1];
+ assert.deepEqual(player.heldPosition(train.id,head.id,10+trainMotionBufferMs+100),second.cars[0].from.position);
+ assert.deepEqual(player.sample(10)[0].from.position,rest);
+ assert.equal(player.heldPosition(train.id,head.id,10000),undefined);
+});
 Deno.test('Fast uses committed poses, clears queued animation, and resumes smoothing after returning to Normal',()=>{
  const player=new TrainMotionPlayer(),a=initial();a.playbackRate=1;
  player.update(a,0);const b=advance(a);player.update(b,10);assert.equal(player.sample(20).length,3);

@@ -34,9 +34,12 @@ references are framed directly, without clamping them to a fabricated map cell.
 Unplaced trains disable Move/Follow. Withdrawal, sale, disconnect and world
 replacement stop following; sale/replacement clear information selection.
 Selecting another train does not silently change the followed train. Dragging or
-scrolling to pan stops following; zoom preserves it. Framing accounts for the
-visible area beside/above the current panel. Name styles remain after replacement.
-Native font rasterization and human pixel fidelity are not claimed.
+scrolling to pan stops following; zoom preserves it. **Follow train** keeps the
+head car at the exact middle of the map viewport at every zoom level, even with a
+panel open (owner direction, 24 December). At a departure the view stays put until
+the drawn train moves, not when its confirmed route arrives. **Move to train**
+frames it in the visible area beside/above the current panel. Name styles remain
+after replacement. Native font rasterization and human pixel fidelity are not claimed.
 
 **Settings → Color-test train settings** provides local day/night previews,
 copyable XML and a `colorMap.xml` download. English template names translate the

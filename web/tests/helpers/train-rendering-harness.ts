@@ -120,6 +120,75 @@ export async function crossingPassPixels(catalog: RenderCatalog, pole?: string) 
  return { foreground, background };
 }
 
+/** Raised track over a deck of one-voxel viaducts, three cells wide. The deck
+ * tops lie in the plane of the rails, so the whole car stays in front of them. */
+export async function viaductDeckPixels(catalog: RenderCatalog, viaduct: string) {
+ const variant: Variant = { season: 'spring', night: false };
+ const cache = new RecipeImageCache(), stock = catalog.renderRecipes.find(r => r.handler === 'train-composition')!;
+ const space = new WorldSpace(16, 32, 6);
+ const anchor = space.location({ h: 6, v: 14, z: 3 }), point = space.project(anchor);
+ const width = 112, height = 96, view = { x: 40 - point.x, y: 48 - point.y, zoom: 1 };
+ const canvas = new OffscreenCanvas(width, height), reference = new OffscreenCanvas(width, height);
+ const paint = canvas.getContext('2d', { willReadFrequently: true })! as unknown as CanvasRenderingContext2D;
+ const ref = reference.getContext('2d', { willReadFrequently: true })! as unknown as CanvasRenderingContext2D;
+ const definition = (id: string) => ({ packId: catalog.packId, recipeId: id, contributionId: id });
+ let compared = 0, overlapping = 0;
+ for (const heading of [0, 2, 4, 6]) {
+  const read = trainSceneFixture(source as Snapshot, catalog, stock), mixed = read.mixed!, train = mixed.fleet!.trains[0];
+  mixed.city = cityScene(16, 32).mixed!.city;
+  const dir = offset(heading), side = offset((heading + 2) % 8), pattern = heading % 4 === 0 ? 10 : 4;
+  const car = train.cars[0];
+  train.cars = [car];
+  Object.assign(car.state, { location: anchor, heading });
+  const track = [...mixed.voxels];
+  for (const [i, v] of track.entries()) {
+   const position = { x: anchor.x + (i - 1) * dir.x, y: anchor.y + (i - 1) * dir.y, z: anchor.z };
+   v.position = read.entities![i].anchor = position;
+   v.traffic!.rail = { ...v.traffic!.rail!, pattern, definition: definition(`system:pattern/${pattern}`) };
+   v.traffic!.car = i === 1 ? { trainId: train.id, carId: car.id, definition: car.definition } : null;
+   for (const across of [-1, 0, 1]) {
+    const id = String(40 + 3 * i + across + 1), p = { x: position.x + across * side.x, y: position.y + across * side.y, z: anchor.z - 1 };
+    mixed.voxels.push({ position: p, ownerId: id, kind: 'stationary', traffic: null, definition: definition(viaduct), sprite: 0,
+     drawGroundBelow: true, drawGroundAbove: true, supportedOwnerId: null });
+    read.entities!.push({ ...structuredClone(read.entities![i]), id, definition: definition(viaduct), anchor: p });
+   }
+  }
+  mixed.nextEntityId = '60';
+  const scene = await TerrainScene.prepare(read, catalog, cache, variant, 5);
+  const original = scene.operations.find(o => o.target.kind === 'train')!;
+  const deck = scene.operations.filter(o => o.target.kind === 'railway' && o.target.component === 'stationary');
+  if (deck.length !== 9) throw new Error(`Viaduct deck has ${deck.length} operations`);
+  const base = scene.operations.filter(o => o !== original);
+  const compositor = new TrainCompositor();
+  const raster = { view, width, height, index: new TerrainOperationIndex(scene, scene.operations) };
+  const recipe = catalog.renderRecipes.find(r => r.id === car.definition.recipeId)!;
+  for (const n of [0, 1]) for (const progress of [.25, .49, .5, .75]) {
+   const from = { position: track[n].position, heading, outgoing: heading, reversed: false };
+   const to = { ...from, position: track[n + 1].position };
+   const moving = { trainId: train.id, carId: car.id, from, to, progress };
+   const sprite = { target: original.target, layer: movingCarLayer(recipe, moving, space.centerX) };
+   paint.fillStyle = ref.fillStyle = scene.backgroundColor;
+   paint.fillRect(0, 0, width, height); ref.fillRect(0, 0, width, height);
+   scene.draw(paint, view, width, height);
+   compositor.draw(paint, view, width, height, scene, scene.operations, catalog, [moving], space.horizontalSize, space.centerX, raster);
+   const order = [...base, sprite];
+   scene.paintOperations(ref, view, width, height, order);
+   const actual = paint.getImageData(0, 0, width, height).data, expected = ref.getImageData(0, 0, width, height).data;
+   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const p = { x: x + .5, y: y + .5 };
+    if (!scene.pickOperations(p, view, [sprite])) continue;
+    compared++;
+    if (scene.pickOperations(p, view, deck)) overlapping++;
+    const i = 4 * (y * width + x);
+    if (!actual.subarray(i, i + 4).every((value, j) => value === expected[i + j]) ||
+        JSON.stringify(compositor.pick(p, view)) !== JSON.stringify(scene.pickOperations(p, view, order)))
+     throw new Error(`Viaduct deck at ${heading}/${n}/${progress}/${x},${y}`);
+   }
+  }
+ }
+ return { compared, overlapping };
+}
+
 /** Replay the native platform passes over the full sprite, with authority ahead
  * of the animation. Check the painted image and picks from the same fixture. */
 export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant,buildings=false) {

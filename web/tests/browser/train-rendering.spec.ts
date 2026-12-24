@@ -90,6 +90,18 @@ test('moving cars stay between the back and front frames of roof accessories',as
  expect(foreground).toBeGreaterThan(0);expect(background).toBeGreaterThan(0);
 });
 
+test('moving cars stay above viaducts one level below a raised track',async({page})=>{
+ const harness=renderingHarness('train');
+ await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
+ await page.goto('/');await ready(page);
+ const catalog=bundledCatalog();
+ const {compared,overlapping}=await page.evaluate(async catalog=>{
+  const {viaductDeckPixels}=await import('/__tests/train-rendering.js');
+  return viaductDeckPixels(catalog,'{98619BD4-46C3-4B90-1703d-kokakyo2}-A');
+ },catalog);
+ expect(compared).toBeGreaterThan(0);expect(overlapping).toBeGreaterThan(0);
+});
+
 test('moving cars preserve platform foregrounds and backgrounds across tile boundaries',async({page})=>{
  test.setTimeout(60_000);
  const harness=renderingHarness('train');

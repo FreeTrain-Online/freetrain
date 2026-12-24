@@ -521,11 +521,13 @@
     if (accepted) cancelDraft();
     else if (view.feedback === 'unresolved') uncertain = true;
   }
+  // The middle of the map area a panel leaves clear. Panels dock at either side, or across a narrow screen.
   function visibleCenter() {
     const r = canvas.getBoundingClientRect(), overlay = document.querySelector('.primary-panel')?.getBoundingClientRect();
     if (!overlay) return { x: width / 2, y: height / 2 };
     if (overlay.width >= r.width * .8) return { x: width / 2, y: Math.max(0, overlay.top - r.top) / 2 };
-    return { x: Math.max(0, overlay.left - r.left) / 2, y: height / 2 };
+    const left = Math.max(0, overlay.left - r.left), right = Math.max(0, r.right - overlay.right);
+    return { x: left > right ? left / 2 : width - right / 2, y: height / 2 };
   }
   export function zoom(factor: number) { if (!live) return;cancelGesture(); camera = zoomAt(camera, factor, visibleCenter(), width, height); dirty = true; }
   function zoomStep(delta: number) { zoom((camera.zoom + delta) / camera.zoom); }
@@ -645,8 +647,10 @@
       if(metering){const stats=frameMeter.frame(now);if(stats)frameStats=stats;}
       else if(frameStats){frameStats=undefined;frameMeter.reset();}
       if(followingTrainId&&live&&renderer&&trainLocation(view.read,followingTrainId)) {
-        const position=renderer.trainCenter(followingTrainId)??space.center(trainLocation(view.read,followingTrainId)!);
-        const center=visibleCenter(),x=position.x-(center.x-width/2)/camera.zoom,y=position.y-(center.y-height/2)/camera.zoom;
+        const position=renderer.trainCenter(followingTrainId,now)??space.center(trainLocation(view.read,followingTrainId)!);
+        // The camera is the world point at the middle of the canvas, so this holds at any zoom. An open
+        // panel does not shift it (owner direction 24 December).
+        const {x,y}=position;
         if(camera.x!==x||camera.y!==y){camera={...camera,x,y};dirty=true;}
       }
       if (dirty && renderer && width && height && !document.hidden) {

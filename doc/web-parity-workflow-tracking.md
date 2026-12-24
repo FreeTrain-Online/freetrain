@@ -75,7 +75,7 @@ The record keeps the source result beside each (ECON-POLICY-001).
 | Id | Source | Port |
 | --- | --- | --- |
 | P9-07-A01 | `TrainTrackingWindow` per map view: train popup, labels, 移動, 追跡 toggle. `TrainInformationWindow` repeats selection and 移動. | One View panel train section: nested selector, live information, Move, Follow train (aria-pressed); stable TrainId. |
-| P9-07-A02 | `trackingtoTrain` in `OnPaint` calls `moveTo(head)` when the head voxel changes, centring its projected origin. | Every frame re-centres on the head car's drawn centre, at the unobscured centre beside a panel. |
+| P9-07-A02 | `trackingtoTrain` in `OnPaint` calls `moveTo(head)` when the head voxel changes, centring its projected origin. | Every frame re-centres on the head car's drawn centre, at the exact middle of the map viewport at any zoom. An open panel does not shift it (owner direction 24 December). |
 | P9-07-A03 | Tracking stays on; a user scroll holds until the next voxel move. | Drag/wheel pan and minimap centring release following; zoom keeps it (MAN-W10). |
 | P9-07-A04 | Unplaced trains uncheck and disable 追跡; 移動 disabled. | Move/Follow disabled when unplaced; withdrawal, sale, replacement stop following. |
 | P9-07-A05 | No connection to lose. | Following pauses on a dropped connection and resumes on the same world; camera and focus kept. Replaces P5-25's stop-on-disconnect. |

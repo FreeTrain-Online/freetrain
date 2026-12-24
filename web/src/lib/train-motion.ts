@@ -179,6 +179,13 @@ export class TrainMotionPlayer {
       if(!train||!step.cars.every(c=>train.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.to.position)&&p.state.heading===c.to.heading)&&train.isReversed===c.to.reversed))this.finished.delete(id);
     }
   }
+  /** Where a car of a train with confirmed travel still to play is held or was
+   * last joined, without consuming that travel. The published location is already
+   * at the end of the route. Undefined once nothing is left to play. */
+  heldPosition(trainId:string,carId:string,now:number):Position|undefined {
+    const queue=this.queues.get(trainId),travel=this.startup?queue?.[0]:queue?.find(t=>now<t.end);
+    return travel?.step.cars.find(c=>c.carId===carId)?.from.position;
+  }
   sample(now:number,holdFinished=false):MovingCar[] {
     const result:MovingCar[]=[];
     this.sampledAt=now;

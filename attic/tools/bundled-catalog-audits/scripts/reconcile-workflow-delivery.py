@@ -848,7 +848,7 @@ TRACKING_ADAPTATIONS = [
     {'id': 'P9-07-A02', 'topic': 'Re-framing cadence and point',
      'source': 'trackingtoTrain runs in MapView.OnPaint and calls moveTo(head location) whenever the head voxel differs from the last one, '
                'centring the voxel\'s projected origin.',
-     'port': 'Every animation frame re-centres on the head car\'s drawn centre (smooth motion included), at the unobscured centre beside an open panel.'},
+     'port': 'Every animation frame re-centres on the head car\'s drawn centre (smooth motion included), at the exact middle of the map viewport at any zoom, also with a panel open (owner direction 24 December).'},
     {'id': 'P9-07-A03', 'topic': 'Release on user pan (MAN-W10)',
      'source': 'Tracking stays on: a user scroll holds only until the train moves to another voxel.',
      'port': 'A drag or wheel pan, or centring from the minimap, ends following; zoom keeps it (P5-25 rule, extended to the minimap).'},

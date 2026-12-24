@@ -200,11 +200,14 @@ export class MapRenderer {
       scene.paintOperations(ctx, view, w, h, operations);
     });
   }
-  trainCenter(id:string):Point|undefined {
+  trainCenter(id:string,now=performance.now()):Point|undefined {
     const train=this.read?.trains.find(t=>t.id===id);if(!this.space)return;
     const head=this.read?.mixed?.fleet?.trains.find(t=>t.id===id)?.cars[0];
     const location=head?.state.location??train?.position;if(!location)return;
-    const p=head&&this.motionPainted?this.compositor.position(head.id)??location:location;
+    // A train at rest is not painted as a moving car. When its departure arrives,
+    // the published location is a step ahead while the car still waits for the
+    // motion buffer: stay with the car, or a following camera jumps there and back.
+    const p=head&&((this.motionPainted?this.compositor.position(head.id):undefined)??this.motion.heldPosition(id,head.id,now))||location;
     const centerX=Math.trunc((this.read!.map.height-1)/2);
     return {x:16*(p.x-centerX+p.y)+16,y:8*(p.y-p.x+centerX)-16*p.z+8};
   }

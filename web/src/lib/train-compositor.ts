@@ -180,6 +180,16 @@ export class TrainCompositor {
       return op.target.side<2?'background':'foreground';
     if('layer' in op)return (op.layer.frame.stage??20)>=30?'foreground':'background';
   }
+  /** Viaducts, causeways and piers under a raised track fill at most their own
+   * voxel, so they end at the plane that carries the car and never hide it.
+   * Taller artwork anchored at a lower level can, and keeps its source order. */
+  private belowTrack(op:TerrainOperation,route:MovingCar,base:number) {
+    if(!('layer' in op)||op.target.kind==='train'||!op.layer.frame.anchor)return false;
+    const [x,y,z]=op.layer.position,top=z+op.layer.frame.anchor[1]/16;
+    // Beside a ramp, the flat end of the step still carries the car higher.
+    return top<=base||[route.from,route.to].some(({slope,position:p})=>!slope&&
+      p.x===x+this.centerX&&p.y===y&&top<=p.z);
+  }
   private maskedBy(op:TerrainOperation,car:TerrainOperation) {
     if(!this.isMoving(car)||car.target.kind!=='train')return false;
     if(this.isMoving(op)&&'layer' in op&&'layer' in car)return compareTrainLayers(op.layer,car.layer)<0;
@@ -190,6 +200,7 @@ export class TrainCompositor {
     const route=this.routes.get(car.target.carId)!;
     const pose=route.from.slope?route.from:route.to,slope=pose.slope;
     const base=slope?pose.position.z-Math.floor(slope.level/2):route.from.position.z;
+    if(this.belowTrack(op,route,base))return true;
     if(slope&&op.target.kind==='railway'&&op.target.component==='support'&&'layer' in op&&
       op.layer.recipeId.startsWith('system:pattern/slope-support-')&&op.target.position.z===base) {
       // The supporting half of this ramp is below its train, including the

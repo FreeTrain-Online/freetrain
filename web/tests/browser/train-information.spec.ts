@@ -110,6 +110,48 @@ test('all seven color templates preserve exact source palette, night shades, cro
  expect(report).toEqual({pixels:7*2*2*32*32,picks:7*2*2*32*32});
 });
 
+test('Follow keeps the head at the middle of the map at every zoom; Move uses the area beside the panel',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});const initial=await setup(page),train=initial.mixed.fleet.trains[1],h=initial.map.height,canvas=page.locator('.world-canvas');
+ // Where the head car's voxel centre is drawn, as an offset from the middle of the canvas in screen pixels.
+ const offset=async()=>{
+  const p=(await state(page)).mixed.fleet.trains[1].cars[0].state.location,c=Math.trunc((h-1)/2);
+  const camera=JSON.parse((await canvas.getAttribute('data-camera-state'))!);
+  return {x:Math.round((16*(p.x-c+p.y)+16-camera.x)*camera.zoom),y:Math.round((8*(p.y-p.x+c)-16*p.z+8-camera.y)*camera.zoom),zoom:camera.zoom};
+ };
+ await openPanel(page,'trains');const info=page.locator('.train-information');await info.getByLabel(en.trainSelect,{exact:true}).selectOption(train.id);
+ const map=(await canvas.boundingBox())!,panel=(await page.locator('#primary-panel').boundingBox())!;
+ // The panel is docked at the left, so the clear area is to its right.
+ expect(panel.x-map.x).toBeLessThan(map.x+map.width-panel.x-panel.width);
+ await info.getByRole('button',{name:en.trainMove,exact:true}).click();
+ await expect.poll(async()=>Math.abs((await offset()).x-(panel.x+panel.width-map.x)/2)).toBeLessThanOrEqual(1);expect((await offset()).y).toBe(0);
+ await info.getByRole('button',{name:en.trainFollow,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train',train.id);
+ const centred=async()=>{const {x,y}=await offset();return {x:Math.abs(x),y:Math.abs(y)};};
+ await expect.poll(centred).toEqual({x:0,y:0});
+ for(const name of [en.zoomIn,en.zoomIn,en.zoomOut,en.zoomOut,en.zoomOut]){
+  const zoom=(await offset()).zoom;await page.locator('.map-navigation').getByRole('button',{name,exact:true}).click();
+  await expect.poll(async()=>(await offset()).zoom).not.toBe(zoom);await expect.poll(centred).toEqual({x:0,y:0});
+ }
+ await closePanel(page);await canvas.focus();
+ for(let i=0;i<3;i++){const tick=(await state(page)).tick;await stepClock(page);await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(tick)+1n));}
+ expect((await state(page)).mixed.fleet.trains[1].cars[0].state.location).not.toEqual(train.cars[0].state.location);
+ await expect.poll(centred).toEqual({x:0,y:0});
+});
+
+test('a followed train takes the view along only once it is drawn moving',async({page})=>{
+ const initial=await setup(page),train=initial.mixed.fleet.trains[1],canvas=page.locator('.world-canvas');
+ await openPanel(page,'trains');const info=page.locator('.train-information');await info.getByLabel(en.trainSelect,{exact:true}).selectOption(train.id);
+ await info.getByRole('button',{name:en.trainFollow,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train',train.id);await closePanel(page);await canvas.focus();
+ // Every distinct camera, frame by frame, from standstill through the departure.
+ await page.evaluate(()=>{
+  const canvas=document.querySelector<HTMLCanvasElement>('.world-canvas')!,seen:string[]=(window as any).__cameras=[];
+  const frame=()=>{const camera=canvas.dataset.cameraState!;if(seen.at(-1)!==camera)seen.push(camera);if(seen.length<12)requestAnimationFrame(frame);};requestAnimationFrame(frame);
+ });
+ await canvas.press('Space');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__cameras.length),{timeout:20000}).toBe(12);
+ const cameras:string[]=await page.evaluate(()=>(window as any).__cameras);
+ expect(new Set(cameras).size,'the view returned to an earlier place: '+cameras.join(' ')).toBe(cameras.length);
+});
+
 test('stable TrainId follow survives Outside return and explicit reversal, then stops on withdrawal and sale',async({page})=>{
  const before=await state(page),input=readFileSync('tests/fixtures/fleet-follow-outside-v16.json');
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:input})).ok()).toBe(true);await page.goto('/');await ready(page);
