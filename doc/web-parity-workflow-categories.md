@@ -72,17 +72,16 @@ strings, never the shown labels, so switching language keeps the node.
 - Selection follows focus, as a WinForms TreeView does. Menu nodes only expand and collapse.
 - Escape closes the catalog.
 
-**Search and Show all.** The per-category search also updates the counts. **Show all** (全表示) is on
-by default. Turned off, it hides every node without a matching card, but the selected node and its
-ancestors stay.
+**Search.** The per-category search also updates the counts. It hides every node without a matching
+card, but the selected node and its ancestors stay. Clearing the search restores the full tree.
 
 **Narrow screens.** The tree is a disclosure inside the catalog sheet. On a phone:
 - opening the tree expands the sheet;
 - choosing a leaf node closes the tree, so its cards show;
 - reopening scrolls the selected node into view.
 
-**State.** The node chosen under each category and Show all are page state. They survive category
-changes, tool switches, closing the catalog and language changes. They are never saved and are not
+**State.** The node chosen under each category is page state. It survives category
+changes, tool switches, closing the catalog and language changes. It is never saved and is not
 shared with other players. Choosing a node never changes a task's choice or command.
 
 ## Source behavior (stable ExAV)
@@ -119,15 +118,18 @@ shared with other players. Choosing a node never changes a task's choice or comm
 - **P9-11-A03 — selection and keyboard.** The WAI-ARIA tree pattern with a roving tab stop.
   Selection follows focus on category, group and subgroup nodes, and menu nodes only expand. A node
   shows its own and its children's cards (`SetCategoryEntries`).
-- **P9-11-A04 — Show all.** On by default. Turned off, it hides nodes without matching cards and keeps
-  the selected path. The per-node counts are a port addition.
+- **P9-11-A04 — no Show all switch** (owner direction, 24 December 2026). The port first had ExAV's
+  全表示 checkbox, on by default. The tree never contains empty categories, so the checkbox only had an
+  effect during a search. It was removed: a search always hides nodes without matching cards and
+  keeps the selected path. The per-node counts are a port addition. The 8 December delivery record
+  (`parity/workflow-delivery.json`) still describes the checkbox.
 - **P9-11-A05 — search and the current choice.** The search also updates the counts. The tree marks
   and reveals the node holding the current choice. A task's Choose from catalog widens a node that
   hides that choice; choosing a node yourself never does.
 - **P9-11-A06 — narrow layout.** A disclosure in the catalog sheet. On a phone, opening it expands the
   sheet and choosing a leaf closes it.
-- **P9-11-A07 — local state.** The node under each category and Show all are page state: never
-  saved, never shared.
+- **P9-11-A07 — local state.** The node under each category is page state: never saved,
+  never shared.
 
 ## Findings
 
@@ -152,7 +154,7 @@ shared with other players. Choosing a node never changes a task's choice or comm
 - `deno test -A --no-check web/tests/category-tree.test.ts`: 5 tests. They cover:
   - menu and category order, and the same node ids, kinds and counts in EN and JA;
   - the city and ground groups and the deep half-voxel subgroup;
-  - counts, search and Show all pruning;
+  - counts and search pruning;
   - the current-choice node;
   - the validated local shell state.
 - `deno task test`: 640 passed; `deno task check` clean (generated, content, locales, browser-test

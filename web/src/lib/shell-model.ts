@@ -48,10 +48,9 @@ export interface ShellState {
   signalDirection: SignalDirection;
   cityChoices: Record<string,CityCatalogChoice>;
   catalogQueries: Record<CatalogCategory,string>;
-  // P9-11: the category tree's node below each category (source group/subgroup, '*' all)
-  // and CategoryTreeWnd's 全表示 (Show all). Page state, never saved or shared.
+  // P9-11: the category tree's node below each category (source group/subgroup, '*' all).
+  // Page state, never saved or shared.
   catalogFilters: Record<CatalogCategory,CatalogFilter>;
-  catalogShowAll: boolean;
   // P9-10: local catalog choices beyond the contribution itself.
   platformDirection: SignalDirection;
   roadPattern: number;
@@ -63,7 +62,7 @@ export interface ShellState {
 export interface TrainCatalogState { stock: string; lengths: Record<string, number>; query: string; company: string; type: string }
 const stations = (read?:ReadState) => read?.mixed?.stationGraph?.buildings ?? read?.stations ?? [];
 export function createShellModel(connect: () => SessionClient, locale: Locale, reconnectDelay = 200) {
-  let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:emptyCatalogQueries(),catalogFilters:emptyCatalogFilters(),catalogShowAll:true, platformDirection: 2, roadPattern: 0, cityRandomDesign: false, trainCatalog: { stock: stocks[0].id, lengths: {}, query: '', company: '', type: '' } };
+  let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:emptyCatalogQueries(),catalogFilters:emptyCatalogFilters(), platformDirection: 2, roadPattern: 0, cityRandomDesign: false, trainCatalog: { stock: stocks[0].id, lengths: {}, query: '', company: '', type: '' } };
   let client: SessionClient | undefined;
   let unsubscribe: (() => void) | undefined;
   let unsubscribeStatus: (() => void) | undefined;
@@ -332,7 +331,6 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       if(!catalogCategories.some(c=>c.id===category)||typeof group!=='string'||typeof subgroup!=='string'||group==='*'&&subgroup!=='*')return;
       update({catalogFilters:{...state.catalogFilters,[category]:{group,subgroup}}});
     },
-    setCatalogShowAll(catalogShowAll:boolean) { update({catalogShowAll}); },
     setCityChoice(id:string,patch:Partial<CityCatalogChoice>) {
       if(state.pending||!isCatalogItem('city',id))return;
       update({cityChoices:{...state.cityChoices,[id]:{...cityCatalogChoice(id,state.cityChoices),...patch}}});

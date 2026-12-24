@@ -69,13 +69,13 @@ Deno.test('a card with variants in different categories exposes only matching va
  assert.equal(visibleCatalogItems(items,{group:'tax:28',subgroup:'*'},'','en').length,0);
 });
 
-Deno.test('empty categories are hidden and Show all preserves populated search branches',()=>{
+Deno.test('a search hides categories without matches and keeps the selected path',()=>{
  const searched=tree('en',{city:'Warehouse'});
- const all=prunedCatalogTree(searched,true,'tax:28'),matched=prunedCatalogTree(searched,false,'tax:28');
- assert(ids(all).includes(tax('city','10')));
+ assert(ids(prunedCatalogTree(tree('en'),'tax:28')).includes(tax('city','10')));
+ const matched=prunedCatalogTree(searched,'tax:28');
  assert(!ids(matched).includes(tax('city','10')));
  assert(ids(matched).includes(tax('city','28')));
- const none=prunedCatalogTree(tree('en',Object.fromEntries(catalogCategories.map(c=>[c.id,'zz-none']))),false,'tax:80');
+ const none=prunedCatalogTree(tree('en',Object.fromEntries(catalogCategories.map(c=>[c.id,'zz-none']))),'tax:80');
  assert.deepEqual(ids(none),['tax:80']);
 });
 

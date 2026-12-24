@@ -18,8 +18,8 @@ Rail Accessories. Narrower types appear beneath them. Selecting any level shows
 matching contributions across plugin object families, and selecting a card opens
 its construction tool. A final **By tool** branch provides direct access to all
 contributions of one construction tool. Empty branches are hidden, and category IDs remain stable
-across English and Japanese. Search updates counts; **Show all** keeps populated
-branches with no current search matches.
+across English and Japanese. A search updates the counts and hides branches with
+no matches, except the selected one; clearing the search restores them.
 Platform style, passage material and speed limit value are built in choices on
 their task controls, outside the building catalog.
 

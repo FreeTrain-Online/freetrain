@@ -79,8 +79,10 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     })).toBe(true);
 
     await search.fill('no such item'); await expect(catalog.locator('.catalog-item')).toHaveCount(0);
-    await chooseCatalogNode(catalog, 'signal'); await expect(search).toHaveValue('');
-    await chooseCatalogNode(catalog, 'stationary'); await expect(search).toHaveValue('no such item'); await search.fill('');
+    // Each category keeps its own search. '1' matches both, so the tree still offers the other one.
+    await search.fill('1');
+    await chooseCatalogNode(catalog, 'station'); await expect(search).toHaveValue('');
+    await chooseCatalogNode(catalog, 'stationary'); await expect(search).toHaveValue('1'); await search.fill('');
     await expect(inspect).toHaveAttribute('aria-pressed', 'true');
     expect(await map(page).getAttribute('data-camera')).toBe(camera); await assertExact(await save(page),before,"await save(page)");
     await chooseCatalogNode(catalog, 'signal');
@@ -220,8 +222,9 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   await cards.first().click(); await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   const search = catalog.getByLabel(ja ? '一覧を検索' : 'Search catalog', { exact: true });
   await search.fill('no such station'); await expect(cards).toHaveCount(0);
-  await chooseCatalogNode(catalog, 'signal'); await expect(search).toHaveValue('');
-  await chooseCatalogNode(catalog, 'station'); await expect(search).toHaveValue('no such station');
+  await search.fill('1');
+  await chooseCatalogNode(catalog, 'stationary'); await expect(search).toHaveValue('');
+  await chooseCatalogNode(catalog, 'station'); await expect(search).toHaveValue('1');
   await assertExact(await save(page),before,"await save(page)");
 });
 
@@ -262,14 +265,17 @@ test('a long card list renders in pages while scrolling and restarts for another
   const count = Number(await catalog.locator(`[data-catalog-node="tools"]`).getAttribute('data-count'));
   expect(count).toBeGreaterThan(120);
   await expect(cards).toHaveCount(60);
-  await expect(catalog.locator('.catalog-count')).toContainText(String(count));
+  await expect(catalog.locator('.catalog-count')).toBeEmpty();
   await expect.poll(async () => {
     await content.evaluate(element => { element.scrollTop = element.scrollHeight; });
     return cards.count();
   }).toBe(count);
   // The search covers cards that are not rendered yet, and a new list starts at its top.
   const search = catalog.getByLabel('Search catalog', { exact: true });
+  await expect(search).toHaveAttribute('title', 'Search catalog');
   await search.fill('Soccer'); await expect(cards.first()).toContainText('Soccer');
+  await expect(catalog.locator('.catalog-count')).toHaveText(new RegExp(`^\\d+ of ${count.toLocaleString('en')} items$`));
   await search.fill(''); await expect(cards).toHaveCount(60);
+  await expect(catalog.locator('.catalog-count')).toBeEmpty();
   expect(await content.evaluate(element => element.scrollTop)).toBe(0);
 });

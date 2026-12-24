@@ -96,10 +96,13 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .building-catalog { position: absolute; inset: 8px 8px 60px auto; width: var(--panel); display: flex; flex-direction: column; z-index: 25; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .catalog-filters { padding: 0 8px; display: grid; gap: 8px; }
 .catalog-filters .field { margin: 8px 0 0; }
+.catalog-search { position: relative; }
+.catalog-search input { padding-inline-end: 28px; }
+.catalog-search svg { position: absolute; inset-inline-end: 8px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .catalog-count { margin: 8px; font-size: 12px; color: var(--muted); }
+.catalog-count:empty { margin: 4px 0; }
 .catalog-content { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 6px; }
 .catalog-more { height: 1px; }
-.catalog-help { padding: 8px; margin: 0; border-top: 1px solid var(--border); }
 .catalog-item { border: 1px solid var(--border); background: var(--ui-button-alternative); }
 .catalog-item.catalog-active { outline: 2px solid var(--focus); outline-offset: -3px; background: var(--ui-notice-background); }
 .catalog-item .catalog-item-main { min-height: 88px; border: 0; background: transparent; box-shadow: none; }
@@ -219,7 +222,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .catalog-filters .field { margin-top: 4px; font-size: 12px; }
   .catalog-filters select { width: 100%; }
   .catalog-count { margin: 2px 8px; }
-  .catalog-help { display: none; }
   .catalog-item .catalog-item-main { min-height: 72px; }
   .catalog-preview { height: 64px; flex-basis: 72px; }
   .catalog-preview img { width: 72px; height: 64px; }
@@ -351,7 +353,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-tree-toggle::after { content: '▾'; justify-self: end; margin-top: -1.4em; }
 .catalog-tree-toggle[aria-expanded="true"]::after { content: '▴'; }
 .catalog-tree-region { border: 1px solid var(--border); border-top: 0; max-height: min(18rem, 40vh); overflow: auto; overscroll-behavior: contain; padding: 4px; }
-.catalog-show-all { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: -4px -4px 4px; padding: 4px; position: sticky; top: -4px; z-index: 1; background: var(--ui-window-background); }
 .catalog-tree, .catalog-tree ul { list-style: none; margin: 0; padding: 0; }
 .catalog-tree ul { padding-inline-start: 14px; }
 .catalog-tree-item { outline: none; }

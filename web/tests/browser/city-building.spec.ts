@@ -262,7 +262,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  await expect(search).toHaveValue(ja?'切妻二階建て':'Two-story gabled');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
  await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
- await chooseCatalogNode(cat,'city');await search.fill('');
+ await search.fill('');await chooseCatalogNode(cat,'city');
  const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(2); // family contains both exact baked orientations
  await cat.locator(`[data-catalog-variant="${manual.reference.recipeId}"]`).click();
  // Eligibility shows in the placement dialog, not on the card (9d6bbbf6).

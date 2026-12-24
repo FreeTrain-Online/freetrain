@@ -444,13 +444,14 @@ export function catalogNodePath(tree: readonly CatalogTreeNode[], id: string): C
   }
   return [];
 }
-// CategoryTreeWnd 全表示 (Show all), on by default. Off, EraseBlankNodes removes
-// every node with no entries; here "entries" are the cards matching the search.
-// The selected node and its ancestors stay, so the current choice is never lost
+// Hides every node with no cards matching the search, as CategoryTreeWnd's EraseBlankNodes
+// does for nodes with no entries. ExAV makes this optional (全表示, Show all); the port has no
+// such switch, because the tree never contains empty categories and a search is easily cleared.
+// The selected node and its ancestors stay, so the selection is never lost
 // (ExAV would remove it and leave nothing selected).
-export function prunedCatalogTree(tree: readonly CatalogTreeNode[], showAll: boolean, keep: string): CatalogTreeNode[] {
+export function prunedCatalogTree(tree: readonly CatalogTreeNode[], keep: string): CatalogTreeNode[] {
   const kept = new Set(catalogNodePath(tree, keep).map(n => n.id));
   const prune = (nodes: readonly CatalogTreeNode[]): CatalogTreeNode[] =>
-    nodes.filter(n => (showAll ? n.members : n.count) > 0 || kept.has(n.id)).map(n => ({ ...n, children: prune(n.children) }));
+    nodes.filter(n => n.count > 0 || kept.has(n.id)).map(n => ({ ...n, children: prune(n.children) }));
   return prune(tree);
 }

@@ -95,8 +95,10 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.poleType}: ${t.poleSingle2}`);
     await chooseCatalog(page, ids.single2, { keepOpen: true, tap: ja }); await cat.getByLabel(t.catalogSearch, { exact: true }).fill('zz-none');
     await expect(cat.getByText(t.catalogNoResults)).toBeVisible();
-    await chooseCatalogNode(cat, 'fence', ja); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('');
-    await chooseCatalogNode(cat, 'pole', ja); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('zz-none');
+    // '1' matches poles and stations, so the tree still offers both.
+    await cat.getByLabel(t.catalogSearch, { exact: true }).fill('1');
+    await chooseCatalogNode(cat, 'station', ja); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('');
+    await chooseCatalogNode(cat, 'pole', ja); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('1');
     await cat.getByLabel(t.catalogSearch, { exact: true }).fill('');
     if (ja) expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/catalog-families-${locale}.png` });

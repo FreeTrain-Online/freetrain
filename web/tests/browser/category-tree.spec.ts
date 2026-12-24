@@ -29,8 +29,8 @@ for(const ja of [false,true])test(`plugin category tree ${ja?'JA touch':'EN keyb
  await expect(node(single).locator(':scope > .catalog-tree-row .catalog-tree-icon')).toHaveAttribute('data-icon','icons_sp:0');
  await chooseCatalogNode(cat,housing,ja);
  const search=cat.getByLabel(t.catalogSearch,{exact:true});await search.fill('Warehouse');
- const showAll=cat.getByLabel(t.catalogShowAll,{exact:true});await expect(showAll).toBeChecked();
- await showAll.uncheck();await expect(node(housing)).toHaveCount(1);await expect(node(tax('28'))).toBeVisible();
- await search.fill('');await showAll.check();
+ // Categories without matches are hidden, except the selected one; clearing the search restores them.
+ await expect(node(tax('10'))).toHaveCount(0);await expect(node(housing)).toHaveCount(1);await expect(node(tax('28'))).toBeVisible();
+ await search.fill('');await expect(node(tax('10'))).toHaveCount(1);
  await assertExact((await page.request.get('/api/saves/download')).body(),await before,'category browsing preserves the save');
 });

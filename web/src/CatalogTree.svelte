@@ -6,9 +6,9 @@
   import { messages, type Locale } from './lib/localization.ts';
   import { catalogNodePath, type CatalogTreeNode } from './lib/building-catalog.ts';
   import { catalogIconSheetUrls, catalogIconSize, catalogNodeIcon, type CatalogIcon, type CatalogIconSheet } from './lib/catalog-tree-icons.ts';
-  let { locale, tree, selected, current, showAll, open = $bindable(false), pending, onselect, onshowall }:
-    { locale: Locale; tree: CatalogTreeNode[]; selected: string; current: string; showAll: boolean; open?: boolean; pending: boolean;
-      onselect: (node: CatalogTreeNode) => void; onshowall: (showAll: boolean) => void } = $props();
+  let { locale, tree, selected, current, open = $bindable(false), pending, onselect }:
+    { locale: Locale; tree: CatalogTreeNode[]; selected: string; current: string; open?: boolean; pending: boolean;
+      onselect: (node: CatalogTreeNode) => void } = $props();
   const text = $derived(messages[locale]);
   // CategoryTreeWnd's node icons (categoryTree.ImageList = StructCategory.icons). They are
   // decoration: until the strips load, or if they cannot, the rows keep an empty icon slot.
@@ -124,8 +124,6 @@
   </button>
   {#if open}
     <div id="catalog-tree" class="catalog-tree-region">
-      <!-- CategoryTreeWnd checkBox1 全表示, on by default. -->
-      <label class="catalog-show-all"><input type="checkbox" checked={showAll} onchange={event => onshowall(event.currentTarget.checked)}/>{text.catalogShowAll}</label>
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <ul class="catalog-tree" role="tree" aria-label={text.catalogCategory} bind:this={root} onkeydown={keydown}>
         {#each tree as node (node.id)}{@render item(node, 1)}{/each}

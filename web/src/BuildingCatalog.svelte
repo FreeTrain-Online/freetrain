@@ -6,8 +6,8 @@
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import { untrack } from 'svelte';
-  let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, roadPattern: roadPatternProp = 0, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, showAll: showAllProp = true, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, onshowall, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
-    { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;showAll?:boolean;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;onshowall?:(showAll:boolean)=>void;
+  let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, roadPattern: roadPatternProp = 0, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
+    { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;
       oncategory: (category: CatalogCategory) => void; onselect: (category: CatalogCategory, id: string, direction?: SignalDirection) => void;
       oncitychoice?: (id: string, patch: Partial<CityCatalogChoice>) => void; onroadpattern?: (pattern: number) => void;
       onrandomdesign?: (enabled: boolean) => void; onrandomize?: (designs: string[]) => void; onclose: () => void } = $props();
@@ -15,7 +15,7 @@
   // from invalidating the catalog's lists and cards.
   const locale = $derived(localeProp), selections = $derived(selectionsProp), cityChoices = $derived(cityChoicesProp), queries = $derived(queriesProp);
   const signalDirection = $derived(signalDirectionProp), platformDirection = $derived(platformDirectionProp), roadPattern = $derived(roadPatternProp);
-  const randomDesign = $derived(randomDesignProp), showAll = $derived(showAllProp), pending = $derived(pendingProp);
+  const randomDesign = $derived(randomDesignProp), pending = $derived(pendingProp);
   const text = $derived(messages[locale]);
   let expanded = $state(false);
   let content = $state.raw<Awaited<ReturnType<typeof bundledCatalog>>>();
@@ -48,7 +48,7 @@
     observer.observe(more);
     return () => observer.disconnect();
   });
-  const shownTree = $derived(prunedCatalogTree(tree, showAll, selectedNode));
+  const shownTree = $derived(prunedCatalogTree(tree, selectedNode));
   let catalogTreeView = $state<ReturnType<typeof CatalogTree>>();
   export function focusTree() { return catalogTreeView?.focusSelected(); }
   // A task opening its category shows its current choice: a source group that
@@ -76,15 +76,17 @@
     </div>
   </div>
   <div class="catalog-filters">
-    <CatalogTree bind:this={catalogTreeView} bind:open={treeOpen} {locale} tree={shownTree} selected={selectedNode} current={currentNode} {showAll} {pending}
-      onshowall={value => onshowall?.(value)} onselect={node => { browsedNode = node.id; if(node.category) oncategory(node.category); }}/>
-    <label class="field">{text.catalogSearch}<input type="search" value={queries[category]} oninput={event=>{ for(const {id} of selectedEntry?.category ? [{id:selectedEntry.category}] : catalogBrowsableCategories) onquery(id,event.currentTarget.value); }}/></label>
+    <CatalogTree bind:this={catalogTreeView} bind:open={treeOpen} {locale} tree={shownTree} selected={selectedNode} current={currentNode} {pending}
+      onselect={node => { browsedNode = node.id; if(node.category) oncategory(node.category); }}/>
+    <label class="field catalog-search"><input type="search" aria-label={text.catalogSearch} title={text.catalogSearch} value={queries[category]} oninput={event=>{ for(const {id} of selectedEntry?.category ? [{id:selectedEntry.category}] : catalogBrowsableCategories) onquery(id,event.currentTarget.value); }}/>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5"/></svg></label>
     {#if category==='city'}
     <!-- MultiSelectorController cbRandDesign (ランダム). -->
     <label class="catalog-random" title={text.catalogRandomDesignHelp}><input type="checkbox" checked={randomDesign} disabled={pending} onchange={event=>onrandomdesign?.(event.currentTarget.checked)}/>{text.catalogRandomDesign}</label>
     {/if}
   </div>
-  <p class="catalog-count" role="status">{text.catalogResults.replace('{count}', visible.length.toLocaleString(locale)).replace('{total}', total.toLocaleString(locale))}</p>
+  <!-- The status region stays mounted while empty so screen readers announce the first search result. -->
+  <p class="catalog-count" role="status">{queries[category].trim() ? text.catalogResults.replace('{count}', visible.length.toLocaleString(locale)).replace('{total}', total.toLocaleString(locale)) : ''}</p>
   <div id="catalog-content" class="catalog-content" bind:this={list}>
     <ul class="catalog" aria-label={text.buildings}>
       {#each shownCards as entry (`${entry.category}:${entry.item.id}`)}
@@ -175,5 +177,4 @@
     {#if shownCards.length < visible.length}<div bind:this={more} class="catalog-more" aria-hidden="true"></div>{/if}
     {#if !visible.length}<p>{text.catalogNoResults}</p>{/if}
   </div>
-  <p class="catalog-help hint">{text.catalogBuildHelp}</p>
 </aside>
