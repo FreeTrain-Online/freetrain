@@ -842,3 +842,17 @@ surface to the map canvas instead of one per box.
 Tests compare every image a panned, refilled and patched viewport publishes with
 one built whole at the same place: the operations and spatial queries in unit
 tests, and the pixels in Chromium at three zooms and three pixel ratios.
+
+### Construction without full validation — 24 December 2026
+
+Since November, a publication that changed static geometry was validated in full. On
+the 1500×1090 map the client then checked all 1.6 million terrain cells again for a
+single removed rail, which took about 380 ms of main-thread work in a decoder replay. Construction, removal and city growth are now proven from the validated
+predecessor: the added, removed and changed rows, the rows that refer to them, and
+the terrain columns next to a change. An index of occupied cells passes from each
+world to its successor. Whatever cannot be proven this way is still validated in full,
+so the shortcut never causes a refusal of its own.
+
+A .NET test records a short construction session as a fixture. Web tests replay it,
+compare the result with the server's last world, and compare the verdict on damaged
+copies with full validation.

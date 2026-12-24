@@ -4,6 +4,7 @@ const profile = bundledProfiles.terrainProfile;
 import type { Definition, TerrainOccupant, SpatialEntity, Delta } from '../generated/contracts.ts';
 import { WorldSpace, offset } from './map-geometry.ts';
 import { maximumGameMinute } from './game-time.ts';
+import { sameExcept } from './immutable-sharing.ts';
 export const terrainProfile = profile;
 const sameDefinition=(a:Definition,b:Definition)=>a.packId===b.packId&&a.contributionId===b.contributionId&&a.recipeId===b.recipeId;
 
@@ -112,28 +113,57 @@ export function validTerrain(read:Snapshot,tunnelCorners:ReadonlyMap<number,numb
   indexes.set(read,graph);return true;
 }
 
+type TerrainChanges={ids:Iterable<string>;cells:readonly {index:number;ground:number}[]};
+const noTunnels:ReadonlyMap<number,number>=new Map();
 // Incremental validation is available only from an already validated immutable
 // snapshot. Untrusted replacements still take the full validator above.
 export function validTerrainDelta(before:Snapshot,read:Snapshot,delta:Delta):boolean {
  const original=indexes.get(before);if(!original||!Object.isFrozen(before))return validTerrain(read);
+ const changed=changedTerrain(original,before,read,{cells:delta.terrain!.cells,
+  ids:new Set([...delta.entities!.map(e=>e.id),...delta.terrain!.occupants.map(o=>o.entityId),...delta.removed.entityIds!])});
+ if(!changed)return false;
+ indexes.set(read,changed.graph);
+ edits.set(changed.graph,{previous:new WeakRef(original),columns:[...changed.neighborhoods],global:read.terrain!.waterLevel!==before.terrain!.waterLevel});
+ return true;
+}
+/** Proves the natural terrain of a mixed world valid from its validated predecessor.
+ * <read> holds the terrain's own entities only; tunnels name the natural corners they
+ * removed. False means unproven: validTerrain decides. The renderer gets no local redraw
+ * from this proof, as with validTerrain. */
+export function certifyMixedTerrain(before:Snapshot,read:Snapshot,ids:Iterable<string>,
+ priorTunnels:ReadonlyMap<number,number>,tunnels:ReadonlyMap<number,number>):boolean {
+ const original=indexes.get(before),a=before.terrain!,b=read.terrain!;
+ if(!original||!Object.isFrozen(before)||before.map!==read.map||a.cells.length!==b.cells.length||BigInt(b.nextEntityId)<BigInt(a.nextEntityId)||
+  !sameExcept(a,b,'cells','occupants','geometryRevision','nextEntityId','waterLevel','constructionMode')||
+  new Set(b.occupants.map(o=>o.entityId)).size!==b.occupants.length)return false;
+ const cells:{index:number;ground:number}[]=[];
+ if(a.cells!==b.cells)for(let i=0;i<b.cells.length;i++)if(a.cells[i]!==b.cells[i])cells.push({index:i,ground:b.cells[i].ground});
+ const changed=changedTerrain(original,before,read,{ids,cells},priorTunnels,tunnels);
+ if(changed)indexes.set(read,changed.graph);
+ return !!changed;
+}
+function changedTerrain(original:Index,before:Snapshot,read:Snapshot,changes:TerrainChanges,
+ priorTunnels=noTunnels,tunnels=noTunnels):{graph:Index;neighborhoods:ReadonlySet<number>}|undefined {
  const t=read.terrain!,space=new WorldSpace(read.map.width,read.map.height,read.map.levels),w=read.map.width,h=read.map.height,z=read.map.levels;
  if(t.occupants.length!==read.entities!.length||t.occupants.length>2*w*h||t.waterLevel<0||t.waterLevel>=z||
    BigInt(t.geometryRevision)>BigInt(read.revision)||BigInt(read.tick)<0n||BigInt(read.tick)>maximumGameMinute||read.cash!=='0'||
-   read.trains.length||read.tracks.length||read.buildings.length||read.stations.length)return false;
+   read.trains.length||read.tracks.length||read.buildings.length||read.stations.length)return;
  const graph:Index={pages:original.pages.slice(),recipes:new Map(original.recipes)},copied=new Set<number>(),columns=new Set<number>();
  const column=(e:SpatialEntity)=>{const s=space.storage(e.anchor);return s.v*w+s.h;};
- const changedIds=new Set([...delta.entities!.map(e=>e.id),...delta.terrain!.occupants.map(o=>o.entityId),...delta.removed.entityIds!]);
+ const changedIds=new Set(changes.ids);
  for(const id of changedIds){
   const e=terrainById(before.entities!,id,e=>e.id),o=terrainById(before.terrain!.occupants,id,o=>o.entityId);
   if(e&&o){recipesFor(graph,e,o,-1);const i=column(e);columns.add(i);put(graph,2*i+(o.kind==='terrace'?1:0),undefined,undefined,copied);}
  }
  for(const id of changedIds){
   const e=terrainById(read.entities!,id,e=>e.id),o=terrainById(t.occupants,id,o=>o.entityId);
-  if(!e&&!o)continue;if(!e||!o||!space.contains(e.anchor))return false;
-  const i=column(e),s=2*i+(o.kind==='terrace'?1:0);if(get(graph,s).e)return false;
+  if(!e&&!o)continue;if(!e||!o||!space.contains(e.anchor))return;
+  const i=column(e),s=2*i+(o.kind==='terrace'?1:0);if(get(graph,s).e)return;
   columns.add(i);put(graph,s,e,o,copied);recipesFor(graph,e,o,1);
  }
- for(const c of delta.terrain!.cells){if(c.ground<0||c.ground>=z)return false;columns.add(c.index);}
+ for(const c of changes.cells){if(c.ground<0||c.ground>=z)return;columns.add(c.index);}
+ for(const [i,corners] of tunnels){if(get(graph,2*i).e)return;if(priorTunnels.get(i)!==corners)columns.add(i);}
+ for(const i of priorTunnels.keys())if(!tunnels.has(i))columns.add(i);
  const resolve=(d:Definition)=>profile.definitions.find(b=>sameDefinition(b.reference,d));
  const validateColumn=(i:number)=>{
   const c=t.cells[i],normal=get(graph,2*i),terrace=get(graph,2*i+1);
@@ -155,8 +185,9 @@ export function validTerrainDelta(before:Snapshot,read:Snapshot,delta:Delta):boo
  };
  const neighborhoods=new Set(columns),offsets=Array.from({length:8},(_,d)=>offset(d));
  const neighbor=(i:number,d:number)=>{const v=Math.floor(i/w),u=i%w,delta=offsets[d],vv=v+delta.y-delta.x,hh=Math.floor((2*u+(v%2)+delta.x+delta.y)/2);return vv<0||vv>=h||hh<0||hh>=w?undefined:vv*w+hh;};
- for(const i of columns){if(!validateColumn(i))return false;for(let d=0;d<8;d++){const n=neighbor(i,d);if(n!==undefined)neighborhoods.add(n);}}
- const fine=(i:number,c:number)=>{const o=get(graph,2*i).o;return 4*t.cells[i].ground+(o?.kind==='mountain'?[o.ne,o.se,o.sw,o.nw][c]:0);};
+ for(const i of columns){if(!validateColumn(i))return;for(let d=0;d<8;d++){const n=neighbor(i,d);if(n!==undefined)neighborhoods.add(n);}}
+ const fine=(i:number,c:number)=>{const o=get(graph,2*i).o,tunnel=tunnels.get(i);
+  return 4*t.cells[i].ground+(tunnel!==undefined?(tunnel>>(12-4*c))&15:o?.kind==='mountain'?[o.ne,o.se,o.sw,o.nw][c]:0);};
  for(const i of neighborhoods){
   if(t.cells[i].surface!=='natural')continue;
   for(let c=0;c<4;c++){
@@ -165,12 +196,10 @@ export function validTerrainDelta(before:Snapshot,read:Snapshot,delta:Delta):boo
     const n=neighbor(i,sample===0?d:sample===1?(d+7)%8:(d+1)%8);if(n===undefined)continue;
     if(t.cells[n].surface!=='natural'){discontinuity=true;break;}
     if(fine(n,(c+(sample===0?2:sample===1?1:3))%4)!==expected)mismatch=true;
-   }if(!discontinuity&&mismatch)return false;
+   }if(!discontinuity&&mismatch)return;
   }
  }
- indexes.set(read,graph);
- edits.set(graph,{previous:new WeakRef(original),columns:[...neighborhoods],global:t.waterLevel!==before.terrain!.waterLevel});
- return true;
+ return {graph,neighborhoods};
 }
 // Only immutable, validated consecutive geometry can certify a local redraw.
 // Replacements, lost predecessors and global water changes use the full path.

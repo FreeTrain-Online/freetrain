@@ -2,6 +2,7 @@ import type {
   City, Fleet, FleetTrain, LiveCity, LiveMixed, LiveEconomyChanges as LiveEconomyPatchChanges, LiveMixedPatch, LiveTrainMove, Mixed, MixedAction, RailwayVoxel, Snapshot, StockCompany,
 } from '../generated/contracts.ts';
 import {retainUnchanged,retainWhole} from './immutable-sharing.ts';
+import {cellKey as cell} from './map-geometry.ts';
 import {expandTrainMotion,type TrainMotionRead} from './train-motion-contract.ts';
 
 export type CityRead = LiveCity & Partial<Pick<City, 'heat'>>;
@@ -109,9 +110,7 @@ function movedTrains(trains: FleetTrain[], moves: LiveTrainMove[] | undefined, p
 // Row positions by voxel, for the immutable arrays of this module only. A row
 // array rebuilt for car moves keeps its voxels, so it keeps its index too.
 const voxelRows = new WeakMap<readonly RailwayVoxel[], Map<number, number>>();
-// Distinct on every valid map. A malformed position can only find a wrong voxel,
-// whose car validTrains then refuses.
-const cell = (p: {x: number; y: number; z: number}) => (p.z * 4096 + p.y) * 4096 + p.x;
+// A malformed position can only find a wrong voxel, whose car validTrains then refuses.
 
 /** The wire omits voxel changes that are only a car entering or leaving. Place the
  * target fleet's inside cars instead; validFleet then checks them all. */

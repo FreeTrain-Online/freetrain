@@ -3,9 +3,11 @@ import type {Definition,MixedAction} from '../generated/contracts.ts';
 import {bundledProfiles} from './content-profiles.ts';
 const profile = bundledProfiles.cityProfile;
 import type {ReadState} from './session-client.ts';
-import {WorldSpace} from './map-geometry.ts';
+import {WorldSpace,cellKey} from './map-geometry.ts';
 import {terrainById} from './terrain-state.ts';
-import {entitiesById} from './entity-index.ts';
+import {entitiesById,occupancyOf} from './entity-index.ts';
+import {rowChanges} from './immutable-sharing.ts';
+import type {EntityChanges} from './mixed-state.ts';
 const equal=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const same=(a:Definition,b:Definition)=>a.packId===b.packId&&a.contributionId===b.contributionId&&a.recipeId===b.recipeId;
 const key=(p:{x:number;y:number;z:number})=>`${p.x},${p.y},${p.z}`;
@@ -106,13 +108,23 @@ function cityChecks(read:Snapshot,c:City) {
   if(v.input!==`city-${d?.kind??'ground'}`||v.special||v.xySize!==(d?d.sizeX*d.sizeY:1)||v.zSize!==(s&&d?.kind!=='half'?p.initialHeight:1)||!equal(v.population,population))return false;
   return true;
  };
- return {
+ let occupancy:ReturnType<typeof occupancyOf>|undefined;const occupied=()=>occupancy??=occupancyOf(read.entities!);
+ const fence=(f:City['fences'][number])=>{const d=groundDefinition(f.definition);
+  return f.side>=0&&f.side<=3&&space.contains(f.location)&&occupied().get(cellKey(f.location))===f.hostOwnerId&&d?.handler==='fence'&&!d.remover;};
+ return {fence,
   properties:(o:City['properties'][number])=>owner(o,profile.propertyDefinition,1,1,1,true,true,0n,false),
   fenceHosts:(o:City['fenceHosts'][number])=>owner(o,profile.fenceHostDefinition,1,1,1,true,true,0n,true),
   structures:structure,ground,plan,listener,landValue};
 }
 const validCityCallbacks=(c:City)=>!(c.heatCallback&&(c.heatCallback.handlerId!=='city/heat'||BigInt(c.heatCallback.interval)<=0n)||
  c.developmentCallback&&(c.developmentCallback.handlerId!=='city/development'||BigInt(c.developmentCallback.interval)<=0n));
+function validSettings(c:City):boolean {
+ // growthEnabled (not ExAV) is the only non-number: written only as false, absent means enabled.
+ const {growthEnabled,...numbers}=c.settings;
+ return (growthEnabled===undefined||typeof growthEnabled==='boolean')&&Object.values(numbers).every(v=>Number.isFinite(v))&&
+  c.settings.updateFrequencyHours>=1&&c.settings.maximumPricePower!==0&&Number.isFinite(1/c.settings.maximumPricePower);
+}
+const uniqueFences=(c:City)=>new Set(c.fences.map(f=>`${key(f.location)}/${f.side}`)).size===c.fences.length;
 export function validCity(read:Snapshot):boolean {
  const c=read.mixed?.city;
  // A city discriminator cannot be laundered through controlled/foreign owners.
@@ -138,13 +150,9 @@ export function validCity(read:Snapshot):boolean {
   (!reusableHeat||!validatedHeat.has(heat))&&([heat.q,heat.back,heat.rho].some(a=>a.some(v=>!Number.isFinite(v)||Math.abs(v)>3.4028234663852886e38))||heat.rho.some(v=>v<0)))return false;
  if(reusableHeat)validatedHeat.add(heat);
  }
- // growthEnabled (not ExAV) is the only non-number: written only as false, absent means enabled.
- const {growthEnabled,...numbers}=c.settings;
- if(growthEnabled!==undefined&&typeof growthEnabled!=='boolean')return false;
- if(Object.values(numbers).some(v=>!Number.isFinite(v))||c.settings.updateFrequencyHours<1||c.settings.maximumPricePower===0||!Number.isFinite(1/c.settings.maximumPricePower))return false;
+ if(!validSettings(c))return false;
  if(!c.structures.every(check.structures)||!c.ground.every(check.ground)||!c.properties.every(check.properties)||!c.fenceHosts.every(check.fenceHosts))return false;
- const occupied=new Map<string,string>();if(c.fences.length)for(const e of read.entities!)for(const f of e.footprint)occupied.set(key({x:e.anchor.x+f.offset.x,y:e.anchor.y+f.offset.y,z:e.anchor.z+f.offset.z}),e.id);
- if(new Set(c.fences.map(f=>`${key(f.location)}/${f.side}`)).size!==c.fences.length||c.fences.some(f=>f.side<0||f.side>3||occupied.get(key(f.location))!==f.hostOwnerId||groundDefinition(f.definition)?.handler!=='fence'||groundDefinition(f.definition)?.remover))return false;
+ if(!uniqueFences(c)||!c.fences.every(check.fence))return false;
  if(new Set(c.landCache.map(v=>`${key(v.corner)}/${v.sizeX}/${v.sizeY}`)).size!==c.landCache.length||!c.landCache.every(check.landValue))return false;
  if(new Set(c.plans.map(p=>p.stationId)).size!==c.plans.length||!c.plans.every(check.plan))return false;
  if(!validCityCallbacks(c))return false;
@@ -152,29 +160,45 @@ export function validCity(read:Snapshot):boolean {
  return listeners.every(l=>check.listener(l,ids.has(l.providerId)));
 }
 const ownerKinds=['properties','structures','ground','fenceHosts'] as const;
-/** Proves the city valid from its validated predecessor by checking the changed rows
- * only. The caller has established that spatial data, station and city owner IDs are
- * unchanged, and passes the owners whose spatial revision moved. False means unproven:
+/** Proves the city valid from its validated predecessor by checking the changed rows, and
+ * the rows that refer to them. The caller has established which entities changed, that all
+ * owners are distinct, and that city owners own no voxels. False means unproven:
  * validCity decides. Time only advances, which cannot invalidate a retained row. */
-export function certifyCity(previous:Snapshot,read:Snapshot,moved:ReadonlySet<string>):boolean {
+export function certifyCity(previous:Snapshot,read:Snapshot,{moved,rebuilt}:EntityChanges):boolean {
  const a=previous.mixed!,b=read.mixed!,p=a.city,c=b.city;
- if(!p||!c||c.format!==p.format||c.producers!==p.producers||c.fences!==p.fences||c.heat!==p.heat||c.settings!==p.settings||
-  a.economy?.stadiums!==b.economy?.stadiums||(a.journalCursor===undefined)!==(b.journalCursor===undefined))return false;
- const check=cityChecks(read,c);
- const retained=<T extends {id:string;revision:string}>(old:readonly T[],rows:readonly T[],valid:(row:T)=>boolean)=>
-  old===rows&&!moved.size||old.length===rows.length&&rows.every((row,i)=>row===old[i]?!moved.has(row.id):
-   row.id===old[i].id&&BigInt(row.revision)>=0n&&valid(row));
- if(!ownerKinds.every(kind=>retained<City[OwnerKind][number]>(p[kind],c[kind],check[kind] as (row:City[OwnerKind][number])=>boolean)))return false;
- if(c.structures!==p.structures&&c.structures.reduce((n,s)=>n+s.construction.length,0)>8192)return false;
+ if(!p||!c||c.format!==p.format||c.heat!==p.heat||a.economy?.stadiums!==b.economy?.stadiums||
+  (a.journalCursor===undefined)!==(b.journalCursor===undefined)||c.settings!==p.settings&&!validSettings(c))return false;
+ const check=cityChecks(read,c),old=a.stationGraph?.listeners,listeners=b.stationGraph?.listeners??[];
+ const producerRows=rowChanges(p.producers,c.producers),listenerRows=rowChanges(old,listeners);
+ // Owners whose own row can be retained while a row that refers to them changed.
+ const related=new Set([...producerRows.gone,...producerRows.fresh].map(row=>row.ownerId));
+ for(const l of listenerRows.gone)related.add(l.providerId);
+ let resized=false;
+ for(const kind of ownerKinds) {
+  type Row=City[OwnerKind][number];
+  const rows:readonly Row[]=c[kind],valid=check[kind] as (row:Row)=>boolean,changes=rowChanges<Row>(p[kind],rows);
+  const fresh=new Set(changes.fresh),left=new Set(changes.gone.map(o=>o.id));
+  for(const o of changes.fresh){
+   if(BigInt(o.id)<1n||BigInt(o.revision)<0n||!valid(o))return false;
+   if(!left.delete(o.id)){resized=true;related.add(o.id);}
+  }
+  for(const id of left){resized=true;related.add(id);}
+  if((moved.size||related.size)&&rows.some(o=>!fresh.has(o)&&(moved.has(o.id)||related.has(o.id)&&!valid(o))))return false;
+ }
+ if(resized&&cityOwners(c).length>8192||c.structures!==p.structures&&c.structures.reduce((n,s)=>n+s.construction.length,0)>8192)return false;
+ // An owner without the row that a producer belongs to must have no producer.
+ if(resized||c.producers!==p.producers){
+  const producers=producersById(c.producers),hosts=new Set([...c.structures,...c.ground].map(o=>o.id));
+  if(producers.size!==c.producers.length||[...related].some(id=>producers.has(id)&&!hosts.has(id)))return false;
+ }
+ if(c.fences!==p.fences&&!uniqueFences(c)||(c.fences!==p.fences||rebuilt.size)&&!c.fences.every(check.fence))return false;
  if(c.landCache!==p.landCache&&(new Set(c.landCache.map(v=>`${key(v.corner)}/${v.sizeX}/${v.sizeY}`)).size!==c.landCache.length||!c.landCache.every(check.landValue)))return false;
- if(c.plans!==p.plans&&(new Set(c.plans.map(v=>v.stationId)).size!==c.plans.length||!c.plans.every(check.plan)))return false;
+ if(c.plans!==p.plans&&new Set(c.plans.map(v=>v.stationId)).size!==c.plans.length||(c.plans!==p.plans||rebuilt.size)&&!c.plans.every(check.plan))return false;
  // Every timer's handler names its owner, so the row checks imply distinct handlers.
  if(!validCityCallbacks(c))return false;
- const old=a.stationGraph?.listeners??[],listeners=b.stationGraph?.listeners??[];
- if(old===listeners)return true;
- if(old.length!==listeners.length)return false;
- const owned=new Set(cityOwners(c).map(o=>o.id));
- return listeners.every((l,i)=>l===old[i]||l.providerId===old[i].providerId&&check.listener(l,owned.has(l.providerId)));
+ if(old===b.stationGraph?.listeners&&!related.size)return true;
+ const owned=new Set(cityOwners(c).map(o=>o.id)),fresh=new Set(listenerRows.fresh);
+ return listeners.every(l=>!fresh.has(l)&&!related.has(l.providerId)||check.listener(l,owned.has(l.providerId)));
 }
 type ReadCity=NonNullable<NonNullable<ReadState['mixed']>['city']>;
 type OwnerKind=typeof ownerKinds[number];

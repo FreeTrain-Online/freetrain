@@ -37,6 +37,17 @@ export function retainWhole<T extends object>(before:T,after:T):T {
  const keys=Object.keys(after) as (keyof T)[];
  return keys.length===Object.keys(before).length&&keys.every(k=>Object.hasOwn(before,k)&&Object.is(before[k],after[k]))?before:after;
 }
+/** The rows that are not the other array's own objects. A row listed twice is fresh the
+ * second time; a mere change of order is not reported. */
+export function rowChanges<T extends object>(before:readonly T[]|undefined,after:readonly T[]|undefined):{gone:T[];fresh:T[]} {
+ const a=before??[],b=after??[];if(a===b)return {gone:[],fresh:[]};
+ let start=0,i=a.length,j=b.length;
+ while(start<i&&start<j&&a[start]===b[start])start++;
+ while(i>start&&j>start&&a[i-1]===b[j-1]){i--;j--;}
+ const gone=new Set(a.slice(start,i)),fresh:T[]=[];
+ for(let n=start;n<j;n++)if(!gone.delete(b[n]))fresh.push(b[n]);
+ return {gone:[...gone],fresh};
+}
 /** Whether two rows have the same JSON apart from some members. Members that are
  * the same object are never serialized. */
 export function sameExcept<T extends object>(a:T,b:T,...skipped:(keyof T)[]):boolean {

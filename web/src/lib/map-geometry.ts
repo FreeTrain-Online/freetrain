@@ -45,6 +45,10 @@ export function snap(p:Position,anchor:Position,mode:0|4|8):Position {
   if(Math.trunc(dx/2)>dy)return {x:p.x,y:anchor.y,z:p.z};
   return {x:p.x,y:int32(anchor.y+dx*Math.sign(int32(p.y-anchor.y))),z:p.z};
 }
+/** A cell as one number, distinct for every cell of a valid map (at most 2048x2048). A
+ * position outside the map can share a number with a cell: check its bounds, or compare
+ * the position that was found. */
+export const cellKey=(p:Position):number=>(p.z*4096+p.y)*4096+p.x;
 export class WorldSpace implements SpatialMap {
   readonly centerX:number;
   constructor(readonly horizontalSize:number,readonly verticalSize:number,readonly levels:number) {

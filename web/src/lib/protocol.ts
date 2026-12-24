@@ -284,6 +284,8 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     if(!changed.length&&!removed.length)return before as T[];
     const changes=new Map(changed.map(item=>[key(item),item])),deleted=new Set(removed),result:T[]=[];
     for(const item of before){const id=key(item);if(!deleted.has(id))result.push(changes.get(id)??item);changes.delete(id);}
+    // Removing a building or a rail removes no terrain occupant.
+    if(!changed.length&&result.length===before.length)return before as T[];
     result.push(...[...changes.values()].sort((a,b)=>{const x=key(a),y=key(b);return x.length-y.length||(x<y?-1:x>y?1:0);}));
     Object.freeze(result);frozenObjects.add(result);return result;
   }
@@ -346,7 +348,10 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
       for(const [rows,index] of [[before.voxels,priorVoxels],[after.voxels,nowVoxels]] as const)
         for(const v of rows){const group=index.get(v.ownerId)??[];group.push(v);index.set(v.ownerId,group);}
       for(const id of new Set([...priorVoxels.keys(),...nowVoxels.keys()]))
-        if(unrevised(id)&&!same(priorVoxels.get(id)??[],nowVoxels.get(id)??[]))return;
+        if(unrevised(id)){
+          const a=priorVoxels.get(id)??[],b=nowVoxels.get(id)??[];
+          if(a.length!==b.length||a.some((v,i)=>!same(v,b[i])))return;
+        }
     }
     if(before.slopes!==after.slopes)for(const id of new Set([...before.slopes,...after.slopes].map(s=>s.entityId)))
       if(unrevised(id)&&!same(before.slopes.find(s=>s.entityId===id),after.slopes.find(s=>s.entityId===id)))return;

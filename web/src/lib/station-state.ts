@@ -1,9 +1,10 @@
 import { actionOrder, type SnapshotRead as Snapshot } from './live-mixed-state.ts';
-import {sameExcept} from './immutable-sharing.ts';
+import {rowChanges,sameExcept} from './immutable-sharing.ts';
+import type {EntityChanges} from './mixed-state.ts';
 import {cityTimers,structureTimers} from './city-state.ts';
 import {economyTimers} from './economy-state.ts';
 import {entitiesById} from './entity-index.ts';
-import type {StationGraph,MixedAction,StationPlatform,Population} from '../generated/contracts.ts';
+import type {StationGraph,MixedAction,StationPlatform,Population,RailwayVoxel} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import {bundledProfiles} from './content-profiles.ts';
 const profile = bundledProfiles.stationProfile;
@@ -28,12 +29,15 @@ export function validPopulation(root:Population):boolean {
  };return visit(root,0);
 }
 export function stationTimers(g:StationGraph|undefined):MixedAction[]{return [...(g?.buildings??[]).flatMap(b=>[b.hourTimer,b.dayTimer]),...(g?.platforms??[]).map(p=>p.dayTimer)].filter((t):t is MixedAction=>t!==null);}
+/** The queue's actions of unfinished railway construction. They have no timer of their own. */
+const constructionActions=(voxels:readonly RailwayVoxel[])=>voxels.filter(v=>v.construction&&v.construction.state<4)
+ .map(v=>`construction/${v.ownerId}/${v.position.x}/${v.position.y}/${v.position.z}`);
 export function validMixedQueue(read:Snapshot):boolean {
  const m=read.mixed!,q=m.queue;
  if(!m.fleet&&!m.stationGraph&&!m.city&&!m.economy)return q===undefined;
  if(!q)return false;
  const timers=new Map([...stationTimers(m.stationGraph),...cityTimers(m.city),...economyTimers(m.economy)].map(t=>[t.handlerId,t]));
- const expected=new Map(m.voxels.filter(v=>v.construction&&v.construction.state<4).map(v=>[`construction/${v.ownerId}/${v.position.x}/${v.position.y}/${v.position.z}`,true]));
+ const expected=new Map(constructionActions(m.voxels).map(id=>[id,true]));
  for(const t of m.fleet?.trains??[])if(t.state!=='unplaced')expected.set(`train/${t.id}`,false);
  for(const id of timers.keys())expected.set(id,false);
  const orders=new Set<string>(),registrations=new Set<string>();let priorMinute=-1n,priorOrder=-1n;
@@ -45,34 +49,37 @@ export function validMixedQueue(read:Snapshot):boolean {
  }
  return expected.size===0;
 }
-/** The timers of owner rows that differ between two reads, by handler. */
-function changedTimers(previous:Snapshot,read:Snapshot) {
- const gone=new Map<string,MixedAction>(),fresh=new Map<string,MixedAction>(),a=previous.mixed!,b=read.mixed!;
- type Timers=(MixedAction|null|undefined)[];
- const put=(index:Map<string,MixedAction>,timers:Timers)=>{for(const t of timers)if(t)index.set(t.handlerId,t);};
- const pair=<T>(old:readonly T[]|undefined,now:readonly T[]|undefined,timers:(row:T)=>Timers)=>{
-  if(old===now)return true;
-  if(old?.length!==now?.length)return false;
-  now!.forEach((row,i)=>{if(row!==old![i]){put(gone,timers(old![i]));put(fresh,timers(row));}});
-  return true;
+/** The queued actions of rows that differ between two reads, by handler: the owner's
+ * timer, or null for construction, which has none. */
+function changedActions(previous:Snapshot,read:Snapshot) {
+ const gone=new Map<string,MixedAction|null>(),fresh=new Map<string,MixedAction|null>(),a=previous.mixed!,b=read.mixed!;
+ type Timers=readonly (MixedAction|null|undefined)[];
+ const put=(index:typeof gone,timers:Timers)=>{for(const t of timers)if(t)index.set(t.handlerId,t);};
+ const compare=<T extends object>(old:readonly T[]|undefined,now:readonly T[]|undefined,timers:(row:T)=>Timers)=>{
+  const rows=rowChanges(old,now);
+  for(const row of rows.gone)put(gone,timers(row));
+  for(const row of rows.fresh)put(fresh,timers(row));
  };
- if(!pair(a.stationGraph?.buildings,b.stationGraph?.buildings,s=>[s.hourTimer,s.dayTimer])||
-  !pair(a.stationGraph?.platforms,b.stationGraph?.platforms,p=>[p.dayTimer])||
-  !pair(a.city?.structures,b.city?.structures,structureTimers))return;
+ compare(a.stationGraph?.buildings,b.stationGraph?.buildings,s=>[s.hourTimer,s.dayTimer]);
+ compare(a.stationGraph?.platforms,b.stationGraph?.platforms,p=>[p.dayTimer]);
+ compare(a.city?.structures,b.city?.structures,structureTimers);
  put(gone,[a.city?.heatCallback,a.city?.developmentCallback]);put(fresh,[b.city?.heatCallback,b.city?.developmentCallback]);
  if(a.economy!==b.economy){put(gone,economyTimers(a.economy));put(fresh,economyTimers(b.economy));}
+ const sites=rowChanges(a.voxels,b.voxels);
+ for(const id of constructionActions(sites.gone))gone.set(id,null);
+ for(const id of constructionActions(sites.fresh))fresh.set(id,null);
+ // An action of a row that changed otherwise is retained: only its deadline can move.
  for(const [id,t] of fresh)if(gone.has(id)&&equal(gone.get(id),t)){gone.delete(id);fresh.delete(id);}
  return {gone,fresh};
 }
 /** Proves the queue valid from its validated predecessor by checking the changed
- * actions against the changed timers. The caller has established that placed trains
- * and construction sites are unchanged and that the owners' own timers are valid.
+ * actions against the changed rows that expect them. The caller has established that
+ * placed trains are unchanged and that the owners' own timers are valid.
  * False means unproven: validMixedQueue decides. */
 export function certifyMixedQueue(previous:Snapshot,read:Snapshot):boolean {
  const p=previous.mixed!.queue,q=read.mixed!.queue,tick=BigInt(read.tick);
  if(!p||!q||BigInt(q.nextOrder)<BigInt(p.nextOrder))return false;
- const changes=changedTimers(previous,read);if(!changes)return false;
- const {gone,fresh}=changes,removed=new Map<string,MixedAction>(),added:MixedAction[]=[],a=p.pending,b=q.pending;
+ const {gone,fresh}=changedActions(previous,read),removed=new Map<string,MixedAction>(),added:MixedAction[]=[],a=p.pending,b=q.pending;
  // Both queues are sorted, so walking them together finds the differing actions.
  // Retained actions keep the predecessor's order; only additions can break it.
  for(let i=0,j=0,addition=false;i<a.length||j<b.length;){
@@ -89,10 +96,11 @@ export function certifyMixedQueue(previous:Snapshot,read:Snapshot):boolean {
   if(order<allocated||order>=BigInt(q.nextOrder)||registration>order||registration<allocated&&x.registration!==old?.registration||
    orders.has(x.order)||registrations.has(x.registration)||BigInt(x.interval)>maximumGameMinute||due<=tick||due>maximumGameMinute)return false;
   orders.add(x.order);registrations.add(x.registration);removed.delete(id);
-  if(timer){
-   if(!!old!==gone.has(id)||!equal(timer,x))return false;
+  if(fresh.has(id)){
+   if(!!old!==gone.has(id)||timer&&!equal(timer,x))return false;
    fresh.delete(id);gone.delete(id);
-  }else if(!old||!/^(train|construction)\//.test(id)||x.interval!=='0'||x.registration!==x.order||id.startsWith('construction/')&&due-tick>119n)return false;
+  }else if(!old||gone.has(id)||!/^(train|construction)\//.test(id))return false;
+  if(!timer&&(x.interval!=='0'||x.registration!==x.order||id.startsWith('construction/')&&due-tick>119n))return false;
  }
  return !fresh.size&&removed.size===gone.size&&[...gone.keys()].every(id=>removed.has(id))&&(!b.length||BigInt(b[0].dueMinute)>tick);
 }
@@ -102,24 +110,38 @@ const validTimer=(read:Snapshot,t:MixedAction|null,id:string,interval:string)=>!
 const validBuildingTimers=(read:Snapshot,b:StationGraph['buildings'][number])=>(b.hourTimer===null)===(b.dayTimer===null)&&
  validTimer(read,b.hourTimer,`station/${b.id}/hour`,'60')&&validTimer(read,b.dayTimer,`station/${b.id}/day`,'1440');
 const validLogs=(b:StationGraph['buildings'][number])=>[b.imports,b.exports,b.trains].every(l=>Number.isFinite(l.thisWeek)&&Number.isFinite(l.lastWeekPerDay));
-/** Proves the stations valid from their validated predecessor when only counters,
- * statistics, timers and listener inputs changed. The caller has established that
- * spatial data and all owner IDs are unchanged, passes the owners whose spatial
- * revision moved, and validates the queue, which holds every retained timer to its
- * deadline and all timers to distinct orders. False means unproven: validStations decides. */
-export function certifyStations(previous:Snapshot,read:Snapshot,moved:ReadonlySet<string>):boolean {
+type Listener=StationGraph['listeners'][number];
+type Membership=StationGraph['listenerMemberships'][number];
+/** A membership names listeners that include its station, unless they are not provided yet. */
+const member=(l:Membership,id:string,p:Listener|undefined)=>!!p&&(!p.provider||p.stations.some(s=>s===l.stationId));
+/** Proves the stations valid from their validated predecessor when their buildings,
+ * platforms and passages are the same. Counters, statistics and timers can change, and
+ * listeners can come and go. The caller has established which entities changed, and
+ * validates the queue, which holds every retained timer to its deadline and all timers
+ * to distinct orders. False means unproven: validStations decides. */
+export function certifyStations(previous:Snapshot,read:Snapshot,{moved,rebuilt,stationTracks}:EntityChanges):boolean {
  const p=previous.mixed!.stationGraph,g=read.mixed!.stationGraph,entities=entitiesById(read.entities!);
- if(!p||!g||g.passages!==p.passages||g.listenerMemberships!==p.listenerMemberships||
-  g.buildings.length!==p.buildings.length||g.platforms.length!==p.platforms.length||g.listeners.length!==p.listeners.length)return false;
+ if(!p||!g||stationTracks||g.passages!==p.passages||g.buildings.length!==p.buildings.length||g.platforms.length!==p.platforms.length)return false;
  const revised=(o:{id:string;revision:string})=>entities.get(o.id)?.revision===o.revision;
- return g.buildings.every((b,i)=>{const old=p.buildings[i];
-  return b===old?!moved.has(b.id):sameExcept(b,old,'revision','passengers','imports','exports','trains','hourTimer','dayTimer')&&
-   revised(b)&&validBuildingTimers(read,b)&&validLogs(b);
- })&&g.platforms.every((b,i)=>{const old=p.platforms[i];
-  return b===old?b.kind!=='wide'||!moved.has(b.id):sameExcept(b,old,'revision','dayTimer')&&
-   (b.kind!=='wide'||revised(b))&&validTimer(read,b.dayTimer,`platform/${b.id}/day`,'1440');
- })&&(g.listeners===p.listeners||g.listeners.every((l,i)=>{const old=p.listeners[i];
-  return l===old||sameExcept(l,old,'provider')&&!l.provider===!old.provider&&(!l.provider||validPopulation(l.provider.population));}));
+ if(!g.buildings.every((b,i)=>{const old=p.buildings[i];
+  return !rebuilt.has(b.id)&&(b===old?!moved.has(b.id):sameExcept(b,old,'revision','passengers','imports','exports','trains','hourTimer','dayTimer')&&
+   revised(b)&&validBuildingTimers(read,b)&&validLogs(b));
+ })||!g.platforms.every((b,i)=>{const old=p.platforms[i];
+  return !rebuilt.has(b.id)&&(b===old?b.kind!=='wide'||!moved.has(b.id):sameExcept(b,old,'revision','dayTimer')&&
+   (b.kind!=='wide'||revised(b))&&validTimer(read,b.dayTimer,`platform/${b.id}/day`,'1440'));
+ }))return false;
+ const listeners=rowChanges(p.listeners,g.listeners),memberships=rowChanges(p.listenerMemberships,g.listenerMemberships);
+ // Only an entity that went away can leave a retained listener behind.
+ const lost=new Set([...rebuilt].filter(id=>!entities.has(id)));
+ if(!listeners.gone.length&&!listeners.fresh.length&&!memberships.gone.length&&!memberships.fresh.length&&!lost.size)return true;
+ const providers=new Map(g.listeners.map(l=>[l.providerId,l])),buildings=new Set(g.buildings.map(b=>b.id)),platforms=new Set(g.platforms.map(b=>b.id));
+ if(providers.size!==g.listeners.length||[...lost].some(id=>providers.has(id))||listeners.fresh.some(l=>
+   !entities.has(l.providerId)||buildings.has(l.providerId)||platforms.has(l.providerId)||!unique(l.stations)||l.stations.some(id=>!buildings.has(id))||
+   l.provider&&!validPopulation(l.provider.population)))return false;
+ if(!unique(g.listenerMemberships.map(l=>l.stationId))||g.listenerMemberships.reduce((n,l)=>n+l.providers.length,0)>32768||
+  memberships.fresh.some(l=>!buildings.has(l.stationId)||!unique(l.providers)))return false;
+ const changed=new Set([...listeners.gone,...listeners.fresh].map(l=>l.providerId)),own=new Set(memberships.fresh);
+ return g.listenerMemberships.every(l=>l.providers.every(id=>!own.has(l)&&!changed.has(id)||member(l,id,providers.get(id))));
 }
 export function validStations(read:Snapshot):boolean {
  const m=read.mixed!,g=m.stationGraph;
@@ -186,9 +208,7 @@ export function validStations(read:Snapshot):boolean {
  const providers=new Map(g.listeners.map(l=>[l.providerId,l]));
  if(providers.size!==g.listeners.length||!unique(g.listenerMemberships.map(l=>l.stationId))||g.listeners.some(l=>
    !entities.has(l.providerId)||ids.has(l.providerId)||!unique(l.stations)||l.stations.some(id=>!buildings.has(id))||l.provider&&!validPopulation(l.provider.population))||
-  g.listenerMemberships.some(l=>!buildings.has(l.stationId)||!unique(l.providers)||l.providers.some(id=>{
-   const p=providers.get(id);return !p||p.provider&&!p.stations.some(s=>s===l.stationId);
-  })))return false;
+  g.listenerMemberships.some(l=>!buildings.has(l.stationId)||!unique(l.providers)||!l.providers.every(id=>member(l,id,providers.get(id)))))return false;
  const timers=stationTimers(g);return unique(timers.map(t=>t.registration))&&unique(timers.map(t=>t.order));
 }
 export function validStationSuccessor(before:NonNullable<ReadState['mixed']>['stationGraph'],after:StationGraph|undefined,firstId:string,previous:Snapshot,next:Snapshot):boolean {
