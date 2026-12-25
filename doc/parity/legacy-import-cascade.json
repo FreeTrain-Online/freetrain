@@ -535,10 +535,10 @@
         "Station/Unresolved/stations": 20,
         "Structure/Detached/detached-objects": 10,
         "Structure/Unresolved/commercial-structures": 13,
-        "Structure/Unresolved/rail-side-structures": 215,
+        "Structure/Unresolved/rail-side-structures": 213,
         "Subsidiary/Cascade/structure-dependants": 23,
         "Train/Unresolved/trains": 31,
-        "Voxel/Cascade/owner-voxels": 396
+        "Voxel/Cascade/owner-voxels": 394
       },
       "adjusted": {
         "HostCleared": 31,
@@ -550,7 +550,7 @@
       "incompatible": 0,
       "unreviewed": 0,
       "kept": {
-        "voxels": 5209,
+        "voxels": 5211,
         "traffic": 3017,
         "signals": 3,
         "roads": 0,
@@ -561,14 +561,14 @@
         "stations": 3,
         "platforms": 37,
         "listeners": 92,
-        "structures": 2,
+        "structures": 4,
         "sites": 0,
         "subsidiaries": 0,
         "trains": 0,
         "cars": 0,
         "clockEntries": 55,
         "repeatedTimers": 55,
-        "references": 177
+        "references": 179
       }
     },
     {

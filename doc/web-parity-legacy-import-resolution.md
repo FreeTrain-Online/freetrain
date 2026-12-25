@@ -35,7 +35,7 @@ Each ID is resolved in this order:
 
 | Tier | Rule |
 | --- | --- |
-| `Exact` | The bundled catalog or an enabled pack registers the ID (its contributions and factories). |
+| `Exact` | The bundled catalog or an enabled pack registers the ID (its contributions and factories), or the ID that replaced it (`StructureContributionAliases.Replacement`). |
 | `Generated` | The ID has the form `{parent}-{color}:{sprite}`. Its parent is an installed GenericStructure, with color below the parent's colors and sprite below its sprite nodes. This is the child that `GenericStructureContribution.loadSprites` registers. |
 | `DefaultBell` | Departure bells only (D1): an unresolved bell becomes the bundled default bell `{9B087AEA-6E9C-48cd-A1F3-1B774500752E}`. |
 | `Omitted` | Anything else. P10-06 removes the holder by its family's cascade. |
@@ -43,7 +43,7 @@ Each ID is resolved in this order:
 ExAV resolves an ID with a plain lookup and aborts the whole load on the first miss
 (IMPORT-F01). Visiting every reference first is the OWNER-IMPORT-FALLBACK port addition.
 
-The outcome keeps the installed **target**: the ID itself, the GenericStructure parent with
+The outcome keeps the installed **target**: the ID itself or its replacement, the GenericStructure parent with
 the color and sprite, or the default bell. It also keeps the target's prepared type and pack.
 P10-06 uses the type when it revalidates kept objects ("incompatible definition"). A family
 whose type does not fit is not rejected here.
@@ -83,7 +83,7 @@ manifests: V2 declares 510 IDs that end in `-N,N` and 13 that end in `-fN`. They
 exact tier. `LegacyGeneratedId` accepts only plain decimals, as ExAV writes them: `-01:0` is
 not a generated form.
 
-**No explicit aliases are reviewed (RESOLVE-F04).** V1 is a strict subset of V2 by explicit ID;
+**No PluginsExtra alias is reviewed (RESOLVE-F04).** V1 is a strict subset of V2 by explicit ID;
 V2 adds 50. Of the PluginsExtra IDs, 82 are absent from V2. Some of them share a plugin and
 ordinal with a different V2 ID. That is no evidence that the definitions are equal, so mapping
 one to the other would be a substitution, which D1 rules out. They are omitted unless a pack
@@ -162,23 +162,24 @@ since the optional V2 set does not yet pass startup (P2-03).
 | --- | --- | --- | --- | --- |
 | 2.1.1.12 | 10 | 10 / 0 | 10 / 0 / 0 | bundled 10 |
 | 2.1.1.12 buildings | 18 | 11 / 7 | 11 / 7 / 0 | bundled 11, V2 7 |
-| 0.4 city | 150 | 11 / 139 | 146 / 3 / 1 | bundled 11, V2 138, unknown 1 |
+| 0.4 city | 150 | 12 / 138 | 147 / 3 / 0 | bundled 11, V2 138, ExAV releases 1 |
 | 0.6.2 terrain | 7 | 7 / 0 | 7 / 0 / 0 | bundled 7 |
 
-Per reference, base-only, the 0.4 city resolves exactly as the P10-01 omission table measured:
+Per reference, base-only, the 0.4 city resolves as the P10-01 omission table measured, plus the two
+aliased piers (RESOLVE-F05):
 
-- of 1,295 references, 189 are kept;
+- of 1,295 references, 191 are kept;
 - stations: 6 of 50 slots (3 stations, two slots each);
 - signals: 3 of 11;
 - static land: 92 of 432; creeks: 36 of 36;
-- rail-side structures: 2 of 217;
+- rail-side structures: 4 of 217;
 - departure bells: 49 of 49;
 - trains and cars: 0 of 321;
 - roads (88), poles (44) and commercial slots (46): none.
 
 The buildings sample omits the 5 commercial structures (10 slots) and 2 construction sites, and
-its 4 listener populations follow them. With V2, every reference in every sample resolves except
-the 0.4 city's `{556E9EC4-5751-43DA-8F08-A1484E233811}`, which is in no P10-05 suite (RESOLVE-F05). No
+its 4 listener populations follow them. With V2, every reference in every sample resolves.
+The 0.4 city's `{556E9EC4-5751-43DA-8F08-A1484E233811}` is in no P10-05 suite and resolves by alias (RESOLVE-F05). No
 sample needs the default bell: every bell in them is bundled. The tests cover the bell tier with
 crafted references.
 
@@ -189,8 +190,8 @@ crafted references.
 | RESOLVE-F01 | `-2,0` and `-f0` are explicit manifest IDs, not generated forms |
 | RESOLVE-F02 | Two ID generators: GenericStructure children (resolved) and the owner-excluded A4 BGM factory (BGM dropped) |
 | RESOLVE-F03 | Prepared optional packs list GenericStructure parents only, so children resolve through the parent's recipe |
-| RESOLVE-F04 | No explicit alias is reviewed: V1 ⊂ V2; the 82 PluginsExtra-only IDs have no proven V2 equal |
-| RESOLVE-F05 | The 0.4 city's `{556E9EC4-…}` is in no P10-05 suite. It is the second brick pier of Ayase's もっと橋脚, bundled with ExAV 0.2–0.8 and FreeTrain SE; later builds ship いっちー's もっともっと橋脚 there under new IDs. The `exav-releases` suite names it; no alias is reviewed. |
+| RESOLVE-F04 | No PluginsExtra alias is reviewed: V1 ⊂ V2; the 82 PluginsExtra-only IDs have no proven V2 equal |
+| RESOLVE-F05 | The 0.4 city's `{556E9EC4-…}` is in no P10-05 suite. It is the second brick pier of Ayase's もっと橋脚, bundled with ExAV 0.2–0.7.1 and FreeTrain SE; 0.8 and later ship いっちー's もっともっと橋脚 there under new IDs. Its first four sprites are pixel-identical, so all four old IDs are aliased to them. The `exav-releases` suite still names the old IDs. |
 | RESOLVE-F06 | Listener population IDs resolve like their structure; in every sample each equals a contribution reference |
 | RESOLVE-F07 | Historical suites from the OSDN packages and FreeTrain SE name only IDs no P10-05 suite names, so they add names and change no resolution, report group or "Also in" line |
 

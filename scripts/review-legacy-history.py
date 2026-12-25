@@ -425,9 +425,10 @@ def build(args):
     findings = {f['id']: f for f in record['findings']}
     findings['RESOLVE-F05']['finding'] = (
         '{556E9EC4-5751-43DA-8F08-A1484E233811} (0.4 sample, 2 rail-side structures) is in no P10-05 suite. It is the '
-        'second brick pier of Ayase\'s もっと橋脚 (org.kohsuke.freetrain.stationary.ayase), bundled with ExAV 0.2 to 0.8 '
-        'and FreeTrain SE. Later ExAV builds ship いっちー\'s もっともっと橋脚 in that directory under new IDs. The '
-        'historical suites name it; no alias is reviewed.')
+        'second brick pier of Ayase\'s もっと橋脚 (org.kohsuke.freetrain.stationary.ayase), bundled with ExAV 0.2 to 0.7.1 '
+        'and FreeTrain SE. ExAV 0.8 and later ship いっちー\'s もっともっと橋脚 in that directory under new IDs. Its first four '
+        'sprites are pixel-identical, so StructureContributionAliases maps all four old IDs to them. The historical suites '
+        'still name the old IDs.')
     findings['RESOLVE-F07'] = dict(id='RESOLVE-F07', finding=(
         'Historical suites (scripts/review-legacy-history.py) name IDs from the ExAV release and plugin set packages on '
         'the OSDN mirror and from every FreeTrain SE revision. They hold only IDs no P10-05 suite names, so they add '

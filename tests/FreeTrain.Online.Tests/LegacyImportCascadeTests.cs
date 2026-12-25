@@ -241,12 +241,12 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
         Assert.Equal((92, 36), (w.Land.Count(l => l.Kind == LegacyLandKind.Static), w.Land.Count(l => l.Kind == LegacyLandKind.Creek)));
         Assert.Equal(92, w.Listeners.Count);
         Assert.All(w.Listeners, l => Assert.Equal((LegacyListenerReach.LandDefault, 1, 1), (l.Reach, l.XYSize, l.ZSize)));
-        // Rail-side structures: 2 kept, 215 omitted; commercial: 13 unresolved, 10 detached, with 23 subsidiaries.
-        Assert.Equal(2, w.Structures.Count(s => s.Kind == LegacyStructureKind.RailStationary));
-        Assert.Equal(215 + 13, Removed(LegacyObjectKind.Structure, LegacyRemovalReason.Unresolved));
+        // Rail-side structures: 4 kept (2 are aliased Ayase piers, RESOLVE-F05), 213 omitted; commercial: 13 unresolved, 10 detached, with 23 subsidiaries.
+        Assert.Equal(4, w.Structures.Count(s => s.Kind == LegacyStructureKind.RailStationary));
+        Assert.Equal(213 + 13, Removed(LegacyObjectKind.Structure, LegacyRemovalReason.Unresolved));
         Assert.Equal(10, Removed(LegacyObjectKind.Structure, LegacyRemovalReason.Detached));
         Assert.Equal(23, Removed(LegacyObjectKind.Subsidiary));
-        Assert.Contains(plan.Removals, r => r.Kind == LegacyObjectKind.Structure && r.Contribution == "{556E9EC4-5751-43DA-8F08-A1484E233811}");
+        Assert.Equal(2, w.Structures.Count(s => s.Contribution == "{556E9EC4-5751-43DA-8F08-A1484E233811}"));
         // Every train goes; groups keep no items; the detached site and its queued voxel one-shot go.
         Assert.Empty(w.Trains);
         Assert.All(w.TrainGroups, g => Assert.DoesNotContain(g.ItemIds, model.Trains.Select(t => t.SourceId).Contains));

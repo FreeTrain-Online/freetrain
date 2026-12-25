@@ -6,13 +6,13 @@ Format: ExAV 0.4 (FreeTrain.Core 0.4.3255.7465), binary
 World: データ０１, 1500 × 1090 × 45, water level 11
 
 Summary
-  Plugin IDs: 150; imported 11, omitted 139, incompatible 0, substituted 0
-  Plugin references: 1,295; 189 found, 177 kept in the imported world
-  Kept: track voxels 3,017, signals 3, stations 3, platforms 37, land voxels 128, buildings and structures 2
-  Removed (missing or incompatible plugin): signals 8, roads 88, track and road accessories 44, land 340, stations 20, buildings and structures 228, trains 31
-  Removed with them: voxels 396, population sources 181, subsidiaries 23, development searches 20, scheduled events 95, repeating timers 56
+  Plugin IDs: 150; imported 12, omitted 138, incompatible 0, substituted 0
+  Plugin references: 1,295; 191 found, 179 kept in the imported world
+  Kept: track voxels 3,017, signals 3, stations 3, platforms 37, land voxels 128, buildings and structures 4
+  Removed (missing or incompatible plugin): signals 8, roads 88, track and road accessories 44, land 340, stations 20, buildings and structures 226, trains 31
+  Removed with them: voxels 394, population sources 181, subsidiaries 23, development searches 20, scheduled events 95, repeating timers 56
 
-Plugins not imported (36)
+Plugins not imported (35)
 Counts include every object of the save that uses the plugin, also those listed under "Other removals".
 
 1. E217系 (E217)
@@ -298,14 +298,6 @@ Counts include every object of the save that uses the plugin, also those listed 
    Omitted (not installed) — Stations: 2 instances
      ID: {555F21B3-142D-40FD-B690-0C67B68BC32F}
      At (208,529,11), (206,527,11)
-
-36. もっと橋脚 (org.kohsuke.freetrain.stationary.ayase)
-   Author: 綾瀬さん
-   Plugin set: ExAV release packages 0.2 to 2.1.1.12
-   Also in: FreeTrain SE (original FreeTrain plugins)
-   Omitted (not installed) — Railway accessories: 2 instances
-     ID: {556E9EC4-5751-43DA-8F08-A1484E233811}
-     At (338,467,11), (339,467,11)
 
 Other removals
   Not in the world (kept alive only by old timers or the market): stations 2, platforms 12, buildings and structures 10, construction sites 1, scheduled events 1

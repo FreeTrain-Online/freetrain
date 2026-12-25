@@ -144,7 +144,7 @@ differ. These are the plan's bytes. The bytes of the converted port world are le
 | CASCADE-F03 | Listener reach comes from the creator. `PopulatedStructure` passes (size.x × size.y, size.z) and `VarHeightBuilding` passes (X × Y, Z). `HVStructure` and land use the two-argument constructor. | MODEL-F01 applied. Land and half-voxel listeners take (1, 1). Other structures take the kept box, which revalidation proved equal to the definition. The 0.4 city's 92 kept listeners take (1, 1). |
 | CASCADE-F04 | `BankModule.recalcTotalAssets` sums `amountDue`: corpus plus time-dependent interest. It iterates `debts` twice (ECON-D011/D035). | Totals are not recomputed here. Removing an instrument marks them stale for the port's bank. No sample has an instrument. |
 | CASCADE-F05 | A platform's host is a `PlatformHost`: a station or another platform. The host setter disconnects the whole subtree of a removed host. It only accepts a host whose chain reaches a station. The 0.4 city has a platform hosted by a platform. | **Model amended:** `LegacyPlatform.HostStationId` is renamed `HostId`. The 0.4 city clears 31 hosts: 30 under omitted stations, and 1 under a kept platform whose station is omitted. 6 platforms keep their host. |
-| CASCADE-F06 | P10-05 counts 189 of the 0.4 city's references as kept. 12 of them are bells of MODEL-F08 detached platforms. | The cascaded city holds 177 references. "Resolved" and "kept" are different counts for P10-07. |
+| CASCADE-F06 | P10-05 counts 191 of the 0.4 city's references as kept. 12 of them are bells of MODEL-F08 detached platforms. | The cascaded city holds 179 references. "Resolved" and "kept" are different counts for P10-07. |
 | CASCADE-F07 | The port's fleet has no manual controller kind. The manual controller plugin exists only in the obsolete prototype. | A resolved ExAV manual controller is incompatible |
 | CASCADE-F08 | The port binds no road accessory. | A road accessory is always incompatible |
 
@@ -157,17 +157,17 @@ Base-only, with the shipped bundled catalog and the bundled profile:
 
 | | 2.1.1.12 | 2.1.1.12 buildings | 0.4 city | 0.6.2 terrain |
 | --- | --- | --- | --- | --- |
-| Removals | 0 | 253 | 1,556 | 0 |
+| Removals | 0 | 253 | 1,552 | 0 |
 | Stations kept / removed | 2 / 0 | 2 / 0 | 3 / 22 (20 unresolved, 2 detached) | 0 |
 | Platforms kept / detached | 2 / 0 | 2 / 0 | 37 / 12 (31 hosts cleared) | 0 |
-| Structures kept / removed | 0 | 0 / 5 | 2 / 238 (215 rail-side, 13 commercial, 10 detached) | 0 |
+| Structures kept / removed | 0 | 0 / 5 | 4 / 236 (213 rail-side, 13 commercial, 10 detached) | 0 |
 | Sites removed | 0 | 2 (146 voxels) | 1 (detached) | 0 |
 | Track | 61 single, 10 lanes | same | every rail kept; 8 signals → plain track; 44 poles, 88 roads go | — |
 | Land | — | — | 128 kept (92 farmland, 36 creeks); 340 + 59 road-only voxels → owned bare ground | — |
 | Listeners kept | 0 | 0 (4 go) | 92, reach (1, 1) | 0 |
 | Trains kept | 4 (18 cars) | 4 (18 cars) | 0 (31 go) | 3 (15 cars) |
 | Clock entries / timers kept | 19 / 18 | 21 / 20 | 55 / 55 | 10 / 10 |
-| References kept | 29 | 30 | 177 | 18 |
+| References kept | 29 | 30 | 179 | 18 |
 | Valid | yes | yes | yes | yes |
 
 The stable and 0.6.2 samples import with no removal or adjustment. The full rows, with removals

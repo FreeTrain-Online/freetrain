@@ -6,7 +6,24 @@ internal static class StructureContributionAliases
 {
     private static readonly Dictionary<string, string> children = CreateAliases();
 
+    // Contributions that got a new ID and are not GenericStructure children. Every pair has the same
+    // artwork, footprint and height.
+    private static readonly Dictionary<string, string> replacements = new(StringComparer.Ordinal)
+    {
+        // Ayase's もっと橋脚, bundled with ExAV 0.2 to 0.7.1. ExAV 0.8 replaced it with Itchy's
+        // もっともっと橋脚, which has the same four sprites under new IDs (RESOLVE-F05).
+        ["{8FC8DE03-C9FD-4154-B097-0165ADC2C849}"] = "{98619BD4-46C3-4B91-85FE-11147914F2A5}-A", // brick
+        ["{556E9EC4-5751-43DA-8F08-A1484E233811}"] = "{98619BD4-46C3-4B91-85FE-11147914F2A5}-B",
+        ["{8A245079-053D-4A9E-AC8B-43292512BBD3}"] = "{98619BD4-46C3-4B91-85FF-11147914F2A5}-A", // concrete
+        ["{CBCF4E66-6BA3-4A06-95A0-161E6C95F7EB}"] = "{98619BD4-46C3-4B91-85FF-11147914F2A5}-B",
+
+        // AdditionalPluginSet keeps this original and excludes its gs.convert.* conversion.
+        ["{TYPHOON-SUPERL-YOKADO-7567171D3CEF}-gs-0:0"] = "{TYPHOON-SUPERL-YOKADO-7567171D3CEF}",
+    };
+
     public static string? GeneratedChild(string id) => children.GetValueOrDefault(id);
+
+    public static string? Replacement(string id) => replacements.GetValueOrDefault(id);
 
     private static Dictionary<string, string> CreateAliases()
     {
@@ -22,6 +39,15 @@ internal static class StructureContributionAliases
                 aliases.Add(oldIds[index], child);
                 aliases.Add(parent + "-gs" + suffix, child);
             }
+        }
+
+        // AdditionalPluginSet's gs.convert.* plugins replace their excluded originals. Each converted
+        // selector has its own ID; the old IDs follow its colors, then its sprites. Every pair has the
+        // same artwork, footprint and height, which the legacy import checks.
+        void AddConverted(string parent, int sprites, params string[] oldIds)
+        {
+            for (var index = 0; index < oldIds.Length; index++)
+                aliases.Add(oldIds[index], string.Create(CultureInfo.InvariantCulture, $"{parent}-{index / sprites}:{index % sprites}"));
         }
 
         // Single-variant conversions keep their old contribution ID as the selector.
@@ -175,6 +201,442 @@ internal static class StructureContributionAliases
         Add("{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}", 2,
             "{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}",
             "{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}");
+
+        // BluePhoenix.B690FE5A.TennisCourt
+        AddConverted("{TennisCourt-commercial-C000-000a-B690FE5A-狼月}-gs", 2,
+            "{TennisCourt-commercial-C000-000a-B690FE5A-狼月}",
+            "{TennisCourt-commercial-C000-000b-B690FE5A-狼月}");
+        AddConverted("{TennisCourt-commercial-C000-000c-B690FE5A-狼月}-gs", 2,
+            "{TennisCourt-commercial-C000-000c-B690FE5A-狼月}",
+            "{TennisCourt-commercial-C000-000d-B690FE5A-狼月}");
+        AddConverted("{TennisCourt-commercial-C000-000e-B690FE5A-狼月}-gs", 2,
+            "{TennisCourt-commercial-C000-000e-B690FE5A-狼月}",
+            "{TennisCourt-commercial-C000-000f-B690FE5A-狼月}");
+
+        // FreeTrain.org.name.fujiTV
+        AddConverted("{AACA403C-56ED-418C-8444-ED4CB868234C}-gs", 1, "{AACA403C-56ED-418C-8444-ED4CB868234C}");
+
+        // FreeTrain.structure.piugin.1.shino
+        AddConverted("{S5776500-E8E5-4D5E-B30A-A0036A6ECDEB}-gs", 1, "{S5776500-E8E5-4D5E-B30A-A0036A6ECDEB}");
+
+        // FreeTrain.structure.piugin.2.shino
+        AddConverted("{AE49208E-BEB2-4319-8477-F20E0BF1F1BB}-gs", 1, "{AE49208E-BEB2-4319-8477-F20E0BF1F1BB}");
+
+        // FreeTrain.structure.piugin.8.shino
+        AddConverted("{E28FF253-365D-49A8-9905-86701E25A1C8}-gs", 4,
+            "{46E71BFC-ECCA-4EB7-8D83-EE20B291319B}",
+            "{D0D3AF45-5948-4258-939F-BBA961F597C8}",
+            "{2818E81A-BA8E-45C7-A529-F1175C8B013F}",
+            "{E28FF253-365D-49A8-9905-86701E25A1C8}");
+        AddConverted("{9350804F-6BF4-41B1-8DBE-2DF5F209D433}-gs", 4,
+            "{9350804F-6BF4-41B1-8DBE-2DF5F209D433}",
+            "{943DFED0-5663-47D6-B99A-F40E1CD7A5C9}",
+            "{C2836523-5DF8-4D8D-AB8D-C895818A6E20}",
+            "{93E7AE34-3553-4A09-9C6C-5580C4E83F7D}");
+        AddConverted("{8922C35A-6A7C-4335-9A41-1B163E5C963F}-gs", 4,
+            "{8922C35A-6A7C-4335-9A41-1B163E5C963F}",
+            "{ECF9404F-F488-4583-9525-8F14751CA087}",
+            "{CFD9B856-2602-4F02-B397-73FD6A6EBA0B}",
+            "{D5951A77-7281-4D6E-8F51-18B99726CC0B}");
+        AddConverted("{00E96F34-4797-4D15-AE23-21DA995105F7}-gs", 4,
+            "{00E96F34-4797-4D15-AE23-21DA995105F7}",
+            "{3F1B550E-9A53-487E-BEAF-72A19CDC1AA0}",
+            "{ED1A8223-9C48-4D4C-AD15-F9AC558CB26A}",
+            "{7F170CC2-9BED-4F65-AF20-B5E323819DA8}");
+
+        // com.wakwak.bast.freetrain.underpath
+        AddConverted("{nekoneko-nyanyanya-underpath-1}-gs", 4,
+            "{nekoneko-nyanyanya-underpath-1}",
+            "{nekoneko-nyanyanya-underpath-2}",
+            "{nekoneko-nyanyanya-underpath-3}",
+            "{nekoneko-nyanyanya-underpath-4}");
+        AddConverted("{nekoneko-nyanyanya-underpath-5}-gs", 4,
+            "{nekoneko-nyanyanya-underpath-5}",
+            "{nekoneko-nyanyanya-underpath-6}",
+            "{nekoneko-nyanyanya-underpath-7}",
+            "{nekoneko-nyanyanya-underpath-8}");
+
+        // jp.big.ayase.freetrain.road_slope
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-SlopeN}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-SlopeN}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-SlopeS}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-SlopeW}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-SlopeE}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-Slope2N}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-Slope2N}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-Slope2S}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-Slope2W}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-Slope2E}");
+
+        // jp.big.ayase.freetrain.road_station
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01a8}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01b8}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01c8}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl01d8}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02a8}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02b8}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c1}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c1}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c3}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c5}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c7}");
+        AddConverted("{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c2}-gs", 4,
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c2}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c4}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c6}",
+            "{FreeTrain-AYASE-Hiro-RoadImg-StationImpl02c8}");
+
+        // jp.big.ayase.freetrain.structure.ganpeki
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-01}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-01}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-02}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-02}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-03}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-03}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-04}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-04}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-05}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-05}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-06}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-06}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-07}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-07}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-08}-gs", 1, "{FreeTrain-AYASE-Hiro-StructureImpl-ganpeki-08}");
+
+        // jp.big.ayase.freetrain.structure.plants
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-Plants-01a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-Plants-01a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-Plants-01b}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-Plants-02a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-Plants-02a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-Plants-02b}");
+
+        // jp.big.ayase.freetrain.structure.roadbridge
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-hashi-01a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-01a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-01b}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-hashi-02a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-02a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-02b}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-hashi-03a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-03a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-03b}");
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-hashi-04a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-04a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-hashi-04b}");
+
+        // jp.big.ayase.freetrain.structure_patlabor
+        AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-Patlabor01a}-gs", 2,
+            "{FreeTrain-AYASE-Hiro-StructureImpl-Patlabor01a}",
+            "{FreeTrain-AYASE-Hiro-StructureImpl-Patlabor01b}");
+
+        // jp.co.medias.namote.structure
+        AddConverted("{A5BD857C-F2A1-4218-936C-C61EA4D28084-1}-gs", 2,
+            "{A5BD857C-F2A1-4218-936C-C61EA4D28084-1}",
+            "{A5BD857C-F2A1-4218-936C-C61EA4D28084-2}");
+        AddConverted("{A5BD857C-F2A1-4218-936C-C61EA4D28085-1}-gs", 2,
+            "{A5BD857C-F2A1-4218-936C-C61EA4D28085-1}",
+            "{A5BD857C-F2A1-4218-936C-C61EA4D28085-2}");
+        AddConverted("{FD978351-73CE-442E-8816-76DBA52E8875-1}-gs", 2,
+            "{FD978351-73CE-442E-8816-76DBA52E8875-1}",
+            "{FD978351-73CE-442E-8816-76DBA52E8875-2}");
+        AddConverted("{FD978351-73CE-442E-8816-76DBA52E8875-3}-gs", 2,
+            "{FD978351-73CE-442E-8816-76DBA52E8875-3}",
+            "{FD978351-73CE-442E-8816-76DBA52E8875-4}");
+        AddConverted("{FD978351-73CE-442E-8816-76DBA52E8875-5}-gs", 2,
+            "{FD978351-73CE-442E-8816-76DBA52E8875-5}",
+            "{FD978351-73CE-442E-8816-76DBA52E8875-6}");
+        AddConverted("{FD978351-73CE-442E-8816-76DBA52E8877-1}-gs", 2,
+            "{FD978351-73CE-442E-8816-76DBA52E8877-1}",
+            "{FD978351-73CE-442E-8816-76DBA52E8877-2}");
+        AddConverted("{FD978351-73CE-442E-8816-76DBA52E8877-3}-gs", 2,
+            "{FD978351-73CE-442E-8816-76DBA52E8877-3}",
+            "{FD978351-73CE-442E-8816-76DBA52E8877-4}");
+        AddConverted("{FD978351-73CE-442E-8816-76DBA52E8877-5}-gs", 2,
+            "{FD978351-73CE-442E-8816-76DBA52E8877-5}",
+            "{FD978351-73CE-442E-8816-76DBA52E8877-6}");
+
+        // jp.co.tripod.hken.structure
+        AddConverted("{3AAB6C26-8C58-4C8C-GSS1-94478B392AE7}-Ags", 2,
+            "{3AAB6C26-8C58-4C8C-GSS1-94478B392AE7}-A",
+            "{3AAB6C26-8C58-4C8C-GSS1-94478B392AE7}-B");
+        AddConverted("{AE1549EB-F7F9-433F-GSS2-1E2A913013FF}-Ags", 2,
+            "{AE1549EB-F7F9-433F-GSS2-1E2A913013FF}-A",
+            "{3AAB6C26-8C58-4C8C-GSS2-94478B392AE7}-B");
+        AddConverted("{52B9BF4A-7AB7-4828-GSS3-249A1A149A24}-Ags", 2,
+            "{52B9BF4A-7AB7-4828-GSS3-249A1A149A24}-A",
+            "{52B9BF4A-7AB7-4828-GSS3-249A1A149A24}-B");
+        AddConverted("{3AAB6C26-8C58-4C8C-GSS4-94478B392AE7}-Ags", 2,
+            "{3AAB6C26-8C58-4C8C-GSS4-94478B392AE7}-A",
+            "{3AAB6C26-8C58-4C8C-GSS4-94478B392AE7}-B");
+        AddConverted("{52B9BF4A-7AB7-4828-GSS5-249A1A149A24}-Ags", 2,
+            "{52B9BF4A-7AB7-4828-GSS5-249A1A149A24}-A",
+            "{52B9BF4A-7AB7-4828-GSS5-249A1A149A24}-B");
+        AddConverted("{7EDDCD3E-C592-4692-CDR1-9603E8E6CF18}-Ags", 2,
+            "{7EDDCD3E-C592-4692-CDR1-9603E8E6CF18}-A",
+            "{7EDDCD3E-C592-4692-CDR1-9603E8E6CF18}-B",
+            "{7EDDCD3E-C592-4692-CDR2-9603E8E6CF18}-A",
+            "{7EDDCD3E-C592-4692-CDR2-9603E8E6CF18}-B",
+            "{7EDDCD3E-C592-4692-CDR3-9603E8E6CF18}-A",
+            "{7EDDCD3E-C592-4692-CDR3-9603E8E6CF18}-B",
+            "{7EDDCD3E-C592-4692-CDR4-9603E8E6CF18}-A",
+            "{7EDDCD3E-C592-4692-CDR4-9603E8E6CF18}-B");
+        AddConverted("{C193B660-3BFC-4F7C-BF2F-449BCED5AE9E}-Ags", 2,
+            "{C193B660-3BFC-4F7C-BF2F-449BCED5AE9E}-A",
+            "{C193B660-3BFC-4F7C-BF2F-449BCED5AE9E}-B");
+        AddConverted("{3AAB6C26-8C58-4C8C-YUB2-94478B392AE7}-Ags", 2,
+            "{3AAB6C26-8C58-4C8C-YUB2-94478B392AE7}-A",
+            "{3AAB6C26-8C58-4C8C-YUB2-94478B392AE7}-B");
+        AddConverted("{568195AB-CEB3-42E9-CON2-5422C86D4DE9}-Ags", 2,
+            "{568195AB-CEB3-42E9-CON2-5422C86D4DE9}-A",
+            "{568195AB-CEB3-42E9-CON2-5422C86D4DE9}-B");
+        AddConverted("{EA3F5C47-D1EF-41A9-CON1-641E6CFEE22B}-Ags", 2,
+            "{EA3F5C47-D1EF-41A9-CON1-641E6CFEE22B}-A",
+            "{EA3F5C47-D1EF-41A9-CON1-641E6CFEE22B}-B");
+        AddConverted("{578195AB-CEB3-42E9-CON6-5422C86D4DC5}-Ags", 2,
+            "{578195AB-CEB3-42E9-CON6-5422C86D4DC5}-A",
+            "{578195AB-CEB3-42E9-CON6-5422C86D4DC5}-B");
+        AddConverted("{578195AB-CEB3-42E9-CON4-5422C86D4DC5}-Ags", 2,
+            "{578195AB-CEB3-42E9-CON4-5422C86D4DC5}-A",
+            "{578195AB-CEB3-42E9-CON4-5422C86D4DC5}-B");
+        AddConverted("{578195AB-CEB3-42E9-CON5-5422C86D4DC5}-Ags", 2,
+            "{578195AB-CEB3-42E9-CON5-5422C86D4DC5}-A",
+            "{578195AB-CEB3-42E9-CON5-5422C86D4DC5}-B");
+        AddConverted("{568195AB-CEB3-42E9-CON3-5422C86D4DC5}-Ags", 2,
+            "{568195AB-CEB3-42E9-CON3-5422C86D4DC5}-A",
+            "{568195AB-CEB3-42E9-CON3-5422C86D4DC5}-B");
+        AddConverted("{578195AB-CEB3-42E9-CON7-5422C86D4DC5}-Ags", 2,
+            "{578195AB-CEB3-42E9-CON7-5422C86D4DC5}-A",
+            "{578195AB-CEB3-42E9-CON7-5422C86D4DC5}-B");
+        AddConverted("{3AAB6C26-8C58-4C8C-RES1-94478B392AE7}-Ags", 2,
+            "{3AAB6C26-8C58-4C8C-RES1-94478B392AE7}-A",
+            "{3AAB6C26-8C58-4C8C-RES1-94478B392AE7}-B");
+        AddConverted("{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-Ags", 2,
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-A",
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-B");
+        AddConverted("{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-Cgs", 2,
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-C",
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-D");
+        AddConverted("{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-Egs", 2,
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-E",
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-F");
+        AddConverted("{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-Ggs", 2,
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-G",
+            "{3AAB6C26-8C58-4C8C-MES1-94478B392AE7}-H");
+
+        // jp.geocities.mogami00.NY1bilding: AdditionalPluginSet joins the two facings, each formerly a
+        // GenericStructure of its own, in one selector.
+        aliases.Add("{D5810FA5-8DF4-4235-8D5A-C5BEA7828962}-1-0:0", "{D5810FA5-8DF4-4235-8D5A-C5BEA7828962}-0-0:1");
+
+        // jp.geocities.mogami00.NY2bilding
+        AddConverted("{39A2426B-3B43-4B0F-9BFD-F6850EE9476A}-gs", 1, "{39A2426B-3B43-4B0F-9BFD-F6850EE9476A}");
+
+        // jp.geocities.mogami00.high_apart1
+        AddConverted("{062B8F4A-F404-4B74-B40E-D8F44124A050}-gs", 1, "{062B8F4A-F404-4B74-B40E-D8F44124A050}");
+
+        // jp.geocities.mogami00.house001
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-0");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-0gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-1");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-1gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-2");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-2gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-3");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-3gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-4");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-4gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-5");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-5gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-6");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-6gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-7");
+        AddConverted("{23BCFE49-F037-47DF-8D24-9D89749762B7}-7gs", 1, "{23BCFE49-F037-47DF-8D24-9D89749762B7}-8");
+
+        // jp.geocities.mogami00.kamikaze
+        AddConverted("{8753CB0B-6B55-4508-8A01-14763E0C38D5}-gs", 1, "{8753CB0B-6B55-4508-8A01-14763E0C38D5}");
+
+        // jp.geocities.mogami00.tank
+        AddConverted("{FE61055B-ACE7-4E6D-B10F-C73DDA698A2B}-gs", 1, "{FE61055B-ACE7-4E6D-B10F-C73DDA698A2B}");
+
+        // jp.geocities.mogami00.tawer36
+        AddConverted("{37DF0EE7-6EA7-4D07-BE5A-FDD33FC9E91A}-gs", 1, "{37DF0EE7-6EA7-4D07-BE5A-FDD33FC9E91A}");
+
+        // jp.zaq.pant012.structure.baseballstadium
+        AddConverted("{hanshin-yuusyou-mezasite-gangare}-gs", 1, "{hanshin-yuusyou-mezasite-gangare}");
+        AddConverted("{nekoneko-nyanyanya-ground-overridtest}-gs", 1, "{nekoneko-nyanyanya-ground-overridtest}");
+
+        // jp.zaq.pant012.structure.ctowers
+        AddConverted("{F5776500-E8E5-4D5E-B30A-A0036A6ECDEB}-gs", 1, "{F5776500-E8E5-4D5E-B30A-A0036A6ECDEB}");
+
+        // noriwaku
+        AddConverted("{rk-0003-A0036A6ECDEB}-gs", 2,
+            "{rk-0003-A0036A6ECDEB}",
+            "{rk-0004-A0036A6ECDEB}");
+        AddConverted("{rk-0001-A0036A6ECDEB}-gs", 1, "{rk-0001-A0036A6ECDEB}");
+        AddConverted("{rk-0002-A0036A6ECDEB}-gs", 3,
+            "{rk-0002-A0036A6ECDEB}",
+            "{rk-0010-A0036A6ECDEB}",
+            "{rk-0012-A0036A6ECDEB}");
+        AddConverted("{rk-0005-A0036A6ECDEB}-gs", 1, "{rk-0005-A0036A6ECDEB}");
+        AddConverted("{rk-0006-A0036A6ECDEB}-gs", 3,
+            "{rk-0006-A0036A6ECDEB}",
+            "{rk-0007-A0036A6ECDEB}",
+            "{rk-0008-A0036A6ECDEB}");
+        AddConverted("{rk-0009-A0036A6ECDEB}-gs", 2,
+            "{rk-0009-A0036A6ECDEB}",
+            "{rk-0011-A0036A6ECDEB}");
+
+        // org.daihukyou.freetrain.structure.shibayama
+        AddConverted("{1EBA4A26-C35D-4209-9C71-AA9B1237C14C}-gs", 2,
+            "{1EBA4A26-C35D-4209-9C71-AA9B1237C14C}",
+            "{1EBA4A26-C35D-4209-9C71-AA9B1237C14A}");
+
+        // org.kohsuke.freetrain.structure.tebou
+        AddConverted("{S5776500-11118-hana-C300-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C300-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C301-A0036A6ECDEB}");
+        AddConverted("{S5776500-11118-hana-C302-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C302-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C303-A0036A6ECDEB}");
+        AddConverted("{S5776500-11118-hana-C304-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C304-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C305-A0036A6ECDEB}");
+        AddConverted("{S5776500-11118-hana-C306-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C306-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C307-A0036A6ECDEB}");
+        AddConverted("{S5776500-11118-hana-C308-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C308-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C309-A0036A6ECDEB}");
+        AddConverted("{S5776500-11118-hana-C310-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C310-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C311-A0036A6ECDEB}");
+        AddConverted("{S5776500-11118-hana-C312-A0036A6ECDEB}-gs", 2,
+            "{S5776500-11118-hana-C312-A0036A6ECDEB}",
+            "{S5776500-11118-hana-C313-A0036A6ECDEB}");
+
+        // org.kohsuke.freetrain.structure.teha
+        AddConverted("{B7330314-2AB8-48CB-842A-083088D1E239}-gs", 2,
+            "{B7330314-2AB8-48CB-842A-083088D1E239}",
+            "{275F3C07-94DC-4D79-B356-D53A4BBD514B}");
+        AddConverted("{E1346B3F-4B69-4831-9433-5B82F3C83324}-gs", 1, "{E1346B3F-4B69-4831-9433-5B82F3C83324}");
+        AddConverted("{B14C68C1-22CC-4BD1-B5B9-0429106E1B01}-gs", 2,
+            "{B14C68C1-22CC-4BD1-B5B9-0429106E1B01}",
+            "{825023F3-C5FA-4E68-9EFC-DB03005A0424}");
+        AddConverted("{13C1C973-27E8-40B3-AE37-139F39D68B89}-gs", 1, "{13C1C973-27E8-40B3-AE37-139F39D68B89}");
+        AddConverted("{DFE65244-99FE-48B4-A8A7-C3AE17178798}-gs", 1, "{DFE65244-99FE-48B4-A8A7-C3AE17178798}");
+        AddConverted("{2679B42F-D747-488A-B327-6CF0CD2577DC}-gs", 1, "{2679B42F-D747-488A-B327-6CF0CD2577DC}");
+        AddConverted("{E24C700F-40D3-4397-B4B3-6C9C98ECA774}-gs", 1, "{E24C700F-40D3-4397-B4B3-6C9C98ECA774}");
+        AddConverted("{619F301B-EB53-4FA9-8B69-6A80E9C3DD42}-gs", 1, "{619F301B-EB53-4FA9-8B69-6A80E9C3DD42}");
+        AddConverted("{5FF50C0C-BECF-4AFD-AA82-EEBE3D609BA8}-gs", 1, "{5FF50C0C-BECF-4AFD-AA82-EEBE3D609BA8}");
+        AddConverted("{F5B4222A-3EA0-4F98-BECD-1F32B5E64932}-gs", 1, "{F5B4222A-3EA0-4F98-BECD-1F32B5E64932}");
+        AddConverted("{2EAF3250-AA84-4B86-9F79-02D2A3DD931E}-gs", 1, "{2EAF3250-AA84-4B86-9F79-02D2A3DD931E}");
+        AddConverted("{1A87615B-4B76-443F-8417-728D6BF0361A}-gs", 1, "{1A87615B-4B76-443F-8417-728D6BF0361A}");
+        AddConverted("{7D039D58-B250-4A93-AE83-DD81BA77B757}-gs", 1, "{7D039D58-B250-4A93-AE83-DD81BA77B757}");
+        AddConverted("{CC6A8B66-BE28-4863-B5E5-18F238938B00}-gs", 1, "{CC6A8B66-BE28-4863-B5E5-18F238938B00}");
+        AddConverted("{7225141D-052F-4642-A084-8583DFE3484F}-gs", 1, "{7225141D-052F-4642-A084-8583DFE3484F}");
+        AddConverted("{FBDDC8DC-8E9D-422B-AD97-B7E9157D3D62}-gs", 1, "{FBDDC8DC-8E9D-422B-AD97-B7E9157D3D62}");
+        AddConverted("{6323EA1B-3D1E-4E7D-BEB9-1D6E6ED2E1A1}-gs", 1, "{6323EA1B-3D1E-4E7D-BEB9-1D6E6ED2E1A1}");
+        AddConverted("{A9823026-15C6-4836-905D-9DFE38E119A1}-gs", 1, "{A9823026-15C6-4836-905D-9DFE38E119A1}");
+        AddConverted("{F752307B-C840-4162-9307-316389B29CF8}-gs", 1, "{F752307B-C840-4162-9307-316389B29CF8}");
+        AddConverted("{189F360B-CC55-4ACA-B406-1DD689F9D2E6}-gs", 1, "{189F360B-CC55-4ACA-B406-1DD689F9D2E6}");
+        AddConverted("{947753DE-3568-440D-9D66-02D405001C32}-0gs", 4,
+            "{947753DE-3568-440D-9D66-02D405001C32}-0",
+            "{947753DE-3568-440D-9D66-02D405001C32}-1",
+            "{947753DE-3568-440D-9D66-02D405001C32}-2",
+            "{947753DE-3568-440D-9D66-02D405001C32}-3");
+        AddConverted("{947753DE-3568-440D-9D66-02D405001C32}-4gs", 1, "{947753DE-3568-440D-9D66-02D405001C32}-4");
+        AddConverted("{53134BEE-9DE4-4660-9966-01764EC731D0}-gs", 1, "{53134BEE-9DE4-4660-9966-01764EC731D0}");
+        AddConverted("{61CD8A5D-6A2D-4EC6-A1AA-99319C83EC2E}-gs", 1, "{61CD8A5D-6A2D-4EC6-A1AA-99319C83EC2E}");
+        AddConverted("{C4A9FCAA-2754-409B-ABE3-573EF5DE92E6}-gs", 1, "{C4A9FCAA-2754-409B-ABE3-573EF5DE92E6}");
+        AddConverted("{DFBD51DE-E6D1-4CE0-BD2F-5C0E1CBC61FE}-gs", 1, "{DFBD51DE-E6D1-4CE0-BD2F-5C0E1CBC61FE}");
+        AddConverted("{F34E2C0D-9ECE-4590-A25A-3203BA9184C8}-gs", 1, "{F34E2C0D-9ECE-4590-A25A-3203BA9184C8}");
+        AddConverted("{5C13B5F3-7CDF-44A4-9C59-3D359E4DB6FE}-gs", 1, "{5C13B5F3-7CDF-44A4-9C59-3D359E4DB6FE}");
+        AddConverted("{54A932D2-12BE-44BF-8E63-B517E93354F8}-gs", 1, "{54A932D2-12BE-44BF-8E63-B517E93354F8}");
+
+        // org.kohsuke.freetrain.sturucture.shopping-center
+        AddConverted("{88FE76FB-7343-11D7-A4B7-A959391A9B37}-gs", 4,
+            "{88FE76FB-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE76FC-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE76FD-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE76FE-7343-11D7-A4B7-A959391A9B37}");
+        AddConverted("{88FE76FF-7343-11D7-A4B7-A959391A9B37}-gs", 2,
+            "{88FE76FF-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE7700-7343-11D7-A4B7-A959391A9B37}");
+        AddConverted("{88FE7702-7343-11D7-A4B7-A959391A9B37}-gs", 2,
+            "{88FE7702-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE7703-7343-11D7-A4B7-A959391A9B37}");
+        AddConverted("{88FE7704-7343-11D7-A4B7-A959391A9B37}-gs", 2,
+            "{88FE7704-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE7705-7343-11D7-A4B7-A959391A9B37}");
+        AddConverted("{88FE7706-7343-11D7-A4B7-A959391A9B37}-gs", 2,
+            "{88FE7706-7343-11D7-A4B7-A959391A9B37}",
+            "{88FE7707-7343-11D7-A4B7-A959391A9B37}");
+
+        // rk-minato
+        AddConverted("{rk-minato-n001}-gs", 2,
+            "{rk-miato-n001}-0:0",
+            "{rk-miato-n002}-0:0");
+        AddConverted("{rk-minato-n003}-gs", 2,
+            "{rk-miato-n003}-0:0",
+            "{rk-miato-n004}-0:0");
+        AddConverted("{rk-minato-n005}-gs", 2,
+            "{rk-miato-n005}-0:0",
+            "{rk-miato-n006}-0:0");
+        AddConverted("{rk-minato-n007}-gs", 2,
+            "{rk-miato-n007}-0:0",
+            "{rk-miato-n008}-0:0");
+        AddConverted("{rk-minato-n010}-gs", 2,
+            "{rk-miato-n009}-0:0",
+            "{rk-miato-n010}-0:0");
+        // The 2010 plugin sets, up to V2 2.1.0.4, declared the same ten as plain commercial buildings.
+        AddConverted("{rk-minato-n001}-gs", 2, "{rk-miato-n001}", "{rk-miato-n002}");
+        AddConverted("{rk-minato-n003}-gs", 2, "{rk-miato-n003}", "{rk-miato-n004}");
+        AddConverted("{rk-minato-n005}-gs", 2, "{rk-miato-n005}", "{rk-miato-n006}");
+        AddConverted("{rk-minato-n007}-gs", 2, "{rk-miato-n007}", "{rk-miato-n008}");
+        AddConverted("{rk-minato-n010}-gs", 2, "{rk-miato-n009}", "{rk-miato-n010}");
+
+        // yualove.freetrain.structure.2k
+        AddConverted("{D50BA778-25F4-465B-8A73-4C15F8772362}-gs", 1, "{D50BA778-25F4-465B-8A73-4C15F8772362}");
 
         return aliases;
     }

@@ -416,18 +416,17 @@
       "profile": "exav-0.4",
       "totals": {
         "References": 1295,
-        "ResolvedReferences": 189,
-        "KeptReferences": 177,
+        "ResolvedReferences": 191,
+        "KeptReferences": 179,
         "Ids": 150,
-        "IdsImported": 11,
-        "IdsOmitted": 139,
+        "IdsImported": 12,
+        "IdsOmitted": 138,
         "IdsIncompatible": 0,
         "IdsSubstituted": 0
       },
-      "plugins": 36,
+      "plugins": 35,
       "unknownPlugins": 0,
       "pluginsBySuite": {
-        "exav-releases": 1,
         "v2": 35
       },
       "entries": {
@@ -440,8 +439,8 @@
           "instances": 44
         },
         "Omitted/rail-side-structures": {
-          "ids": 31,
-          "instances": 215
+          "ids": 30,
+          "instances": 213
         },
         "Omitted/roads": {
           "ids": 2,
@@ -473,7 +472,7 @@
         "cars": 0,
         "roads": 0,
         "land": 128,
-        "structures": 2,
+        "structures": 4,
         "sites": 0
       },
       "removed": {
@@ -482,11 +481,11 @@
         "Accessory": 44,
         "Land": 340,
         "Station": 20,
-        "Structure": 228,
+        "Structure": 226,
         "Train": 31
       },
       "dependants": {
-        "Voxel": 396,
+        "Voxel": 394,
         "Listener": 181,
         "Subsidiary": 23,
         "SearchPlan": 20,
@@ -510,10 +509,10 @@
       },
       "partial": true,
       "valid": true,
-      "digest": "5d2aeec5b60ee0ec9e899812c406879b46dd6c530d26dd9a581db74b277ce72a",
+      "digest": "faafdf6f5421a0e626a994ad4e4be40529e154b771aaf7aca4ba707acf23ef8f",
       "textSha256": {
-        "en": "cb9f1cfea1d56658c66d2c0745be050f848e0e375e9b98c3ff7ca75d0d8b92e8",
-        "ja": "885f13465cc2fbb0c9f2e9d14f6b32d397b4f668145b570b5c49867998104d6b"
+        "en": "8b0e849f7b22c5cf33ff80edff9c5ef98ce753d3e4930e9d6fd706b59b980379",
+        "ja": "3d754e3f632a77fcdb9627326ea92456f943909d8bc359a2314607e53f4296fe"
       }
     },
     {

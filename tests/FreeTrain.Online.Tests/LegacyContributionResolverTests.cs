@@ -22,7 +22,7 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
     private const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
     private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
-    // RESOLVE-F05: the 0.4 sample's rail-side structure no P10-05 suite names.
+    // RESOLVE-F05: the 0.4 sample's rail-side structure no P10-05 suite names; aliased to its bundled replacement.
     private const string AyasePierId = "{556E9EC4-5751-43DA-8F08-A1484E233811}";
     private const string UnknownId = "{00000000-0000-0000-0000-000000000000}";
     private static readonly string[] P10Suites = ["bundled", "v2", "v1", "extra"];
@@ -173,6 +173,57 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
 
         var empty = LegacyContributionCatalog.Create([]);
         Assert.Equal(LegacyResolutionTier.Omitted, LegacyContributionResolver.Resolve(sourceId, bell: false, empty).Tier);
+    }
+
+    [Theory]
+    [InlineData("{39A2426B-3B43-4B0F-9BFD-F6850EE9476A}", "{39A2426B-3B43-4B0F-9BFD-F6850EE9476A}-gs", 1, 1, 0, 0)] // one variant
+    [InlineData("{23BCFE49-F037-47DF-8D24-9D89749762B7}-3", "{23BCFE49-F037-47DF-8D24-9D89749762B7}-2gs", 1, 1, 0, 0)] // renumbered selector
+    [InlineData("{D0D3AF45-5948-4258-939F-BBA961F597C8}", "{E28FF253-365D-49A8-9905-86701E25A1C8}-gs", 1, 4, 0, 1)] // another facing
+    [InlineData("{943DFED0-5663-47D6-B99A-F40E1CD7A5C9}", "{9350804F-6BF4-41B1-8DBE-2DF5F209D433}-gs", 1, 4, 0, 1)] // variable height
+    [InlineData("{7EDDCD3E-C592-4692-CDR2-9603E8E6CF18}-B", "{7EDDCD3E-C592-4692-CDR1-9603E8E6CF18}-Ags", 4, 2, 1, 1)] // color and facing
+    [InlineData("{rk-miato-n002}-0:0", "{rk-minato-n001}-gs", 1, 2, 0, 1)] // the original was a GenericStructure too
+    [InlineData("{rk-miato-n009}", "{rk-minato-n010}-gs", 1, 2, 0, 0)] // and a commercial building in earlier sets
+    [InlineData("{D5810FA5-8DF4-4235-8D5A-C5BEA7828962}-1-0:0", "{D5810FA5-8DF4-4235-8D5A-C5BEA7828962}-0", 1, 2, 0, 1)] // two selectors joined
+    public void AdditionalPluginSetOriginalsBindTheirConvertedSprite(string sourceId, string parent, int colors, int sprites, int color, int sprite)
+    {
+        const string pack = "exav-additional-v2-nonfree";
+        var converted = LegacyContributionCatalog.Create([new(parent, LegacyGeneratedRecipe.GenericStructureType, pack, new(colors, sprites))]);
+        Assert.Equal(new(sourceId, LegacyResolutionTier.Generated, $"{parent}-{color}:{sprite}", LegacyGeneratedRecipe.GenericStructureType, pack, color, sprite),
+            LegacyContributionResolver.Resolve(sourceId, bell: false, converted));
+
+        // A set that still loads the original keeps it.
+        var original = LegacyContributionCatalog.Create([new(sourceId, "commercial", pack)]);
+        Assert.Equal(new(sourceId, LegacyResolutionTier.Exact, sourceId, "commercial", pack), LegacyContributionResolver.Resolve(sourceId, bell: false, original));
+        Assert.Equal(LegacyResolutionTier.Omitted, LegacyContributionResolver.Resolve(sourceId, bell: false, BaseOnly()).Tier);
+    }
+
+    [Theory]
+    [InlineData("{8FC8DE03-C9FD-4154-B097-0165ADC2C849}", "{98619BD4-46C3-4B91-85FE-11147914F2A5}-A")]
+    [InlineData(AyasePierId, "{98619BD4-46C3-4B91-85FE-11147914F2A5}-B")]
+    [InlineData("{8A245079-053D-4A9E-AC8B-43292512BBD3}", "{98619BD4-46C3-4B91-85FF-11147914F2A5}-A")]
+    [InlineData("{CBCF4E66-6BA3-4A06-95A0-161E6C95F7EB}", "{98619BD4-46C3-4B91-85FF-11147914F2A5}-B")]
+    public void AyasePiersBindTheBundledPierThatReplacedThem(string sourceId, string targetId)
+    {
+        var resolved = LegacyContributionResolver.Resolve(sourceId, bell: false, BaseOnly());
+        Assert.Equal(new(sourceId, LegacyResolutionTier.Exact, targetId, "railStationary", PreparedContentCatalog.BundledPackId), resolved);
+        var binding = LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled).Rail(resolved, RailwayHandler.Stationary);
+        Assert.Equal(targetId, binding!.Reference.ContributionId);
+        Assert.Equal((1, 1, 1), (binding.Stationary!.SizeX, binding.Stationary.SizeY, binding.Stationary.Height));
+        Assert.Equal(LegacyResolutionTier.Omitted, LegacyContributionResolver.Resolve(sourceId, bell: false, LegacyContributionCatalog.Create([])).Tier);
+    }
+
+    [Fact]
+    public void ExcludedConversionBindsItsOriginal()
+    {
+        const string pack = "exav-additional-v2-nonfree";
+        const string original = "{TYPHOON-SUPERL-YOKADO-7567171D3CEF}";
+        const string converted = original + "-gs-0:0";
+        Assert.Equal(new(converted, LegacyResolutionTier.Exact, original, "commercial", pack),
+            LegacyContributionResolver.Resolve(converted, bell: false, LegacyContributionCatalog.Create([new(original, "commercial", pack)])));
+        // A set that still loads the conversion keeps it.
+        var both = LegacyContributionCatalog.Create([new(original, "commercial", pack), new(original + "-gs", LegacyGeneratedRecipe.GenericStructureType, pack, new(1, 1))]);
+        Assert.Equal((LegacyResolutionTier.Generated, original + "-gs"),
+            (LegacyContributionResolver.Resolve(converted, bell: false, both).Tier, LegacyContributionResolver.Resolve(converted, bell: false, both).TargetId));
     }
 
     [Fact]

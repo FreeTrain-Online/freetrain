@@ -5,7 +5,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // P10-05: contribution resolution. Every contribution reference the P10-04 model read, and every
 // station listener's population ID, gets one outcome against the installed catalog (the bundled
 // set plus the enabled packs), in tiers:
-//   1. exact: the catalog registers the ID;
+//   1. exact: the catalog registers the ID, or the ID that replaced it;
 //   2. generated: a GenericStructure child {parent}-{color}:{sprite} whose parent is installed and
 //      whose indexes are within the parent's recipe, including a legacy ID aliased to a child;
 //   3. default bell: a departure bell only (OWNER-IMPORT-D1);
@@ -77,7 +77,7 @@ public sealed class LegacyContributionCatalog
 
 public enum LegacyResolutionTier
 {
-    /// <summary>The catalog registers the ID.</summary>
+    /// <summary>The catalog registers the ID, or the ID that replaced it.</summary>
     Exact,
     /// <summary>A GenericStructure child resolved through its installed parent's recipe, directly or by alias.</summary>
     Generated,
@@ -88,7 +88,7 @@ public enum LegacyResolutionTier
 }
 
 /// <summary>How one ID resolved. <see cref="TargetId"/> is the installed contribution: the ID itself
-/// (exact), the GenericStructure parent (generated, with <see cref="Color"/> and <see cref="Sprite"/>),
+/// or its replacement (exact), the GenericStructure parent (generated, with <see cref="Color"/> and <see cref="Sprite"/>),
 /// the child (aliased), or the default bell. <see cref="TargetType"/> is its prepared type, for P10-06's revalidation.</summary>
 public sealed record LegacyResolvedId(string Id, LegacyResolutionTier Tier, string? TargetId, string? TargetType, string? PackId,
     int? Color = null, int? Sprite = null)
@@ -161,6 +161,8 @@ public static class LegacyContributionResolver
             return generated;
         if (childId != null && ResolveGenerated(childId, catalog) is { } alias)
             return alias with { Id = id, TargetId = childId };
+        if (StructureContributionAliases.Replacement(id) is { } replacementId && catalog.TryGet(replacementId, out var replacement))
+            return new(id, LegacyResolutionTier.Exact, replacementId, replacement.Type, replacement.PackId);
         if (bell && catalog.TryGet(DefaultBellId, out var defaultBell))
             return new(id, LegacyResolutionTier.DefaultBell, DefaultBellId, defaultBell.Type, defaultBell.PackId);
         return new(id, LegacyResolutionTier.Omitted, null, null, null);

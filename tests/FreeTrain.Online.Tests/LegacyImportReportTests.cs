@@ -274,19 +274,16 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         Assert.True(report.Valid);
         Assert.True(report.Partial);
         AssertGolden(report, "exav-0.4-city");
-        // RESOLVE-F05/F07: the one ID no P10-05 suite names is named by ExAV's own 0.2–0.8 package.
-        Assert.DoesNotContain(report.Plugins, p => p.UnknownId is not null);
-        var pier = Assert.Single(report.Plugins, p => p.Suite == "exav-releases");
-        Assert.Equal(("org.kohsuke.freetrain.stationary.ayase", "もっと橋脚", "綾瀬さん"), (pier.Directory, pier.Title, pier.Author));
-        Assert.Equal(["freetrain-se"], pier.AlsoIn);
-        Assert.Equal([AyasePierId], pier.Entries.SelectMany(e => e.Ids).Select(i => i.Id));
+        // RESOLVE-F05: the one ID no P10-05 suite names is a pier aliased to its bundled replacement, so it is not reported.
+        Assert.DoesNotContain(report.Plugins, p => p.UnknownId is not null || p.Suite == "exav-releases");
+        Assert.DoesNotContain(report.Plugins.SelectMany(p => p.Entries).SelectMany(e => e.Ids), i => i.Id == AyasePierId);
         // Every omitted reference's ID is reported, and the instances are its distinct holders.
         var omitted = analysis.Resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted).ToArray();
         var entries = report.Plugins.SelectMany(p => p.Entries).Where(e => e.Outcome == LegacyReportOutcome.Omitted).ToArray();
         Assert.Equal(omitted.Select(o => o.Reference.Id).Distinct().Order(StringComparer.Ordinal), entries.SelectMany(e => e.Ids).Select(i => i.Id).Distinct().Order(StringComparer.Ordinal));
         Assert.Equal(omitted.Select(o => (o.Reference.Family, o.Reference.HolderId)).Distinct().Count(), entries.Sum(e => e.Instances));
         // CASCADE-F06: resolved and kept references differ.
-        Assert.Equal((189, 177), (report.Totals.ResolvedReferences, report.Totals.KeptReferences));
+        Assert.Equal((191, 179), (report.Totals.ResolvedReferences, report.Totals.KeptReferences));
         // The detached objects are reported apart from the plugins.
         Assert.Contains(report.OtherRemovals, o => o.Reason == LegacyRemovalReason.Detached);
         Assert.Contains(report.Adjustments, a => a.Key == nameof(LegacyAdjustmentKind.PlainTrack) && a.Count == 8);

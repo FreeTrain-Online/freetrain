@@ -51,7 +51,7 @@ The complete report is the OWNER-IMPORT-FALLBACK port addition. D3 fixes its for
 | Section | Source |
 | --- | --- |
 | File, SHA-256, size, format, world | `LegacyReportSource.From(bytes, fileName, LegacyWorld)` and the model. The format is the profile, the FreeTrain.Core version and the encoding. Trailing bytes (IMPORT-F05) and a file name that would make ExAV pick the other formatter (IMPORT-F03) are stated. |
-| Summary | Plugin IDs: imported, omitted, incompatible, substituted. References: total, found, and kept in the world (CASCADE-F06: 0.4 has 189 found, 177 kept). Kept and removed counts by kind, and what was removed with them. |
+| Summary | Plugin IDs: imported, omitted, incompatible, substituted. References: total, found, and kept in the world (CASCADE-F06: 0.4 has 191 found, 179 kept). Kept and removed counts by kind, and what was removed with them. |
 | Plugins not imported | One group per plugin, with one entry per outcome and family (below) |
 | Other removals | Removals that no plugin caused: detached objects (MODEL-F05/F08), sites that cannot complete, and P10-04 omissions with their unknown type names |
 | Adjusted | `LegacyImportPlan.Adjustments` by kind: plain track, owned bare ground, fence hosts, default controllers, cleared hosts, … |
@@ -66,7 +66,7 @@ The **plugin** is the first identity-index match, in suite order: bundled, V2, V
 then the [historical suites](web-parity-legacy-import-resolution.md#historical-suites). A
 generated ID is named by its parent's plugin. The other suites that hold the ID are listed as "Also in".
 An ID that is in no suite forms its own group, named "unknown plugin {id}" or 「不明なプラグイン {id}」
-Since RESOLVE-F07 no sample has one; the 0.4 city's pier (RESOLVE-F05) is named by `exav-releases`.
+Since RESOLVE-F07 no sample has one; the 0.4 city's pier resolves by alias (RESOLVE-F05), so it is not listed.
 Groups are ordered by suite, then directory, with unknown IDs last.
 
 Each **entry** is one outcome of one family:
@@ -105,11 +105,11 @@ Base-only, with the shipped bundled catalog and the bundled profile:
 
 | | 2.1.1.12 | 2.1.1.12 buildings | 0.4 city | 0.6.2 terrain |
 | --- | --- | --- | --- | --- |
-| Plugin IDs: imported / omitted | 10 / 0 | 11 / 7 | 11 / 139 | 7 / 0 |
-| Plugins listed | 0 | 5 (V2) | 36 (35 V2, 1 unknown) | 0 |
-| Entries by family (instances) | — | buildings 5, construction sites 2 | trains and cars 321, land 340, railway accessories 215, roads 88, electric poles 44, buildings 23, stations 22, signals 8 | — |
+| Plugin IDs: imported / omitted | 10 / 0 | 11 / 7 | 12 / 138 | 7 / 0 |
+| Plugins listed | 0 | 5 (V2) | 35 (V2) | 0 |
+| Entries by family (instances) | — | buildings 5, construction sites 2 | trains and cars 321, land 340, railway accessories 213, roads 88, electric poles 44, buildings 23, stations 22, signals 8 | — |
 | Other removals | — | — | detached: 2 stations, 12 platforms, 10 structures, 1 site, 1 event | — |
-| Text lines (EN) | 29 | 75 | 332 | 29 |
+| Text lines (EN) | 29 | 75 | 326 | 29 |
 
 The stable and 0.6.2 samples report "Every object of the save is imported". The binary and SOAP twins
 give the same plugins, totals and removals. The 0.4 report is pinned by its text hashes and its digest in
@@ -131,7 +131,7 @@ files. `LegacyImportReportTests` has 9 cases:
 - the four samples against the record (the 0.4 and 0.6.2 samples are skipped when absent);
 - the whole imports report nothing missing;
 - the buildings sample against the golden text, the index names and its SOAP twin;
-- the 0.4 city: the unknown plugin, every omitted ID, instances equal to distinct holders, and resolved
+- the 0.4 city: the aliased pier is not listed, every omitted ID, instances equal to distinct holders, and resolved
   versus kept references;
 - crafted cases on the stable sample:
   - an unknown bell and an unbound bell (substituted);

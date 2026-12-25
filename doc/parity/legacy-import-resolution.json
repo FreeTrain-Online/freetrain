@@ -11,7 +11,7 @@
   "tiers": [
     {
       "id": "exact",
-      "rule": "The ID is registered by the bundled catalog or an installed pack (contributions and factories)."
+      "rule": "The ID, or the ID that replaced it, is registered by the bundled catalog or an installed pack (contributions and factories)."
     },
     {
       "id": "generated",
@@ -1086,7 +1086,7 @@
     },
     {
       "id": "RESOLVE-F05",
-      "finding": "{556E9EC4-5751-43DA-8F08-A1484E233811} (0.4 sample, 2 rail-side structures) is in no P10-05 suite. It is the second brick pier of Ayase's もっと橋脚 (org.kohsuke.freetrain.stationary.ayase), bundled with ExAV 0.2 to 0.8 and FreeTrain SE. Later ExAV builds ship いっちー's もっともっと橋脚 in that directory under new IDs. The historical suites name it; no alias is reviewed."
+      "finding": "{556E9EC4-5751-43DA-8F08-A1484E233811} (0.4 sample, 2 rail-side structures) is in no P10-05 suite. It is the second brick pier of Ayase's もっと橋脚 (org.kohsuke.freetrain.stationary.ayase), bundled with ExAV 0.2 to 0.7.1 and FreeTrain SE. ExAV 0.8 and later ship いっちー's もっともっと橋脚 in that directory under new IDs. Its first four sprites are pixel-identical, so StructureContributionAliases maps all four old IDs to them. The historical suites still name the old IDs."
     },
     {
       "id": "RESOLVE-F06",
@@ -1153,16 +1153,16 @@
         }
       ],
       "baseOnly": {
-        "exact": 11,
+        "exact": 12,
         "generated": 0,
         "defaultBell": 0,
-        "omitted": 139
+        "omitted": 138
       },
       "withV2": {
-        "exact": 146,
+        "exact": 147,
         "generated": 3,
         "defaultBell": 0,
-        "omitted": 1
+        "omitted": 0
       }
     },
     {
