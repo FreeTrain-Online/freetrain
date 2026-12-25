@@ -85,7 +85,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 
 
@@ -101,7 +101,7 @@
 			<left_front>96,0</left_front>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1a">
@@ -121,7 +121,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1b">
 		<group>Fencing</group>
@@ -140,7 +140,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-2">
 		<group>Fencing</group>
@@ -154,7 +154,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-3">
 		<group>Fencing</group>
@@ -173,7 +173,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4">
 		<group>Fencing</group>
@@ -192,7 +192,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-5">
 		<group>Fencing</group>
@@ -211,7 +211,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6a">
 		<group>Fencing</group>
@@ -230,7 +230,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6b">
 		<group>Fencing</group>
@@ -249,7 +249,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-7">
 		<group>Fencing</group>
@@ -263,7 +263,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8">
 		<group>Fencing</group>
@@ -277,7 +277,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8a">
 		<group>Fencing</group>
@@ -291,7 +291,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8b">
 		<group>Fencing</group>
@@ -305,7 +305,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c">
 		<group>Fencing</group>
@@ -324,7 +324,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c2">
 		<group>Fencing</group>
@@ -343,7 +343,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d">
 		<group>Fencing</group>
@@ -357,7 +357,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
-		<category byid="82" />
+		<category byid="8220" />
 	</contribution>
 
   <localizations schemaVersion="1" sourceLocale="en">

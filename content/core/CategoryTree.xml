@@ -982,6 +982,10 @@
       <name>Flood Control Facilities</name>
       <name lang="ja">治水防波設備</name>
     </category>
+    <category id="8220">
+      <name>Fences and Walls</name>
+      <name lang="ja">柵・塀</name>
+    </category>
     <category id="8230">
       <name>Afforestation Facility</name>
       <name lang="ja">治山設備</name>

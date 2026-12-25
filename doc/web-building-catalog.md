@@ -4,8 +4,9 @@
 
 The catalog lists plugin backed objects only. Each selectable contribution has
 one or more direct `<category byid="…"/>` children in its maintained `plugin.xml`.
-IDs must exist in ExAV's `CategoryTree.xml`; names and source `<group>` text are
-never used to infer membership. For example:
+IDs must exist in the game's `content/core/CategoryTree.xml`, which is ExAV's tree
+plus `100303` (Gas Stations) and `8220` (Fences and Walls, under Public Works).
+Names and source `<group>` text are never used to infer membership. For example:
 
 ```xml
 <contribution type="commercial" id="…">

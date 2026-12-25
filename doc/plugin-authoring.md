@@ -209,7 +209,9 @@ Contributions of the types `commercial`, `varHeightBuilding`,
 `electricPole`, `specialRail`, `road`, `DummyCar`, `land` and
 `specialStructure` need one or more `<category byid="…"/>` elements. They
 must be direct children of the contribution. The IDs come from the game's
-category tree, which is ExAV's `CategoryTree.xml`. Use `00` for "none".
+category tree, `content/core/CategoryTree.xml`. It is ExAV's tree plus two
+additions: `100303` (Gas Stations) and `8220` (Fences and Walls). Use `00`
+for "none".
 `hide="true"` registers the category without listing the contribution under
 it. An unknown ID is an error. The catalog never guesses a category from
 `<group>` or `<name>`.
