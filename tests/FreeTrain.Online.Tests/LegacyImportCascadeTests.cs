@@ -340,6 +340,40 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
         Assert.Contains(plan.Adjustments, a => a.SourceId == other.SourceId && a.Kind == LegacyAdjustmentKind.DefaultController);
     }
 
+    /// <summary>ExAV's Train.reverse swaps the car array and toggles isReversed together, so only a car list
+    /// mirrored with its flag is the port's formation (CASCADE-F09).</summary>
+    [Theory]
+    [InlineData(false, false, false, true)]   // as bought
+    [InlineData(true, true, false, true)]     // turned round
+    [InlineData(true, false, false, false)]   // back to front, but not reversed
+    [InlineData(false, true, false, false)]   // reversed, but still in the bought order
+    [InlineData(true, true, true, false)]     // turned round, with a car of another type
+    public void ReversedTrainsAreTheirFormationBackToFront(bool mirrored, bool reversed, bool otherCar, bool kept)
+    {
+        var m = Model(Stable);
+        var train = m.Trains.Single(t => t.StateName == "Moving");
+        var ids = train.Cars.Select(c => c.Contribution).ToArray();
+        Assert.NotEqual(ids, ids.Reverse()); // the ends differ, so the order is visible
+        var turned = train with { IsReversed = reversed, Cars = mirrored ? train.Cars.Reverse().ToArray() : train.Cars };
+        // The middle car is its own mirror image: only its type is wrong.
+        var refs = otherCar ? Rewrite(m, train.Cars[1].SourceId, "type", ids[0]!) : m.Contributions;
+        var plan = Plan(With(m, ("Contributions", refs), ("Trains", m.Trains.Select(t => t.SourceId == train.SourceId ? turned : t).ToArray())));
+        Assert.True(plan.Valid, string.Join("\n", plan.Violations));
+
+        if (kept)
+        {
+            Assert.DoesNotContain(plan.Removals, r => r.Kind == LegacyObjectKind.Train);
+            var world = plan.World.Trains.Single(t => t.SourceId == train.SourceId);
+            Assert.Equal(reversed, world.IsReversed);
+            Assert.Equal(turned.Cars, world.Cars); // current head-to-tail order, positions and headings as written
+            return;
+        }
+        var removal = Assert.Single(plan.Removals, r => r.Kind == LegacyObjectKind.Train);
+        Assert.Equal((train.SourceId, LegacyRemovalReason.Incompatible), (removal.SourceId, removal.Reason));
+        Assert.Contains(reversed ? "differ from the port's reversed 3-car formation" : "differ from the port's 3-car formation", removal.Detail);
+        Assert.DoesNotContain(plan.World.Trains, t => t.SourceId == train.SourceId);
+    }
+
     [Fact]
     public void SignalsRoadsLandAndFencesFollowTheirRules()
     {

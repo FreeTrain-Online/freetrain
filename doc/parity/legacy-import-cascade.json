@@ -172,7 +172,7 @@
     {
       "family": "trains",
       "port": "FleetProfile.Trains",
-      "check": "the train type is bound, the car count is a permitted length, and the cars are, in order, the type's formation"
+      "check": "the train type is bound, the car count is a permitted length, and the cars are, in order, the type's formation, back to front for a reversed train (CASCADE-F09)"
     },
     {
       "family": "roads",
@@ -382,6 +382,11 @@
       "id": "CASCADE-F08",
       "finding": "The port binds no road accessory (CityRoadExtension definitions are DummyCar only); stable ExAV declares no instances.",
       "consequence": "A road accessory is always incompatible. No sample has one."
+    },
+    {
+      "id": "CASCADE-F09",
+      "finding": "Train.reverse (Train.cs:463) turns each car's state round in place, swaps the cars array and toggles isReversed; TrainCar.index keeps the bought position. 13 of the 0.4 city's 31 trains are saved reversed.",
+      "consequence": "A reversed train's cars are compared with the type's formation back to front. The port's FleetTrain has the same representation (Cars head to tail, IsReversed, OriginalIndex), so order, positions and headings import as written. A mirrored list without the flag, or the flag without a mirrored list, is still incompatible."
     }
   ],
   "handoffs": [

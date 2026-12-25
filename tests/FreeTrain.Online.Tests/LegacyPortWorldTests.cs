@@ -151,6 +151,49 @@ public sealed class LegacyPortWorldTests
     }
 
     [Fact]
+    public void ReversedTrainKeepsItsOrderPositionsAndDirection()
+    {
+        // TR1 of the owner's stadium save: three cars on straight track, its two ends of different types.
+        var catalog = Catalog();
+        var definitions = LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled);
+        var model = LegacyWorldMapper.Map(LegacyImport.Read(File.ReadAllBytes(Path.Combine(Root(), RealStadium)), Path.GetFileName(RealStadium)));
+        var source = Assert.Single(model.Trains, t => t.StateName == "Moving");
+        Assert.Equal([(73, 28, 4), (73, 27, 4), (73, 26, 4)],
+            source.Cars.Select(c => (c.State.Location!.Value.X, c.State.Location.Value.Y, c.State.Direction!.Value.Index)));
+        // As ExAV's Train.reverse leaves it: every car faces the other way in place, the array is swapped, the
+        // flag toggles and TrainCar.index stays.
+        var turned = source with
+        {
+            IsReversed = true,
+            Cars = source.Cars.Reverse().Select(c => c with { State = c.State with { Direction = new LegacyDirection(0) } }).ToArray(),
+        };
+        typeof(LegacyWorldModel).GetProperty(nameof(LegacyWorldModel.Trains))!
+            .SetValue(model, model.Trains.Select(t => t.SourceId == source.SourceId ? turned : t).ToArray());
+        var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog), definitions);
+        Assert.True(plan.Valid, string.Join("; ", plan.Violations));
+        var imported = LegacyPortWorldBuilder.Build(plan, catalog, RailwayProfiles.Bundled, new string('0', 64));
+
+        var session = LegacyPortWorldBuilder.Admit(imported.Save, RailwayProfiles.Bundled);
+        FleetTrain Train() => session.World.Fleet!.Trains.Single(t => t.Id == imported.Identities[source.SourceId]);
+        var train = Train();
+        Assert.True(train.IsReversed);
+        Assert.Equal(turned.Cars.Select(c => imported.Identities[c.SourceId]), train.Cars.Select(c => c.Id));
+        Assert.Equal(turned.Cars.Select(c => c.Contribution), train.Cars.Select(c => c.Definition.ContributionId));
+        Assert.Equal([2, 1, 0], train.Cars.Select(c => c.OriginalIndex));
+        Assert.Equal([new(new(73, 26, 2), new(0)), new(new(73, 27, 2), new(0)), new(new(73, 28, 2), new(0))],
+            train.Cars.Select(c => Assert.IsType<FleetCarState.Inside>(c.State)));
+        Assert.Equal(source.Cars[^1].SourceId, turned.Cars[0].SourceId);
+        // It runs on that way: the old tail leads, and each car follows into the voxel ahead of it.
+        for (var minute = 0; minute < 60 && Train().Cars[0].State == train.Cars[0].State; minute++) session.AdvanceOneMinute();
+        var moved = Train();
+        Assert.True(moved.IsReversed);
+        Assert.Equal(train.Cars.Select(c => c.Id), moved.Cars.Select(c => c.Id));
+        Assert.Equal(new Location(73, 25, 2), Assert.IsType<FleetCarState.Inside>(moved.Head.State).Location);
+        Assert.Equal(train.Cars.Take(2).Select(c => ((FleetCarState.Inside)c.State).Location),
+            moved.Cars.Skip(1).Select(c => ((FleetCarState.Inside)c.State).Location));
+    }
+
+    [Fact]
     public void RealStadiumSaveMigratesTheStadium()
     {
         // The owner's ExAV 2.1.1.12 save (test5.ftgd, 17 December) with a bundled SoccerStadium built and one game

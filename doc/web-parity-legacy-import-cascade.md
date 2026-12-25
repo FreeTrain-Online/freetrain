@@ -88,7 +88,7 @@ Lookups go by pack and ID, and a GenericStructure child falls back to its parent
 | Var-height buildings | Variable | Height within range; footprint `SizeX × SizeY × height` |
 | Half-voxel | Half | Both halves bound; one voxel |
 | Construction sites | Fixed or Variable | The site's size is the definition's |
-| Trains | `FleetProfile.Trains` | The type is bound; the car count is a permitted length; the cars are the type's formation, in order |
+| Trains | `FleetProfile.Trains` | The type is bound; the car count is a permitted length; the cars are the type's formation, in order, or back to front when the train is reversed (CASCADE-F09) |
 | Signals, poles | `RailwayBinding` Signal / Pole | Bound |
 | Parked cars | `RailwayBinding` DummyCar | Bound; colour below the binding's colours |
 | Roads | `CityProfile.Roads` | Bound |
@@ -147,6 +147,7 @@ differ. These are the plan's bytes. The bytes of the converted port world are le
 | CASCADE-F06 | P10-05 counts 191 of the 0.4 city's references as kept. 12 of them are bells of MODEL-F08 detached platforms. | The cascaded city holds 179 references. "Resolved" and "kept" are different counts for P10-07. |
 | CASCADE-F07 | The port's fleet has no manual controller kind. The manual controller plugin exists only in the obsolete prototype. | A resolved ExAV manual controller is incompatible |
 | CASCADE-F08 | The port binds no road accessory. | A road accessory is always incompatible |
+| CASCADE-F09 | `Train.reverse` (Train.cs:463) turns each car's state round in place, swaps the `cars` array and toggles `isReversed`. `TrainCar.index` keeps the bought position. 13 of the 0.4 city's 31 trains are saved reversed. | A reversed train's cars are compared with the formation back to front. The port's `FleetTrain` holds the same state (`Cars` head to tail, `IsReversed`, `OriginalIndex`), so order, positions and headings import as written. A mirrored list without the flag, or the flag without a mirrored list, is still incompatible. |
 
 The model also gains `LegacyRecorder.SourceId`, so a removed history's daily timers can follow
 it, and `LegacyWorldModel.FenceHosts`, which is empty in a mapped model.
@@ -179,7 +180,7 @@ by kind, reason and rule, are in the record. The cascade takes under 70 ms per s
 dotnet test tests/FreeTrain.Online.Tests -c Release --filter "FullyQualifiedName~LegacyImportCascadeTests"
 ```
 
-`LegacyImportCascadeTests` has 11 cases:
+`LegacyImportCascadeTests` covers:
 
 - the record against the code (rules, reasons, adjustments, revalidation rows for every family
   the contract omits, invariant codes);
@@ -190,12 +191,16 @@ dotnet test tests/FreeTrain.Online.Tests -c Release --filter "FullyQualifiedName
   - bell substitution (unresolved, installed but unbound, no default);
   - a station footprint misfit;
   - trains with an unknown car or another type's car, and an unknown controller;
+  - reversed trains: kept back to front with the flag, removed when the order and the flag disagree or a car differs;
   - signal → plain track;
   - road → owned bare ground;
   - land → bare ground or fence host;
   - fence slots;
 - the validator's rejections;
 - determinism, and binary/SOAP plans of the same shape.
+
+`LegacyPortWorldTests` builds a port world with a reversed train. It checks the train's car order,
+positions and headings, and that it moves on with the old tail leading.
 
 No browser spec applies (no UI change).
 

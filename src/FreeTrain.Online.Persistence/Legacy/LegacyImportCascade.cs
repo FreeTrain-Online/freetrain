@@ -705,16 +705,19 @@ public static class LegacyImportCascade
         }
 
         /// <summary>A kept train must be a formation its port train type builds: a permitted length whose cars
-        /// are, in order, the cars the type composes for it.</summary>
+        /// are, in order, the cars the type composes for it. ExAV's Train.reverse swaps the car array in place and
+        /// toggles isReversed (Train.cs:463), so a reversed train must be that formation back to front. The port's
+        /// FleetTrain keeps the same current head-to-tail order, so the train itself is left as written.</summary>
         private string? Formation(LegacyTrain t, LegacyResolvedId r)
         {
             if (definitions.Train(r) is not { } type) return "no port train type";
             var length = t.Cars.Count;
             if (!type.PermittedLengths.Contains(length)) return $"{length} cars is not a permitted length of the port train type";
             var expected = type.Create(length).Cars.Select(c => c.Reference.ContributionId).ToArray();
+            if (t.IsReversed) Array.Reverse(expected);
             var actual = t.Cars.Select(c => slots.TryGetValue((c.SourceId, "type"), out var o) ? o.Resolution.TargetId : c.Contribution).ToArray();
             return expected.SequenceEqual(actual, StringComparer.Ordinal) ? null
-                : $"cars [{string.Join(", ", actual)}] differ from the port's {length}-car formation [{string.Join(", ", expected)}]";
+                : $"cars [{string.Join(", ", actual)}] differ from the port's {(t.IsReversed ? "reversed " : "")}{length}-car formation [{string.Join(", ", expected)}]";
         }
 
         /// <summary>CASCADE-F02: a removed (or unknown) controller falls back to ExAV's constructor default:
