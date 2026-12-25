@@ -109,14 +109,14 @@ public class AuthoringTerrainTests
         Assert.Throws<ArgumentException>(()=>host.PreviewCorner(q with{Action="placeCreek"}));
         Assert.Empty(host.Snapshot().Entities!);Assert.Equal(0,host.Snapshot().Terrain!.GeometryRevision);
     }
-    [Theory][InlineData("cedar")][InlineData("pine")][InlineData("camphor")][InlineData("maple")][InlineData("ginkgo")][InlineData("beech")]
+    [Theory][InlineData("cedar")][InlineData("pine")][InlineData("camphor")][InlineData("maple")][InlineData("ginkgo")][InlineData("beech")][InlineData("bamboo")]
     public void All_ground_treatments_allow_underwater_manual_scatter(string species)
     {
-        // Six species are in stable source manifest order; every suffix is an actual handler.
+        // Six species are in stable source manifest order, followed by bamboo; every suffix is an actual handler.
         int index=Array.IndexOf(new[]{"cedar","pine","camphor","maple","ginkgo","beech"},species);
         var w=Empty();w=new(w.Profile,w.Name,new(30,42,6),3,w.Cells,w.Spatial.Capture(),w.Occupants);
         var definitions=w.Profile.Definitions.Where(d=>d.TreeSpriteCount>0).ToArray();
-        foreach(int n in new[]{index,index+6,index+12})
+        foreach(int n in species=="bamboo"?new[]{18,19,20}:new[]{index,index+6,index+12})
         {
             var random=new RandomStreams();var plan=AuthoringTerrain.Plan(w,P,new(22,22,1),"plantForest",definitions[n].Reference,random);
             Assert.All(plan.Sites,p=>Assert.True(p.Legal));Assert.NotEmpty(plan.Decorations);var result=plan.Draft.Finish();Assert.Equal(3,result.WaterLevel);

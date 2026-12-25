@@ -379,6 +379,63 @@
 
 	</contribution>
 
+	<contribution type="picture" id="{CBDD7411-6361-4E04-C477-8B1BA1FF3A9A}-take">	
+		<picture src="trees_take.png">
+			<override when="winter" src="trees_take.WIN.png" />
+		</picture>
+	</contribution>
+
+	<contribution type="land" id="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}">
+		<group>Forest</group>
+		<name>Bamboo</name>
+		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
+
+		<picture ref="{CBDD7411-6361-4E04-C477-8B1BA1FF3A9A}-take" />
+		<size>192,25</size>
+		<count>6</count>
+
+		<density>10</density>
+		<price>100</price>
+		<computerCannotBuild /><category byid="85" />
+
+	</contribution>
+
+	<contribution type="land" id="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m">
+		<group>Forest (mountain)</group>
+		<name>Bamboo</name>
+		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
+
+		<picture ref="{CBDD7411-6361-4E04-C477-8B1BA1FF3A9A}-take" />
+		<ground>
+			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
+		</ground>
+		<size>192,25</size>
+		<count>6</count>
+
+		<density>10</density>
+		<price>100</price>
+		<computerCannotBuild /><category byid="85" />
+
+	</contribution>
+
+	<contribution type="land" id="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g">
+		<group>Forest (grassland)</group>
+		<name>Bamboo</name>
+		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
+
+		<picture ref="{CBDD7411-6361-4E04-C477-8B1BA1FF3A9A}-take" />
+		<ground>
+			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	
+		</ground>
+		<size>192,25</size>
+		<count>6</count>
+
+		<density>10</density>
+		<price>100</price>
+		<computerCannotBuild /><category byid="85" />
+
+	</contribution>
+
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
@@ -420,6 +477,12 @@
       <text contribution="{77961EC1-0406-42C7-A5F5-ADEC3555400E}-g" field="name" source="Ginkgo">銀杏</text>
       <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g" field="name" source="Beech">ブナ</text>
+      <text contribution="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}" field="group" source="Forest">森林</text>
+      <text contribution="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}" field="name" source="Bamboo">タケ</text>
+      <text contribution="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m" field="group" source="Forest (mountain)">森林(山肌)</text>
+      <text contribution="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m" field="name" source="Bamboo">タケ</text>
+      <text contribution="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g" field="group" source="Forest (grassland)">森林(草原)</text>
+      <text contribution="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g" field="name" source="Bamboo">タケ</text>
     </locale>
   </localizations>
 </plug-in>

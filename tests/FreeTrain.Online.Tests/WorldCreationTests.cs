@@ -168,7 +168,7 @@ public class WorldCreationTests
     public void Prepared_art_is_not_runtime_permission_and_missing_pack_hashes_are_exact()
     {
         var bundled = WorldCreationCapabilities.Inspect(PreparedContentCatalog.Bundled);
-        Assert.Equal(18, bundled.Capabilities.Length);
+        Assert.Equal(21, bundled.Capabilities.Length);
         Assert.All(bundled.Capabilities, c => { Assert.True(c.Prepared); Assert.False(c.RuntimeReady); });
         Assert.Contains(bundled.Validate(WorldCreationProfile.Empty()), i => i.Code == "terrain-unavailable");
         var r = WorldCreationProfile.Generated();

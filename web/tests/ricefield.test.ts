@@ -21,7 +21,7 @@ Deno.test('ricefield canonical delta keeps rectangle corners ordered double rece
  const removed=applyDelta(immutable(after),parseMessageValue(await load('.removed.delta.json')) as Delta);assert(removed);assert.deepEqual(JSON.parse(JSON.stringify(removed)),parseMessageValue(await load('.removed.json')));assert.equal(removed.mixed!.stationGraph!.listeners.length,0);assert.deepEqual(removed.mixed!.accounts,after.mixed!.accounts);
 });
 Deno.test('both ricefield styles render all nine exact source crops in all eight appearances with alpha picks and cut handling',async()=>{
- assert.equal(riceGroundDefinitions.length,2);assert.equal(groundCatalogDefinitions.length,48);
+ assert.equal(riceGroundDefinitions.length,2);assert.equal(groundCatalogDefinitions.length,51);
  const crops=[[0,0],[32,16],[96,0],[0,16],[128,16],[96,16],[32,0],[64,16],[64,0]];
  for(const [style,d] of riceGroundDefinitions.entries()){
   const preview=catalogPreviewLayers(source,d.reference.recipeId);assert.equal(preview.length,9);

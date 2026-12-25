@@ -39,11 +39,11 @@
       "water": 4,
       "eligibleCells": 800,
       "maskCells": 120,
-      "forestCells": 107,
-      "trees": 261,
+      "forestCells": 109,
+      "trees": 402,
       "reservedCells": 64,
       "largestFlatArea": 242,
-      "forestHash": "7ed7ce6108ddae88272a7af69fe90b4734909256d1ecc2aa8b2104034b033828",
+      "forestHash": "7ab70e84b1a8178f2accbb919bc9a7cd26ac6081ed870d78825a92672ddab87f",
       "startingHash": "006ae87e27b96fb9678a765e2d1cab36239ed78b13f2b4ce51239fc265e00ff5",
       "examples": [
         {
@@ -100,22 +100,22 @@
         },
         {
           "index": 16,
-          "id": "{FBD0CD06-016A-4037-AB15-02040218CBAA}",
+          "id": "{DF43FB52-E197-451D-B4A3-1114BBFF69D9}",
           "trees": [
             [
               11,
               12,
-              5
+              3
             ],
             [
               13,
               12,
-              7
+              4
             ],
             [
               14,
               15,
-              8
+              5
             ]
           ]
         }
@@ -135,36 +135,36 @@
       "water": 4,
       "eligibleCells": 800,
       "maskCells": 560,
-      "forestCells": 515,
-      "trees": 1189,
+      "forestCells": 525,
+      "trees": 1818,
       "reservedCells": 64,
       "largestFlatArea": 242,
-      "forestHash": "d391a3869692d1c6998e2996f975acab1422def8b0a02fe9c1a24a721120f00f",
+      "forestHash": "4b3e48aa3e0828a99b831a350521f9ec53eeeaf4c687141b53cdec91dace248c",
       "startingHash": "006ae87e27b96fb9678a765e2d1cab36239ed78b13f2b4ce51239fc265e00ff5",
       "examples": [
         {
           "index": 0,
-          "id": "{FBD0CD06-016A-4037-AB15-02040218CBAA}-m",
+          "id": "{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-m",
           "trees": [
             [
               12,
               2,
-              6
+              4
             ],
             [
               17,
               2,
-              6
+              4
             ],
             [
               15,
               4,
-              7
+              4
             ],
             [
               8,
               9,
-              5
+              3
             ]
           ]
         },
@@ -191,16 +191,56 @@
         },
         {
           "index": 2,
-          "id": "{4B732903-B207-4693-9CF7-19AED4E42604}-m",
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m",
           "trees": [
             [
-              15,
-              2,
+              21,
+              3,
+              2
+            ],
+            [
+              22,
+              4,
+              4
+            ],
+            [
+              21,
+              4,
+              3
+            ],
+            [
+              11,
+              7,
+              4
+            ],
+            [
+              9,
+              9,
+              3
+            ],
+            [
+              19,
+              10,
               5
             ],
             [
-              17,
-              5,
+              8,
+              12,
+              2
+            ],
+            [
+              12,
+              12,
+              5
+            ],
+            [
+              14,
+              13,
+              3
+            ],
+            [
+              10,
+              13,
               0
             ]
           ]
@@ -221,11 +261,11 @@
       "water": 4,
       "eligibleCells": 864,
       "maskCells": 302,
-      "forestCells": 277,
-      "trees": 685,
+      "forestCells": 283,
+      "trees": 985,
       "reservedCells": 0,
       "largestFlatArea": 141,
-      "forestHash": "5185572d34ca46d70264bfe8f0f65a214d49b0d530d439a4ea6602124f1db0bd",
+      "forestHash": "b51e8ba4233d88d278ef968e2dfa2156f743b64d71310f8d781b97750f34dcfe",
       "startingHash": "0ed9e26c3f1435e498beb2369bdf5a04a7fe4f0e302068ef2c308e1ff872b5f7",
       "examples": [
         {
@@ -267,27 +307,17 @@
         },
         {
           "index": 16,
-          "id": "{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g",
+          "id": "{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}-g",
           "trees": [
             [
-              11,
-              9,
-              4
-            ],
-            [
-              17,
-              10,
+              14,
+              2,
               3
             ],
             [
-              9,
-              11,
-              0
-            ],
-            [
-              10,
-              13,
-              1
+              16,
+              15,
+              5
             ]
           ]
         }
@@ -307,11 +337,11 @@
       "water": 4,
       "eligibleCells": 848,
       "maskCells": 763,
-      "forestCells": 696,
-      "trees": 1637,
+      "forestCells": 706,
+      "trees": 2306,
       "reservedCells": 16,
       "largestFlatArea": 210,
-      "forestHash": "3a9e4e019bf910c747bcf69c6b5e479778f1b869f4dcb38afadc550a8b1c963f",
+      "forestHash": "59ab6e8144a54b4e58c9c8868ffac10c73329e503367bf83f9307977bd783244",
       "startingHash": "1552787883d4ee3babc56011e6b45c004f6e500e1afeb18b71ed3247f679c708",
       "examples": [
         {
@@ -331,29 +361,44 @@
           ]
         },
         {
-          "index": 3,
-          "id": "{77961EC1-0406-42C7-A5F5-ADEC3555400E}",
+          "index": 2,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}",
           "trees": [
             [
-              8,
-              5,
+              17,
+              1,
               3
+            ],
+            [
+              18,
+              2,
+              1
+            ],
+            [
+              4,
+              8,
+              0
+            ],
+            [
+              28,
+              9,
+              4
+            ],
+            [
+              9,
+              9,
+              0
             ]
           ]
         },
         {
-          "index": 4,
-          "id": "{DF43FB52-E197-451D-B4A3-1114BBFF69D9}",
+          "index": 3,
+          "id": "{4B732903-B207-4693-9CF7-19AED4E42604}",
           "trees": [
             [
-              20,
-              3,
-              3
-            ],
-            [
-              13,
-              11,
-              1
+              8,
+              5,
+              4
             ]
           ]
         }
@@ -373,16 +418,16 @@
       "water": 4,
       "eligibleCells": 864,
       "maskCells": 777,
-      "forestCells": 709,
-      "trees": 1691,
+      "forestCells": 724,
+      "trees": 2598,
       "reservedCells": 0,
       "largestFlatArea": 207,
-      "forestHash": "c37a17b7952d82c568037ef32a4e9b92f520add9f7b1d496f396b62f7b35a418",
+      "forestHash": "b3bd27f78472ea99d502d504bb264bfb77f0b457b75687a26b1ded9f64c51a5c",
       "startingHash": "0ed9e26c3f1435e498beb2369bdf5a04a7fe4f0e302068ef2c308e1ff872b5f7",
       "examples": [
         {
           "index": 0,
-          "id": "{88868086-3B45-46B5-A3F1-8D0E735DBD1C}",
+          "id": "{77961EC1-0406-42C7-A5F5-ADEC3555400E}",
           "trees": [
             [
               21,
@@ -392,7 +437,7 @@
             [
               13,
               14,
-              1
+              3
             ]
           ]
         },
@@ -424,12 +469,12 @@
         },
         {
           "index": 2,
-          "id": "{88868086-3B45-46B5-A3F1-8D0E735DBD1C}",
+          "id": "{77961EC1-0406-42C7-A5F5-ADEC3555400E}",
           "trees": [
             [
               13,
               14,
-              2
+              4
             ]
           ]
         }
@@ -449,11 +494,11 @@
       "water": 4,
       "eligibleCells": 503,
       "maskCells": 176,
-      "forestCells": 158,
-      "trees": 365,
+      "forestCells": 160,
+      "trees": 628,
       "reservedCells": 16,
       "largestFlatArea": 201,
-      "forestHash": "b9d79e8fec247d9afcd33120524b70cbde8496704e74f0a97248ccc00c07906f",
+      "forestHash": "6563d0b52fbb3fb8bc7a51741676832c73f066de5bf8a608a6eac7fcc2ca18fb",
       "startingHash": "edb29acfb6af573f2a94c2d789a88a7eee63cf5b198e49093ae47f6ed25ab299",
       "examples": [
         {
@@ -474,17 +519,62 @@
         },
         {
           "index": 84,
-          "id": "{4B732903-B207-4693-9CF7-19AED4E42604}",
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}",
           "trees": [
             [
-              16,
+              14,
               1,
+              2
+            ],
+            [
+              10,
+              3,
+              0
+            ],
+            [
+              17,
+              5,
+              3
+            ],
+            [
+              24,
+              5,
+              5
+            ],
+            [
+              27,
+              7,
+              0
+            ],
+            [
+              30,
+              8,
               4
             ],
             [
-              23,
-              11,
+              8,
+              9,
+              1
+            ],
+            [
+              12,
+              10,
+              4
+            ],
+            [
+              10,
+              10,
+              0
+            ],
+            [
+              24,
+              10,
               3
+            ],
+            [
+              17,
+              14,
+              0
             ]
           ]
         },
@@ -515,11 +605,11 @@
       "water": 4,
       "eligibleCells": 519,
       "maskCells": 363,
-      "forestCells": 330,
-      "trees": 835,
+      "forestCells": 335,
+      "trees": 1233,
       "reservedCells": 0,
       "largestFlatArea": 240,
-      "forestHash": "2a4949dfe848efc5e35788031f3405f6057e359fdd032a9b1b15571d4629cdd5",
+      "forestHash": "c1858f7aae23c5c836ed4c3e75d66f4a8e061dc92c88aba19589b2efa478ebd6",
       "startingHash": "0ed9e26c3f1435e498beb2369bdf5a04a7fe4f0e302068ef2c308e1ff872b5f7",
       "examples": [
         {
@@ -561,21 +651,76 @@
         },
         {
           "index": 105,
-          "id": "{4B732903-B207-4693-9CF7-19AED4E42604}-g",
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g",
           "trees": [
             [
-              17,
+              16,
               3,
-              0
+              4
+            ],
+            [
+              11,
+              3,
+              5
+            ],
+            [
+              8,
+              4,
+              3
+            ],
+            [
+              25,
+              7,
+              4
+            ],
+            [
+              29,
+              7,
+              5
+            ],
+            [
+              3,
+              7,
+              3
+            ],
+            [
+              1,
+              8,
+              5
+            ],
+            [
+              26,
+              9,
+              1
+            ],
+            [
+              28,
+              9,
+              5
+            ],
+            [
+              19,
+              10,
+              4
+            ],
+            [
+              23,
+              10,
+              1
+            ],
+            [
+              13,
+              11,
+              3
+            ],
+            [
+              13,
+              11,
+              5
             ],
             [
               16,
-              7,
-              2
-            ],
-            [
-              14,
-              8,
+              13,
               1
             ]
           ]
@@ -596,16 +741,16 @@
       "water": 4,
       "eligibleCells": 319,
       "maskCells": 111,
-      "forestCells": 98,
-      "trees": 222,
+      "forestCells": 101,
+      "trees": 356,
       "reservedCells": 200,
       "largestFlatArea": 201,
-      "forestHash": "ca6468ed20be4eb010c0bab7720b01b0952bb31bcddcfa55d07010f2c10046d0",
+      "forestHash": "80134539603a86aa54ff197eaee174217108582e3bd91b198daadd1574217956",
       "startingHash": "b69e871c7b930f2a16687a6e2339aa435827f83db194d991454a8afa12e678d6",
       "examples": [
         {
           "index": 172,
-          "id": "{88868086-3B45-46B5-A3F1-8D0E735DBD1C}",
+          "id": "{77961EC1-0406-42C7-A5F5-ADEC3555400E}",
           "trees": [
             [
               13,
@@ -615,7 +760,7 @@
             [
               15,
               15,
-              0
+              1
             ]
           ]
         },
@@ -642,7 +787,7 @@
         },
         {
           "index": 175,
-          "id": "{77961EC1-0406-42C7-A5F5-ADEC3555400E}",
+          "id": "{4B732903-B207-4693-9CF7-19AED4E42604}",
           "trees": [
             [
               20,
@@ -652,12 +797,12 @@
             [
               2,
               9,
-              4
+              5
             ],
             [
               13,
               9,
-              4
+              5
             ]
           ]
         }
@@ -1947,6 +2092,636 @@
             [
               15,
               7,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WORLDGEN-FOREST-028",
+      "seed": -1,
+      "coverage": 90,
+      "clustering": 50,
+      "starting": 64,
+      "tree": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}",
+      "h": 16,
+      "v": 17,
+      "z": 32,
+      "water": 4,
+      "eligibleCells": 208,
+      "maskCells": 187,
+      "forestCells": 187,
+      "trees": 1899,
+      "reservedCells": 64,
+      "largestFlatArea": 272,
+      "forestHash": "d5347c3af37965287567ef1740eee74fd98c1c3f2db17c5a5689c9077f3ce1e5",
+      "startingHash": "013838460412ad52936923444802deb97b3c0934cf9b47684d526fc463e80b86",
+      "examples": [
+        {
+          "index": 0,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}",
+          "trees": [
+            [
+              21,
+              4,
+              0
+            ],
+            [
+              9,
+              4,
+              4
+            ],
+            [
+              21,
+              5,
+              2
+            ],
+            [
+              19,
+              6,
+              2
+            ],
+            [
+              28,
+              7,
+              4
+            ],
+            [
+              22,
+              7,
+              0
+            ],
+            [
+              15,
+              7,
+              2
+            ],
+            [
+              15,
+              10,
+              3
+            ],
+            [
+              24,
+              10,
+              2
+            ],
+            [
+              9,
+              11,
+              2
+            ],
+            [
+              11,
+              13,
+              5
+            ],
+            [
+              20,
+              13,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}",
+          "trees": [
+            [
+              14,
+              1,
+              2
+            ],
+            [
+              19,
+              2,
+              3
+            ],
+            [
+              13,
+              4,
+              0
+            ],
+            [
+              8,
+              5,
+              2
+            ],
+            [
+              27,
+              6,
+              5
+            ],
+            [
+              21,
+              7,
+              4
+            ],
+            [
+              29,
+              8,
+              4
+            ],
+            [
+              17,
+              8,
+              3
+            ],
+            [
+              8,
+              10,
+              0
+            ],
+            [
+              10,
+              12,
+              1
+            ],
+            [
+              11,
+              12,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}",
+          "trees": [
+            [
+              11,
+              2,
+              4
+            ],
+            [
+              14,
+              4,
+              4
+            ],
+            [
+              22,
+              4,
+              1
+            ],
+            [
+              14,
+              5,
+              1
+            ],
+            [
+              24,
+              6,
+              2
+            ],
+            [
+              16,
+              8,
+              1
+            ],
+            [
+              15,
+              9,
+              0
+            ],
+            [
+              8,
+              10,
+              2
+            ],
+            [
+              15,
+              10,
+              2
+            ],
+            [
+              7,
+              11,
+              0
+            ],
+            [
+              17,
+              12,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WORLDGEN-FOREST-029",
+      "seed": -1,
+      "coverage": 90,
+      "clustering": 50,
+      "starting": 64,
+      "tree": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m",
+      "h": 16,
+      "v": 17,
+      "z": 32,
+      "water": 4,
+      "eligibleCells": 208,
+      "maskCells": 187,
+      "forestCells": 187,
+      "trees": 1899,
+      "reservedCells": 64,
+      "largestFlatArea": 272,
+      "forestHash": "11e3884d6d21c38e64d615e53f8ac9681f428abb24ada6a230e02c0f4b052f76",
+      "startingHash": "013838460412ad52936923444802deb97b3c0934cf9b47684d526fc463e80b86",
+      "examples": [
+        {
+          "index": 0,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m",
+          "trees": [
+            [
+              21,
+              4,
+              0
+            ],
+            [
+              9,
+              4,
+              4
+            ],
+            [
+              21,
+              5,
+              2
+            ],
+            [
+              19,
+              6,
+              2
+            ],
+            [
+              28,
+              7,
+              4
+            ],
+            [
+              22,
+              7,
+              0
+            ],
+            [
+              15,
+              7,
+              2
+            ],
+            [
+              15,
+              10,
+              3
+            ],
+            [
+              24,
+              10,
+              2
+            ],
+            [
+              9,
+              11,
+              2
+            ],
+            [
+              11,
+              13,
+              5
+            ],
+            [
+              20,
+              13,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m",
+          "trees": [
+            [
+              14,
+              1,
+              2
+            ],
+            [
+              19,
+              2,
+              3
+            ],
+            [
+              13,
+              4,
+              0
+            ],
+            [
+              8,
+              5,
+              2
+            ],
+            [
+              27,
+              6,
+              5
+            ],
+            [
+              21,
+              7,
+              4
+            ],
+            [
+              29,
+              8,
+              4
+            ],
+            [
+              17,
+              8,
+              3
+            ],
+            [
+              8,
+              10,
+              0
+            ],
+            [
+              10,
+              12,
+              1
+            ],
+            [
+              11,
+              12,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-m",
+          "trees": [
+            [
+              11,
+              2,
+              4
+            ],
+            [
+              14,
+              4,
+              4
+            ],
+            [
+              22,
+              4,
+              1
+            ],
+            [
+              14,
+              5,
+              1
+            ],
+            [
+              24,
+              6,
+              2
+            ],
+            [
+              16,
+              8,
+              1
+            ],
+            [
+              15,
+              9,
+              0
+            ],
+            [
+              8,
+              10,
+              2
+            ],
+            [
+              15,
+              10,
+              2
+            ],
+            [
+              7,
+              11,
+              0
+            ],
+            [
+              17,
+              12,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WORLDGEN-FOREST-030",
+      "seed": -1,
+      "coverage": 90,
+      "clustering": 50,
+      "starting": 64,
+      "tree": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g",
+      "h": 16,
+      "v": 17,
+      "z": 32,
+      "water": 4,
+      "eligibleCells": 208,
+      "maskCells": 187,
+      "forestCells": 187,
+      "trees": 1899,
+      "reservedCells": 64,
+      "largestFlatArea": 272,
+      "forestHash": "eb9bc57e39d87b2efa5be9c4cd055f60e3aaac69952f87bd9f63d7e08c598340",
+      "startingHash": "013838460412ad52936923444802deb97b3c0934cf9b47684d526fc463e80b86",
+      "examples": [
+        {
+          "index": 0,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g",
+          "trees": [
+            [
+              21,
+              4,
+              0
+            ],
+            [
+              9,
+              4,
+              4
+            ],
+            [
+              21,
+              5,
+              2
+            ],
+            [
+              19,
+              6,
+              2
+            ],
+            [
+              28,
+              7,
+              4
+            ],
+            [
+              22,
+              7,
+              0
+            ],
+            [
+              15,
+              7,
+              2
+            ],
+            [
+              15,
+              10,
+              3
+            ],
+            [
+              24,
+              10,
+              2
+            ],
+            [
+              9,
+              11,
+              2
+            ],
+            [
+              11,
+              13,
+              5
+            ],
+            [
+              20,
+              13,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g",
+          "trees": [
+            [
+              14,
+              1,
+              2
+            ],
+            [
+              19,
+              2,
+              3
+            ],
+            [
+              13,
+              4,
+              0
+            ],
+            [
+              8,
+              5,
+              2
+            ],
+            [
+              27,
+              6,
+              5
+            ],
+            [
+              21,
+              7,
+              4
+            ],
+            [
+              29,
+              8,
+              4
+            ],
+            [
+              17,
+              8,
+              3
+            ],
+            [
+              8,
+              10,
+              0
+            ],
+            [
+              10,
+              12,
+              1
+            ],
+            [
+              11,
+              12,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "id": "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}-g",
+          "trees": [
+            [
+              11,
+              2,
+              4
+            ],
+            [
+              14,
+              4,
+              4
+            ],
+            [
+              22,
+              4,
+              1
+            ],
+            [
+              14,
+              5,
+              1
+            ],
+            [
+              24,
+              6,
+              2
+            ],
+            [
+              16,
+              8,
+              1
+            ],
+            [
+              15,
+              9,
+              0
+            ],
+            [
+              8,
+              10,
+              2
+            ],
+            [
+              15,
+              10,
+              2
+            ],
+            [
+              7,
+              11,
+              0
+            ],
+            [
+              17,
+              12,
               4
             ]
           ]

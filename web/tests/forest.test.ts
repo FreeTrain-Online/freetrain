@@ -20,13 +20,18 @@ Deno.test('paid forest production C# delta and removal preserve canonical terrai
  const removed=applyDelta(immutable(next),parseMessageValue(await load('.removed.delta.json')) as Delta);assert(removed);
  assert.deepEqual(JSON.parse(JSON.stringify(removed)),parseMessageValue(await load('.removed.json')));assert.equal(removed.terrain!.occupants.length,0);assert.deepEqual(removed.mixed!.accounts,after.mixed!.accounts);
 });
-Deno.test('all eighteen planted species and ground treatments render and alpha pick in eight season light variants without changing realized trees',async()=>{
- assert.equal(forestGroundDefinitions.length,18);
+Deno.test('all twenty-one planted species and ground treatments render and alpha pick in eight season light variants without changing realized trees',async()=>{
+ assert.equal(forestGroundDefinitions.length,21);
  for(const [i,d] of forestGroundDefinitions.entries()){
-  assert.equal(forestGroundLabels(d.reference.recipeId).species,['treeCedar','treePine','treeCamphor','treeMaple','treeGinkgo','treeBeech'][i%6]);
-  assert.equal(forestGroundLabels(d.reference.recipeId).ground,['forestNatural','forestMountain','forestGrass'][Math.floor(i/6)]);
+  // The six original species are grouped by ground; bamboo follows with its three grounds.
+  assert.deepEqual(forestGroundLabels(d.reference.recipeId),i<18
+   ?{species:['treeCedar','treePine','treeCamphor','treeMaple','treeGinkgo','treeBeech'][i%6],ground:['forestNatural','forestMountain','forestGrass'][Math.floor(i/6)]}
+   :{species:'treeBamboo',ground:['forestNatural','forestMountain','forestGrass'][i-18]});
   assert(catalogPreviewLayers(source,d.reference.recipeId).length>0);
-  const read=structuredClone(after),o=read.terrain!.occupants[0];o.forest!.definition=d.reference;o.forest!.trees=[{x:16,y:8,sprite:0}];const original=JSON.stringify(read);
+  const read=structuredClone(after),o=read.terrain!.occupants[0];o.forest!.definition=d.reference;o.forest!.trees=[{x:16,y:8,sprite:0}];
+  // Neighbouring groves would hide a narrow bamboo sprite completely.
+  for(const n of read.terrain!.occupants.slice(1))n.forest!.trees=[{x:16,y:8,sprite:0}];
+  const original=JSON.stringify(read);
   for(const season of ['spring','summer','autumn','winter'] as const)for(const night of [false,true]){
    const scene=await TerrainScene.prepare(read,catalog,cache,{season,night},15);const op=scene.operations.find(op=>op.target.id===o.entityId&&'layer' in op&&op.layer.frame.key==='tree/0');assert(op&&'layer' in op);
    const l=op.layer,[x,y,z]=l.position,[ax,ay]=l.frame.anchor!,mask=catalog.masks[l.frame.masks![`${season}/${night?'night':'day'}`]];let picked=false;

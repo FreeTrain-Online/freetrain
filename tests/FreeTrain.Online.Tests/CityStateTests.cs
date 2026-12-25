@@ -43,7 +43,7 @@ public class CityStateTests
     [Fact]
     public void Prepared_bindings_cover_all_reviewed_city_declarations_and_enable_only_the_P8_stadium_structure()
     {
-        Assert.Equal(200,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
+        Assert.Equal(203,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
         // P8-17: the soccer stadium's anonymous StructureContributionImpl (10x6x2,
         // 330,000,000, capacity 40,000, PopulationImpl); its picker stays a binding.
         var stadium=Profile.Structures.Single(d=>d.Kind==CityStructureKind.Stadium);
@@ -52,7 +52,7 @@ public class CityStateTests
              stadium.Population!.Kind,stadium.Population.Base,stadium.Population.Entering));
         Assert.Equal(("anonymous","fixed-3d"),Profile.Bindings.Where(b=>b.Reference==stadium.Reference).Select(b=>(b.SourceType,b.Handler)).Single());
         Assert.All(Profile.Structures.Where(d=>d.Kind!=CityStructureKind.Stadium),d=>Assert.Equal(0,d.Capacity));
-        Assert.Equal(65,Profile.Ground.Length);Assert.Equal(3,Profile.Roads.Length);
+        Assert.Equal(68,Profile.Ground.Length);Assert.Equal(3,Profile.Roads.Length);
         Assert.Equal(66,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Fixed));
         Assert.Equal(55,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Variable));
         Assert.Equal(8,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Half));
@@ -62,7 +62,10 @@ public class CityStateTests
         var rows=review.RootElement.GetProperty("contributions").EnumerateArray()
             .Where(r=>!retired.Any(p=>r.GetProperty("sourceContribution").GetProperty("path").GetString()!.Contains(p,StringComparison.Ordinal))).ToArray();
         static string BoundId(string id) => StructureContributionAliases.GeneratedChild(id) ?? id;
-        Assert.Equal(rows.Select(r=>BoundId(r.GetProperty("sourceContribution").GetProperty("contributionId").GetString()!)).Order(),
+        // Bamboo comes from the 2005 plugin set, which the reviewed ExAV source never included.
+        const string bamboo="{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}";
+        Assert.Equal(rows.Select(r=>BoundId(r.GetProperty("sourceContribution").GetProperty("contributionId").GetString()!))
+            .Concat([bamboo,bamboo+"-m",bamboo+"-g"]).Order(),
             Profile.Bindings.Select(b=>b.Reference.ContributionId).Order());
         foreach(var row in rows)
         {

@@ -32,15 +32,18 @@ public class ForestConstructionTests
         return StationBuildingConstruction.Commit(s,StationBuildingConstruction.Preview(s.World,new(12,12,2),StationStateTests.Definition.Reference));
     }
     [Fact]
-    public void All_eighteen_actual_definitions_use_source_density_price_owned_mountain_and_no_provider_or_timer()
+    public void All_twenty_one_actual_definitions_use_source_density_price_owned_mountain_and_no_provider_or_timer()
     {
-        var defs=TerrainProfiles.Bundled.Definitions.Where(d=>d.TreeDensity>0).ToArray();Assert.Equal(18,defs.Length);
+        var defs=TerrainProfiles.Bundled.Definitions.Where(d=>d.TreeDensity>0).ToArray();Assert.Equal(21,defs.Length);
         foreach(var d in defs)
         {
             var s=Seed();var bytes=SaveCodec.Write(s);var plan=Plan(s,d.Reference);Assert.Equal(bytes,SaveCodec.Write(s));Assert.Equal(100,plan.Amount);
             var after=Apply(s,plan);var o=Assert.Single(after.World.Terrain.Occupants);var e=after.World.Spatial.At(P).Entity!;
             Assert.Equal(TerrainOccupantKind.Mountain,o.Kind);Assert.Equal(d.Reference,o.Forest!.Definition);Assert.Equal(2*d.TreeDensity,o.Forest.Trees.Length);
-            Assert.All(o.Forest.Trees,t=>Assert.Equal(new TerrainTree(0,8,0),t));Assert.True(e.Owned);Assert.False(e.SilentlyReclaimable);Assert.Equal(100,e.Value);
+            // The first 33 literal draws are zero. Bamboo's density 10 needs 80, so only its count is literal.
+            if(8*d.TreeDensity<=33)Assert.All(o.Forest.Trees,t=>Assert.Equal(new TerrainTree(0,8,0),t));
+            else{Assert.All(o.Forest.Trees,t=>{Assert.InRange(t.X,0,30);Assert.InRange(t.Y,0,15);Assert.InRange(t.Sprite,0,d.TreeSpriteCount-1);});Assert.Equal(o.Forest.Trees.OrderBy(t=>t.Y).Select(t=>t.Y),o.Forest.Trees.Select(t=>t.Y));}
+            Assert.True(e.Owned);Assert.False(e.SilentlyReclaimable);Assert.Equal(100,e.Value);
             Assert.Empty(after.World.City!.State.Ground);Assert.Empty(after.World.City.State.Producers);Assert.Empty(after.World.Stations!.Listeners);
             Assert.Equal(JsonSerializer.Serialize(s.Clock.Capture()),JsonSerializer.Serialize(after.Clock.Capture()));
             Assert.Equal(s.Provenance,after.Provenance);Assert.Equal(s.World.Terrain.Cells,after.World.Terrain.Cells);

@@ -15,8 +15,8 @@
   const directions = [{bit:1,label:'coastNorth'},{bit:2,label:'coastEast'},{bit:4,label:'coastSouth'},{bit:8,label:'coastWest'}] as const;
   type ForestChoice = {binding:{packId:string;version:string;contributionId:string};species:string;variant:string};
   let forestChoices=$state<ForestChoice[]>([]), forestCoverage=$state<number|undefined>(0), clustering=$state<number|undefined>(50), startingArea=$state<number|undefined>(0), forestVariant=$state('natural');
-  const species=['cedar','pine','camphor','maple','ginkgo','beech'] as const;
-  const speciesLabels={cedar:'treeCedar',pine:'treePine',camphor:'treeCamphor',maple:'treeMaple',ginkgo:'treeGinkgo',beech:'treeBeech'} as const;
+  const species=['cedar','pine','camphor','maple','ginkgo','beech','bamboo'] as const;
+  const speciesLabels={cedar:'treeCedar',pine:'treePine',camphor:'treeCamphor',maple:'treeMaple',ginkgo:'treeGinkgo',beech:'treeBeech',bamboo:'treeBamboo'} as const;
   let treeSet=$state<string[]>([...species]);
   const palette=$derived(forestChoices.filter(c=>c.variant===forestVariant && treeSet.includes(c.species)).map(c=>c.binding));
   let providers = $state<Provider[]>([]);

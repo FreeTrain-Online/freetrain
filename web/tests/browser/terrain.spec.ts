@@ -437,7 +437,7 @@ test('forest controls reserve connected level land, show realized cover and conf
   await expect(page.getByRole('checkbox',{name:'Cedar',exact:true})).toBeChecked();
   const first=await preview();expect(first.ground).toEqual(bare.ground);expect(first.geography.seaMask).toBe(bare.geography.seaMask);expect(first.geography.startingMask).toBe(bare.geography.startingMask);expect(first.geography.forests.forestCells).toBeGreaterThan(400);
   await page.getByLabel('Forest clustering (0–100)',{exact:true}).fill('100');const clustered=await preview();expect(clustered.geography.forestMask).not.toBe(first.geography.forestMask);
-  for(const tree of ['Pine','Camphor','Maple','Ginkgo','Beech'])await page.getByRole('checkbox',{name:tree,exact:true}).uncheck();
+  for(const tree of ['Pine','Camphor','Maple','Ginkgo','Beech','Bamboo'])await page.getByRole('checkbox',{name:tree,exact:true}).uncheck();
   await page.getByLabel('Forest ground appearance',{exact:true}).selectOption('grass');const final=await preview();
   await assertExact(final.ground,bare.ground,"final.ground");expect(final.geography.startingMask).toBe(bare.geography.startingMask);
   await expect(page.getByTestId('forest-metrics')).toContainText('Reserved: 64');
@@ -464,7 +464,7 @@ test('Japanese narrow forests validate species and starting-area failure, invali
  try{
   const original=await(await page.request.get('/api/saves/download')).body();await openPanel(page,'newWorld','ja');await page.getByLabel('世界の作成方法',{exact:true}).selectOption('generated');
   await page.getByLabel('森林の被覆',{exact:true}).selectOption('35');
-  for(const tree of ['杉','松','楠','楓','銀杏','ブナ'])await page.getByRole('checkbox',{name:tree,exact:true}).uncheck();
+  for(const tree of ['杉','松','楠','楓','銀杏','ブナ','タケ'])await page.getByRole('checkbox',{name:tree,exact:true}).uncheck();
   await expect(page.getByRole('button',{name:'世界をプレビュー',exact:true})).toBeDisabled();await page.getByRole('checkbox',{name:'楓',exact:true}).check();
   await page.getByLabel('森林の選択率（0〜90%）',{exact:true}).fill('91');await expect(page.getByRole('button',{name:'世界をプレビュー',exact:true})).toBeDisabled();await page.getByLabel('森林の選択率（0〜90%）',{exact:true}).fill('35');
   await page.getByLabel('格納奥行（V）',{exact:true}).fill('27');await page.getByLabel('高さ（Z）',{exact:true}).fill('32');

@@ -14,10 +14,19 @@ export function landQuery(read:ReadState,anchor:Position,end:Position,action:Lan
 }
 
 export const forestGroundDefinitions=groundCatalogDefinitions.filter(d=>d.handler==='forest');
-const forestSpecies=['treeCedar','treePine','treeCamphor','treeMaple','treeGinkgo','treeBeech'] as const;
+const forestSpecies={
+ '{FBD0CD06-016A-4037-AB15-02040218CBAA}':'treeCedar',
+ '{4B732903-B207-4693-9CF7-19AED4E42604}':'treePine',
+ '{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}':'treeCamphor',
+ '{88868086-3B45-46B5-A3F1-8D0E735DBD1C}':'treeMaple',
+ '{77961EC1-0406-42C7-A5F5-ADEC3555400E}':'treeGinkgo',
+ '{DF43FB52-E197-451D-B4A3-1114BBFF69D9}':'treeBeech',
+ '{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}':'treeBamboo',
+} as const;
+const forestGrounds={'':'forestNatural','-m':'forestMountain','-g':'forestGrass'} as const;
 export function forestGroundLabels(id:string){
- const i=forestGroundDefinitions.findIndex(d=>d.reference.recipeId===id);
- return {species:forestSpecies[i%6],ground:(['forestNatural','forestMountain','forestGrass'] as const)[Math.floor(i/6)]};
+ const end=id.indexOf('}')+1;
+ return {species:forestSpecies[id.slice(0,end) as keyof typeof forestSpecies],ground:forestGrounds[id.slice(end) as keyof typeof forestGrounds]};
 }
 
 export const riceGroundDefinitions=groundCatalogDefinitions.filter(d=>d.handler==='rice');

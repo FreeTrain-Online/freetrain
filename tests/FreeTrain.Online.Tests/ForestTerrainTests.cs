@@ -165,6 +165,24 @@ public class ForestTerrainTests
         Assert.All(world.Spatial.Entities, e => Assert.InRange(e.Anchor.Z, water, z - 1));
     }
     [Fact]
+    public void Densest_bamboo_cover_fits_the_estimated_transfer_and_realized_terrain_limits()
+    {
+        // Bamboo's source density 10 averages ten trees per cell, over three times any other species.
+        var bamboo = WorldCreationCapabilities.ForestChoices().Single(c => c.Species == "bamboo" && c.Variant == "natural").Binding;
+        var r = Request(90, 0);
+        r = r with { Dimensions = new(256, 256, 64), WaterLevel = 1, Options = r.Options with {
+            Relief = new(ReliefKind.Mountains, 100, 4, 0), Forests = r.Options.Forests with { Palette = [bamboo] } } };
+        Assert.Empty(WorldCreationCapabilities.GeneratedReady().Validate(r));
+        var state = new TerrainSessionState(ReliefTerrain.Create(r, TerrainProfiles.Bundled), TerrainProvenance.From(r));
+        long save = SaveCodec.Write(state).Length, limit = WorldCreationProfile.Estimate(r).TransferBytes;
+        Assert.True(save <= limit, $"save={save}; limit={limit}");
+        // The same cover at the largest admitted map stays within the realized terrain limit.
+        double scale = (double)WorldCreationProfile.MaxCells / state.World.Cells.Length;
+        long trees = state.World.Occupants.Sum(o => (long)(o.Forest?.Trees.Length ?? 0));
+        Assert.True(WorldCreationProfile.RealizedTerrainBytes(WorldCreationProfile.MaxCells, (long)(state.World.Occupants.Length * scale), (long)(trees * scale))
+            <= WorldCreationProfile.MaximumRealizedTerrainBytes);
+    }
+    [Fact]
     public void Clustering_palette_and_coverage_change_forests_without_touching_live_randomness()
     {
         var r = Request(35); var state = new TerrainSessionState(ReliefTerrain.Create(r, TerrainProfiles.Bundled), TerrainProvenance.From(r));
@@ -176,7 +194,7 @@ public class ForestTerrainTests
         Assert.NotEqual(original, Forests(r with { Options = r.Options with { Forests = r.Options.Forests with { Palette = [r.Options.Forests.Palette[0]] } } }));
         Assert.Equal(original, Forests(r with { Options = r.Options with { Forests = r.Options.Forests with { Palette = r.Options.Forests.Palette.Reverse().ToImmutableArray() } } }));
         Assert.Equal(before, JsonSerializer.Serialize(state.Random.Capture()));
-        var choices = WorldCreationCapabilities.ForestChoices(); Assert.Equal(18, choices.Length); Assert.Equal(6, choices.Select(c => c.Species).Distinct().Count());
+        var choices = WorldCreationCapabilities.ForestChoices(); Assert.Equal(21, choices.Length); Assert.Equal(7, choices.Select(c => c.Species).Distinct().Count());
         Assert.Empty(WorldCreationCapabilities.GeneratedReady().Validate(r));
         Assert.NotEmpty(WorldCreationCapabilities.EmptyReady().Validate(r));
         var bad = r with { Options = r.Options with { Forests = r.Options.Forests with { Palette = [r.Options.Forests.Palette[0] with { Version = "999" }] } } };

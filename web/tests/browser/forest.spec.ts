@@ -23,7 +23,7 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   await peer.goto('/');await ready(peer);await page.getByRole('button',{name:t.landTask,exact:true}).click();
   await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // Forest thumbnails use authored art without shared random draws.
-  await chooseCatalog(page,'{FBD0CD06-016A-4037-AB15-02040218CBAA}-m',{count:48,art:true});
+  await chooseCatalog(page,'{FBD0CD06-016A-4037-AB15-02040218CBAA}-m',{count:51,art:true});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText('400');await assertExact(await bytes(page),original,"await bytes(page)");
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");

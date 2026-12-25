@@ -263,7 +263,7 @@ public class TerrainWorldTests
         }
         Assert.Null(TerrainProfiles.Resolve(ruleset, version, packs));
         Assert.Same(Profile, TerrainProfiles.Resolve(TerrainProfile.Ruleset, TerrainProfile.ContentVersion, Profile.Packs));
-        Assert.Equal(18, Profile.Definitions.Count(d => d.TreeSpriteCount > 0));
+        Assert.Equal(21, Profile.Definitions.Count(d => d.TreeSpriteCount > 0));
         Assert.All(Profile.Definitions.Where(d => d.TreeSpriteCount > 0 || d.Kind != TerrainOccupantKind.Mountain),
             d => Assert.NotNull(PreparedContentCatalog.Bundled.FindRenderRecipe(d.Reference.PackId, d.Reference.RecipeId)));
         // State support alone still cannot launch jobs through the live creation path.

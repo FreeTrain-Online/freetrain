@@ -21,7 +21,7 @@
   let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
   type ForestChoice={binding:{packId:string;contributionId:string};species:string;variant:string};
   let forestChoices=$state<ForestChoice[]>([]),species=$state('cedar'),variant=$state('natural');
-  const speciesLabels={cedar:'treeCedar',pine:'treePine',camphor:'treeCamphor',maple:'treeMaple',ginkgo:'treeGinkgo',beech:'treeBeech'} as const;
+  const speciesLabels={cedar:'treeCedar',pine:'treePine',camphor:'treeCamphor',maple:'treeMaple',ginkgo:'treeGinkgo',beech:'treeBeech',bamboo:'treeBamboo'} as const;
   const selectedForest=$derived(forestChoices.find(c=>c.species===species&&c.variant===variant));
   $effect(()=>{if(!authoring)return;const controller=new AbortController();void fetch('/api/worlds/generated/forests',{signal:controller.signal}).then(r=>r.ok?r.json():[]).then(rows=>{if(!controller.signal.aborted)forestChoices=rows;}).catch(()=>{});return()=>controller.abort();});
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||uncertain||authoring&&!view.read?.terrain?.constructionMode);

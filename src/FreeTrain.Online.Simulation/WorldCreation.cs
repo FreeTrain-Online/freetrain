@@ -160,7 +160,7 @@ public static class WorldCreationProfile
         Require(Enum.IsDefined(rivers.Direction) && rivers.Width is >= 1 and <= 8 && rivers.Meander is >= 0 and <= 100,
             "rivers", "options.rivers");
         Require(forest.CoveragePercent is >= 0 and <= 90 && forest.Clustering is >= 0 and <= 100 && !forest.Palette.IsDefault &&
-            forest.Palette.Length <= 18 && (forest.CoveragePercent == 0 ? forest.Palette.IsEmpty : !forest.Palette.IsEmpty) &&
+            forest.Palette.Length <= 21 && (forest.CoveragePercent == 0 ? forest.Palette.IsEmpty : !forest.Palette.IsEmpty) &&
             forest.Palette.All(ValidBinding) && forest.Palette.Distinct().Count() == forest.Palette.Length,
             "forest", "options.forests");
         var cells = (long)d.H * d.V;

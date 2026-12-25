@@ -23,8 +23,8 @@ public class PreparedContentTests
     {
         var catalog = PreparedContentCatalog.Bundled;
         Assert.Equal("fto-bundled", catalog.PackId);
-        Assert.Equal(525, catalog.Definitions.Length); Assert.Equal(157 + 1, catalog.Pictures.Length);
-        Assert.Equal(157 + 1, catalog.Pictures.Count(p => p.HasPreparedVariants));
+        Assert.Equal(529, catalog.Definitions.Length); Assert.Equal(158 + 1, catalog.Pictures.Length);
+        Assert.Equal(158 + 1, catalog.Pictures.Count(p => p.HasPreparedVariants));
         Assert.All(catalog.Definitions, d => Assert.Contains(catalog.RenderRecipes, r => r.Id == d.Id));
         Assert.Equal(43 + 2, catalog.PluginOrder.Length); Assert.False(catalog.GameplayAvailable);
         var sample = catalog.FindDefinition(catalog.PackId, "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}");
@@ -71,6 +71,6 @@ public class PreparedContentTests
             case "runtime-enabled": node["contributions"]![0]!["status"] = "implemented"; break;
         }
         Assert.Throws<ArgumentException>(() => Read(node));
-        Assert.Equal(525, PreparedContentCatalog.Bundled.Definitions.Length);
+        Assert.Equal(529, PreparedContentCatalog.Bundled.Definitions.Length);
     }
 }

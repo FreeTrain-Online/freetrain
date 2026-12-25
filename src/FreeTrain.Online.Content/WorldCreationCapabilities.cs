@@ -13,12 +13,13 @@ public static class WorldCreationCapabilities
         ("camphor", "{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}"),
         ("maple", "{88868086-3B45-46B5-A3F1-8D0E735DBD1C}"),
         ("ginkgo", "{77961EC1-0406-42C7-A5F5-ADEC3555400E}"),
-        ("beech", "{DF43FB52-E197-451D-B4A3-1114BBFF69D9}")
+        ("beech", "{DF43FB52-E197-451D-B4A3-1114BBFF69D9}"),
+        ("bamboo", "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}")
     ];
     // Reviewed bundled handlers only. Optional inventory cannot grant permission.
     public static ImmutableArray<ForestChoice> ForestChoices()
     {
-        // Generation plants the six reviewed bundled species; they stay valid in any composed profile.
+        // Generation plants the seven reviewed bundled species; they stay valid in any composed profile.
         var profile = TerrainProfiles.Bundled; var pack = profile.Packs.Single(p => p.Id == PreparedContentCatalog.BundledPackId);
         return species.SelectMany(s => new[] { (Suffix: "", Variant: "natural"), (Suffix: "-m", Variant: "mountain"), (Suffix: "-g", Variant: "grass") }
             .Select(v =>

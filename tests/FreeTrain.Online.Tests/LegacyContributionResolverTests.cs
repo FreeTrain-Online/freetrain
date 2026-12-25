@@ -27,6 +27,8 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     private const string UnknownId = "{00000000-0000-0000-0000-000000000000}";
     private static readonly string[] P10Suites = ["bundled", "v2", "v1", "extra"];
     private const string HypotheticalV2 = "hypothetical-v2";
+    private const string BambooId = "{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}";
+    private const string BambooPictureId = "{CBDD7411-6361-4E04-C477-8B1BA1FF3A9A}-take";
     private const string OsakaCastle = "{12CA8CE9-7D92-44CA-BB96-47C4A60A8316}";
     private const string OsakaCastleSecondCommercial = "{6432EFFB-3B00-4E00-B4AD-F3DBBB3DD2B6}";
 
@@ -145,9 +147,23 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
             if (!installed.TryGet(id, out _)) indexed.Remove(id);
             indexed.Add(child);
         }
+        // Restored from the 2005 plugin set; the ExAV base never included it.
+        indexed.UnionWith([BambooPictureId, BambooId, BambooId + "-m", BambooId + "-g"]);
         Assert.Equal(indexed.Order(StringComparer.Ordinal), catalog.Order(StringComparer.Ordinal));
         Assert.True(BaseOnly().TryGet(LegacyContributionResolver.DefaultBellId, out var bell));
         Assert.Equal("trainDepartureBell", bell.Type);
+    }
+
+    [Theory]
+    [InlineData(BambooId)]
+    [InlineData(BambooId + "-m")]
+    [InlineData(BambooId + "-g")]
+    public void BambooForestsFromThe2005PluginSetBindTheRestoredSpecies(string id)
+    {
+        var resolved = LegacyContributionResolver.Resolve(id, bell: false, BaseOnly());
+        Assert.Equal(new(id, LegacyResolutionTier.Exact, id, "land", PreparedContentCatalog.BundledPackId), resolved);
+        var definition = TerrainProfiles.Bundled.Resolve(new(PreparedContentCatalog.BundledPackId, id, id));
+        Assert.Equal((6, 10, 100L), (definition.TreeSpriteCount, definition.TreeDensity, definition.Price));
     }
 
     [Theory]

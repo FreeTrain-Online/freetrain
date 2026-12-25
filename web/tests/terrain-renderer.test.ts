@@ -648,7 +648,7 @@ Deno.test('natural plateau rims remain distinct where lower slopes meet the top,
   const scene=await TerrainScene.prepare(s,catalog,cache(),day,5);
   assert(!scene.operations.some(op=>'points' in op&&op.edge==='#605420'),'Water at the top height has no exposed drop');
 });
-Deno.test('all 18 exact forest treatments render overlays only on flat Mountains and cliffs use pinned quarter recipes',async()=>{
+Deno.test('all 21 exact forest treatments render overlays only on flat Mountains and cliffs use pinned quarter recipes',async()=>{
   const profile=bundledProfilesData().terrainProfile;
   for(const definition of profile.definitions.filter((d:any)=>d.treeSpriteCount>0)) {
     const s=mountain([0,0,0,0],true);s.terrain!.occupants[0].forest!.definition=definition.reference;

@@ -25,7 +25,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   const viewer=await sessions.observe(peer,'peer');await peer.goto('/');await ready(peer);await viewer.ready();await sessions.checkpoint(owner,'initial peers');await page.getByRole('button',{name:t.landTask,exact:true}).click();
   await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // Both source styles share the actual 3x3 catalog mosaic and rectangle workflow.
-  await chooseCatalog(page,ja?'{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}':'{8EBBA0C5-30E1-41DE-9968-019EB816BC34}',{count:48,art:true});
+  await chooseCatalog(page,ja?'{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}':'{8EBBA0C5-30E1-41DE-9968-019EB816BC34}',{count:51,art:true});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText(ja?'12,000,000':'12,000,000');await exact(original,'preview or cancellation preserves save');
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await exact(original,'preview or cancellation preserves save');

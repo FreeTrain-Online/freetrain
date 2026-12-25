@@ -23,7 +23,7 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   await peer.goto('/');await ready(peer);await page.getByRole('button',{name:t.landTask,exact:true}).click();
   await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // The final-row portable crop must be usable on the map and in the catalog.
-  await chooseCatalog(page,'{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4',{count:48,art:true,tap:ja});
+  await chooseCatalog(page,'{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4',{count:51,art:true,tap:ja});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText(ja?'1,200,000':'1,200,000');await assertExact(await bytes(page),original,"await bytes(page)");
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");
