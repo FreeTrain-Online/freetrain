@@ -3,8 +3,9 @@
 Update, 25 December 2026: bamboo / タケ (source density 10, six sprites,
 `{25656A24-5E4F-46B5-C477-ECC58BDF8F6F}`) from the 2005 plugin set is now a seventh
 bundled species, with the same three ground treatments. Generation accepts all 21
-treatments and the fixtures cover 30 cases. The counts below describe the original
-six species.
+treatments and the fixtures cover 30 cases. Maple now uses that set's spring/summer
+and autumn artwork and all six of its sprites instead of three. The counts below
+describe the original six species.
 
 [P7-17 paid forest authoring](web-parity-forest-authoring.md) now adds all18
 reviewed treatments to the Land task, with owned planting/replanting and source
