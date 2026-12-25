@@ -13,6 +13,7 @@ public sealed partial class NetworkSession
     public async Task<EmptyCandidateRead> PreviewGenerated(GeneratedPreviewRequest input, ParticipantContext identity,
         CancellationToken cancellation)
     {
+        limits.Require(input.Dimensions, WorldLimits.ForestPercent(input.Options));
         using var lease = await ReserveCreationWorker(identity); // Same global input/worker/retained-candidate reservations.
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation, lease.Disconnected);
         deadline.CancelAfter(TimeSpan.FromSeconds(WorldCreationJob.WorkerDeadlineSeconds));

@@ -395,8 +395,15 @@ public static class PluginStartup
             if (contentEncoding != null) context.Response.Headers.ContentEncoding = contentEncoding;
             return Results.Bytes(data, type);
         });
-        app.MapGet("/api/content/events", async (HttpContext context, CancellationToken token) =>
+        // Open to browsers that have not signed in, so bounded. A refused browser only misses plugin hot reload.
+        var eventStreams = new SemaphoreSlim(128);
+        app.MapGet("/api/content/events", async (HttpContext context) =>
         {
+            if (!eventStreams.Wait(0)) { context.Response.StatusCode = 503; return; }
+            // The stream never ends by itself. Without the stopping token an open browser tab holds up
+            // shutdown until the container is killed, before the final checkpoint is written.
+            using var ending = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, app.Lifetime.ApplicationStopping);
+            var token = ending.Token;
             context.Response.Headers.ContentType = "text/event-stream";
             context.Response.Headers.CacheControl = "no-cache";
             var (id, reader) = holder.Subscribe();
@@ -413,7 +420,7 @@ public static class PluginStartup
                 }
             }
             catch (OperationCanceledException) { }
-            finally { holder.Unsubscribe(id); }
+            finally { holder.Unsubscribe(id); eventStreams.Release(); }
         });
     }
 }

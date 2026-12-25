@@ -18,6 +18,7 @@ public sealed partial class NetworkSession
     }
     public async Task<EmptyCandidateRead> PreviewEmpty(EmptyPreviewRequest input, ParticipantContext identity, CancellationToken cancellation = default)
     {
+        limits.Require(input.Dimensions);
         using var lease = await ReserveCreationWorker(identity);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation, lease.Disconnected);
         timeout.CancelAfter(TimeSpan.FromSeconds(WorldCreationJob.WorkerDeadlineSeconds));

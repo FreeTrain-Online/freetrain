@@ -1294,10 +1294,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to 1,700,000 stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
+        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
       ],
       "ja": [
-        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は170万以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
+        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
       ]
     },
     {
@@ -1320,10 +1320,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to 1,700,000 stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
+        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
       ],
       "ja": [
-        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は170万以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
+        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
       ]
     },
     {
@@ -1378,10 +1378,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to 1,700,000 stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
+        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
       ],
       "ja": [
-        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は170万以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
+        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
       ]
     },
     {
@@ -7792,10 +7792,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Import an opaque, single-frame PNG, JPEG, BMP or GIF (up to 8 MiB, 4096 pixels per side and 4 million pixels). Stored H/V: 1–2048, up to 1,700,000 stored cells. Brightness sets height; steep steps are lowered and slopes smoothed. Water uses one global level."
+        "Import an opaque, single-frame PNG, JPEG, BMP or GIF (up to 8 MiB, 4096 pixels per side and 4 million pixels). Stored H/V: 1–2048, up to {cells} stored cells. Brightness sets height; steep steps are lowered and slopes smoothed. Water uses one global level."
       ],
       "ja": [
-        "不透明な静止画像（PNG・JPEG・BMP・GIF、8 MiB以下、各辺4096ピクセル以下、合計約400万ピクセル以下）を読み込む。格納H/Vは1～2048、格納セル数は170万以下。明るさから高さを計算し、急な段差を下げて斜面を滑らかにする。水面は世界共通の高さ。"
+        "不透明な静止画像（PNG・JPEG・BMP・GIF、8 MiB以下、各辺4096ピクセル以下、合計約400万ピクセル以下）を読み込む。格納H/Vは1～2048、格納セル数は{cells}以下。明るさから高さを計算し、急な段差を下げて斜面を滑らかにする。水面は世界共通の高さ。"
       ]
     },
     {

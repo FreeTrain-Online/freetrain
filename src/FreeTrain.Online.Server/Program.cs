@@ -2,6 +2,7 @@ using FreeTrain.Online.Server;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Simulation;
 
 if (args.Length > 0 && args[0] == "--import-legacy")
     return LegacyImportCommand.Run(args);
@@ -45,6 +46,9 @@ var networkOptions = builder.Configuration.GetSection("FreeTrainOnline:Network")
 networkOptions.Validate();
 var startupWorld = builder.Configuration.GetSection("FreeTrainOnline:StartupWorld").Get<StartupWorldOptions>() ?? new();
 startupWorld.Validate();
+var worldLimits = new WorldLimits(builder.Configuration.GetValue(WorldLimits.MapKey, WorldCreationProfile.MaxCells),
+    builder.Configuration.GetValue(WorldLimits.ForestKey, WorldLimits.DefaultForestCells));
+worldLimits.Validate();
 var devScenarios = builder.Configuration.GetSection("FreeTrainOnline:DevScenarios").Get<DevScenarioOptions>() ?? new();
 var checkpointOptions = builder.Configuration.GetSection("FreeTrainOnline:Saves").Get<CheckpointOptions>() ?? new();
 if (checkpointOptions.Interval < TimeSpan.FromSeconds(1) || checkpointOptions.Interval > TimeSpan.FromMinutes(5))
@@ -55,9 +59,12 @@ builder.Services.AddSingleton(networkOptions);
 builder.Services.AddSingleton(services => DevScenarioCache.Create(devScenarios, services.GetRequiredService<ILogger<DevScenarioCache>>()));
 builder.Services.AddSingleton<NetworkSession>(services => new(networkOptions, services.GetRequiredService<SaveStorage>(),
     services.GetRequiredService<ILogger<NetworkSession>>(), null, startupWorld,
-    services.GetRequiredService<DevScenarioCache>()));
+    services.GetRequiredService<DevScenarioCache>(), worldLimits));
 builder.Services.AddSingleton<SessionDriver>();
 builder.Services.AddHostedService(services => services.GetRequiredService<SessionDriver>());
+// The final checkpoint is written after requests have drained. Stop waiting for a stuck request well
+// within the container's stop grace period (deploy/compose.yaml), so the save still happens.
+builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(10));
 var app = builder.Build();
 foreach (var diagnostic in contentDiagnostics)
     app.Logger.LogWarning("Optional content {PackId}/{ContributionId} left out of the {Part} profile: {Reason}",

@@ -1,6 +1,6 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'legacySaveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled';
+export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -45,7 +45,7 @@ export interface ImportProgress { phase: string; fraction: number; step?: number
 /** A source file, or a server slot ID (D4 only). */
 export type ImportSource = File | string;
 const importLimits: Record<ImportKind, number> = { legacy: 64 * 1024 * 1024, partial: 256 * 1024 * 1024 };
-const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'missingSave']);
+const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave']);
 function importError(kind: ImportKind, code: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');
   if (kind === 'legacy' && code === 'saveTooLarge') return new SaveError('legacySaveTooLarge');
@@ -108,7 +108,7 @@ export async function saveRequest(path: string, epoch: string, body?: File): Pro
   }); } catch { throw new SaveError('saveFailed'); }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'missingSave', 'staleEpoch'].includes(result.code) ? result.code : 'saveFailed';
+    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch'].includes(result.code) ? result.code : 'saveFailed';
     throw new SaveError(code);
   }
 }

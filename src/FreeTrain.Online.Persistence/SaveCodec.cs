@@ -166,6 +166,38 @@ public static class SaveCodec
         catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException or NullReferenceException or InvalidOperationException)
         { throw new InvalidDataException("invalidSave", ex); }
     }
+    // The map size a save declares, read without decoding the world; null when the bytes are not a
+    // readable save, which ReadWorld reports. It rejects duplicate properties, so the first is the one.
+    public static (int Width, int Height)? PeekMapSize(ReadOnlySpan<byte> bytes)
+    {
+        try
+        {
+            var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = 32 });
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) return null;
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                var map = reader.ValueTextEquals("map"u8);
+                reader.Read();
+                if (!map) { reader.Skip(); continue; }
+                if (reader.TokenType != JsonTokenType.StartObject) return null;
+                int? width = null, height = null;
+                while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+                {
+                    var isWidth = reader.ValueTextEquals("width"u8); var isHeight = reader.ValueTextEquals("height"u8);
+                    reader.Read();
+                    if (isWidth || isHeight)
+                    {
+                        if (reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out var size) || size < 1) return null;
+                        if (isWidth) width = size; else height = size;
+                    }
+                    else reader.Skip();
+                }
+                return width is { } w && height is { } h ? (w, h) : null;
+            }
+            return null;
+        }
+        catch (JsonException) { return null; }
+    }
     private static JsonElement ArrayBound(JsonElement parent, string name, int maximum)
     {
         if (!parent.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Array || value.GetArrayLength() > maximum)

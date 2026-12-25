@@ -880,15 +880,14 @@ events.
 ```sh
 ./scripts/build-web-release.sh
 PLAYWRIGHT_BROWSERS_PATH=/tmp/freetrain-online-playwright deno task --cwd web test:deployment
-PLAYWRIGHT_BROWSERS_PATH=/tmp/freetrain-online-playwright deno task --cwd web profile
 ```
 
 Release image/static archives and checksums go into `tmp/release/`. Deployment
 checks use a disposable Compose project, Linux x64 runtime, one HTTPS/WSS origin,
 and persistent test volumes. The [runbook](doc/web-deployment.md)
 covers configuration, local certificates, controlled public hosting, health,
-updates, shutdown and independent backup restoration. Performance evidence lives
-in `tmp/`.
+updates, shutdown and independent backup restoration; the
+[Google Cloud runbook](doc/gcp-deployment.md) covers a hosted server.
 
 Browser workers choose available loopback ports automatically. To select port
 ranges, set `FREETRAIN_ONLINE_TEST_SERVER_PORT=5182 FREETRAIN_ONLINE_TEST_WEB_PORT=4182`.

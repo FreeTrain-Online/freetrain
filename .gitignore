@@ -21,3 +21,4 @@ tools/**/obj/
 TestResults/
 data/
 deploy/.env
+deploy/players.env

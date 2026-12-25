@@ -23,10 +23,14 @@
   let requestAbort:AbortController|undefined;
   $effect(()=>{contentIdentity;const controller=new AbortController();void fetch('/api/worlds/heightmap/providers',{signal:controller.signal}).then(r=>r.ok?r.json():[]).then(rows=>{if(!controller.signal.aborted)providers=rows;}).catch(()=>{});return()=>controller.abort();});
   $effect(()=>{contentIdentity;const controller=new AbortController();void fetch('/api/worlds/generated/forests',{signal:controller.signal}).then(r=>r.ok?r.json():[]).then(rows=>{if(!controller.signal.aborted)forestChoices=rows;}).catch(()=>{});return()=>controller.abort();});
-  const maxSide = $derived(2048);
+  const maxSide = 2048;
+  // The operator's map size limit; until it is known, the largest map the game supports.
+  let maxCells = $state(1700000), maxForestCells = $state(1700000);
+  $effect(()=>{const controller=new AbortController();void fetch('/api/worlds/limits',{signal:controller.signal}).then(r=>r.ok?r.json():undefined).then(limits=>{if(!controller.signal.aborted && Number.isSafeInteger(limits?.maximumCells) && Number.isSafeInteger(limits?.maximumForestCells)){maxCells=limits.maximumCells;maxForestCells=limits.maximumForestCells;}}).catch(()=>{});return()=>controller.abort();});
   const selectedProvider = $derived(providers.find(p=>p.binding.contributionId===provider));
   let name = $state(''), h = $state<number|undefined>(30), v = $state<number|undefined>(42), z = $state<number|undefined>(6), water = $state<number|undefined>(1);
-  const forestValid=$derived([forestCoverage,clustering,startingArea].every(Number.isInteger) && forestCoverage!>=0 && forestCoverage!<=90 && clustering!>=0 && clustering!<=100 && startingArea!>=0 && startingArea!<=Math.floor((h??0)*(v??0)/4) && (forestCoverage===0 || palette.length===treeSet.length && palette.length>0));
+  const maxForest=$derived(Math.min(90,Math.floor(((maxForestCells+1)*100-1)/Math.max(1,(h??0)*(v??0)))));
+  const forestValid=$derived([forestCoverage,clustering,startingArea].every(Number.isInteger) && forestCoverage!>=0 && forestCoverage!<=maxForest && clustering!>=0 && clustering!<=100 && startingArea!>=0 && startingArea!<=Math.floor((h??0)*(v??0)/4) && (forestCoverage===0 || palette.length===treeSet.length && palette.length>0));
   const waterValid=$derived([lakeCount,lakeArea,riverWidth,riverMeander].every(Number.isInteger) && lakeCount!>=0 && lakeCount!<=8 && lakeArea!>=1 && lakeArea!<=20 && riverWidth!>=1 && riverWidth!<=8 && riverMeander!>=0 && riverMeander!<=100 && (coast==='inland'?0:coverage!)+100*(startingArea??0)/((h??1)*(v??1))+lakeCount!*lakeArea!+100*(riverDirection==='none'?0:1)*riverWidth!*((h??0)+(v??0))/2/((h??1)*(v??1))<=75);
   let candidate = $state<WorldCandidate>();
   let previewMode = $state<PreviewMode>('topDown');
@@ -35,20 +39,20 @@
   let capturedEpoch = $state<string>(), capturedRevision = $state<string>(), capturedContent = $state<string>();
   let phase = $state<'idle'|'preview'|'commit'>('idle'), confirmation = $state(false);
   const busy = $derived(phase!=='idle');
-  type Feedback = 'creationFailed'|'staleCandidate'|'creationBusy'|'created'|'idle'|'generationCancelled'|'imageFormat'|'imageBytes'|'imagePixels'|'imageAlpha'|'imageAnimation'|'imageInvalid'|'coastCoverageImpossible'|'coastTopologyImpossible'|'coastBoundaryImpossible'|'lakeImpossible'|'riverImpossible'|'startingAreaImpossible';
+  type Feedback = 'creationFailed'|'staleCandidate'|'creationBusy'|'created'|'idle'|'generationCancelled'|'imageFormat'|'imageBytes'|'imagePixels'|'imageAlpha'|'imageAnimation'|'imageInvalid'|'coastCoverageImpossible'|'coastTopologyImpossible'|'coastBoundaryImpossible'|'lakeImpossible'|'riverImpossible'|'startingAreaImpossible'|'mapTooLarge'|'forestTooLarge';
   let feedback = $state<Feedback>('idle');
   let generation = 0, disposed = false;
   function setPhase(value:typeof phase) { phase=value;onbusy(value!=='idle'); }
   function current(token:number,e:string|undefined,r:string|undefined,content:string) {
     return !disposed && token===generation && !disabled && epoch===e && revision===r && contentIdentity===content;
   }
-  const valid = $derived([h,v,z,water].every(Number.isInteger) && h!>=1 && h!<=maxSide && v!>=1 && v!<=maxSide && h!*v!<=1700000 && z!>=1 && z!<=64 && water!>=0 && water!<z! && name.length<=128 && !/[\u0000-\u001f\u007f-\u009f]/.test(name) && (source==='empty' || source==='generated' && h!>=16 && v!>=16 && z!>=8 && water!>=1 && water!<=z!-4 && [seed,amount,scale,smoothness].every(Number.isInteger) && seed!>=-2147483648 && seed!<=2147483647 && amount!>=0 && amount!<=100 && scale!>=4 && scale!<=128 && smoothness!>=0 && smoothness!<=100 && waterValid && forestValid && (coast==='inland' || Number.isInteger(coverage) && coverage!>=5 && coverage!<=75 && (coast!=='sides' || sides!==0)) || source==='heightmap' && Boolean(provider || file && file.size>0 && file.size<=8388608)));
+  const valid = $derived([h,v,z,water].every(Number.isInteger) && h!>=1 && h!<=maxSide && v!>=1 && v!<=maxSide && h!*v!<=maxCells && z!>=1 && z!<=64 && water!>=0 && water!<z! && name.length<=128 && !/[\u0000-\u001f\u007f-\u009f]/.test(name) && (source==='empty' || source==='generated' && h!>=16 && v!>=16 && z!>=8 && water!>=1 && water!<=z!-4 && [seed,amount,scale,smoothness].every(Number.isInteger) && seed!>=-2147483648 && seed!<=2147483647 && amount!>=0 && amount!<=100 && scale!>=4 && scale!<=128 && smoothness!>=0 && smoothness!<=100 && waterValid && forestValid && (coast==='inland' || Number.isInteger(coverage) && coverage!>=5 && coverage!<=75 && (coast!=='sides' || sides!==0)) || source==='heightmap' && Boolean(provider || file && file.size>0 && file.size<=8388608)));
   async function call(path: string, body: unknown) {
     const signal=path==='preview'&&requestAbort?AbortSignal.any([requestAbort.signal,AbortSignal.timeout(35000)]):AbortSignal.timeout(35000);
     const response = await fetch(`/api/worlds/empty/${path}`, { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal });
     if (!response.ok) {
       const result = await response.json().catch(()=>({}));
-      throw new Error(result.code === 'creationBusy' ? 'creationBusy' : ['staleEpoch','staleRevision','staleCandidate'].includes(result.code) ? 'staleCandidate' : 'creationFailed');
+      throw new Error(['creationBusy','mapTooLarge'].includes(result.code) ? result.code : ['staleEpoch','staleRevision','staleCandidate'].includes(result.code) ? 'staleCandidate' : 'creationFailed');
     }
     return response.json();
   }
@@ -96,7 +100,7 @@
       if(!current(token,e,r,content))return;
       const code=error instanceof Error?error.message:'';
       const imageErrors:Record<string,Feedback>={'image-format':'imageFormat','image-bytes':'imageBytes','image-pixels':'imagePixels','image-alpha':'imageAlpha','image-animation':'imageAnimation','image-invalid':'imageInvalid'};
-      feedback=imageErrors[code]??(['coastCoverageImpossible','coastTopologyImpossible','coastBoundaryImpossible','lakeImpossible','riverImpossible','startingAreaImpossible'].includes(code)?code as Feedback:code==='creationBusy'?'creationBusy':['staleCandidate','staleEpoch','staleRevision'].includes(code)?'staleCandidate':'creationFailed');
+      feedback=imageErrors[code]??(['coastCoverageImpossible','coastTopologyImpossible','coastBoundaryImpossible','lakeImpossible','riverImpossible','startingAreaImpossible','mapTooLarge','forestTooLarge'].includes(code)?code as Feedback:code==='creationBusy'?'creationBusy':['staleCandidate','staleEpoch','staleRevision'].includes(code)?'staleCandidate':'creationFailed');
     }
     finally{if(token===generation && !disposed){requestAbort=undefined;setPhase('idle');}}
   }
@@ -111,7 +115,7 @@
     finally{if(!disposed && token===generation)setPhase('idle');}
   }
 </script>
-<p class="hint">{source==='empty'?text.emptyWorldHelp:source==='generated'?text.generatedHelp:text.heightmapHelp}</p>
+<p class="hint">{interpolate(source==='empty'?text.emptyWorldHelp:source==='generated'?text.generatedHelp:text.heightmapHelp,{cells:maxCells.toLocaleString(locale)})}</p>
 <fieldset disabled={busy || disabled} oninput={invalidate} onchange={invalidate}>
   <label class="field">{text.worldSource}<select aria-label={text.worldSource} bind:value={source} onchange={event=>{source=event.currentTarget.value;invalidate();provider='';if(source!=='empty'){h=32;v=32;z=16;water=4;}}}><option value="empty">{text.emptySource}</option><option value="heightmap">{text.heightmapSource}</option><option value="generated">{text.generatedSource}</option></select></label>
   {#if source==='heightmap'}
@@ -139,8 +143,9 @@
     {/if}
     <p class="hint">{text.waterFeaturesHelp}</p>
     {#if !waterValid}<p role="status">{text.waterSettingsInvalid}</p>{/if}
-    <label class="field">{text.forestPreset}<select aria-label={text.forestPreset} value={forestCoverage===0?'0':forestCoverage===15?'15':forestCoverage===35?'35':forestCoverage===70?'70':'custom'} onchange={event=>{if(event.currentTarget.value!=='custom')forestCoverage=Number(event.currentTarget.value);}}><option value="0">{text.forestNone}</option><option value="15">{text.forestSparse}</option><option value="35">{text.forestStandard}</option><option value="70">{text.forestDense}</option><option value="custom">{text.forestCustom}</option></select></label>
-    <label class="field">{text.forestCoverage}<input type="number" min="0" max="90" step="1" bind:value={forestCoverage}/></label>
+    <label class="field">{text.forestPreset}<select aria-label={text.forestPreset} value={forestCoverage===0?'0':forestCoverage===15?'15':forestCoverage===35?'35':forestCoverage===70?'70':'custom'} onchange={event=>{if(event.currentTarget.value!=='custom')forestCoverage=Number(event.currentTarget.value);}}><option value="0">{text.forestNone}</option><option value="15" disabled={maxForest<15}>{text.forestSparse}</option><option value="35" disabled={maxForest<35}>{text.forestStandard}</option><option value="70" disabled={maxForest<70}>{text.forestDense}</option><option value="custom">{text.forestCustom}</option></select></label>
+    <label class="field">{interpolate(text.forestCoverage,{max:maxForest})}<input type="number" min="0" max={maxForest} step="1" bind:value={forestCoverage}/></label>
+    {#if (forestCoverage??0)>maxForest}<p role="status">{text.forestTooLarge}</p>{/if}
     {#if forestCoverage}
       <label class="field">{text.forestClustering}<input type="number" min="0" max="100" step="1" bind:value={clustering}/></label>
       <label class="field">{text.forestGround}<select aria-label={text.forestGround} bind:value={forestVariant}><option value="natural">{text.forestNatural}</option><option value="mountain">{text.forestMountain}</option><option value="grass">{text.forestGrass}</option></select></label>

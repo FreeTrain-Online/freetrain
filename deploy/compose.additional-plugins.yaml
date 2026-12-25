@@ -1,0 +1,9 @@
+# Adds AdditionalPluginSet. Use together with compose.yaml; see "Optional packs" in doc/web-deployment.md.
+services:
+  game:
+    environment:
+      FreeTrainOnline__PluginDirectories__0: /plugins/additional
+    volumes:
+      - type: image
+        source: ${FREETRAIN_ONLINE_ADDITIONAL_PACK:-freetrain-pack-additional:prototype}
+        target: /plugins/additional

@@ -166,7 +166,7 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
       children.push(await startBackend());
       backendMs = performance.now() - backendStarted;
       const previewStarted = performance.now();
-      children.push(await running(evidence, 'preview', 'deno', ['run', '-A', 'npm:vite@8.3.4', ...(process.env.FREETRAIN_ONLINE_TEST_DEV_CLIENT==='1'?[]:['preview']), '--host', '127.0.0.1',
+      children.push(await running(evidence, 'preview', 'deno', ['run', '-A', 'npm:vite@8.3.8', ...(process.env.FREETRAIN_ONLINE_TEST_DEV_CLIENT==='1'?[]:['preview']), '--host', '127.0.0.1',
         '--port', String(webPort), '--strictPort'], { ...process.env, FREETRAIN_ONLINE_API_TARGET: apiURL }, baseURL));
       previewMs = performance.now() - previewStarted;
       writeTimings(`worker-${workerInfo.workerIndex}`, { project, backendMs, previewMs,

@@ -31,12 +31,15 @@ public sealed partial class NetworkSession
     private readonly SaveStorage? storage;
     private readonly ILogger<NetworkSession>? logger;
     public NetworkSession(NetworkOptions options, SaveStorage? storage = null, ILogger<NetworkSession>? logger = null,
-        Func<long, TimeSpan, SessionHost>? hostFactory = null, StartupWorldOptions? startupWorld = null, DevScenarioCache? scenarioCache = null)
+        Func<long, TimeSpan, SessionHost>? hostFactory = null, StartupWorldOptions? startupWorld = null, DevScenarioCache? scenarioCache = null,
+        WorldLimits? limits = null)
     {
         options.Validate();
         this.options = options; this.storage = storage; this.logger = logger;
         startupWorld ??= new();
         startupWorld.Validate();
+        this.limits = limits ?? new();
+        this.limits.Validate();
         var scenarioHosts = startupWorld.Scenario != null ? SessionComposition.CreateScenarioHosts(startupWorld, scenarioCache) : null;
         this.hostFactory = hostFactory ?? (scenarioHosts != null ? (epoch, _) => scenarioHosts(epoch)
             : (epoch, _) => SessionComposition.CreateGeneratedHost(startupWorld, epoch));
@@ -44,6 +47,7 @@ public sealed partial class NetworkSession
         // consume a fresh seed, or depend on new-world parameter validity.
         if (hostFactory == null && storage?.Exists("checkpoint") == true)
         {
+            RequireCheckpointFits(storage);
             try { host = SessionComposition.CreateSavedHost(storage.Read("checkpoint")); return; }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
@@ -54,6 +58,13 @@ public sealed partial class NetworkSession
         }
         if (hostFactory == null && startupWorld.Scenario != null)
             logger?.LogInformation("Preparing startup developer scenario {Scenario}; a build that is not cached can take minutes.", startupWorld.Scenario);
+        if (hostFactory == null && startupWorld.Scenario == null)
+            try { this.limits.Require(new(startupWorld.Width, startupWorld.Height, 1), startupWorld.TreesPercent); }
+            catch (WorldLimitException)
+            {
+                throw new InvalidOperationException($"The {startupWorld.Width}×{startupWorld.Height} startup world with {startupWorld.TreesPercent}% trees exceeds " +
+                    $"{WorldLimits.MapKey} ({this.limits.MaximumMapCells}) or {WorldLimits.ForestKey} ({this.limits.MaximumForestCells}); set a smaller FreeTrainOnline:StartupWorld.");
+            }
         host = this.hostFactory(1, options.InputExpiry);
         if (hostFactory != null && storage?.Exists("checkpoint") == true)
         {
@@ -70,6 +81,22 @@ public sealed partial class NetworkSession
         }
     }
     private readonly Func<long, TimeSpan, SessionHost> hostFactory;
+    private readonly WorldLimits limits;
+    public WorldLimits Limits => limits;
+    // An oversized checkpoint is a good game on too small a server, not a damaged file. Discarding it
+    // as unreadable would destroy the game, so the server refuses to start and leaves the file alone.
+    private void RequireCheckpointFits(SaveStorage saves)
+    {
+        byte[] checkpoint;
+        try { checkpoint = saves.Read("checkpoint"); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) { return; } // Reported by the load.
+        try { limits.RequireSave(checkpoint); }
+        catch (WorldLimitException)
+        {
+            throw new InvalidOperationException($"The saved game's map exceeds {WorldLimits.MapKey} ({limits.MaximumMapCells} cells). " +
+                "checkpoint.json was kept. Raise the limit, or move the file away to start a new world.");
+        }
+    }
     public bool SavingAvailable => host.SavingAvailable;
     public long WorldEpoch { get { lock (gate) return host.WorldEpoch; } }
     public bool AutomaticCheckpointAvailable => SavingAvailable;
@@ -115,6 +142,7 @@ public sealed partial class NetworkSession
         try
         {
             cancellation.ThrowIfCancellationRequested();
+            limits.RequireSave(document.Span);
             progress?.Invoke("load");
             SessionHost capturedHost;
             lock (gate)
@@ -159,6 +187,7 @@ public sealed partial class NetworkSession
                 if (host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
                 capturedHost = host;
             }
+            limits.RequireSave(document.Span);
             await Task.Run(() => capturedHost.PrepareSave(document), cancellation);
             lock (gate) { if (host != capturedHost || host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch"); }
         }

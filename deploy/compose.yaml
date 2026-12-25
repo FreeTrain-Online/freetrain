@@ -1,3 +1,6 @@
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
 services:
   game:
     image: ${FREETRAIN_ONLINE_IMAGE:-freetrain-online:prototype}
@@ -5,26 +8,35 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+    # Invited players: copy players.env.example to players.env.
+    env_file:
+      - path: players.env
+        required: false
     environment:
       FreeTrainOnline__OperatorSecret: ${FREETRAIN_ONLINE_OPERATOR_SECRET:?Set FREETRAIN_ONLINE_OPERATOR_SECRET}
       FreeTrainOnline__TrustedProxy: 172.30.70.3
       FreeTrainOnline__Saves__Interval: ${FREETRAIN_ONLINE_CHECKPOINT_INTERVAL:-00:00:30}
+      FreeTrainOnline__MaximumMapCells: ${FREETRAIN_ONLINE_MAXIMUM_MAP_CELLS:-1700000}
+      FreeTrainOnline__MaximumForestCells: ${FREETRAIN_ONLINE_MAXIMUM_FOREST_CELLS:-400000}
+      FreeTrainOnline__StartupWorld__Width: ${FREETRAIN_ONLINE_STARTUP_WIDTH:-400}
+      FreeTrainOnline__StartupWorld__Height: ${FREETRAIN_ONLINE_STARTUP_HEIGHT:-600}
     volumes:
       - saves:/data/saves
     networks:
       game:
         ipv4_address: 172.30.70.2
     restart: unless-stopped
-    stop_grace_period: 20s
+    stop_grace_period: 60s
     read_only: true
     tmpfs:
       - /tmp
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 512m
+    mem_limit: ${FREETRAIN_ONLINE_MEMORY:-3200m}
     cpus: 2
+    logging: *logging
   proxy:
-    image: caddy:2.11.2-alpine@sha256:834468128c7696cec0ceea6172f7d692daf645ae51983ca76e39da54a97c570d
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     platform: linux/amd64
     environment:
       FREETRAIN_ONLINE_SITE: ${FREETRAIN_ONLINE_SITE:-localhost}
@@ -43,6 +55,7 @@ services:
     depends_on: [game]
     restart: unless-stopped
     mem_limit: 128m
+    logging: *logging
 networks:
   game:
     ipam:

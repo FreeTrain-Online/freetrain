@@ -234,6 +234,29 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Compiling_an_edited_set_deletes_versions_unused_for_a_day_but_keeps_recent_ones()
+    {
+        var set = CreateMinimalValidSet("pruned-set");
+        var cache = Path.Combine(tempRoot, "prune-cache");
+        var core = Path.Combine(RepoRoot(), "content", "core");
+        var manifest = Path.Combine(set, "plugins", "com.example.valid", "plugin.xml");
+        string Compile(int edit)
+        {
+            File.WriteAllText(manifest, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(manifest), @"<price>\d+</price>", $"<price>{1000 + edit}</price>"));
+            return PluginPackCompiler.PrepareSet(set, cache, core).CacheDirectory;
+        }
+        void Unused(string directory, int days) => Directory.SetLastWriteTimeUtc(directory, DateTime.UtcNow.AddDays(-days));
+        var versions = Enumerable.Range(0, 4).Select(Compile).ToArray();
+        Assert.All(versions, v => Assert.True(Directory.Exists(v))); // All used today.
+        var interrupted = Directory.CreateDirectory(versions[0] + ".tmp-0123abcd").FullName;
+        var foreign = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(versions[0])!, "notes")).FullName;
+        foreach (var (directory, days) in new[] { (versions[0], 5), (versions[1], 4), (versions[2], 3), (versions[3], 2), (interrupted, 5), (foreign, 9) }) Unused(directory, days);
+        Assert.Equal(versions[1], Compile(1)); // A start from the cache marks that version as used.
+        var current = Compile(4);
+        Assert.Equal(new[] { current, versions[1], foreign }.Order(), Directory.GetDirectories(Path.GetDirectoryName(current)!).Order());
+    }
+
+    [Fact]
     public void Optional_half_tile_uses_bundled_palette_from_reference_pack()
     {
         const string structureId = "{22222222-2222-2222-2222-222222222222}";

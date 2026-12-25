@@ -30,6 +30,9 @@ P0-08 records bundled and in-pack dependency resolution, source bindings,
 authorship, and missing or case-mismatched resources. P12-02 owns the portable
 adapters and resource repairs.
 
+**Owner's statement, 25 December 2026:** permission is granted to distribute this set with
+FreeTrain, including as a public package. The per-plugin credits and notices stay in it.
+
 The collection acknowledgment and per-plugin notices remain in the owning
 repository. P0-08 records owner-reported redistribution permission and notes
 the terms found in individual source notices. Those terms vary by author.
@@ -51,6 +54,10 @@ resolved WAV paths. Both manifests use UTF-8 and depend on bundled `system`.
 All 259 bell IDs resolve to distinct WAV files using the exact path casing.
 The Hatsumelo manifest names `toyomedialinks2h.wav` `Gota del Vient(高音)`.
 The name was inferred from the neighboring Toyo Media Links tracks.
+
+**Owner's decision, 25 December 2026:** MelodySet is for local use by individuals with their own
+copy of the game. Its recordings are real departure melodies owned by Japanese railway
+companies, so it has no pack image and is not loaded on hosted servers.
 
 The pack’s `NOTICE.txt` credits the two remaining plugins using the author
 fields in the original manifests. Suite-wide redistribution and conversion

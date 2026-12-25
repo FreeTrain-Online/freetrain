@@ -407,7 +407,9 @@ Deno.test('discard a pan buffer when an offscreen patch to the front is too larg
     edited.changedColumns=()=>columns;
     viewport.setScene(edited);
     assert(viewport.presentation?.scene===edited);
-    for(let n=0;n<100;n++){
+    // The jump may be sampled as a fast pan. That holds the refill back until the next speed sample, 0.1 s
+    // later, and frames cost nothing here: wait by the clock.
+    for(const end=performance.now()+2000;performance.now()<end;){
       const state=draw(-1280);
       assert(viewport.presentation?.scene===edited,'Stale pixels or picks during the pan');
       if(!state.pending){

@@ -16,7 +16,7 @@ const probe=resolve('../tools/TerrainTransportProbe/bin/Release/net10.0/TerrainT
 const boot='/api/bootstrap?protocolVersion=20&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true';
 let server:ChildProcess,web:ChildProcess;
 const log=(child:ChildProcess)=>captureProcess(child,child.spawnfile==='dotnet'?'backend':'preview',test.info().workerIndex);
-async function startServer(){server=log(spawn('dotnet',[dll,'--urls',serverURL],{env:{...process.env,FreeTrainOnline__Saves__Directory:saves,
+async function startServer(){server=log(spawn('dotnet',[dll,'--urls',serverURL],{env:{...process.env,FreeTrainOnline__Saves__Directory:saves,FreeTrainOnline__MaximumForestCells:'1700000',
   FreeTrainOnline__Participants__0__Id:'viewer',FreeTrainOnline__Participants__0__Role:'observer',FreeTrainOnline__Participants__0__Secret:'capacity-observer'}}));
   await expect.poll(async()=>{try{return(await fetch(serverURL+'/health')).ok;}catch{return false;}},{timeout:60000}).toBe(true);
 }

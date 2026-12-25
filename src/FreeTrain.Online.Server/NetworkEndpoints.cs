@@ -5,6 +5,7 @@ using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading.RateLimiting;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
@@ -32,9 +33,14 @@ public static class NetworkEndpoints
             configured.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != configured.Length ||
             configured.Select(p => p.Secret).Append(secret ?? "").Distinct(StringComparer.Ordinal).Count() != configured.Length + 1)
             throw new InvalidOperationException("Invalid FreeTrainOnline:Participants credentials.");
-        var attempts = 0;
-        var attemptWindow = DateTimeOffset.UtcNow;
-        var accessGate = new object();
+        // The keys in deploy/*.example are public.
+        if (configured.Select(p => p.Secret).Append(secret ?? "").Any(key => key.StartsWith("replace-with-", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("An access key is still the example value. Replace it with a random one, e.g. from: openssl rand -hex 32");
+        // Sign-in attempts are limited per client address, so one stranger cannot lock every player out.
+        // Behind the configured proxy the address is the forwarded one (Deployment.UseDeployment).
+        var accessAttempts = PartitionedRateLimiter.Create<HttpContext, string>(context => RateLimitPartition.GetFixedWindowLimiter(
+            AccessClient(context.Connection.RemoteIpAddress), _ => new() { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        app.Lifetime.ApplicationStopped.Register(accessAttempts.Dispose);
         app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(5), KeepAliveTimeout = TimeSpan.FromSeconds(10) });
         app.Use(async (context, next) =>
         {
@@ -60,11 +66,8 @@ public static class NetworkEndpoints
             (context.Request.Path == "/api/bootstrap" || plugins.Compatible(context.Request.Query["packSetHash"]));
         app.MapPost("/api/access", async (HttpContext context) =>
         {
-            lock (accessGate)
-            {
-                if (DateTimeOffset.UtcNow - attemptWindow >= TimeSpan.FromMinutes(1)) { attemptWindow = DateTimeOffset.UtcNow; attempts = 0; }
-                if (++attempts > 10) { context.Response.StatusCode = 429; return; }
-            }
+            using (var attempt = accessAttempts.AttemptAcquire(context))
+                if (!attempt.IsAcquired) { context.Response.StatusCode = 429; return; }
             if (context.Request.ContentLength is > MaximumMessageBytes) { context.Response.StatusCode = 413; return; }
             try
             {
@@ -576,6 +579,7 @@ public static class NetworkEndpoints
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
+        static IResult OverLimit(WorldLimitException ex) => Results.Json(new { code = ex.Message }, statusCode: 413);
         async Task<IResult> CreationOperation<T>(HttpContext context, Func<T, ParticipantContext, Task<object>> action)
         {
             var participant = Identity(context);
@@ -594,6 +598,7 @@ public static class NetworkEndpoints
                 return Results.Json(await action(input, participant), NetworkSession.Json);
             }
             catch (UnauthorizedAccessException) { return Results.StatusCode(403); }
+            catch (WorldLimitException ex) { return OverLimit(ex); }
             catch (GeographyException ex) { return Results.BadRequest(new { code = "geographyImpossible", constraint = ex.Constraint }); }
             catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidDataException or OverflowException)
             { return Results.BadRequest(new { code = "invalidInput" }); }
@@ -609,6 +614,7 @@ public static class NetworkEndpoints
             async (input, participant) => { await session.CancelEmpty(input, participant); return new { status = "cancelled" }; }));
         app.MapPost("/api/worlds/generated/preview", async Task<IResult> (HttpContext context) => await CreationOperation<GeneratedPreviewRequest>(context,
             async (input, participant) => await session.PreviewGenerated(input, participant, context.RequestAborted)));
+        app.MapGet("/api/worlds/limits", () => Results.Json(new { maximumCells = session.Limits.MaximumMapCells, maximumForestCells = session.Limits.MaximumForestCells }, NetworkSession.Json));
         app.MapGet("/api/worlds/heightmap/providers", () => Results.Json(FixedHeightmaps.Read(plugins), NetworkSession.Json));
         app.MapGet("/api/worlds/generated/forests", () => Results.Json(WorldCreationCapabilities.ForestChoices(), NetworkSession.Json));
         app.MapPost("/api/worlds/heightmap/preview", async Task<IResult> (HttpContext context) =>
@@ -629,6 +635,7 @@ public static class NetworkEndpoints
                     query.ContainsKey("provider") ? query["provider"].ToString() : null);
                 if (!WorldCreationProfile.Validate(new EmptyWorldRequest(WorldCreationProfile.Id, options.Name, options.Dimensions, water)).IsEmpty)
                     return Results.BadRequest(new { code = "invalidInput" });
+                session.Limits.Require(options.Dimensions); // Before the image is read.
                 byte[] bytes;
                 string? mediaType = context.Request.ContentType is "application/octet-stream" ? null : context.Request.ContentType;
                 if (options.Provider != null)
@@ -650,6 +657,7 @@ public static class NetworkEndpoints
                 }
                 return Results.Json(await session.PreviewHeightmap(options, bytes, mediaType, plugins, identity, lease, deadline.Token), NetworkSession.Json);
             }
+            catch (WorldLimitException ex) { return OverLimit(ex); }
             catch (HeightmapException ex) { return Results.BadRequest(new { code = ex.Code }); }
             catch (UnauthorizedAccessException) { return Results.StatusCode(403); }
             catch (Exception ex) when (ex is ArgumentException or InvalidDataException or OverflowException)
@@ -679,6 +687,7 @@ public static class NetworkEndpoints
             if (!long.TryParse(context.Request.Query["expectedWorldEpoch"], out var epoch) || epoch < 0)
                 return Results.BadRequest(new { code = "invalidInput" });
             try { await action(epoch, participant); return Results.Ok(new { status = "confirmed" }); }
+            catch (WorldLimitException ex) { return OverLimit(ex); }
             catch (InvalidDataException ex)
             {
                 var code = ex.Message is "saveTooLarge" or "incompatibleSave" or "savingUnavailable" ? ex.Message : "invalidSave";
@@ -761,6 +770,7 @@ public static class NetworkEndpoints
                 await progress.Start();
                 try { return await progress.Finish(await work(bytes, epoch, participant, progress, context.RequestAborted)); }
                 catch (OperationCanceledException) { return await progress.Finish(new { code = "cancelled" }, 409); }
+                catch (WorldLimitException ex) { return await progress.Finish(new { code = ex.Message }, 413); }
                 catch (UnauthorizedAccessException) { return await progress.Finish(new { code = "forbidden" }, 403); }
                 catch (InvalidOperationException ex) when (ex.Message == "staleEpoch") { return await progress.Finish(new { code = "staleEpoch" }, 409); }
                 catch (InvalidOperationException) { return await progress.Finish(new { code = "queueFull" }, 409); }
@@ -780,6 +790,7 @@ public static class NetworkEndpoints
             var catalog = LegacyImportCommand.ImportCatalog(registry);
             var analysis = await Task.Run(() => LegacyImportAnalysis.Run(bytes, context.Request.Query["fileName"], catalog,
                 LegacyPortDefinitions.FromProfile(profile), progress: progress.Report, cancellation: token), token);
+            session.Limits.Require(new(analysis.Plan.World.Size.X, analysis.Plan.World.Size.Y, analysis.Plan.World.Size.Z));
             if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
             var digest = analysis.Report.Source.Sha256;
             var japanese = context.Request.Query["locale"] == "ja";
@@ -807,6 +818,7 @@ public static class NetworkEndpoints
         async Task<object> Partial(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
         {
             progress.Report("scan");
+            session.Limits.RequireSave(bytes);
             var fileName = context.Request.Query["slot"].Count == 1 ? null : context.Request.Query["fileName"].ToString();
             var analysis = await Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, KnownContribution, token), token);
             var japanese = context.Request.Query["locale"] == "ja";
@@ -861,6 +873,14 @@ public static class NetworkEndpoints
             }
             finally { session.Disconnect(peer, DateTimeOffset.UtcNow); }
         });
+    }
+    // One IPv6 subscriber holds a whole /64, so it counts as one client.
+    internal static string AccessClient(IPAddress? address)
+    {
+        if (address == null) return "";
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        return address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
+            ? Convert.ToHexString(address.GetAddressBytes().AsSpan(0, 8)) : address.ToString();
     }
     private sealed record ParticipantAccess(string Id, string Role, string Secret);
     private sealed record AccessRequest(string Secret);

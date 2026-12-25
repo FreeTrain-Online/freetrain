@@ -168,6 +168,20 @@ public class OptionalPluginTests : IDisposable
     }
 
     [Fact]
+    public async Task An_open_browser_event_stream_does_not_hold_up_shutdown()
+    {
+        var builder = WebApplication.CreateBuilder(); builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddSingleton(OptionalPluginRegistry.Empty);
+        await using var app = builder.Build(); app.MapPluginContent(); await app.StartAsync();
+        using var http = new HttpClient { BaseAddress = new(app.Urls.Single()) };
+        using var response = await http.GetAsync("/api/content/events", HttpCompletionOption.ResponseHeadersRead);
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        Assert.True(await stream.ReadAsync(new byte[16]) > 0);
+        // The host would otherwise wait out its whole shutdown timeout (30 s by default) for this request.
+        await app.StopAsync().WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
     public async Task Content_endpoint_compresses_json_with_brotli_or_gzip_and_leaves_png_uncompressed()
     {
         var registry = OptionalPluginRegistry.Empty;

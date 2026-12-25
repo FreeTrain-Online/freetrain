@@ -12,6 +12,8 @@ Deno.test('unsupported save and unavailable writer codes reach the presentation 
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'savingUnavailable'},{status:409}));
     await rejects(()=>downloadSave(),'savingUnavailable');
     await rejects(()=>saveRequest('slot1/save','1'),'savingUnavailable');
+    globalThis.fetch=()=>Promise.resolve(Response.json({code:'mapTooLarge',maximumCells:65536},{status:413}));
+    await rejects(()=>saveRequest('slot1/load','1'),'mapTooLarge');
   } finally {globalThis.fetch=original;}
 });
 Deno.test('oversized save input is rejected before a transfer begins',async()=>{

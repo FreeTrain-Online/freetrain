@@ -82,3 +82,14 @@ jobs:
           name: playwright-smoke
           path: tmp/browser-artifacts/
           retention-days: 7
+
+  container:
+    name: Release container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build release image
+        run: docker build --platform linux/amd64 -f deploy/Dockerfile -t freetrain-online:ci .
+      - name: Start it and verify its content
+        run: python3 scripts/check-bundled-deployment.py --image freetrain-online:ci --platform linux/amd64

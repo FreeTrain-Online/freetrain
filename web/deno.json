@@ -12,14 +12,14 @@
     "svelte": "npm:svelte@5.57.2",
     "svelte-check": "npm:svelte-check@4.7.7",
     "typescript": "npm:typescript@6.0.3",
-    "vite": "npm:vite@8.3.4"
+    "vite": "npm:vite@8.3.8"
   },
   "tasks": {
-    "dev": "deno run -A npm:vite@8.3.4 --host 127.0.0.1",
-    "build": "deno task check && deno run -A npm:vite@8.3.4 build && deno task manual:build",
-    "manual:build": "deno run -A npm:vite@8.3.4 build --config manual/vite.config.ts",
-    "manual:dev": "deno run -A npm:vite@8.3.4 --config manual/vite.config.ts --host 127.0.0.1 --port 5174",
-    "preview": "deno run -A npm:vite@8.3.4 preview --host 127.0.0.1",
+    "dev": "deno run -A npm:vite@8.3.8 --host 127.0.0.1",
+    "build": "deno task check && deno run -A npm:vite@8.3.8 build && deno task manual:build",
+    "manual:build": "deno run -A npm:vite@8.3.8 build --config manual/vite.config.ts",
+    "manual:dev": "deno run -A npm:vite@8.3.8 --config manual/vite.config.ts --host 127.0.0.1 --port 5174",
+    "preview": "deno run -A npm:vite@8.3.8 preview --host 127.0.0.1",
     "generate:contracts": "deno run -A scripts/generate-contracts.mjs",
     "check:generated": "deno run -A scripts/generate-contracts.mjs --check",
     "check": "deno task check:generated && deno task check:content && deno task import:content && deno task check:locales && deno task check:browser-tests && deno run -A npm:svelte-check@4.7.7 --tsconfig ./tsconfig.json",

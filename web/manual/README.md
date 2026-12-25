@@ -25,7 +25,7 @@ From `web/`:
 
 ```sh
 deno task manual:build
-deno run -A npm:vite@8.3.4 preview --config manual/vite.config.ts --host 127.0.0.1 --port 5174
+deno run -A npm:vite@8.3.8 preview --config manual/vite.config.ts --host 127.0.0.1 --port 5174
 ```
 
 The default base is `/freetrain/`, for `https://freetrain-online.github.io/freetrain/`.

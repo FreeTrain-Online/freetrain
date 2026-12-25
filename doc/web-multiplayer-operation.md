@@ -59,7 +59,8 @@ dotnet run --project src/FreeTrain.Online.Server --no-launch-profile
 
 The backend normally listens on `http://127.0.0.1:5080`. The example keys are for
 local testing. Keep real access keys in backend configuration; use the
-[deployment guide](web-deployment.md) for remote operation.
+[deployment guide](web-deployment.md#invited-players) for remote operation, where the
+keys of invited players go into `deploy/players.env`.
 
 In another terminal, start the frontend, or leave the existing frontend running:
 

@@ -270,6 +270,8 @@ public static partial class PluginPackCompiler
             if (TryLoadValidCachedSummary(cachedDir, set.Id, set.Version, contentKey, out var cached))
             {
                 WriteLatestPointer(cacheRoot, cached!);
+                try { Directory.SetLastWriteTimeUtc(cachedDir, DateTime.UtcNow); } // In use: see PruneOldVersions.
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* read-only cache */ }
                 return cached!;
             }
         }
@@ -792,6 +794,7 @@ public static partial class PluginPackCompiler
                 Path.Combine(finalDir, "prepared-pack.json"), Sha256Hex(File.ReadAllBytes(Path.Combine(finalDir, "prepared-pack.json"))),
                 Path.Combine(finalDir, "profiles.json"), warnings.ToImmutableArray());
             WriteLatestPointer(cacheRoot, summary);
+            PruneOldVersions(Path.GetDirectoryName(finalDir)!, contentKey);
             return summary;
         }
         catch
@@ -1659,6 +1662,25 @@ public static partial class PluginPackCompiler
         text = string.Concat(el.Nodes().OfType<XText>().Select(t => t.Value)).Trim(),
         children = el.Elements().Select(XmlToRawObject).ToArray()
     };
+
+    /// <summary>Every edit of a pack compiles into a new directory, up to hundreds of megabytes each. Deletes
+    /// the pack's other versions that no start has used for a day; a server that runs from one is thereby safe
+    /// for that long. The two most recent versions are always kept.</summary>
+    private static void PruneOldVersions(string packDirectory, string currentKey)
+    {
+        try
+        {
+            var limit = DateTime.UtcNow.AddDays(-1);
+            var others = new DirectoryInfo(packDirectory).EnumerateDirectories()
+                .Where(d => d.LinkTarget == null && d.Name != currentKey && IsVersionName(d.Name))
+                .OrderByDescending(d => d.LastWriteTimeUtc).ToArray();
+            foreach (var old in others.Skip(1).Where(d => d.LastWriteTimeUtc < limit)) old.Delete(recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort: the cache still works */ }
+    }
+    // A content key, or the ".tmp-" directory an interrupted compilation left behind.
+    private static bool IsVersionName(string name) => name.Length >= 64 && name.AsSpan(0, 64).IndexOfAnyExcept("0123456789abcdef") < 0 &&
+        (name.Length == 64 || name.AsSpan(64).StartsWith(".tmp-"));
 
     private static void WriteLatestPointer(string cacheRoot, PreparedPackSummary summary)
     {

@@ -1,19 +1,12 @@
 # FreeTrain Online deployment and recovery
 
-**7 December 2026 — P9-04:** [Clock speeds](web-parity-workflow-clock.md) advance the wire to **protocol 18** (Save 14 unchanged). Deploy the matching server and web build together; protocol 17 browsers are asked to reload.
-
-**6 December 2026 — P8-27:** [Economy distribution checks](web-parity-economy-delivery.md) verify clean default amd64/arm64 packaging with the economy content, ephemeral bundled/source/prepared registration and byte-identical static files. **Save 14/protocol 17 are current**; deploy the matching server and web build together. Synthetic pack checks do not establish real optional-suite acceptance.
-
-**1 December 2026 — P7-33:** [City distribution checks](web-parity-city-delivery.md) verify clean default amd64/arm64 packaging with the city content, ephemeral bundled/source/prepared registration and byte-identical static files. **Save11/protocol13 are current**; deploy the matching server and web build together. Synthetic pack checks do not establish real optional-suite acceptance. The P6-27 note below is historical.
-
-**11 November 2026 — P6-27:** [Current station distribution checks](web-parity-station-delivery.md) verify clean default image packaging and ephemeral bundled/source/prepared registration. Save10/protocol9 are current. Synthetic pack checks do not establish real optional-suite acceptance; earlier versioned evidence below is historical.
-
-**Owner policy update — 22 October 2026:** [prototype Save 1 support is retired](web-parity-runtime-policy.md). Unsupported inputs report an error and preserve the current world/files; automatic and manual prototype writes are disabled. Earlier Save 1 compatibility/continuation statements below are historical and superseded. P1-01c now supports [canonical spatial Save 2](web-parity-reference-world.md). A rejected startup checkpoint disables automatic/shutdown overwrites for that process; named-slot/download saves remain available. Earlier movement/train/save-version evidence below remains historical. Docker execution was not rerun for this slice.
+Current formats: **Save 16, protocol 20**. Deploy the matching server and web build
+together. For Google Cloud, follow the [Google Cloud runbook](gcp-deployment.md); this
+guide has the details behind each step.
 
 Deploy one authoritative world with multiple participants and one save-directory writer.
 See the [multiplayer operation guide](web-multiplayer-operation.md) for participant
 credentials, owner/operator/observer permissions and train leases.
-The original deployment measurements below predate this multiplayer milestone.
 The [Compose configuration](../deploy/compose.yaml) runs a Linux x64 .NET service
 serving the release static client, Caddy for one HTTPS/WSS origin, and named
 persistent save and TLS volumes. Production runs neither Deno nor Node.
@@ -31,10 +24,10 @@ From the repository root, with Docker Desktop or Linux Docker Engine/Compose:
 cat tmp/release/SHA256SUMS
 ```
 
-The build pins base-image digests, .NET SDK 10.0.402, Deno 2.9.8 and frozen
+The build pins base-image digests, .NET SDK 10.0.405, Deno 2.9.8 and frozen
 frontend/backend dependency locks. Native build stages produce portable managed
 assemblies; the final image targets `linux/amd64`. On an ARM Mac, Docker's x64
-emulation must be enabled. The final runtime is .NET/ASP.NET Core 10.0.13,
+emulation must be enabled. The final runtime is .NET/ASP.NET Core 10.0.16,
 unprivileged UID/GID 1654, HTTP port 8080, static root `/app/wwwroot`, saves
 `/data/saves`. The image contains asset notices and the GPL license copy.
 
@@ -137,6 +130,11 @@ the container workflow; record host-specific validation separately.
 | `FREETRAIN_ONLINE_CHECKPOINT_INTERVAL` | Default `00:00:30`; supported range one second to five minutes |
 | `FREETRAIN_ONLINE_SITE`, `FREETRAIN_ONLINE_TLS` | Hostname and private-CA `internal` or public-certificate email |
 | `FREETRAIN_ONLINE_BIND`, `FREETRAIN_ONLINE_HTTP_PORT`, `FREETRAIN_ONLINE_HTTPS_PORT` | Host binding and public ports |
+| `FREETRAIN_ONLINE_MEMORY` | Game container memory; default `3200m` |
+| `FREETRAIN_ONLINE_MAXIMUM_MAP_CELLS` | Largest map (width × length) that can be created, uploaded, imported or loaded; 65,536 to 1,700,000, default 1,700,000 |
+| `FREETRAIN_ONLINE_MAXIMUM_FOREST_CELLS` | Most forest cells a newly generated map may ask for; default 400,000. Existing saves and planting during play are not limited |
+| `FREETRAIN_ONLINE_STARTUP_WIDTH`, `FREETRAIN_ONLINE_STARTUP_HEIGHT` | Map generated when there is no checkpoint; default 400 × 600 |
+| `deploy/players.env` | Keys of [invited players](#invited-players) |
 | `FreeTrainOnline__Network__<Property>` | Optional backend lifecycle/queue settings defined in [NetworkOptions](../src/FreeTrain.Online.Server/NetworkSession.cs) |
 
 `GET /health` is unauthenticated: 200 with `status: ok`, stage and protocol
@@ -154,8 +152,8 @@ the dependencies but does not itself gate traffic on a healthcheck; monitor the
 endpoint and logs externally. A healthy process is not a substitute for a
 recent external backup.
 
-The game is limited to 2 CPUs/512 MiB; proxy 128 MiB. These are prototype caps,
-not capacity guarantees. The game root filesystem is read-only, `/tmp` is
+The game is limited to 2 CPUs and `FREETRAIN_ONLINE_MEMORY` (see [Server sizes](#server-sizes)),
+the proxy to 128 MiB. Container logs rotate at 5 files of 10 MB each. The game root filesystem is read-only, `/tmp` is
 temporary, and the save directory is the writable persistent mount. Only one
 process may own a save directory. Never run replicas against that directory.
 
@@ -166,6 +164,72 @@ hashes revalidate; hashed Vite JS/CSS can be immutable. No service worker caches
 an obsolete client. Reload after an update. Restart invalidates credentials and
 command receipts; sign in again and review state before retrying an uncertain
 operation. Camera/layout preferences remain browser-local.
+
+## Server sizes
+
+Memory depends on the map: mostly on how many cells hold forest or a slope, less on its
+area. Replacing a world needs room for the old and the new one together. Choose the
+settings for the machine's memory:
+
+| Machine memory | `FREETRAIN_ONLINE_MEMORY` | `..._MAXIMUM_MAP_CELLS` | `..._MAXIMUM_FOREST_CELLS` | Allows |
+| --- | --- | --- | --- | --- |
+| 8 GB | `6500m` | `1700000` | `1700000` | Every map, up to 90% forest |
+| 4 GB (default) | `3200m` | `1700000` | `400000` | Every map size; at 1500 × 1090 up to 24% forest, 90% up to about 660 × 660 |
+| 2 GB | `1400m` | `490000` | `120000` | Up to 700 × 700 with 24% forest; 90% up to about 360 × 360 |
+
+Measured on 25 December 2026 with four clients, two CPUs, a hilly generated map at each
+limit and three reloads of that map (peak container memory): 8 GB 4.9 GB (one run), 4 GB
+2.4 GB (two runs), 2 GB 1.1 GB (two runs). Imported real cities need less: a 1500 × 1090
+city peaked at 0.65 GB inside the 2 GB settings' `1400m`, so a 2 GB server can raise the
+map limit to load a particular city. Try that on a copy first. Generated hilly maps of
+that size do not fit there, even with little forest.
+
+Two limits remain the operator's to watch: players can plant forest beyond the generator's
+limit, and uploads are limited by map size only. If the game runs out of memory, the
+request fails and the world keeps running; when that happens, use the next size.
+
+**A checkpoint larger than the map limit stops the server at startup** and is kept
+unchanged. Raise the limit again, or move `checkpoint.json` away to start a new world.
+
+## Invited players
+
+The owner signs in with `FREETRAIN_ONLINE_OPERATOR_SECRET`. For everyone else, copy
+[`deploy/players.env.example`](../deploy/players.env.example) to `deploy/players.env` and
+give each person their own id, role and random key. Two people cannot share a key: a key
+is one player with one connection. Nobody can see or change the world without a key.
+
+To add or remove people, edit the file and run Compose `up -d --no-build`. That restarts
+the game: it saves first, comes back paused, and everybody signs in again with their key.
+Roles are described in the [multiplayer operation guide](web-multiplayer-operation.md).
+The server refuses to start with the example keys, and allows ten sign-in attempts per
+minute from one address.
+
+## Optional packs
+
+The game image contains the bundled plugins only. AdditionalPluginSet can be added as a
+second image that holds nothing but the compiled pack. It is mounted read-only into the game;
+no extra container runs. Build it from the same commit as the game image, with a copy of
+[AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet):
+
+```sh
+./scripts/build-pack-image.sh ../AdditionalPluginSet freetrain-pack-additional:prototype
+python3 scripts/check-bundled-deployment.py --pack freetrain-pack-additional:prototype
+```
+
+The script also writes `tmp/release/freetrain-pack-additional-prototype.tar.gz` (76 MB; about
+700 MB when loaded). Load it on the server like the game image, set
+`FREETRAIN_ONLINE_ADDITIONAL_PACK` in `deploy/.env` if the tag differs, and add
+`-f deploy/compose.additional-plugins.yaml` after `-f deploy/compose.yaml` in every Compose command.
+
+- The pack must be compiled beforehand: compiling needs about 3.2 GB of memory and fails
+  inside a 4 GB server's game container. Compiled, it starts in about 8 seconds and adds
+  up to 0.8 GB to the memory peak at startup.
+- **Adding it is hard to undo:** a save made with the pack needs the pack to load again.
+  Back up first.
+- Mounting an image needs a recent Docker Engine; tested with 29.9 and Compose 5.7.
+- The pack may be published with FreeTrain (owner's statement, 25 December 2026).
+  **Do not package MelodySet or load it on a hosted server:** its recordings belong to
+  Japanese railway companies. People can use it locally with their own copy of the game.
 
 ## Transfer and storage limits
 
@@ -193,8 +257,18 @@ authenticated CLI can exchange the key with `/api/access`, retain its cookie,
 and GET `/api/saves/download`; protect cookie/key files and avoid putting the
 key in command history or access logs.
 
-To back up checkpoint plus all manual slots, stop the sole writer cleanly,
-then archive the named volume using the release image:
+[`deploy/backup.sh`](../deploy/backup.sh) archives the checkpoint and the manual slots
+**while the game runs**, and can copy the archive to a Cloud Storage bucket. Run it on a
+schedule; the archive holds the last checkpoint, at most 30 seconds old by default.
+
+| Setting | Meaning |
+| --- | --- |
+| `FREETRAIN_ONLINE_BACKUP_DIRECTORY` | Local archives; default `/var/backups/freetrain-online` |
+| `FREETRAIN_ONLINE_BACKUP_KEEP` | Newest local archives to keep; default 14 |
+| `FREETRAIN_ONLINE_BACKUP_BUCKET` | Optional `gs://...` destination |
+| `FREETRAIN_ONLINE_PROJECT` | Compose project; default `freetrain-online` |
+
+To archive the volume by hand instead, stop the sole writer cleanly first:
 
 ```sh
 docker compose --env-file deploy/.env -p freetrain-online -f deploy/compose.yaml stop game
@@ -208,7 +282,7 @@ docker run --rm --user 0 --entrypoint sh \
 Replace `freetrain-online_saves` if using a custom project/volume. Copy the archive to
 independent storage, verify it, and start the game again or load the new image
 and run Compose `up -d --no-build`. Keep the same save volume and allow the
-20-second shutdown grace. A normal stop pauses and writes a final checkpoint,
+60-second shutdown grace. A normal stop pauses and writes a final checkpoint,
 including when an operator WebSocket remains open. Startup restores paused,
 with a fresh server incarnation/epoch; credentials must be exchanged again.
 
@@ -234,8 +308,16 @@ docker run --rm --user 0 --entrypoint sh \
   freetrain-online:prototype -c 'cp /backup.json /data/saves/checkpoint.json && chown -R 1654:1654 /data/saves'
 ```
 
-Here `backup.json` is an independent downloaded Save 16 JSON file. For a full
-volume archive, extract it into the empty volume instead, then set ownership.
+Here `backup.json` is an independent downloaded Save 16 JSON file. To restore a
+`backup.sh` archive into the empty volume instead:
+
+```sh
+docker run --rm --user 0 --entrypoint sh \
+  -v freetrain-online_restored:/data/saves \
+  --mount "type=bind,src=/var/backups/freetrain-online,dst=/backup,readonly" \
+  freetrain-online:prototype -c 'tar -xzf /backup/saves-<time>.tar.gz -C /data/saves && chown -R 1654:1654 /data/saves'
+```
+
 Set `FREETRAIN_ONLINE_SAVE_VOLUME=freetrain-online_restored` in `deploy/.env`, start the
 stack, require healthy startup, sign in, and confirm paused state, station name,
 cash, train and manual slots before retiring the old volume. If it fails, stop
@@ -262,8 +344,7 @@ FREETRAIN_ONLINE_TEST_SERVER_PORT=5182 FREETRAIN_ONLINE_TEST_WEB_PORT=4182 \
   deno task --cwd web test:browser
 ./scripts/build-web-release.sh
 deno task --cwd web test:deployment
-deno task --cwd web profile
-dotnet src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Server.dll --headless-profile
+python3 scripts/check-bundled-deployment.py
 ```
 
 These commands use Playwright's default browser cache. If you use a custom
@@ -272,9 +353,10 @@ cache, set `PLAYWRIGHT_BROWSERS_PATH` consistently for installation and checks.
 project/volumes, uses ports 8080/8443 and the
 documented subnet, and removes those test resources afterward. Never attach
 production data to that project. Its temporary access key is random and stays
-out of saved evidence. `profile` chooses unused loopback ports and temporary save
-data; the renderer stress artifact is built only into `tmp/web-profile`, not the
-shipping `web/dist`. Deployment/profiling evidence goes in `tmp/`; browser
+out of saved evidence. `check-bundled-deployment.py` starts the image with no optional
+packs and compares every served content file with the catalog. For frame pacing, see
+`profile:zoom` in [the web README](../README.web.md#mixed-world-frame-pacing).
+Deployment evidence goes in `tmp/`; browser
 regression captures go in `web/test-results/`.
 
 The browser commands above exercise Chromium. Validate other supported browser
