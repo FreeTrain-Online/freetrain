@@ -9,7 +9,7 @@ export const originalAuthor: CreditName = { ja: '川口耕介', roman: 'Kohsuke 
 
 export const creditSections: CreditSection[] = [
   { title: 'FreeTrain / EX / EX A-version', names: [
-    '477 (C477, C477@2両目)',
+    'C477',
     { ja: '暇', roman: 'Hima' },
     '915',
     { ja: '名無しさんの野望', roman: 'Nanashi-san no Yabo' },
@@ -32,12 +32,29 @@ export const creditSections: CreditSection[] = [
     { ja: 'ホリタケ', roman: 'Horitake' },
     'nanashi',
     'MP',
+    { ja: '永吉屋駅前店', roman: 'Nagayoshiya Ekimaeten' },
+    'romulanWarbird',
+    'PC-9801FA',
+    { ja: 'プレミア好き', roman: 'Premier Suki' },
+    { ja: 'いっちー', roman: 'Itchy' },
+    'cozy@E.G.R.',
+    'nokto',
+    { ja: 'その他の名無し', roman: 'Sonota no Nanashi' },
+    { ja: 'ばんかれ', roman: 'Bankare' },
     { ja: 'りおりお', roman: 'Riorio' },
     { ja: 'モガミ', roman: 'Mogami' },
     'YZ',
   ] },
   { title: 'FreeTrain SE', names: [
-    'Charles Goodwin', 'Daniel Markstedt', 'C477', 'Steven Hoefel', 'Dave Hudson', 'Ari Mustonen', 'R. White',
+    'Charles Goodwin',
+    'Daniel Markstedt',
+    'C477',
+    'Steven Hoefel',
+    'Dave Hudson',
+    'Ari Mustonen',
+    'R. White',
   ] },
-  { title: appName, names: ['Daniel Markstedt'] },
+  { title: appName, names: [
+    'Daniel Markstedt',
+  ] },
 ];
