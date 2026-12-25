@@ -2,8 +2,8 @@ import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
-import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards} from './browser-helpers.ts';
+import {test,expect,type Locator,type Page} from './fixtures.ts';
+import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0';
 const stations=bundledProfilesData().stationProfile;
@@ -43,12 +43,12 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   await page.goto('/');await ready(page,locale);
   const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
   await page.getByRole('button',{name:t.stationTask,exact:true}).click();
-  await page.locator(`[data-catalog-variant="${station.reference.recipeId}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');
   await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph?.buildings.length).toBe(1);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.locator(`[data-catalog-variant="${house}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   const baseline=await bytes(page);await quote(page,t);await assertExact(await bytes(page),baseline,"await bytes(page)");
   await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','1');await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();
   const ground=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
@@ -98,7 +98,7 @@ test('P7-09 Observer, clock advancement, late response and locale fences preserv
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page);
   expect((await observer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await observer.goto('/');await ready(observer);
   await expect(observer.getByRole('button',{name:t.cityTask,exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.locator(`[data-catalog-variant="${house}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   let query:any;await page.route('**/api/city/fixed/preview?*',async r=>{query=r.request().postDataJSON();await r.continue();});
   await quote(page,t);const baseline=await bytes(page);
   expect((await observedSession.command({type:'command',requestId:'observer-city',expectedWorldEpoch:query.expectedWorldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'1100000'}})).code).toBe('notAuthorized');await assertExact(await bytes(page),baseline,"await bytes(page)");
@@ -129,11 +129,11 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
  try{
   await page.goto('/');await ready(page,locale);const initial=await state(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await page.locator(`[data-catalog-variant="${station.reference.recipeId}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph?.buildings.length).toBe(1);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.locator(`[data-catalog-variant="${apartment}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),apartment);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   const height=page.getByLabel(t.cityHeight,{exact:true}),confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
   await expect(height).toHaveAttribute('min','8');await expect(height).toHaveAttribute('max','20');await expect(height).toHaveAttribute('step','4');await expect(height).toHaveValue('8');
   const original=await bytes(page);await quote(page,t);await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','2');
@@ -166,13 +166,13 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   await page.goto('/');await ready(page,locale);const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await page.locator(`[data-catalog-variant="${station.reference.recipeId}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph?.buildings.length).toBe(1);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();
   for(const [i,d] of halves.entries()){
-   if(i)await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();await page.locator(`[data-catalog-variant="${d.id}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+   if(i)await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),d.id);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
    await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await half(page,t,'back',i%2?2:0);
    const baseline=await bytes(page);await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText(ja?'2,500,000':'2,500,000');await assertExact(await bytes(page),baseline,"await bytes(page)");
    const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});if(ja)await confirm.tap();else{await page.locator('canvas').focus();await page.keyboard.press('Enter');}
@@ -205,12 +205,13 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
  }finally{await context.close();}
 });
 
-// A building with several colors and several facings has a button per color and per facing, not one per combination.
-const twoRows=(d:any)=>{const g=bundledProfilesData().genericStructures.find((g:any)=>g.reference.contributionId===d.generatedFrom);return !!g&&g.colors>1&&g.sprites>1;};
-const catalogButtons=()=>{
- const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
- const parents=new Set(definitions.filter(twoRows).map((d:any)=>d.generatedFrom));
- return definitions.filter((d:any)=>!twoRows(d)).length+bundledProfilesData().genericStructures.filter((g:any)=>parents.has(g.reference.contributionId)).reduce((n:number,g:any)=>n+g.colors+g.sprites,0);
+// Selects a building's card, then its color and facing. Each has its own row where a building has several of both.
+const chooseBuilding=async(cat:Locator,d:any)=>{
+ const id=d.reference.recipeId,g=bundledProfilesData().genericStructures.find((g:any)=>g.reference.contributionId===d.generatedFrom);
+ if(!g||g.colors===1||g.sprites===1){await chooseCatalogVariant(cat,id);return;}
+ const card=catalogCard(cat,id);await card.locator('.catalog-item-main').click();
+ for(const [row,index] of [d.color,d.sprite].entries())await card.locator('.catalog-options').nth(row).getByRole('button').nth(index).click();
+ await expect(card).toHaveAttribute('data-variant',id);
 };
 for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'} all 129 identities art and authoritative quotes`,async({page})=>{
  test.setTimeout(240000);const locale=ja?'ja':'en',t=texts[ja?1:0];
@@ -219,25 +220,21 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  await page.goto('/');await ready(page,locale);const initial=await state(page);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
  const before=await bytes(page);await page.getByRole('button',{name:t.cityTask,exact:true}).click();
- const cat=page.locator('#building-catalog'),cards=cat.locator('[data-catalog-variant]'),search=cat.getByLabel(t.catalogSearch,{exact:true});
- await showAllCatalogCards(cat);await expect(cards).toHaveCount(catalogButtons());
+ const cat=page.locator('#building-catalog'),cards=cat.locator('.catalog-item'),search=cat.getByLabel(t.catalogSearch,{exact:true});
+ await showAllCatalogCards(cat);await expect(cat.locator('.catalog-options')).toHaveCount(await cat.locator('.catalog-active .catalog-options').count()); // only the selected card shows options
  const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
- const ids=await cards.evaluateAll(buttons=>buttons.map(b=>b.getAttribute('data-catalog-variant')));
+ const ids=await catalogVariantIds(cat);
  expect(definitions).toHaveLength(129);
- const single=definitions.filter((d:any)=>!twoRows(d)).map((d:any)=>d.reference.recipeId);
- expect(ids.filter(id=>single.includes(id)).sort()).toEqual([...single].sort());
+ expect([...ids].sort()).toEqual(definitions.map((d:any)=>d.reference.recipeId).sort());
  await page.getByLabel(t.cityX,{exact:true}).fill('14');await page.getByLabel(t.cityY,{exact:true}).fill('12');
  const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true}),check=page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true});
  for(const [i,d] of definitions.entries()){
   const id=d.reference.recipeId;
-  if(twoRows(d)){
-   const card=cat.locator('.catalog-item').filter({has:page.locator(`[data-catalog-variant^="${d.generatedFrom}-"]`)});
-   for(const [label,index] of [[t.catalogGenericColor,d.color],[t.catalogGenericFacing,d.sprite]] as const)
-    await card.getByRole('group',{name:new RegExp(`${label}$`)}).getByRole('button').nth(index).click();
-  }else await cat.locator(`[data-catalog-variant="${id}"]`).click();
+  await chooseBuilding(cat,d);
   await expect(cat.locator('.catalog-active')).toHaveAttribute('data-variant',id);
   await expect(confirm).toBeDisabled();
   const preview=cat.locator('.catalog-active .catalog-preview');await expect(preview).toHaveAttribute('data-preview-id',id);
+  await preview.scrollIntoViewIfNeeded(); // a picture is drawn once it is on screen
   const image=preview.locator('img');await expect(image).toHaveCount(1);await image.evaluate(el=>(el as HTMLImageElement).decode());
   expect(await image.evaluate(el=>{const c=document.createElement('canvas');c.width=96;c.height=80;const ctx=c.getContext('2d')!;ctx.drawImage(el as HTMLImageElement,0,0);return ctx.getImageData(0,0,96,80).data.some((v,i)=>i%4===3&&v>0);})).toBe(true);
   if(d.kind==='variable')await page.getByLabel(t.cityHeight,{exact:true}).fill(String((i%2?d.maximumHeight:d.minimumHeight)*4));
@@ -270,15 +267,15 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  // The plugin's ExAV Single Houses category includes its authored old houses.
  const oldHouses=catalogNode('city','tax:0101');
  await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);await expect(confirm).toBeEnabled();
- await search.fill(ja?'切妻二階建て':'Gabled roof two-story');await expect(cards).toHaveCount(8);
+ await search.fill(ja?'切妻二階建て':'Gabled roof two-story');await expect.poll(async()=>(await catalogVariantIds(cat)).length).toBe(8);
  await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();
  // P9-11-A05: the task's Choose from catalog reveals its current choice, which is not an old house: the node widens to City buildings.
  await expect(search).toHaveValue(ja?'切妻二階建て':'Gabled roof two-story');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
  await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
  await search.fill('');await chooseCatalogNode(cat,'city');
- const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(2); // family contains both exact baked orientations
- await cat.locator(`[data-catalog-variant="${manual.reference.recipeId}"]`).click();
+ const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(1);await expect.poll(async()=>(await catalogVariantIds(cat)).length).toBe(2); // family contains both exact baked orientations
+ await chooseBuilding(cat,manual);
  // Eligibility shows in the placement dialog, not on the card (9d6bbbf6).
  await expect(page.locator('.city-task')).toContainText(t.cityManualOnly);await expect(cat.locator('.catalog-active')).not.toContainText(t.cityManualOnly);
  await search.fill('');
@@ -298,22 +295,22 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
   expect((await operator.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await operator.goto('/');await ready(operator);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);
   await openPanel(viewer,'catalog');const viewerCatalog=viewer.locator('#building-catalog');await chooseCatalogNode(viewerCatalog,'city');
-  await showAllCatalogCards(viewerCatalog);await expect(viewerCatalog.locator('[data-catalog-variant]')).toHaveCount(catalogButtons());await viewerCatalog.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
+  await showAllCatalogCards(viewerCatalog);expect(await catalogVariantIds(viewerCatalog)).toHaveLength(129);await chooseCatalogVariant(viewerCatalog,variable.reference.recipeId);
   await expect(viewer.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewer.locator('.city-task')).toHaveCount(0);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();const cat=page.locator('#building-catalog');await cat.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
+  await page.getByRole('button',{name:t.cityTask,exact:true}).click();const cat=page.locator('#building-catalog');await chooseCatalogVariant(cat,variable.reference.recipeId);
   await page.getByLabel(t.cityHeight,{exact:true}).fill('12');await quote(page,t);const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
   const source=await cat.locator('.catalog-active img').getAttribute('src');await page.getByLabel(t.cityHeight,{exact:true}).fill('16');await expect(confirm).toBeDisabled();
   await expect.poll(()=>cat.locator('.catalog-active img').getAttribute('src')).not.toBe(source);await quote(page,t);
   await chooseCatalogNode(cat,'signal');await expect(confirm).toBeEnabled();await chooseCatalogNode(cat,'city');
   await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');await expect(confirm).toBeEnabled();
-  await operator.getByRole('button',{name:t.cityTask,exact:true}).click();await operator.locator(`[data-catalog-variant="${half.reference.recipeId}"]`).click();await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();
+  await operator.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(operator.locator('#building-catalog'),half.reference.recipeId);await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.city?.structures.length).toBe(1);await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');
   // Site leases are authoritatively re-reviewed on confirmation; unrelated
   // geometry and time updates intentionally retain an existing quote.
   const afterPeer=await bytes(page);await confirm.click();await expect(confirm).toBeDisabled();
   await expect(page.getByTestId('city-status')).toHaveText(t.railStale);await assertExact(await bytes(page),afterPeer,"await bytes(page)");
   await expect(viewerCatalog.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`)).toHaveAttribute('aria-pressed','true');
-  await cat.locator(`[data-catalog-variant="${half.reference.recipeId}"]`).click();await cat.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
+  await chooseCatalogVariant(cat,half.reference.recipeId);await chooseCatalogVariant(cat,variable.reference.recipeId);
   await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');await quote(page,t,16);await confirm.click();
   await expect.poll(async()=>(await state(operator)).mixed.city.structures.length).toBe(2);expect((await state(viewer)).mixed.city.structures.find((s:any)=>s.definition.recipeId===variable.reference.recipeId).height).toBe(4);
  }finally{await operatorContext.close();await viewerContext.close();}
@@ -328,7 +325,7 @@ for(const ja of [false,true])test(`P7-13 live city population ${ja?'JA narrow to
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await page.locator(`[data-catalog-variant="${station.reference.recipeId}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(peer)).mixed.stationGraph.buildings.length).toBe(1);
   const before=await state(page),listener=before.mixed.stationGraph.listeners[0],stationId=before.mixed.stationGraph.buildings[0].id;

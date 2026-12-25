@@ -93,83 +93,87 @@
         {@const item = entry.item}
         {@const cardCategory = entry.category}
         {@const active = item.variants.some(variant => variant.id === selections[cardCategory])}
+        <!-- Options show only on the chosen card of the category in use; every other card is just its picture and title. -->
+        {@const open = active && cardCategory === category}
         {@const chosen = item.variants.find(variant => variant.id === selections[cardCategory]) ?? item.variants[0]}
         {@const half = cardCategory === 'city' ? (fixedCityDefinition(chosen.id)?.kind === 'half' ? fixedCityDefinition(chosen.id) : undefined) : undefined}
         {@const choice = cardCategory === 'city' ? cityCatalogChoice(chosen.id, cityChoices) : undefined}
         {@const random = cardCategory === 'city' && randomDesign && item.variants.length > 1}
         {@const generic = cardCategory === 'city' ? chosen.generic : undefined}
-        <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id}>
+        <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id} data-variants={item.variants.map(variant => variant.id).join(' ')}>
           <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id)}>
             {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} roadPattern={cardCategory === 'road' ? roadPattern : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
             <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
-          {#if generic}
-            <!-- MultiSelectorController: a color selector and a direction (sprite) selector per GenericStructure. -->
-            {#each [{ key: 'color', label: text.catalogGenericColor, count: generic.colors, current: generic.color }, { key: 'sprite', label: text.catalogGenericFacing, count: generic.sprites, current: generic.sprite }] as row (row.key)}
-              {#if row.count > 1}
-                <div class="catalog-options" role="group" aria-label={`${item.title} · ${row.label}`}>
-                  <span class="hint">{row.label}</span>
-                  <div class="catalog-option-buttons">
-                    {#each Array.from({ length: row.count }, (_, i) => i) as index}
-                      {@const target = genericVariant(item, chosen, { [row.key]: index })}
-                      <button aria-pressed={active && row.current === index} disabled={pending || !target} data-catalog-variant={target}
-                        onclick={() => target && onselect(cardCategory, target)}>{(index + 1).toLocaleString(locale)}</button>
-                    {/each}
+          {#if open}
+            {#if generic}
+              <!-- MultiSelectorController: a color selector and a direction (sprite) selector per GenericStructure. -->
+              {#each [{ key: 'color', label: text.catalogGenericColor, count: generic.colors, current: generic.color }, { key: 'sprite', label: text.catalogGenericFacing, count: generic.sprites, current: generic.sprite }] as row (row.key)}
+                {#if row.count > 1}
+                  <div class="catalog-options" role="group" aria-label={`${item.title} · ${row.label}`}>
+                    <span class="hint">{row.label}</span>
+                    <div class="catalog-option-buttons">
+                      {#each Array.from({ length: row.count }, (_, i) => i) as index}
+                        {@const target = genericVariant(item, chosen, { [row.key]: index })}
+                        <button aria-pressed={row.current === index} disabled={pending || !target} data-catalog-variant={target}
+                          onclick={() => target && onselect(cardCategory, target)}>{(index + 1).toLocaleString(locale)}</button>
+                      {/each}
+                    </div>
                   </div>
+                {/if}
+              {/each}
+            {:else if item.variants.length > 1}
+              <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.catalogVariants}`}>
+                <div class="catalog-option-buttons">
+                  {#each item.variants as variant (variant.id)}
+                    <button aria-label={variant.title} title={`${variant.title} · ${variant.detail}`} aria-pressed={chosen.id === variant.id} data-catalog-variant={variant.id} disabled={pending} onclick={() => onselect(cardCategory, variant.id)}>{variant.label}</button>
+                  {/each}
                 </div>
-              {/if}
-            {/each}
-          {:else if item.variants.length > 1}
-            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.catalogVariants}`}>
-              <div class="catalog-option-buttons">
-                {#each item.variants as variant (variant.id)}
-                  <button aria-label={variant.title} title={`${variant.title} · ${variant.detail}`} aria-pressed={active && chosen.id === variant.id} data-catalog-variant={variant.id} disabled={pending} onclick={() => onselect(cardCategory, variant.id)}>{variant.label}</button>
-                {/each}
               </div>
-            </div>
-          {/if}
-          {#if half && choice}
-            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.cityHalfSide}`}>
-              <span class="hint">{text.cityHalfSide}</span>
-              <div class="catalog-option-buttons">
-                {#each halfSides.filter(s => half.halfVariants.some(v => v.side === (s === 'fore' ? 1 : 0))) as side}
-                  <button aria-pressed={active && choice.side === side} disabled={pending} onclick={() => {
-                    // Keep a front direction the chosen side supports (halfvoxel ControllerForm).
-                    const fits = (d: number) => half.halfVariants.some(v => v.side === (side === 'fore' ? 1 : 0) && v.direction === d && v.color === choice.color);
-                    const direction = fits(choice.direction) ? choice.direction : (signalDirections.find(d => fits(d.value))?.value ?? choice.direction);
-                    oncitychoice?.(chosen.id, { side, direction }); onselect(cardCategory, chosen.id);
-                  }}><svg class="half-diamond-icon" viewBox="0 0 20 12" aria-hidden="true"><polygon points="10,1 19,6 10,11 1,6" fill="none" stroke="currentColor" stroke-width="1.2"/><polygon points={halfDiamondSvgPoints(choice.direction,side)} fill="currentColor" fill-opacity="0.72"/></svg>{text[side === 'fore' ? 'cityHalfFore' : 'cityHalfBack']}</button>
-                {/each}
+            {/if}
+            {#if half && choice}
+              <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.cityHalfSide}`}>
+                <span class="hint">{text.cityHalfSide}</span>
+                <div class="catalog-option-buttons">
+                  {#each halfSides.filter(s => half.halfVariants.some(v => v.side === (s === 'fore' ? 1 : 0))) as side}
+                    <button aria-pressed={choice.side === side} disabled={pending} onclick={() => {
+                      // Keep a front direction the chosen side supports (halfvoxel ControllerForm).
+                      const fits = (d: number) => half.halfVariants.some(v => v.side === (side === 'fore' ? 1 : 0) && v.direction === d && v.color === choice.color);
+                      const direction = fits(choice.direction) ? choice.direction : (signalDirections.find(d => fits(d.value))?.value ?? choice.direction);
+                      oncitychoice?.(chosen.id, { side, direction }); onselect(cardCategory, chosen.id);
+                    }}><svg class="half-diamond-icon" viewBox="0 0 20 12" aria-hidden="true"><polygon points="10,1 19,6 10,11 1,6" fill="none" stroke="currentColor" stroke-width="1.2"/><polygon points={halfDiamondSvgPoints(choice.direction,side)} fill="currentColor" fill-opacity="0.72"/></svg>{text[side === 'fore' ? 'cityHalfFore' : 'cityHalfBack']}</button>
+                  {/each}
+                </div>
               </div>
-            </div>
-            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.cityHalfDirection}`}>
-              <span class="hint">{text.cityHalfDirection}</span>
-              <div class="catalog-option-buttons">
-                {#each signalDirections.filter(d => half.halfVariants.some(v => v.direction === d.value && v.side === (choice.side === 'fore' ? 1 : 0) && v.color === choice.color)) as direction}
-                  <button aria-pressed={active && choice.direction === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
-                {/each}
+              <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.cityHalfDirection}`}>
+                <span class="hint">{text.cityHalfDirection}</span>
+                <div class="catalog-option-buttons">
+                  {#each signalDirections.filter(d => half.halfVariants.some(v => v.direction === d.value && v.side === (choice.side === 'fore' ? 1 : 0) && v.color === choice.color)) as direction}
+                    <button aria-pressed={choice.direction === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
+                  {/each}
+                </div>
               </div>
-            </div>
-          {/if}
-          {#if cardCategory === 'signal' || cardCategory === 'platform'}
-            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text[cardCategory === 'signal' ? 'signalDirection' : 'platformDirection']}`}>
-              <span class="hint">{text[cardCategory === 'signal' ? 'signalDirection' : 'platformDirection']}</span>
-              <div class="catalog-option-buttons">
-                {#each signalDirections as direction}
-                  <button aria-pressed={active && directionOf(cardCategory,active) === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
-                {/each}
+            {/if}
+            {#if cardCategory === 'signal' || cardCategory === 'platform'}
+              <div class="catalog-options" role="group" aria-label={`${item.title} · ${text[cardCategory === 'signal' ? 'signalDirection' : 'platformDirection']}`}>
+                <span class="hint">{text[cardCategory === 'signal' ? 'signalDirection' : 'platformDirection']}</span>
+                <div class="catalog-option-buttons">
+                  {#each signalDirections as direction}
+                    <button aria-pressed={directionOf(cardCategory,active) === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
+                  {/each}
+                </div>
               </div>
-            </div>
-          {/if}
-          {#if cardCategory === 'road'}
-            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.roadNextPattern}`}>
-              <span class="hint" data-testid="road-preview-pattern">{text.roadPreviewPattern.replace('{current}', String(roadPattern + 1)).replace('{total}', String(roadPreviewPatterns))}</span>
-              <div class="catalog-option-buttons">
-                {#each Array.from({ length: roadPreviewPatterns }, (_, n) => n) as n}
-                  <button aria-label={text.roadPreviewPattern.replace('{current}', String(n + 1)).replace('{total}', String(roadPreviewPatterns))} aria-pressed={roadPattern === n} onclick={() => onroadpattern?.(n)}>{(n + 1).toLocaleString(locale)}</button>
-                {/each}
+            {/if}
+            {#if cardCategory === 'road'}
+              <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.roadNextPattern}`}>
+                <span class="hint" data-testid="road-preview-pattern">{text.roadPreviewPattern.replace('{current}', String(roadPattern + 1)).replace('{total}', String(roadPreviewPatterns))}</span>
+                <div class="catalog-option-buttons">
+                  {#each Array.from({ length: roadPreviewPatterns }, (_, n) => n) as n}
+                    <button aria-label={text.roadPreviewPattern.replace('{current}', String(n + 1)).replace('{total}', String(roadPreviewPatterns))} aria-pressed={roadPattern === n} onclick={() => onroadpattern?.(n)}>{(n + 1).toLocaleString(locale)}</button>
+                  {/each}
+                </div>
               </div>
-            </div>
+            {/if}
           {/if}
         </li>
       {/each}

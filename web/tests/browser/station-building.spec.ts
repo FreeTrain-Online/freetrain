@@ -3,7 +3,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, setGameSpeed, stepClock } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, setGameSpeed, stepClock, catalogCard, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
 test.use({hasTouch:true});
 const profile=bundledProfilesData().stationProfile;
 const catalog=bundledCatalog();
@@ -32,7 +32,7 @@ async function pick(p:Page,b:any,touch=false){
 async function task(p:Page,ja=false){await closePanel(p);const t=p.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await t.getAttribute('aria-pressed')!=='true')await t.click();await expect(p.locator('.station-task')).toBeVisible();await expect(p.getByLabel(ja?'駅舎の操作':'Building action',{exact:true})).toHaveCount(0);}
 async function quote(p:Page,ja=false,x=25,y=25){
  if(!await p.locator('#building-catalog').count())await p.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
- await p.locator(`[data-catalog-variant="${type.reference.recipeId}"]`).click();
+ await chooseCatalogVariant(p.locator('#building-catalog'),type.reference.recipeId);
  await p.getByRole('button',{name:ja?'建物一覧を閉じる':'Close building catalog',exact:true}).click();
  await p.getByLabel(ja?'駅舎 X':'Station X',{exact:true}).fill(String(x));await p.getByLabel(ja?'駅舎 Y':'Station Y',{exact:true}).fill(String(y));
  await p.locator('.station-task form').getByRole('button',{name:ja?'配置を確認':'Check placement',exact:true}).click();
@@ -86,7 +86,7 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
  try{
   await page.goto('/');await ready(page,ja?'ja':'en');await empty(page);await ready(page,ja?'ja':'en');
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer,ja?'en':'ja');
-  await task(page,ja);await expect(page.locator('#building-catalog [data-catalog-variant]')).toHaveCount(35);
+  await task(page,ja);await expect.poll(async()=>(await catalogVariantIds(page.locator('#building-catalog'))).length).toBe(35);
   const original=await bytes(page);await quote(page,ja,30,30);
   await assertExact(await bytes(page),original,"await bytes(page)");await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-station-ghost-cells',String(type.sizeX*type.sizeY*type.height));
   await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();
@@ -227,8 +227,8 @@ for(const mode of ['en-all','ja-one','ja-all'] as const)test(`P6-28 ${mode==='en
  for(const definition of definitions){
   await task(page,ja);
   if(!await page.locator('#building-catalog').count())await page.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
-  const entry=page.locator(`[data-catalog-variant="${definition.reference.recipeId}"]`);
-  await expect(entry).toHaveCount(1);await expect(entry).not.toHaveText('');await entry.click();
+  const catalog=page.locator('#building-catalog'),entry=catalogCard(catalog,definition.reference.recipeId);
+  await expect(entry).toHaveCount(1);await expect(entry).not.toHaveText('');await chooseCatalogVariant(catalog,definition.reference.recipeId);
   await page.getByRole('button',{name:ja?'建物一覧を閉じる':'Close building catalog',exact:true}).click();
   await page.getByLabel(ja?'駅舎 X':'Station X',{exact:true}).fill('25');
   await page.getByLabel(ja?'駅舎 Y':'Station Y',{exact:true}).fill('25');

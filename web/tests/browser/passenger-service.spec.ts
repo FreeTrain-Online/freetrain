@@ -1,5 +1,5 @@
 import { bundledCatalog } from '../helpers/prepared-content.ts';
-import {savedMixed} from './browser-helpers.ts';
+import {savedMixed,chooseCatalogVariant} from './browser-helpers.ts';
 import { requireMixedState, required } from './session.ts';
 import { pickStationObject as platformPick } from './station-picking.ts';
 import { restartWorldServer } from './session.ts';
@@ -77,7 +77,7 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
   await stationsTool();
   for(const [i,x] of [23,36].entries()){
    if(!await page.locator('#building-catalog').count())await page.getByRole('button',{name:text.chooseFromCatalog,exact:true}).click();
-   await page.locator(`[data-catalog-variant="${metadata.stationRecipe}"]`).click();
+   await chooseCatalogVariant(page.locator('#building-catalog'),metadata.stationRecipe);
    await page.getByRole('button',{name:text.closeCatalog,exact:true}).click();
    for(const [label,value] of [[text.stationX,x],[text.stationY,13],[text.stationLevel,2]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
    await page.locator('.station-task form').getByRole('button',{name:text.stationCheck,exact:true}).click();

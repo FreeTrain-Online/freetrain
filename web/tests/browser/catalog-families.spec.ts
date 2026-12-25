@@ -6,7 +6,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState, chooseCatalog, chooseCatalogNode, openPanel, ready, openTask, expectTask } from './browser-helpers.ts';
+import { canonicalState, chooseCatalog, chooseCatalogNode, openPanel, ready, openTask, expectTask, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
 
 const texts = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
 test.use({ hasTouch: true, actionTimeout: 10_000 });
@@ -49,7 +49,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await openPanel(page, 'catalog', locale); await expect(cat).toBeVisible();
     for (const family of families) {
       await chooseCatalogNode(cat, family.id, ja);
-      await expect(cat.locator('[data-catalog-variant]')).toHaveCount(family.choices);
+      await expect.poll(async () => (await catalogVariantIds(cat)).length).toBe(family.choices);
       await expect(cat.locator('.catalog-item-main strong', { hasText: t[family.title] }).first()).toBeVisible();
       // A card draws its picture only near the visible part of the list.
       for (const preview of await cat.locator('.catalog-preview').all()) await preview.scrollIntoViewIfNeeded();
@@ -64,8 +64,8 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
 
     // Selecting opens the card's own task and page; the tool command stays the tool's own.
     const choose = async (family: string, id: string, direction?: number) => {
-      await chooseCatalogNode(cat, family, ja); const card = cat.locator(`[data-catalog-variant="${id}"]`);
-      if (!ja) { await card.focus(); await page.keyboard.press('Enter'); } else await card.tap();
+      await chooseCatalogNode(cat, family, ja);
+      await chooseCatalogVariant(cat, id, async target => { if (!ja) { await target.focus(); await page.keyboard.press('Enter'); } else await target.tap(); });
       const item = cat.locator(`li[data-variant="${id}"]`); await expect(item).toHaveClass(/catalog-active/);
       if (direction !== undefined) await press(item.locator('.catalog-options').last().getByRole('button').nth(direction / 2));
     };
@@ -110,7 +110,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await peer.addInitScript(l => localStorage.setItem('freetrain-online.locale', l), locale); await peer.goto('/'); await ready(peer, locale);
     await openPanel(peer, 'catalog', locale); const viewer = peer.locator('#building-catalog');
     await chooseCatalogNode(viewer, 'specialRail');
-    await viewer.locator(`[data-catalog-variant="${ids.tunnel}"]`).click();
+    await chooseCatalogVariant(viewer,ids.tunnel);
     await expect(viewer.locator(`li[data-variant="${ids.tunnel}"]`)).toHaveClass(/catalog-active/);
     await expect(peer.locator('.tool-strip button').first()).toHaveAttribute('aria-pressed', 'true');
     await assertExact(await save(page), initial, 'observer browsing preserves the save');

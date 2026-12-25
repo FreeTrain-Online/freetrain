@@ -1,5 +1,5 @@
 import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
-import {savedMixed} from './browser-helpers.ts';
+import {savedMixed,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
@@ -30,8 +30,8 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   if(ja)await language(page,true);
   if(ja&&!extended())await page.setViewportSize({width:430,height:850});
   const tool=page.getByRole('button',{name:ja?'鉄道アクセサリ':'Railway accessories',exact:true});await tool.click();
-  const selector=page.locator('#building-catalog .catalog');await expect(selector.locator('.catalog-item')).toHaveCount(9);await expect(selector.locator('[data-catalog-variant]')).toHaveCount(54);
-  const tall=types.find((t:any)=>t.height===2);await selector.getByRole('button',{name:`${ja?tall.groupJa:tall.groupEn} · ${tall.variant}`,exact:true}).click();
+  const selector=page.locator('#building-catalog .catalog');await expect(selector.locator('.catalog-item')).toHaveCount(9);await expect.poll(async()=>(await catalogVariantIds(selector)).length).toBe(54);
+  const tall=types.find((t:any)=>t.height===2);await chooseCatalogVariant(selector,tall.id);await expect(selector.getByRole('button',{name:`${ja?tall.groupJa:tall.groupEn} · ${tall.variant}`,exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.track-task canvas')).toHaveCount(0);await expect(page.locator('#building-catalog .catalog-active img')).toBeVisible();
   const before=await save(page);await target(page,ja);const confirm=page.getByRole('button',{name:ja?'アクセサリの操作を確定':'Confirm accessory action',exact:true});await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('0');await assertExact(await save(page),before,"await save(page)");
   if(ja&&!extended()){await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');}else await confirm.click();

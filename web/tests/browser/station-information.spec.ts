@@ -4,7 +4,7 @@ import { requireMixedState, required } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,chooseCatalogVariant} from './browser-helpers.ts';
 import {fit} from './layout-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -123,7 +123,7 @@ for(const locale of ['en','ja'] as const)test(`P6-23 ${locale} station informati
   // Construct a real station outside the controlled provider's advertised cube.
   await closePanel(page);await page.getByRole('button',{name:text.stationTask,exact:true}).click();
   if(!await page.locator('#building-catalog').count())await page.getByRole('button',{name:text.chooseFromCatalog,exact:true}).click();
-  await page.locator(`[data-catalog-variant="${a.definition.recipeId}"]`).click();await page.getByRole('button',{name:text.closeCatalog,exact:true}).click();
+  await chooseCatalogVariant(page.locator('#building-catalog'),a.definition.recipeId);await page.getByRole('button',{name:text.closeCatalog,exact:true}).click();
   for(const [label,value] of [[text.stationX,43],[text.stationY,13],[text.stationLevel,2]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
   await page.locator('.station-task form').getByRole('button',{name:text.stationCheck,exact:true}).click();await page.getByRole('button',{name:text.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph.buildings.length).toBe(3);

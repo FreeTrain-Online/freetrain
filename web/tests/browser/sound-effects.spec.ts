@@ -4,7 +4,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 // This witnesses triggers, limits and gating only; it makes no audible-fidelity claim.
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects,openSoundPanel} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects,openSoundPanel,chooseCatalogVariant} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -57,7 +57,7 @@ async function track(p:Page){
 async function accessory(p:Page){
  await button(p,en.stationaryTask).click();
  const tall=types.find((t:any)=>t.height===2);
- await p.locator('#building-catalog .catalog').getByRole('button',{name:`${tall.groupEn} · ${tall.variant}`,exact:true}).click();
+ await chooseCatalogVariant(p.locator('#building-catalog'),tall.id);
  for(const [name,value] of [['Start X',30],['Start Y',31],['Track level',1]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
  await button(p,'Preview route').click();await button(p,'Confirm accessory action').click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
  await expect.poll(async()=>(await state(p)).mixed.voxels.filter((v:any)=>v.construction).length).toBe(2);

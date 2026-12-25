@@ -3,7 +3,7 @@ import { pickStationObject as pick } from './station-picking.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, openPanel } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, openPanel, chooseCatalogVariant } from './browser-helpers.ts';
 import {fit} from './layout-helpers.ts';
 import {assertSaveBytes,evidencePath} from './assertions.ts';
 
@@ -96,7 +96,7 @@ for(const locale of ['en','ja'] as const)test(`P6-22 ${locale} picked hosts shar
   await expect(dialog).toHaveCount(0);expect((await controller()).harbors.find((h:any)=>h.location.x===host.location.x).minutes).toBe(40);await consistent();
   await closePanel(page);await page.getByRole('button',{name:text.stationTask,exact:true}).click();
   if(!await page.locator('#building-catalog').count())await page.getByRole('button',{name:text.chooseFromCatalog,exact:true}).click();
-  await page.locator(`[data-catalog-variant="${host.definition.recipeId}"]`).click();await page.getByRole('button',{name:text.closeCatalog,exact:true}).click();
+  await chooseCatalogVariant(page.locator('#building-catalog'),host.definition.recipeId);await page.getByRole('button',{name:text.closeCatalog,exact:true}).click();
   for(const [label,value] of [[text.stationX,host.location.x],[text.stationY,host.location.y],[text.stationLevel,host.location.z]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
   await page.locator('.station-task form').getByRole('button',{name:text.stationCheck,exact:true}).click();await owner.acceptedAction(()=>page.getByRole('button',{name:text.stationConfirm,exact:true}).click());
   await expect.poll(async()=>(await state(page)).mixed.stationGraph.buildings.length).toBe(2);

@@ -98,6 +98,21 @@ export async function setHeightCut(page: Page, level: number) {
   await slider.press('Escape');
   await expect(page.locator('#height-cut-popup')).toHaveCount(0);
 }
+// A catalog card holding this design. Only the selected card shows its options, so an
+// unselected card's other designs have no button of their own.
+export const catalogCard = (catalog: Locator, id: string) => catalog.locator(`.catalog-item[data-variants~="${id}"]`);
+export const catalogVariantIds = (catalog: Locator) => catalog.locator('.catalog-item').evaluateAll(cards =>
+  cards.flatMap(card => card.getAttribute('data-variants')!.split(' ')));
+// Selects a design as a player does: its card, then its button when the card holds several.
+export async function chooseCatalogVariant(catalog: Locator, id: string, press = (target: Locator) => target.click()) {
+  const card = catalogCard(catalog, id), option = card.locator(`.catalog-options [data-catalog-variant="${id}"]`);
+  if (!await option.count()) {
+    await press(card.locator('.catalog-item-main'));
+    await expect(card).toHaveClass(/catalog-active/);
+  }
+  if (await card.getAttribute('data-variant') !== id || await option.count()) await press(option);
+  await expect(card).toHaveAttribute('data-variant', id);
+}
 // P9-10: a task's selector is a shared catalog card. Open the catalog from the
 // task, choose the card (and optionally its inline direction), then close it so
 // the map stays clear for targeting.
@@ -105,19 +120,19 @@ export async function chooseCatalog(page: Page, id: string, options: { direction
   const catalog = page.locator('#building-catalog');
   // A catalog left open on another category (e.g. station buildings on the Platforms page)
   // switches to the task's own category through the task's launcher.
-  if (!await catalog.isVisible() || !await catalog.locator(`[data-catalog-variant="${id}"]`).count()) {
+  if (!await catalog.isVisible() || !await catalogCard(catalog, id).count()) {
     const launch = page.locator('.map-stage .tool-card').getByRole('button', { name: /^(Choose from catalog|一覧から選択)$/ }).first();
     if (options.tap) await launch.tap(); else await launch.click();
     await expect(catalog).toBeVisible();
   }
-  const card = catalog.locator(`[data-catalog-variant="${id}"]`);
+  const card = catalogCard(catalog, id);
   if (!await card.isVisible()) {
     const search = catalog.locator('input[type="search"]');
     if (await search.inputValue()) await search.fill('');
   }
   // Every choice of the family, each with its exact identity.
-  if (options.count !== undefined) await expect(catalog.locator('[data-catalog-variant]')).toHaveCount(options.count);
-  if (options.tap) await card.tap(); else await card.click();
+  if (options.count !== undefined) await expect.poll(async () => (await catalogVariantIds(catalog)).length).toBe(options.count);
+  await chooseCatalogVariant(catalog, id, target => options.tap ? target.tap() : target.click());
   const item = catalog.locator(`li[data-variant="${id}"]`);
   await expect(item).toHaveClass(/catalog-active/);
   if (options.direction !== undefined) {
@@ -270,8 +285,7 @@ export async function openTask(page: Page, tool: Tool, tap = false) {
     if (await buildings.getAttribute('aria-pressed') !== 'true') await (tap ? buildings.tap() : buildings.click());
     await expect(catalog).toBeVisible();
     await chooseCatalogNode(catalog, card.node, tap);
-    const choice = catalog.locator(`[data-catalog-variant="${card.id}"]`);
-    await (tap ? choice.tap() : choice.click());
+    await chooseCatalogVariant(catalog, card.id, target => tap ? target.tap() : target.click());
     await expect(canvas).toHaveAttribute('data-tool', tool);
     await expect(buildings).toHaveAttribute('aria-pressed', 'true');
     // Leave the task card as its menu item did: without the catalog over it.
