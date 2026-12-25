@@ -1,6 +1,6 @@
 // Original synthetic optional plugin sets for playwright.optional.config.ts; no sibling checkout or non-free art.
-// Replaces the retired scripts/tests/test_optional_preparation.py --write-fixtures (archived under attic/ with the
-// bundled-catalog audits). The sets keep that writer's IDs, credits, notice, dependencies and 3x2 picture, adapted
+// Replaces the retired scripts/tests/test_optional_preparation.py --write-fixtures.
+// The sets keep that writer's IDs, credits, notice, dependencies and 3x2 picture, adapted
 // to current authoring rules: UTF-8 declarations, RGB8 PNG art instead of BMP, and a land category.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

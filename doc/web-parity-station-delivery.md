@@ -5,7 +5,7 @@ and [execution results](parity/station-delivery-results.json) alongside the
 P6-01 source review. The recorded build used Save10 and protocol9. Integrated
 phase acceptance is recorded in [P6-28](web-parity-p6-acceptance.md).
 
-The audit generator and tests are [archived](../attic/tools/station-delivery-audit/).
+The audit generator and tests are [retired](parity/README.md#retired-audit-tools).
 They used the retired checked-in catalog and generated station profile. The
 delivery JSON remains available as historical evidence and for downstream
 checks. The station source review still runs via `python3 scripts/review-stations.py --check`.

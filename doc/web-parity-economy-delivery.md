@@ -3,7 +3,7 @@
 The 6 December 2026 audit recorded [economy delivery bindings](parity/economy-delivery.json)
 and [execution results](parity/economy-delivery-results.json) alongside the P8-01 source and
 translation reviews and P8-02 fixtures. The recorded build used Save 14, protocol 17
-and catalog hash `0d444d7e…aa65f86f`. The [generator is archived](../attic/tools/bundled-catalog-audits/).
+and catalog hash `0d444d7e…aa65f86f`. The [generator is retired](parity/README.md#retired-audit-tools).
 
 The generator checked that each recorded binding resolved to a file at delivery.
 Execution results and git provide the point-in-time hashes and run counts.

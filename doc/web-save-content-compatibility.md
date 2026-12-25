@@ -62,7 +62,7 @@ the [report specification](web-parity-legacy-import-report.md).
 
 ## Verify the identity index
 
-The [archived generator](../attic/tools/bundled-catalog-audits/) used the former
+The [retired generator](parity/README.md#retired-audit-tools) used the former
 bundled catalog, the committed V2 review, the PluginsExtra ledger and the V1
 manifest inventory to produce the index embedded in Persistence. The index stores names, directories, authors,
 suite membership, explicit IDs and GenericStructure parent recipes so the

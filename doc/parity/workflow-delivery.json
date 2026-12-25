@@ -635,14 +635,14 @@
       "icons": [
         {
           "file": "web/public/ui/menu-bank.png",
-          "source": "attic/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
+          "source": "https://github.com/rdmark/FreeTrainSE/blob/master/FreeTrain/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
           "kept": true,
           "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
         },
         {
           "file": "web/public/ui/menu-securities.png",
-          "source": "attic/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
+          "source": "https://github.com/rdmark/FreeTrainSE/blob/master/FreeTrain/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
           "kept": true,
           "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
@@ -3874,17 +3874,20 @@
         {
           "effect": "construction",
           "served": "web/public/effects/construction.wav",
-          "source": "attic/core/res/construction.wav"
+          "source": "https://github.com/rdmark/FreeTrainSE/blob/master/FreeTrain/core/res/construction.wav",
+          "sourceSha256": "b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563"
         },
         {
           "effect": "train",
           "served": "web/public/effects/train.wav",
-          "source": "attic/core/res/train.wav"
+          "source": "https://github.com/rdmark/FreeTrainSE/blob/master/FreeTrain/core/res/train.wav",
+          "sourceSha256": "f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe"
         },
         {
           "effect": "vehiclePurchase",
           "served": "web/public/effects/vehiclePurchase.wav",
-          "source": "attic/core/res/vehiclePurchase.wav"
+          "source": "https://github.com/rdmark/FreeTrainSE/blob/master/FreeTrain/core/res/vehiclePurchase.wav",
+          "sourceSha256": "e5078f98c3c28dff9c2750008b0923c0f7cee1ad34000cbe5679ec5a5ea38110"
         }
       ],
       "fixtures": {

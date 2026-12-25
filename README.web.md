@@ -422,7 +422,7 @@ See [P7-15 land trading and verification](doc/web-parity-land-trading.md).
 ## Parity source policy
 
 The full-game parity target is stable **FreeTrain ExAV 2.1.1.12**, archive
-[https://github.com/rdmark/freetrain-exav-archive].
+[freetrain-exav-archive](https://github.com/oscarcs/freetrain-exav-archive).
 The regression-only spatial reference uses source normal rail patterns. The connection screen
 shows a separate synthetic 48×96 coastal terrain landscape, using canonical
 quarter slopes, water, forests and terraces, plus a decorative coastal railway
@@ -828,8 +828,8 @@ metadata. Open `/content-gallery.html` for read-only recipe/variant inspection.
 See [plugin authoring](doc/plugin-authoring.md) and
 [P2-02 attribution, rendering and acceptance limits](doc/web-parity-recipes.md).
 
-Default builds and Docker need no Python, archive checkout, historical
-`attic/core/`/`attic/plugins/` trees, or optional repository.
+Default builds and Docker need no Python, archive checkout, original
+[FreeTrain SE](https://github.com/rdmark/FreeTrainSE) source, or optional repository.
 
 The regression-only synthetic rail world retains its distinct pack and Save 10 identity.
 Historical demo/regression PNGs, variants, masks and notices in `web/public/prototype/`

@@ -110,7 +110,7 @@ The **open** save is Monday 12:59, paused (`web/tests/fixtures/balance-sheet-v14
 The **stepped** save is one Step later (`.stepped.json`), after the 13:00 stock
 update has repriced the holdings.
 
-The [archived balance-sheet checker](../attic/tools/bundled-catalog-audits/)
+The [retired balance-sheet checker](parity/README.md#retired-audit-tools)
 predicted both sheets from each save's JSON and the catalog's train prices.
 It imported no production code. For each line it:
 

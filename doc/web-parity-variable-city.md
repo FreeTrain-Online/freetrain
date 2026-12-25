@@ -68,8 +68,8 @@ Six previously invisible frames use fully transparent crops with empty alpha
 masks. The world cells and all visible pixels and picks match the former
 correction across the four variants and eight appearances. The map, placement
 ghosts, catalog previews and sprite gallery use the prepared frames.
-The [former browser correction generator](../attic/tools/city-delivery-audit/variable-city-art.py)
-is archived.
+The [former browser correction generator](parity/README.md#retired-audit-tools)
+is retired.
 
 ## Focused verification
 

@@ -458,8 +458,8 @@ own is ranked by itself. The gallery's `index.html` shows the same columns
 under each plugin's contact sheet, ranked within the set. Names follow
 `--locale` (English by default). CSV writes the development order with every
 column unless `--kind population` is given. Warnings go to stderr, so stdout
-stays a clean document. `report` replaces the legacy `report/` XSL scripts,
-now in `attic/report/`.
+stays a clean document. `report` replaces the legacy
+[`report/` XSL scripts](https://github.com/rdmark/FreeTrainSE/tree/master/FreeTrain/report) of FreeTrain SE.
 
 ## Content guidelines
 

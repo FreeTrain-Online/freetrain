@@ -6,7 +6,7 @@ source review, P7-02 fixtures and P7-09/P7-11 wording reviews. The recorded
 build used Save11, protocol13 and bundled catalog hash `649b3654…2d981122`.
 Integrated phase acceptance is recorded in [P7-34](web-parity-p7-acceptance.md).
 
-The audit generator and its tests are [archived](../attic/tools/city-delivery-audit/).
+The audit generator and its tests are [retired](parity/README.md#retired-audit-tools).
 They used the retired checked-in catalog and generated profiles. The delivery
 JSON remains available as historical evidence and for the downstream checks
 that read it. For current bundled plugin validation, use

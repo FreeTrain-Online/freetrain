@@ -6,7 +6,7 @@ canonical gameplay, content bytes or admission limits. P5-30 remains the integra
 phase acceptance and P6 handoff.
 
 The [delivery inventory](parity/train-delivery.json), generated and
-checked by the [archived train-delivery audit](../attic/tools/bundled-catalog-audits/scripts/reconcile-train-delivery.py),
+checked by the [retired train-delivery audit](parity/README.md#retired-audit-tools),
 accounts for all 34 P5 contributions, 18 operations, 638 source literals and 55
 catalog strings. It preserves original identities/hashes and joins each text to
 its delivered feature family and implementation/test paths. This supplements the

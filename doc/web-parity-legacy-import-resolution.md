@@ -26,7 +26,7 @@ LegacyIdentityIndex.Shipped.Name(id)   // "title (directory)", or "unknown plugi
 
 The [resolution record](parity/legacy-import-resolution.json) holds the tiers, the generated-ID
 rule with its source pins and profile evidence, the suites, their overlaps, the findings and
-the sample measurement. The [archived generator](../attic/tools/bundled-catalog-audits/)
+the sample measurement. The [retired generator](parity/README.md#retired-audit-tools)
 produced the index and record. `LegacyContributionResolverTests` checks both against the resolver.
 
 ## Tiers
@@ -120,8 +120,8 @@ The V1 set has no Git history and is not committed, so it is read only from an e
 over their paths and hashes. Without the root, the check carries the V1 rows over from the
 committed index and says so. The other three suites are regenerated from committed files on
 every check. A bundled catalog change that alters plugin metadata or IDs therefore fails the
-check until the index is regenerated. Art-only changes do not. That generator is now archived
-in `attic/tools/bundled-catalog-audits/`, because it read the former checked-in bundled catalog.
+check until the index is regenerated. Art-only changes do not. That generator is now
+[retired](parity/README.md#retired-audit-tools), because it read the former checked-in bundled catalog.
 
 ### Historical suites
 

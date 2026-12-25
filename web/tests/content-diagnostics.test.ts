@@ -140,8 +140,9 @@ Deno.test('attribution matches the recorded lineage and consolidated plugin noti
     for (const n of names) if (/[^\x20-\x7e]/.test(typeof n === 'string' ? n.replace(/ \(.*\)$/, '') : n.roman))
       fail('Credits name without romanization in ' + title);
   }
+  // FreeTrain/core/res/splash.jpg in https://github.com/rdmark/FreeTrainSE.
   same(await sha256(Deno.readFileSync(new URL('web/public/ui/credits-splash.jpg', root))),
-    await sha256(Deno.readFileSync(new URL('attic/core/res/splash.jpg', root))), 'Credits background is the original splash');
+    '57e39a4ff1fb382cd68d7abc91a6fe5a57be93730d5c61fb6445253c5110853e', 'Credits background is the original splash');
 });
 
 Deno.test('the delivery record binds every P9-13 action, row and text', () => {

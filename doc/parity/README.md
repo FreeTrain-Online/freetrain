@@ -2,7 +2,7 @@
 
 **Current authority: stable FreeTrain ExAV 2.1.1.12 / V2.**
 
-The [retired bundled catalog audits](../../attic/tools/bundled-catalog-audits/)
+The [retired audit tools](#retired-audit-tools)
 used an earlier content pipeline. The evidence below retains the original
 inputs and results. Current bundled content is checked by `deno task --cwd web check:content`.
 
@@ -113,3 +113,19 @@ and reproduction commands. New ExAV artifacts belong at this level with an
 [scenario manifest](terrain-acceptance.json) and [execution review](terrain-acceptance-review.json).
 WORLDGEN IDs, source-rule delivery, owner extensions, translation dispositions and
 native/later-system deferrals are recorded separately.
+
+## Retired audit tools
+
+These Python tools read the former checked-in bundled catalog, or a generator
+that did. They are no longer in this repository. Revision `fe7b3f3c` is the last
+one that holds them:
+
+- [bundled catalog audits](https://github.com/FreeTrain-Online/freetrain/tree/fe7b3f3c7d5214d82e04cd4e238cf0593203315f/attic/tools/bundled-catalog-audits):
+  the train, economy and workflow delivery audits, the balance-sheet checker, and the
+  legacy import measurements and identity-index generator
+- [city delivery audit](https://github.com/FreeTrain-Online/freetrain/tree/fe7b3f3c7d5214d82e04cd4e238cf0593203315f/attic/tools/city-delivery-audit),
+  including the variable-height city art generator
+- [station delivery audit](https://github.com/FreeTrain-Online/freetrain/tree/fe7b3f3c7d5214d82e04cd4e238cf0593203315f/attic/tools/station-delivery-audit)
+
+The records they wrote stay here as evidence and as inputs to current checks. To
+replay an audit, use a checkout whose catalog matches the recorded evidence.

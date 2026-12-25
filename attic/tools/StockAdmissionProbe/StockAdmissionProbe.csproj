@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../eng/Build.props" />
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../src/FreeTrain.Online.Content/FreeTrain.Online.Content.csproj" /></ItemGroup>
-</Project>

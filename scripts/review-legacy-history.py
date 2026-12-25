@@ -31,11 +31,11 @@ Sources are read only and never committed:
 
   --releases-root  the 116 packages from https://ftp.iij.ad.jp/pub/osdn.jp/freetrain-exav/,
                    laid out as {release}/{file}, pinned by SHA-256 in the record;
-  --freetrain-se-root  the FreeTrain SE Git repository, pinned by its revision-set hash.
+  --freetrain-se-root  a clone of https://github.com/rdmark/FreeTrainSE, pinned by its revision-set hash.
 
 Without a root, that source's suites are carried over from the committed index and record. The
-four P10-05 suites are always carried over unchanged (their generator is archived in
-attic/tools/bundled-catalog-audits/).
+four P10-05 suites are always carried over unchanged (their generator is
+retired; see doc/parity/README.md).
 
 Outputs: src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json and the suites,
 index, sample naming and findings of doc/parity/legacy-import-resolution.json.

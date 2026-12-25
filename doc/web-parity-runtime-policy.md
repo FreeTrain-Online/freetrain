@@ -115,8 +115,8 @@ or the complete terrain grid/corners/occupancy/forest/terrace/creek graph and pr
 plus the complete stock/controller/group/occupancy graph, location-keyed harbor data, allocator, definitions and explicit callback queue. Deployed fleets require an installed trusted dispatcher; saves carry no executable code. Unknown random algorithms/versions are incompatible; malformed, missing,
 duplicate or unknown random streams are invalid. Rejected input preserves the world and files.
 
-The retired prototype codec/DTOs are under
-[`attic/online-prototype-save-v1`](../attic/online-prototype-save-v1/README.md).
+The retired prototype codec/DTOs are no longer in this repository;
+[revision `fe7b3f3c`](https://github.com/FreeTrain-Online/freetrain/tree/fe7b3f3c7d5214d82e04cd4e238cf0593203315f/attic/online-prototype-save-v1) is the last one that holds them.
 Its inputs remain under
 [`historical/save-v1`](../prototype/protocol/historical/save-v1/README.md).
 Historical evidence remains labeled; it does not establish canonical continuation.

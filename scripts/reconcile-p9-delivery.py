@@ -24,6 +24,8 @@ OUTPUT = ROOT / 'doc/parity/p9-delivery.json'
 REVIEW = 'doc/parity/workflow-review.json'
 FIXTURES = 'doc/parity/workflow-fixtures.json'
 DELIVERY = 'doc/parity/workflow-delivery.json'
+# The original FreeTrain sources, which the delivery record links to.
+FREETRAIN_SE = 'https://github.com/rdmark/FreeTrainSE/blob/master/FreeTrain/'
 OVERLAY = 'doc/parity/localization-overlay.json'
 CONTENT = 'web/manual/src/content.ts'
 DEEP_LINKS = 'web/src/lib/manual-site.ts'
@@ -345,8 +347,9 @@ def options(delivery):
 def sounds(delivery):
     result = []
     for sound in delivery['slices']['P9-09']['files']:
-        assert exists(sound['served']) and exists(sound['source']), f"Effect sound missing: {sound['effect']}"
-        assert sha(sound['served']) == sha(sound['source']), f"Served effect differs from its source: {sound['effect']}"
+        assert exists(sound['served']), f"Effect sound missing: {sound['effect']}"
+        assert sound['source'].startswith(FREETRAIN_SE), f"Effect source is not in FreeTrain SE: {sound['effect']}"
+        assert sha(sound['served']) == sound['sourceSha256'], f"Served effect differs from its source: {sound['effect']}"
         result.append({'effect': sound['effect'], 'served': sound['served'], 'sha256': sha(sound['served'])})
     return result
 
@@ -354,7 +357,8 @@ def sounds(delivery):
 def icons(delivery):
     result = []
     for icon in delivery['slices']['P9-03']['icons']:
-        assert exists(icon['file']) and exists(icon['source']), f"Menu icon missing: {icon['file']}"
+        assert exists(icon['file']), f"Menu icon missing: {icon['file']}"
+        assert icon['source'].startswith(FREETRAIN_SE), f"Menu icon source is not in FreeTrain SE: {icon['file']}"
         assert icon['ownerReview'].startswith('approved'), f"Menu icon look not approved: {icon['file']}"
         result.append({'file': icon['file'], 'kept': icon['kept'], 'ownerReview': icon['ownerReview']})
     return result

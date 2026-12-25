@@ -6,7 +6,7 @@ A web-based multiplayer version of FreeTrain, a train simulation game originally
 
 FreeTrain is a simulation game about building and managing a Japanese railway company. You lay tracks, build stations, purchase trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and buy real estate. Build a soccer stadium and have fans ride the trains to cheer for their hometown team. The game is played in real-time, with a day/night cycle and seasonal changes.
 
-We are forked from [FreeTrain SE](https://sourceforge.net/projects/freetrain/) while aiming for feature parity with [FreeTrain EX A-version](https://github.com/oscarcs/freetrain-exav-archive).
+We are forked from [FreeTrain SE](https://github.com/rdmark/FreeTrainSE) while aiming for feature parity with [FreeTrain EX A-version](https://github.com/oscarcs/freetrain-exav-archive).
 
 The codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
 FreeTrain Online is cross-platform and runs on Linux, macOS, and Windows. It is optimized for Chrome, runs passably on Firefox and Safari.

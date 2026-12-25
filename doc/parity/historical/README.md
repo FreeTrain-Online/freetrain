@@ -16,6 +16,10 @@ select the current game rules/content or close stable ExAV review gates.
 | [extra-suite-ledger.json](extra-suite-ledger.json) | Earlier separately pinned 228-manifest non-free suite; distinct from the [canonical optional V2 P0-08 review](../../web-parity-optional-plugins.md); older-suite runtime compatibility remains open |
 | [online-manual-review.json](online-manual-review.json) | Historical manual snapshot provenance; still useful workflow evidence to reconcile against ExAV |
 
+The ledger's `currentPaths` are paths at its pinned `implementationRevision`, not in the
+current tree. The files under `attic/` there are now only in
+[FreeTrain SE](https://github.com/rdmark/FreeTrainSE).
+
 Each JSON file retains its original provenance and IDs. Only artifact-location
 references change with this move. Old “canonical”, “complete” and similar labels
 apply to the recorded historical input. Reuse conclusions only after reviewing

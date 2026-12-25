@@ -179,7 +179,7 @@ fixtures in `tests/fixtures/legacy-reader/` stay as they are.
 
 ## Verification and reproduction
 
-The catalog-based checks for this record are [archived](../attic/tools/bundled-catalog-audits/).
+The catalog-based checks for this record are [retired](parity/README.md#retired-audit-tools).
 
 The original audit measured samples at `tmp/000-001-sample-save/データ０１.ftgd`,
 `tmp/チョココロネB400x600x16.ftgd`, `tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd` and
