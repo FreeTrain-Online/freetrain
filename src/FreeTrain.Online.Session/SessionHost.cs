@@ -437,6 +437,7 @@ public sealed partial class SessionHost : IDisposable
                             case TradeStockCommand stock when stock.Query != null && stock.Action != null: code = TradeStock(stock); break;
                             case RenameStadiumCommand rename when rename.StadiumName != null && rename.TeamName != null: code = RenameStadium(rename); break;
                             case ConfigureBankruptcyCommand bankruptcy: code = ConfigureBankruptcy(queued.Participant, bankruptcy); break;
+                            case ConfigureDefaultBellCommand bell: code = ConfigureDefaultBell(queued.Participant, bell); break;
                             case EditStationBuildingCommand edit when edit.Query != null: code = CommitStationBuilding(edit); break;
                             case EditPassageCommand edit when edit.Query != null: code = CommitPassage(edit); break;
                             case EditThinPlatformCommand edit when edit.Query != null: code = CommitThinPlatform(edit); break;

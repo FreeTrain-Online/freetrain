@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,closePanel,openPanel,ready,setGameSpeed} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,openPanel,ready,setGameSpeed,stepClock} from './browser-helpers.ts';
 // P9-05 (P9-D003, P9-D016; MAN-E01, MAN-O12, DEV-A04): ExAV's 昼と夜/常に昼/常に夜 toolbar
 // modes and a port season override as local Display panel choices. Follow clock switches at
 // exactly 18:00 and 06:00 (Time.dayOrNight); Follow calendar shows a new season from the
@@ -34,7 +34,7 @@ test('P9-05 appearance: Follow switches at 18:00 and at 06:00 of a new season, l
   await sessions.replaceSave(owner,world('Y1-05-31 17:58'),'P9-05 May 31 17:58');
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await peer.goto('/');await ready(peer,'ja');
-  const step=()=>page.locator('.transport .step').click();
+  const step=()=>stepClock(page);
 
   // 1. Defaults: Follow clock and Follow calendar, EN source order; May 31 17:58 is spring day.
   await openPanel(page,'view');

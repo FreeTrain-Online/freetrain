@@ -2,7 +2,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,ready} from './browser-helpers.ts';
+import {openPanel,ready,stepClock} from './browser-helpers.ts';
 import type {ObservedSession} from './session.ts';
 import {assertExact} from './assertions.ts';
 // The news ticker carries market news (OWNER-MARKET-NEWS-TICKER-2026-12-09); the harness hides it by default.
@@ -221,10 +221,10 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
 
   // ECON-D038: an open review when the market closes (17:00) is withdrawn; every
   // peer shows the next opening; a fresh quote and trade are refused at the server.
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'16:59');
+  await sessions.minute(owner,()=>stepClock(page),'16:59');
   await page.getByTestId('shares-action-buy').click();
   await expect(page.getByTestId('shares-review')).toBeVisible();
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'market closes');
+  await sessions.minute(owner,()=>stepClock(page),'market closes');
   await expect(page.getByTestId('shares-review')).toHaveCount(0);
   await expect(page.getByTestId('shares-message')).toHaveText(en.sharesWait);
   await openPanel(observer,'shares');
@@ -264,7 +264,7 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await openPanel(page,'shares');
   await expect(page.getByTestId('shares-news').locator('li')).toHaveCount(expected.nightNewsCount);
   const tickerBefore=await page.getByTestId('news-ticker-latest').textContent();
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'01:00 news');
+  await sessions.minute(owner,()=>stepClock(page),'01:00 news');
   const fresh=expected.nightNews;
   expect(fresh.some(n=>n.lines.some(l=>l.names.some(x=>x.kind==='company'&&x.id===held)))).toBe(true);
   await expect(notice(page).locator('span')).toHaveText(fresh.map(n=>en.sharesNewsNotice.replace('{text}',newsText(n,'en').join(' / '))));

@@ -51,6 +51,8 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
       await chooseCatalogNode(cat, family.id, ja);
       await expect(cat.locator('[data-catalog-variant]')).toHaveCount(family.choices);
       await expect(cat.locator('.catalog-item-main strong', { hasText: t[family.title] }).first()).toBeVisible();
+      // A card draws its picture only near the visible part of the list.
+      for (const preview of await cat.locator('.catalog-preview').all()) await preview.scrollIntoViewIfNeeded();
       await expect(cat.locator('.catalog-preview img')).toHaveCount(family.art);
       for (const image of await cat.locator('.catalog-preview img').all()) expect(await image.evaluate(el => (el as HTMLImageElement).decode().then(() => (el as HTMLImageElement).naturalWidth))).toBeGreaterThan(0);
       // Author and plugin are shown in the placement dialog, not on the cards.

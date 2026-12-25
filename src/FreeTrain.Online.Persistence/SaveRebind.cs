@@ -306,6 +306,7 @@ public static class SaveRebind
             if (Has("spatial") || Has("packedTerrain") || Has("producers") || Has("halves")) return null;
             if (Has("fleet")) return Has("cars") ? "cars" : Has("trains") ? "trains" : Has("controllers") ? "TrainController" : "fleet";
             if (Has("stationGraph")) return Has("buildings") ? "stations" : Has("platforms") ? "Bell" : "stations";
+            if (Has("defaultBell")) return "Bell";
             if (Has("voxels"))
                 return Has("rail") ? "track" : Has("road") ? "roads" : Has("platform") ? "platforms" : Has("accessory") ? "Accessory" : Has("car") ? null : "Voxel";
             if (Has("city")) return Has("structures") ? "structures" : Has("ground") ? "land" : Has("fences") ? "Fence" : "city";

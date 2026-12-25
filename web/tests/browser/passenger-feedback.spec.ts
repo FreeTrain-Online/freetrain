@@ -1,3 +1,4 @@
+import {savedHeatNumbers} from '../helpers/saved-heat.ts';
 import {bootstrapSnapshot,liveMixed,savedMixed} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
@@ -49,7 +50,7 @@ for(const locale of ['en','ja'])test(`P7-14 ${locale} real city passenger feedba
    await assertExact(await save(page),expected,"await save(page)");
    const canonical=await savedMixed(page);
    await sessions.assertCheckpoint(observed[0],state=>state?.mixed,liveMixed(canonical),'passenger-feedback.spec: independent fixture checkpoint');
-   await assertExact(canonical.city.heat,after.mixed.city.heat,"canonical.city.heat");
+   await assertExact(canonical.city.heat,savedHeatNumbers(after.mixed.city.heat),"canonical.city.heat");
    const heat=canonical.city.heat;
    // 64x64 storage: station (23,13) => H2,V21; (36,13) => H9,V8.
    const index=suffix?9*(heat.verticalSize+2)+8:2*(heat.verticalSize+2)+21;

@@ -1,3 +1,5 @@
+**Default departure bell — 25 December:** **Settings → Music & sound → Default departure bell** now belongs to the world. It rings at every platform without a bell of its own, and only the Owner can change it; it replaces the local bell preview that was there. A platform follows the default until you choose a bell for it in its properties, where the standard bell can also be chosen explicitly. ExAV has only the per-platform choice. Save 16 and Protocol 20 keep their numbers (the new fields are optional), but deploy the server and web build together. [Departure bells](doc/web-parity-departure-bells.md#the-worlds-default-bell).
+
 **Compact live updates — 23 December:** Running trains, car positions, the scheduled queue and share prices are now sent to browsers as small changes instead of complete rows. On a long-played 1500×1090 map with 96 running cars, an average update fell from 180 KB to 13.5 KB. Departure bells wait for the next regular update, up to 0.2 seconds. This is **Protocol 20** (see the [protocol notes](protocol/README.md#protocol-20-compact-train-traffic)): deploy the server and web build together; older clients get HTTP 426. Save 16 is unchanged.
 
 **Compact city heat — 21 December:** Saves now store the city's land-value heat compactly. Its three grids were the bulk of a large map's save and grew to tens of MiB as heat spread, until a long game on a 1500×1090 map could no longer be saved. They are now a few MiB at most, saved exactly, and counted separately from the 16 MiB limit on the rest of the world. This is **Save 16** (see the [protocol notes](protocol/README.md#save-16-compact-city-heat)): Save 15 files are refused, and Protocol 19 is unchanged. A failed automatic checkpoint no longer stops the server; players see it in the news ticker.
@@ -301,8 +303,8 @@ with **Save 10** and protocol **9**. Construct railways, stations and platforms,
 purchase/deploy trains, configure Simple/shared TAT service, exchange passengers
 from controlled supply and book source-derived fares/upkeep. City population
 producers remain P7 and full accounting reports remain P8.
-Settings → Music & sound offers six departure-bell previews alongside the sound effects
-switch and volume. Its Music section plays the three original MIDI compositions as
+Settings → Music & sound holds the sound effects switch and volume, and the world's default
+departure bell (six bundled bells, set by the Owner). Its Music section plays the three original MIDI compositions as
 [pre-rendered PC-98 OPNA recordings](doc/web-audio-policy.md) (owner decision,
 15 December 2026): Ambient, now and then, or one chosen track looped gaplessly, with a
 local choice and volume. The
@@ -868,8 +870,8 @@ See the [Save 16 contract](protocol/save-v16.schema.json),
 
 **Settings → Music & sound → Play sound effects** (on by default, kept per browser, with its own
 volume) plays committed canonical train departures and the construction, train and purchase
-effects; sound starts at your first click or key press. **Preview bell** plays the six bundled
-departure bells. Local switch,
+effects; sound starts at your first click or key press. The world's **Default departure
+bell**, in the same panel, is shared by all players and set by the Owner. Local switch,
 browser gesture, visibility and viewport rules apply. Reconnects and refreshes do not replay
 events.
 

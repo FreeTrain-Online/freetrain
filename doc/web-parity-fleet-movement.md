@@ -133,7 +133,7 @@ set. Its SHA-256 is
 It is a captured test input for browser transport, not an independent oracle;
 expected poses/costs/routes come from the pinned literals and independent route
 above. The unchanged744-case fixture SHA-256 remains
-`3367d352414b4e688855649ba13d5044a350e16b89114b56448f1129f901e7dc`.
+`5bc2118f44c25156f8c52bf4932c7dd295cdb045b38f0b7f77e591f0a6773134`.
 
 Reproduce from the repository root:
 

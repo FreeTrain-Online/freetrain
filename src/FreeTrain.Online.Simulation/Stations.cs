@@ -17,9 +17,16 @@ public sealed record PlatformOutlook(PlatformOutlookKind Kind = PlatformOutlookK
 // A yard is a rail component in another entity's Traffic voxel, never a second
 // whole-voxel owner. Index/lane are retained independently of its screen art.
 public sealed record PlatformYard(long TrafficOwnerId, Location Location, int Lane, int Index, bool Roof, PlatformOutlook Outlook);
+// A platform with the standard bell has no bell of its own and rings the world's
+// default (MixedSessionState.DefaultBell, not ExAV). OwnBell marks the one other
+// case: a player chose the standard bell itself for this platform.
 public sealed record StationPlatform(long Id, long Revision, PlatformKind Kind, Location Location, Heading Direction,
     int Length, string Name, bool Roof, bool Lane0, bool Lane1, DefinitionReference Bell,
-    long? HostId, ImmutableArray<long> Children, ImmutableArray<PlatformYard> Yards, ScheduledAction? DayTimer = null);
+    long? HostId, ImmutableArray<long> Children, ImmutableArray<PlatformYard> Yards, ScheduledAction? DayTimer = null,
+    bool OwnBell = false)
+{
+    public bool FollowsDefaultBell => !OwnBell && Bell.ContributionId == StationBell.StandardId;
+}
 public sealed record StationPassage(long TrafficOwnerId, Location Location, Heading Direction, PassageMaterial Material);
 
 // Source catchment edges are deliberately asymmetric (STATION-D003).
@@ -85,6 +92,7 @@ public sealed class StationGraph
         foreach (var p in Platforms)
         {
             Name(p.Name); Children(p.Children); Profile.Bell(p.Bell);
+            if (p.OwnBell && p.Bell.ContributionId != StationBell.StandardId) throw new ArgumentException("Invalid platform bell choice.");
             if (!Enum.IsDefined(p.Kind) || !p.Direction.IsCardinal || p.Length < 1 || p.Length > NormalRailwayConstruction.MaximumRailwayVoxels ||
                 p.Kind == PlatformKind.Thin && (!p.Lane0 || p.Lane1) || p.Kind == PlatformKind.Wide && p.Roof || p.Yards.IsDefault ||
                 p.Yards.Length != p.Length * ((p.Lane0 ? 1 : 0) + (p.Lane1 ? 1 : 0)) ||
@@ -212,7 +220,7 @@ public sealed class StationGraph
         if (updated == null || !platforms.TryGetValue(updated.Id, out var before)) return null;
         if (updated.Kind != before.Kind || updated.Location != before.Location || updated.Direction != before.Direction ||
             updated.Length != before.Length || updated.Name != before.Name || updated.Roof != before.Roof ||
-            updated.Lane0 != before.Lane0 || updated.Lane1 != before.Lane1 || updated.Bell != before.Bell ||
+            updated.Lane0 != before.Lane0 || updated.Lane1 != before.Lane1 || updated.Bell != before.Bell || updated.OwnBell != before.OwnBell ||
             updated.HostId != before.HostId || updated.Children.IsDefault || !updated.Children.SequenceEqual(before.Children) ||
             updated.Yards.IsDefault || !updated.Yards.SequenceEqual(before.Yards))
             return null;

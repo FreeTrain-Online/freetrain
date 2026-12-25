@@ -7,7 +7,7 @@ namespace FreeTrain.Online.Simulation;
 public static class PlatformProperties
 {
     public static MixedSessionState Apply(MixedSessionState before, long platformId, long expectedRevision,
-        string name, DefinitionReference bell, long? hostId, long expectedHostRevision, long expectedStationRevision)
+        string name, DefinitionReference bell, long? hostId, long expectedHostRevision, long expectedStationRevision, bool ownBell = false)
     {
         var world = before.World;
         var graph = world.Stations ?? throw new ArgumentException("Missing station graph.");
@@ -26,10 +26,10 @@ public static class PlatformProperties
         // The setter disconnects descendants before resolving the requested host.
         var changed = StationHostConnections.Preview(world,platformId,expectedRevision,hostId,expectedHostRevision).Candidate.Stations!;
         var current = changed.Platform(platformId);
-        var metadataChanged = current.Name != name || current.Bell != bell;
+        var metadataChanged = current.Name != name || current.Bell != bell || current.OwnBell != ownBell;
         if (ReferenceEquals(changed,graph) && !metadataChanged) return before;
         changed = new(changed.Profile,changed.Buildings,changed.Platforms.Select(p=>p.Id==platformId
-            ? p with {Name=name,Bell=bell,Revision=checked(expectedRevision+1)} : p),changed.Passages,
+            ? p with {Name=name,Bell=bell,OwnBell=ownBell,Revision=checked(expectedRevision+1)} : p),changed.Passages,
             changed.NextStationName,changed.NextPlatformName,changed.Listeners,changed.ListenerMemberships);
         var revisions = changed.Identities.ToDictionary(i=>i.Id,i=>i.Revision);
         var spatial = world.Spatial.Capture() with {Entities=world.Spatial.Entities.Select(e=>revisions.TryGetValue(e.Id,out var revision)

@@ -53,9 +53,9 @@ What happens:
 - It plays five games, four of them before April 1. Its special listener reaches only
   the west station, where each returning crowd (audience/3, from +1 h to +3 h) joins
   the city's own passengers.
-- 57 city companies complete, most of them from development, and are repriced 87
-  times. There are 10 listings and 5 delistings, including the delisting when 134 is
-  bought. The fixed house and apartment were built from the catalog, so they complete
+- 79 city companies complete, most of them from development, and are repriced 123
+  times. There are 11 listings and 8 delistings, including the delisting when 134 is
+  bought. (Before the 24 December 2026 plugin prices these were 57, 87, 10 and 5.) The fixed house and apartment were built from the catalog, so they complete
   as owned and never list.
 - The stock market opens at the first minute. Its economic events start firing after
   the April 1 world start: 10 event dates move by Y1-04-10.
@@ -93,7 +93,7 @@ each one against the run.
 - Each city company's completion: minute, id, kind, structure price, land value, and
   whether it completes owned (the source constructor's caller rule). Also each
   company's place among the repricings due in the same minute, read from the clock's
-  registration order. This mattered once: company 538 completed at Y1-04-07 12:18,
+  registration order. It mattered once in the 6 December run: company 538 completed at Y1-04-07 12:18,
   after one repricing in that minute, and both draw on `time-length`.
 - The land value at each repricing, keyed by minute and company. The model must
   schedule exactly those repricings. A land value at any other minute is refused.
@@ -108,7 +108,7 @@ each one against the run.
 
 - **Prediction.** The record's scenario (seed, clock, actions, fleet, stadium lot) is
   the test's. Its production inputs equal this run's. Then every economy journal
-  entry in journal order (26), every listing change (15), stock event date (10), game
+  entry in journal order (26), every listing change (19), stock event date (10), game
   (5) and population change (16) equals the record, and so does each milestone's
   observed state:
   - the sales report's six periods for all five genres, and cash;

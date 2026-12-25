@@ -45,10 +45,19 @@ for(const ja of [false,true])test(`P6-12 ${ja?'JA narrow touch':'EN desktop'} pl
   let g=(await state(page)).mixed.stationGraph;const [a,b]=g.buildings.map((b:any)=>b.id),[slim,wide,child]=g.platforms;
   const accounts=(await state(page)).mixed.journalCursor,queue=(await state(page)).mixed.queue;
   await pick(page,slim,ja);await expect(page.getByText(label('Wide-platform track connections','広いホームの線路接続'),{exact:true})).toHaveCount(0);
+  // A new platform has no bell of its own: it follows the world's default (default-bell.spec.ts).
+  const bellSelect=page.getByLabel(label('Departure bells','発車ベル'),{exact:true});
+  await expect(bellSelect).toHaveValue('');await expect(bellSelect.locator('option').first()).toHaveText(ja?/^ワールドの既定（.+）$/:/^World default \(.+\)$/);
   await name().fill('Independent / 独立ホーム');await host().selectOption(b);await page.getByLabel(label('Departure bells','発車ベル'),{exact:true}).selectOption(profile.bells[2].contributionId);
   const before=await save(page);await page.getByRole('button',{name:label('Preview bell','ベルを試聴'),exact:true}).click();await assertExact(await save(page),before,"await save(page)");
   await applyDraft();await expect(page.getByTestId('confirmed-name')).toHaveText('Independent / 独立ホーム');await expect.poll(async()=>(await state(peer)).mixed.stationGraph.platforms[0].hostId).toBe(b);
   await assertExact((await state(page)).mixed.stationGraph.platforms[0].bell,profile.bells[2],"(await state(page)).mixed.stationGraph.platforms[0].bell");
+  // The standard bell can be the platform's own choice, and the choice can be given back.
+  const standard=profile.bells.find((b:any)=>b.contributionId==='{9B087AEA-6E9C-48cd-A1F3-1B774500752E}');
+  for(const [value,own] of [[standard.contributionId,true],['',undefined]] as const){
+   await bellSelect.selectOption(value);await applyDraft();await expect(bellSelect).toHaveValue(value);
+   const p=(await state(page)).mixed.stationGraph.platforms[0];expect([p.bell.contributionId,p.ownBell]).toEqual([standard.contributionId,own]);
+  }
   // Unapplied properties use the shared Keep/Discard/Apply navigation workflow.
   await name().fill('Discard me');await page.getByRole('button',{name:label('Close','閉じる'),exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:label('Keep editing','編集を続ける'),exact:true}).click();await expect(name()).toHaveValue('Discard me');

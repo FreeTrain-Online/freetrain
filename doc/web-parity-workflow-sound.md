@@ -36,7 +36,8 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
   The source submenu 効果音 and its あり/なし pair (`menuItem_soundEffect`,
   `menuItem_enableSoundEffect`, `menuItem_disableSoundEffect`) share one menu item with 音楽.
   It opens the Music & sound panel, whose Sound effects section has the check box, an effects
-  volume and the departure bell preview (owner direction 15 December 2026). From 8 to
+  volume (owner direction 15 December 2026) and, since 25 December, the world's [default
+  departure bell](web-parity-departure-bells.md#the-worlds-default-bell) in place of a bell preview. From 8 to
   15 December the switch was a green/grey on/off switch in the Game menu.
 - The Settings panel holds neither the switch nor the bells. Where Web Audio is missing, the
   check box and volume are disabled.
@@ -51,7 +52,7 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
   sound once, after the server accepts the command. A rejected command, a reverse and another
   player's purchase are silent.
 - The **departure bells** follow the same switch. Their playback is unchanged (P6-20), and the bell
-  preview in Settings and platform properties stays an explicit button.
+  preview beside the default bell and in platform properties stays an explicit button.
 - A hidden tab is silent and stops effects that are playing. Nothing missed while hidden, switched
   off, disconnected or before the first click is played later. A world replacement or reconnect
   starts afresh.

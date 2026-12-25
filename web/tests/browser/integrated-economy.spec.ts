@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {closePanel,exposeMapPoint,openPanel,ready,savedMixed} from './browser-helpers.ts';
+import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,stepClock} from './browser-helpers.ts';
+import {savedHeatNumbers} from '../helpers/saved-heat.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {renderedTool} from './map-picking.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
@@ -131,14 +132,15 @@ test('P8-23 integrated economy: EN Owner and JA narrow touch Observer read the i
   // One shell Step crosses April 1 00:00: this year becomes last year on every peer,
   // and the live world equals the uninterrupted production run.
   await openPanel(page,'accounts');
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'fiscal year end');
+  await sessions.minute(owner,()=>stepClock(page),'fiscal year end');
   await expect(page.getByTestId('account-observed')).toHaveAttribute('data-minute',String(minute(milestone('april').at)));
   await expectReport(page,en,after,'lastYear',Object.keys(genres) as (keyof typeof genres)[],'en');
   await expectReport(page,en,after,'thisYear',Object.keys(genres) as (keyof typeof genres)[],'en');
   await page.screenshot({path:evidence('integrated-economy-april-en')});
   await expectSheet(peer,after,'ja');
   await openPanel(peer,'accounts','ja');await expectReport(peer,ja,after,'lastYear',shown,'ja');
-  expect(await savedMixed(page)).toEqual(april.mixed);
+  // Save 16 stores heat compactly; savedMixed decodes it.
+  expect(await savedMixed(page)).toEqual({...april.mixed,city:{...april.mixed.city,heat:savedHeatNumbers(april.mixed.city.heat)}});
 
   // Y1-04-10 12:00: the bank, the holdings and the stadium's results.
   await sessions.replaceSave(owner,horizon,'P8-23 city at the horizon');

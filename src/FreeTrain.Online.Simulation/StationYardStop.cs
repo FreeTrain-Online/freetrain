@@ -1,8 +1,9 @@
 // Stable ExAV 883cf7d YardRailRoad.getStopTimeSpan. LGPL-2.1-or-later.
 namespace FreeTrain.Online.Simulation;
 
-// Capture the post-handler head before the central reversal/movement.
-public sealed record DepartureBellIntent(long TrainId, long PlatformId, DefinitionReference Bell, Location Location);
+// Capture the post-handler head before the central reversal/movement. The session
+// replaces the bell of a platform that follows the world's default.
+public sealed record DepartureBellIntent(long TrainId, long PlatformId, DefinitionReference Bell, Location Location, bool FollowsDefault = false);
 
 internal static class StationYardStop
 {
@@ -32,6 +33,6 @@ internal static class StationYardStop
                 stock.Create(result.Train.Cars.Length).PackedCapacity,stock.Amenity);
         return result with {Train=exchange?.Train ?? result.Train,Exchange=exchange,
             Bell=count!=0 && result.Decision.Action!=FleetStopAction.Wait && result.Train.Head.State is FleetCarState.Inside current
-                ? new(train.Id,platform.Id,platform.Bell,current.Location) : null};
+                ? new(train.Id,platform.Id,platform.Bell,current.Location,platform.FollowsDefaultBell) : null};
     }
 }

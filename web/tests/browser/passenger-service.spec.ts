@@ -7,7 +7,7 @@ import { assertExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, openPanel, chooseCatalog, chooseTrainLength, stepClock } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, openPanel, choosePlatform, chooseTrainLength, stepClock } from './browser-helpers.ts';
 import {fit} from './layout-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
@@ -85,7 +85,7 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
    await expect.poll(async()=>(await state(page)).mixed.stationGraph.buildings.length).toBe(i+1);await consistent();
   }
   await page.getByRole('tab',{name:text.platformTab,exact:true}).click();
-  await chooseCatalog(page,'thin-roofed',{direction:2});
+  await choosePlatform(page,'thin-roofed',2);
   for(const [i,x] of [25,37].entries()){
    for(const [label,value] of [[text.platformX,x],[text.platformY,15],[text.platformLevel,2]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
    await page.locator('.platform-task form').getByRole('button',{name:text.stationCheck,exact:true}).click();

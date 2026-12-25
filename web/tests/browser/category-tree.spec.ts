@@ -15,7 +15,7 @@ for(const ja of [false,true])test(`plugin category tree ${ja?'JA touch':'EN keyb
  await openPanel(page,'catalog',ja?'ja':'en');const cat=page.locator('#building-catalog');
  const node=(id:string)=>cat.locator(`[role="treeitem"][data-catalog-node='${id}']`);
  await expect(cat.getByRole('tree',{name:t.catalogCategory,exact:true})).toBeVisible();
- await expect(cat.locator('.catalog-tree > [role="treeitem"]')).toHaveCount(15);
+ await expect(cat.locator('.catalog-tree > [role="treeitem"]')).toHaveCount(16);
  for(const builtin of ['platform','passage','speed'])await expect(node(builtin)).toHaveCount(0);
  const housing=tax('01'),single=tax('0101');
  await chooseCatalogNode(cat,housing,ja);
@@ -30,7 +30,7 @@ for(const ja of [false,true])test(`plugin category tree ${ja?'JA touch':'EN keyb
  await chooseCatalogNode(cat,housing,ja);
  const search=cat.getByLabel(t.catalogSearch,{exact:true});await search.fill('Warehouse');
  // Categories without matches are hidden, except the selected one; clearing the search restores them.
- await expect(node(tax('10'))).toHaveCount(0);await expect(node(housing)).toHaveCount(1);await expect(node(tax('28'))).toBeVisible();
+ await expect(node(tax('10'))).toHaveCount(0);await expect(node(housing)).toHaveCount(1);await expect(node(tax('29'))).toBeVisible();
  await search.fill('');await expect(node(tax('10'))).toHaveCount(1);
- await assertExact((await page.request.get('/api/saves/download')).body(),await before,'category browsing preserves the save');
+ await assertExact(await (await page.request.get('/api/saves/download')).body(),await before,'category browsing preserves the save');
 });

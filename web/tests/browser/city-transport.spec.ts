@@ -1,3 +1,4 @@
+import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import {liveCity,liveMixed} from './browser-helpers.ts';
 import {bootstrapSnapshot} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
@@ -44,7 +45,7 @@ test('P7-05 EN/JA clients preserve city continuations, enforce cancellation auth
   const after=await snapshot(page);expect(after.entities.some((e:any)=>e.id==='20')).toBe(false);expect(after.mixed.queue.pending.some((a:any)=>a.handlerId.startsWith('city/construction/20/'))).toBe(false);
   await assertExact(after.mixed.city.landCache,before.mixed.city.landCache,"after.mixed.city.landCache");await assertExact(after.mixed.stationGraph,before.mixed.stationGraph,"after.mixed.stationGraph");
   expect((await send({kind:'cancelCityConstruction',query:q})).code).toBe('staleRevision');
-  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(15);
+  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(saveFormatVersion);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:Buffer.from(JSON.stringify(saved))})).ok()).toBe(true);
   for(const i of [0,1])await expect.poll(()=>latest(i)?.worldEpoch).toBe(String(BigInt(after.worldEpoch)+1n));
   expect((await send({kind:'cancelCityConstruction',query:q})).code).toBe('staleEpoch');

@@ -1428,6 +1428,26 @@
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "configureDefaultBell"
+            },
+            "expected": {
+              "$ref": "#/$defs/Definition"
+            },
+            "bell": {
+              "$ref": "#/$defs/Definition"
+            }
+          },
+          "required": [
+            "kind",
+            "expected",
+            "bell"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "editStationBuilding"
             },
             "query": {
@@ -1499,6 +1519,10 @@
             },
             "bell": {
               "$ref": "#/$defs/Definition"
+            },
+            "ownBell": {
+              "type": "boolean",
+              "description": "True keeps the standard bell itself; otherwise the standard bell means the default bell."
             },
             "hostId": {
               "anyOf": [
@@ -3633,6 +3657,9 @@
         "accounts": {
           "$ref": "#/$defs/ConstructionAccounts"
         },
+        "defaultBell": {
+          "$ref": "#/$defs/Definition"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -5605,6 +5632,10 @@
             "$ref": "#/$defs/PlatformYard"
           },
           "maxItems": 8192
+        },
+        "ownBell": {
+          "type": "boolean",
+          "description": "Written only as true: a player chose the standard bell itself. Otherwise the standard bell means that the platform rings the default bell."
         },
         "dayTimer": {
           "anyOf": [
@@ -7802,6 +7833,9 @@
           },
           "maxItems": 1024
         },
+        "defaultBell": {
+          "$ref": "#/$defs/Definition"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -8845,6 +8879,25 @@
         "value"
       ]
     },
+    "LiveDefaultBellField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Definition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
     "LiveFleetPatchReplacement": {
       "type": "object",
       "additionalProperties": false,
@@ -9126,6 +9179,9 @@
         },
         "slopes": {
           "$ref": "#/$defs/LiveSlopeRows"
+        },
+        "defaultBell": {
+          "$ref": "#/$defs/LiveDefaultBellField"
         },
         "speedLimits": {
           "$ref": "#/$defs/LiveSpeedLimitsField"

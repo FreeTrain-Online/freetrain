@@ -296,6 +296,11 @@ export type CommandPayload =
       increment: EntityId;
     }
   | {
+      kind: "configureDefaultBell";
+      expected: Definition;
+      bell: Definition;
+    }
+  | {
       kind: "editStationBuilding";
       query: StationBuildingQuery;
       expectedCost: Money;
@@ -315,6 +320,10 @@ export type CommandPayload =
       query: PlatformPropertiesQuery;
       name: string;
       bell: Definition;
+      /**
+       * True keeps the standard bell itself; otherwise the standard bell means the default bell.
+       */
+      ownBell?: boolean;
       hostId: Counter | null;
       expectedHostRevision: Counter;
       expectedStationRevision: Counter;
@@ -597,6 +606,7 @@ export interface Mixed {
    */
   slopes: SlopeOwner[];
   accounts: ConstructionAccounts;
+  defaultBell?: Definition;
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -1044,6 +1054,10 @@ export interface StationPlatform {
    * @maxItems 8192
    */
   yards: PlatformYard[];
+  /**
+   * Written only as true: a player chose the standard bell itself. Otherwise the standard bell means that the platform rings the default bell.
+   */
+  ownBell?: boolean;
   dayTimer: MixedAction | null;
 }
 export interface PlatformYard {
@@ -1822,6 +1836,7 @@ export interface LiveMixed {
    * @maxItems 1024
    */
   slopes: SlopeOwner[];
+  defaultBell?: Definition;
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -2463,6 +2478,7 @@ export interface LiveMixedPatch {
   journalCursor: string;
   voxels?: LiveVoxelRows;
   slopes?: LiveSlopeRows;
+  defaultBell?: LiveDefaultBellField;
   speedLimits?: LiveSpeedLimitsField;
   fleet?: LiveFleetPatch;
   queue?: LiveQueuePatch;
@@ -2647,6 +2663,9 @@ export interface LiveSlopeRows {
    * @maxItems 1024
    */
   order?: [string, ...string[]];
+}
+export interface LiveDefaultBellField {
+  value: Definition | null;
 }
 export interface LiveSpeedLimitsField {
   value: SpeedLimits | null;

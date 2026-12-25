@@ -50,9 +50,32 @@ resolves through the hash-checked bundled catalog and its exact WAV checksum.
 Mute, disconnect, replacement, hidden-document changes and disposal cancel pending
 loads. Suppressed events never queue for later; playback failure cannot change
 simulation, receipts or save bytes. The six separately gesture-gated WebAudio
-previews retain their existing controls and EN/JA credits; since 15 December 2026 they sit in the
-Music & sound panel's Sound effects section instead of Settings. BGM remains deferred.
+previews retain their existing controls and EN/JA credits; since 25 December 2026 they are part of
+the bell choosers in platform properties and in the Music & sound panel's Sound effects section (Default departure bell). BGM remains deferred.
 EN/JA platform help now describes actual departure playback.
+
+## The world's default bell
+
+Since 25 December 2026 (owner request) a world has a default departure bell. It
+rings at every platform that has no bell of its own.
+
+- **ExAV.** A platform has only its own bell. It starts with
+  `DepartureBellContribution.DEFAULT` and is changed in the platform's properties.
+  There is no global setting. The web version's earlier Music & sound list only
+  previewed bells, so a choice there never lasted. The new setting replaces it.
+- **Which bell rings.** A platform whose bell is the standard one follows the world's
+  default. One with any other bell keeps it. `ownBell` marks a platform that chose the
+  standard bell itself, so it also keeps it. Older worlds have no default stored and
+  sound exactly as before.
+- **Who sets it.** `configureDefaultBell` is accepted only from the Owner. It carries the
+  bell the Owner saw, and is refused as `staleRevision` when that has changed. Other
+  players see the current default in the panel but cannot change it.
+- **State.** The default is saved with the world as `mixed.defaultBell`, left out while it
+  is the standard bell. `departureBell` events carry the bell that actually rings, so
+  playback rules are unchanged.
+
+Covered by `DefaultBellTests`, `web/tests/default-bell.test.ts` and
+`web/tests/browser/default-bell.spec.ts`.
 
 ## Verification and scope
 

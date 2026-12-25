@@ -15,35 +15,28 @@ FreeTrain Online is under heavy development with UI and gameplay evolving rapidl
 
 ## Features
 
-We have reached near feature parity with FreeTrain EX A-version, and have added several new features:
+In addition to feature parity with FreeTrain EX A-version, we have the following novel features.
 
-- Explore a live map together with other players, with elevation, water and forests.
-- Create flat or generated worlds, or import a heightmap image.
-- Save and restore worlds, including automatic checkpoints.
-- Modify terrain, place trees, farmland, creeks, etc.
-- Railway tracks and roads, bridges, tunnels, and other transportation structures.
-- Purchase, manage, and place trains.
-- Create and manage time tables for trains.
-- Stations, platforms, and passengers.
-- Residential, commercial, and industrial buildings.
-- Soccer stadiums and a dynamic soccer league.
-- Bank loans, stock market, land and building ownership.
-- Day/night cycle and seasonal changes.
-- Sound effects for construction, trains and train purchases.
-- BGM recorded with free and open-source sound banks from midi originals.
-- Load external content packs with new trains, stations, buildings, and music. [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version.
-- Import worlds in FreeTrain EX A-version format.
-- English and Japanese localizations.
-- Smoothly animated trains (new in FreeTrain Online).
-- Multiple zoom levels with smooth transitions (new in FreeTrain Online).
-- Minimap overview of the world (new in FreeTrain Online).
-- Land value overlay (new in FreeTrain Online).
-- News ticker with a scrollable message history (new in FreeTrain Online).
-- Numerous bug fixes and quality-of-life improvements over FreeTrain EX A-version.
+- Explore a live map together with other players
+- Owner, Operator, and Observer roles with separate privileges
+- Create new maps procedurally or with a heightmap image
+- Automatic checkpoint saves
+- BGM recorded with free and open-source sound banks from midi originals
+- External content pack schema to package plugins
+- [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version
+- Import worlds in FreeTrain EX A-version format (v0.4 or later)
+- English and Japanese localizations
+- Smooth train movement
+- Multiple zoom levels with smooth transitions
+- Minimap overview of the world
+- Land value overlay
+- News ticker with a scrollable message history
+- UI color schemes as FreeTrain plugins
+- Numerous bug fixes and quality-of-life improvements over FreeTrain EX A-version
 
 ## Run locally
 
-Install the .NET 10.0 SDK and Deno in `.deno-version`. See the official
+Install the .NET 10.0 SDK and Deno 2.8 or later. See the official
 [.NET download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and
 [Deno installation guide](https://docs.deno.com/runtime/getting_started/installation/).
 

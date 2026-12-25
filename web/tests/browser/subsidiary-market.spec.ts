@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,ready,stepClock} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // SubsidiaryMarketWindowTests writes the world and its lists before and after the
@@ -181,7 +181,7 @@ test('P8-10 subsidiary market: EN Owner and JA narrow Operator buy and sell with
   // One shell Step reprices company 3, which enters 他社 newest first on every peer.
   await openPanel(page,'market');await openPanel(operator,'market','ja');
   for(const p of [page,operator,observer])await mode(p,'buy');
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'company 3 listed');
+  await sessions.minute(owner,()=>stepClock(page),'company 3 listed');
   const listed=stepped.buy.filter(r=>r.structureId!=='2');
   expect(listed.map(r=>r.structureId)).toStrictEqual(['3','4']);
   for(const p of [page,operator,observer])await expectRows(p,listed);

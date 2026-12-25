@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'doc/parity/economy-fixtures.json'
 # Reviewed inputs, case matrices, ownership, anchors and acceptance mappings, excluding
 # expected outputs. Updating this pin requires an explicit source fixture review.
-MATRIX_SHA256 = 'cf5ac66c894114d6f531fa8adbd4f2dec7aebf77c324ceafd8168db3ea6a814b'
+MATRIX_SHA256 = 'f2adc943a27351759f80040fbccd695065ab32cea7ed9d89333597e36842363a'
 STOCK = 'plugins/jp.co.tripod.chiname.financial.stockmarket/'
 DATA = ('typelist.xml', 'companies.xml', 'events.xml')
 INT32 = 2**31

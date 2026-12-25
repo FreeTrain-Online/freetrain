@@ -1053,12 +1053,13 @@ public static class NetworkEndpoints
             rename.ExpectedStadiumName is null or {Length: <= 1024} && rename.ExpectedTeamName is null or {Length: <= 1024},
         // P8-08: positive amounts; the session admits only the three offers.
         ConfigureBankruptcyCommand bankruptcy => bankruptcy.ExpectedIncrement > 0 && bankruptcy.Increment > 0,
+        ConfigureDefaultBellCommand bell => Bell(bell.Expected) && Bell(bell.Bell),
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},
         AcquireControlCommand acquire => !string.IsNullOrWhiteSpace(acquire.TrainId),
         ReleaseControlCommand release => !string.IsNullOrWhiteSpace(release.TrainId) && !string.IsNullOrWhiteSpace(release.LeaseId),
         EditPlatformPropertiesCommand edit => edit.Query != null && edit.Query.PlatformId > 0 &&
             edit.Query.ExpectedWorldEpoch >= 0 && edit.Query.ExpectedGeometryRevision >= 0 && edit.Query.ExpectedPlatformRevision >= 0 &&
-            edit.Name is {Length: <= 128} && edit.Bell is {PackId.Length: > 0 and <= 512, ContributionId.Length: > 0 and <= 512, RecipeId.Length: > 0 and <= 512} &&
+            edit.Name is {Length: <= 128} && Bell(edit.Bell) &&
             (edit.HostId == null || edit.HostId > 0) && edit.ExpectedHostRevision >= 0 && edit.ExpectedStationRevision >= 0,
         RenameStationCommand rename => rename.ExpectedRevision >= 0 && !string.IsNullOrWhiteSpace(rename.StationId) && rename.Name != null,
         RemoveTrackCommand remove => remove.ExpectedRevision >= 0 && remove.Position != null,
@@ -1133,6 +1134,8 @@ public static class NetworkEndpoints
     };
     // P8-11 bank commands: an economy query with every fence present; the session
     // checks subject, id, content version and quote.
+    private static bool Bell(DefinitionRead? d) =>
+        d is {PackId.Length: > 0 and <= 512, ContributionId.Length: > 0 and <= 512, RecipeId.Length: > 0 and <= 512};
     private static bool Economy(EconomyQuery? q) => q is {Subject: not null, Id: not null, ExpectedContentVersion: not null} &&
         q.ExpectedWorldEpoch >= 0 && q.ExpectedRevision >= 0 && q.ExpectedMinute >= 0;
 }

@@ -44,7 +44,7 @@ public static partial class PluginPackCompiler
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
     /// pack's content key only, so the bundled key, catalog and pinned hashes stay unchanged.
     /// </summary>
-    public const string OptionalOutputsVersion = "freetrain-optional-outputs/3";
+    public const string OptionalOutputsVersion = "freetrain-optional-outputs/4";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 

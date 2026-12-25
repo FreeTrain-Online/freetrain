@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {registry,type Tool} from '../../src/lib/game-ui.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,ready,openTask,expectTask,expectTaskDisabled} from './browser-helpers.ts';
+import {openPanel,ready,openTask,expectTask,expectTaskDisabled,closePanel,localManual} from './browser-helpers.ts';
 const texts:Record<string,string>[]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // RegisteredBookingTests writes the bookings world (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT):
 // the P7-29 commands-built mixed city after a P5 purchase and resale, three days of
@@ -22,7 +22,7 @@ const tabs={today:'accountPeriodToday',thisYear:'accountPeriodThisYear'} as cons
 type Entry=(typeof registry)[keyof typeof registry];
 const implemented=(record.routes as {closure:string;destinations?:string[]}[]).filter(r=>r.closure==='runtime'||r.closure==='empty-extension');
 const destinations=[...new Set(implemented.flatMap(r=>r.destinations??[]))].map(d=>(registry as Record<string,Entry>)[d]);
-const panels=[...new Set(destinations.flatMap(d=>d.kind==='panel'?[d.panel]:[]))].filter(p=>p!=='inspector'&&p!=='catalog');
+const panels=[...new Set(destinations.flatMap(d=>d.kind==='panel'?[d.panel]:[]))].filter(p=>p!=='inspector'&&p!=='catalog'&&p!=='help');
 const tools=[...new Set(destinations.flatMap(d=>d.kind==='tool'?[d.tool]:[]))] as Tool[];
 const panelTitle=(t:Record<string,string>,panel:string)=>t[(registry as Record<string,Entry>)[panel].labelKey];
 
@@ -48,7 +48,10 @@ async function tour(p:Page,t:Record<string,string>,language:'en'|'ja',owner:bool
   await openPanel(p,panel,language);
   await expect(p.locator('#primary-panel h2')).toHaveText(panelTitle(t,panel));
  }
- await p.locator('.primary-panel .panel-title button:last-child').click();
+ await closePanel(p);
+ // The Player's manual is a dialog around the stand-alone manual site, not a panel.
+ await localManual(p);await openPanel(p,'help',language);
+ await expect(p.frameLocator('dialog.decision-dialog iframe').locator('h1')).toBeVisible();await closePanel(p);
  for(const tool of tools){
   // Tasks are found by id, not label (Inspect is 確認 or 調査, the track tool Track
   // or Rail); grouped and menu-only tasks open from their menu item (P9-03-A11).

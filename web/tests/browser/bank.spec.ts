@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,ready,stepClock} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // BankCounterWindowTests writes the world and its counter quote at the fixture
@@ -231,7 +231,7 @@ test('P8-12 bank counter and bankbook: EN Owner and JA narrow Operator borrow, r
   // One Step (16:59): loan 2's 30-day warning is one non-blocking notice on every peer.
   const notice=(p:Page)=>p.getByTestId('bank-notice');
   await expect(notice(page)).toHaveCount(0);
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'loan warning');
+  await sessions.minute(owner,()=>stepClock(page),'loan warning');
   await expect(notice(page).locator('span')).toHaveText(en.bankLoanWarning.replace('{date}','4/4/5'));
   await expect(notice(operator).locator('span')).toHaveText(ja.bankLoanWarning.replace('{date}','4/4/5'));
   await expect(notice(observer)).toHaveCount(1);
@@ -247,7 +247,7 @@ test('P8-12 bank counter and bankbook: EN Owner and JA narrow Operator borrow, r
   await page.getByTestId('bank-amount-borrow').fill('1000000');
   await page.getByTestId('bank-action-borrow').click();
   await expect(page.getByTestId('bank-review')).toBeVisible();
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'counter closes');
+  await sessions.minute(owner,()=>stepClock(page),'counter closes');
   await expect(page.getByTestId('bank-review')).toHaveCount(0);
   await expect(page.getByTestId('bank-message')).toHaveText(en.bankWait);
   for(const [p,t] of [[page,en],[operator,ja],[observer,en]] as const){

@@ -10,7 +10,7 @@
   "ECON-D029",
   "ECON-D034"
  ],
- "fixturesSha256": "01e467266730316c0a51e55796f5dba0b6dfe41550a09247a5c534278ad44653",
+ "fixturesSha256": "5eee3f5f5a1b335426ef63fbecf1501d4eb76b073900e682b79d80cbcc278e0b",
  "model": "scripts/economy-stadium-traces.py: P8-02 oracle arithmetic (first fixtures, game day, opponents, calendar), P8-14 seeded subtractive generator and stream-seed derivation, own callback queue, record timeouts, population phases, decay, new-year reset and owner investments; no production imports",
  "digest": "sha256 of comma-separated integers: strength, popularity, matches, wins, draws, base, entering, next game id; per live game in id order (id, opponent, date minute, home, away, audience, returning audience, or -1 x4 if unplayed); past count and ids; every pending stadium callback in (due, registration) order as (due minute, kind, game id) with kinds decay 0, newYear 1, play 2, timeout 3, returnStart 4, returnEnd 5",
  "generatorCheck": {
@@ -32261,5 +32261,5 @@
   "playAndTimeoutMinutes": 264,
   "fixtureDivergence": 5
  },
- "sha256": "8377c69e14004ea350606d94f5b1c811e6169e7e97dd3426b83b8a32d76c0b50"
+ "sha256": "6410dacfef7c938bac325c96d74f961aa449838d642989422b298bba510f4623"
 }

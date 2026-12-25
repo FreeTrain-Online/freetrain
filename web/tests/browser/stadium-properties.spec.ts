@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {ready,exposeMapPoint,liveMixed,bootstrapSnapshot,closePanel} from './browser-helpers.ts';
+import {ready,exposeMapPoint,liveMixed,bootstrapSnapshot,closePanel,stepClock} from './browser-helpers.ts';
 import {renderedTool} from './map-picking.ts';
 import {assertExact} from './assertions.ts';
 import type {ObservedSession} from './session.ts';
@@ -80,7 +80,7 @@ test('P8-19 stadium properties: EN Owner and JA narrow Operator rename, reinforc
   await page.getByTestId('stadium-publicize').click();
   await expect(page.getByTestId('stadium-review')).toContainText('Boost team PR for ¥10,000,000? Popularity 28 → 38.');
   const revision=(await snapshot(page)).mixed.city.structures.find((s:{id:string})=>s.id==='3').revision;
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'third game');
+  await sessions.minute(owner,()=>stepClock(page),'third game');
   await assertExact((await snapshot(page)).mixed,liveMixed(oracle.mixed),'third game matches production');
   expect(BigInt((await snapshot(page)).mixed.city.structures.find((s:{id:string})=>s.id==='3').revision)).toBeGreaterThan(BigInt(revision));
   await expect(rows(page,'stadium-recent')).toHaveCount(3);

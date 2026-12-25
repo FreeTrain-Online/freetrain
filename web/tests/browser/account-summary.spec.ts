@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {restartWorldServer} from './session.ts';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,ready,stepClock} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const economy=JSON.parse(readFileSync('../doc/parity/economy-fixtures.json','utf8'));
 const periods=['today','yesterday','thisMonth','lastMonth','thisYear','lastYear'] as const;
@@ -71,7 +71,7 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
 
   // One Step through the shell: Y1-05-01 00:00. Every period of the default
   // rows equals P8-02 report-balance (no rail/road/subsidiary booking on May 1).
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'midnight and April month end');
+  await sessions.minute(owner,()=>stepClock(page),'midnight and April month end');
   await expect(page.getByTestId('account-observed')).toHaveAttribute('data-minute',String(minute('Y1-05-01 00:00')));
   for(const period of periods){
    await panel.getByRole('tab',{name:en[tabKeys[period]],exact:true}).click();

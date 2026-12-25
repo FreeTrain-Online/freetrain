@@ -1,6 +1,7 @@
+import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from './fixtures.ts';
-import { canonicalState, closePanel, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState, closePanel, openPanel, ready, stepClock } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 
 const acceptanceSamples = [
@@ -25,7 +26,7 @@ for (const { label, path, size: [width, height], partial } of acceptanceSamples)
 
     const report = page.getByRole('dialog', { name: 'Import report' });
     const text = report.getByRole('textbox', { name: 'Import report' });
-    await expect(text).toHaveValue(partial ? /Plugins not imported \(36\)/ : /Every object of the save is imported\./, { timeout: 60_000 });
+    await expect(text).toHaveValue(partial ? /Plugins not imported \(35\)/ : /Every object of the save is imported\./, { timeout: 60_000 });
     await report.getByRole('button', { name: 'Close', exact: true }).click();
     const imported = await owner.publication({ worldEpoch: String(BigInt(original.worldEpoch) + 1n), revision: '0', tick: '0' });
     expect(imported.paused).toBe(true);
@@ -33,7 +34,7 @@ for (const { label, path, size: [width, height], partial } of acceptanceSamples)
 
     const download = await page.request.get('/api/saves/download');
     expect(download.ok()).toBe(true);
-    expect(await download.json()).toMatchObject({ saveVersion: 16, map: { width, height } });
+    expect(await download.json()).toMatchObject({ saveVersion: saveFormatVersion, map: { width, height } });
     await testInfo.attach('imported world', { body: await page.screenshot(), contentType: 'image/png' });
   });
 }
@@ -65,7 +66,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
     await ready(page);
     return target;
   });
-  const backupPath = await test.step('Download an independent Save 15 backup', async () => {
+  const backupPath = await test.step('Download an independent backup', async () => {
     await openPanel(page, 'saves');
     const download = page.waitForEvent('download');
     await button('Download save').click();
@@ -73,7 +74,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   });
   const backup = readFileSync(backupPath);
   const saved = JSON.parse(backup.toString('utf8'));
-  expect(saved.saveVersion).toBe(15);
+  expect(saved.saveVersion).toBe(saveFormatVersion);
   expect(saved.map).toMatchObject({ width: 1500, height: 1090, levels: 45 });
   expect(saved.mixed.voxels.length).toBeGreaterThan(2000);
   expect(imported.paused).toBe(true);
@@ -97,7 +98,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   });
 
   const checkpointed = await test.step('Advance the city and persist its new minute to the checkpoint', async () => {
-    const target = await sessions.minute(owner, () => page.locator('.transport .step').click(), 'checkpoint minute');
+    const target = await sessions.minute(owner, () => stepClock(page), 'checkpoint minute');
     const response = await page.request.post(`/api/saves/checkpoint/save?expectedWorldEpoch=${target.worldEpoch}`);
     expect(response.ok()).toBe(true);
     return capture();

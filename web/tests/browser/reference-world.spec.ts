@@ -1,4 +1,4 @@
-import {bootstrapSnapshot} from './browser-helpers.ts';
+import {bootstrapSnapshot,localManual} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { delayedResponse } from './transport-helpers.ts';
 import { createHash } from 'node:crypto';
@@ -39,11 +39,12 @@ test('prepared bundled catalog and decoded source sheets ship separately from th
   const hash=contentIdx.bundled.catalogHash;
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
   expect(catalog.plugins.length).toBe(45);
-  const rail=catalog.assets.find((a:any)=>a.path==='core/res/RailRoads.bmp');
-  for(const mode of ['day','night']){
-    const image=await page.request.get(rail[mode].url);expect(image.ok()).toBeTruthy();
-    expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(rail[mode].sha256);
-    expect(await page.evaluate(async url=>{const image=new Image();image.src=url;await image.decode();return [image.naturalWidth,image.naturalHeight];},rail[mode].url)).toEqual([rail.width,rail.height]);
+  // The rail sheet has an authored night sheet of its own; the bridge pier's night picture is derived from its day one.
+  for(const [path,mode] of [['core/res/RailRoads.bmp','day'],['core/res/RailRoads_n.bmp','day'],['core/res/BridgePier.bmp','day'],['core/res/BridgePier.bmp','night']] as const){
+    const sheet=catalog.assets.find((a:any)=>a.path===path),picture=sheet[mode];
+    const image=await page.request.get(picture.url);expect(image.ok()).toBeTruthy();
+    expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(picture.sha256);
+    expect(await page.evaluate(async url=>{const image=new Image();image.src=url;await image.decode();return [image.naturalWidth,image.naturalHeight];},picture.url)).toEqual([sheet.width,sheet.height]);
   }
   expect(before.requiredPacks.every((p:any)=>p.id!=='fto-bundled')).toBeTruthy();
   await assertExact(await bootstrap(page),before,"await bootstrap(page)");await expect(canvas).toHaveAttribute('data-instance','prepared-preserved');
@@ -60,7 +61,7 @@ test('default live H/V map renders, picks source rails and keeps unsupported ope
   for(const track of before.tracks){const entity=before.entities.find((e:any)=>e.id===track.entityId);expect(entity.anchor).toEqual(track.position);expect(entity.definition.recipeId).toBe(track.shape);}
   await canvas.evaluate(el=>el.setAttribute('data-instance','canonical-preserved'));
   await target(page,{x:31,y:24,z:0});await expect(page.getByTestId('selected-object')).toHaveText(`Track · ${before.tracks.find((t:any)=>t.position.x===31&&t.position.y===24).entityId} · 31, 24, 0`);await expect(page.locator('.primary-panel')).toContainText('Normal rail pattern 6');
-  await openPanel(page,'help');await expect(page.locator('.primary-panel')).toContainText('Economy, trains and construction are not available yet.');
+  await localManual(page);await openPanel(page,'help');await expect(page.frameLocator('dialog.decision-dialog iframe').locator('h1')).toBeVisible();await closePanel(page);
   await expect(canvas).toHaveAttribute('data-instance','canonical-preserved');await assertExact(await bootstrap(page),before,"await bootstrap(page)");expect(errors).toEqual([]);
 });
 
@@ -130,7 +131,7 @@ test('canonical Japanese presentation fits narrow DPR 2 and retains canvas throu
   const context=await browser.newContext({viewport:{width:640,height:1000},deviceScaleFactor:2,locale:'ja-JP'});
   try{
     const page=await context.newPage();await page.goto('/');await ready(page,'ja');await expect(page.getByTestId('reference-world')).toHaveText('空間参照ワールド');
-    await openPanel(page,'help','ja');await expect(page.locator('.primary-panel')).toContainText('8方向の環状線');await closePanel(page);
+    await localManual(page);await openPanel(page,'help','ja');await expect(page.frameLocator('dialog.decision-dialog iframe').locator('h1')).toBeVisible();await closePanel(page);
     await page.getByRole('button',{name:'メニュー ▾',exact:true}).click();
     await expect(page.getByTestId('menu-game-time')).toContainText('年4月1日(土)');
     await page.keyboard.press('Escape');
@@ -263,7 +264,8 @@ for(const exhaustive of [false,true])test(`bundled recipe gallery ${exhaustive?'
     return {variants,frames,diagnostics};
   },ids);
   expect(result.variants).toBe(ids.length*8);expect(result.frames).toBeGreaterThan(exhaustive?20000:0);
-  expect(result.diagnostics).toBeGreaterThan(0);expect(errors).toEqual([]);
+  // Every bundled recipe has valid source crops.
+  expect(result.diagnostics).toBe(0);expect(errors).toEqual([]);
   const example=catalog.renderRecipes.find((r:any)=>r.handler==='variable-height'&&r.status==='ready');
   await page.locator('#recipe').selectOption(example.id);await expect(canvas).toHaveAttribute('data-recipe',example.id);
   await expect(page.locator('#credits')).toContainText(example.pluginId);
@@ -307,17 +309,20 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
   const musicRequests:string[]=[];
   page.on('request',request=>{if(/\.mid$|webaudio-tinysynth/.test(request.url()))musicRequests.push(request.url());});
+  // The bells are the world's default departure bell setting, so this needs a world with stations.
+  const seed=await bootstrap(page);
+  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+seed.worldEpoch,{data:readFileSync('../protocol/saves/mixed-v16.json')})).ok()).toBe(true);
   await page.goto('/');await ready(page);const before=await bootstrap(page);
   await page.locator('canvas').evaluate(el=>{el.dataset.identity='audio-preserved';});
   // Owner direction 15 December 2026: the bell preview sits in Music & sound with the sound-effect switch.
   await openPanel(page,'sound');
   await expect(page.getByRole('button',{name:'Play music',exact:true})).toHaveCount(0);
   expect(await page.evaluate(()=>(window as any).__audioContexts.length)).toBe(0);
-  const bells=page.getByLabel('Departure bells',{exact:true});await expect(bells.locator('option')).toHaveCount(6);
+  const bells=page.getByLabel('Default departure bell',{exact:true});await expect(bells.locator('option')).toHaveCount(6);
   const systemBellIds=['{9B087AEA-6E9C-48cd-A1F3-1B774500752E}','{87B1BA1B-C18F-4E39-AD50-245255F34388}'];
   for(const id of await bells.locator('option').evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value))) {
     const contexts=await page.evaluate(()=>(window as any).__audioContexts.length);
-    await bells.selectOption(id);
+    await bells.selectOption(id);await expect(bells).toBeEnabled();
     await expect(page.getByTestId('audio-credit')).toHaveText(`Audio credits: ${systemBellIds.includes(id)?'Kohsuke Kawaguchi':'915'}`);
     await page.getByRole('button',{name:'Preview bell',exact:true}).click();
     await expect.poll(()=>page.evaluate(()=>(window as any).__audioContexts.length)).toBe(contexts+1);
@@ -329,10 +334,10 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   await page.getByLabel('Language',{exact:true}).selectOption('ja');
   await expect(page.locator('html')).toHaveAttribute('lang','ja');await expect(page.locator('html')).toHaveAttribute('dir','ltr');
   await closePanel(page);await openPanel(page,'sound','ja');
-  await expect(page.getByLabel('発車ベル',{exact:true}).locator('option')).toHaveCount(6);
-  const japaneseBells=page.getByLabel('発車ベル',{exact:true});
+  const japaneseBells=page.getByLabel('既定の発車ベル',{exact:true});
+  await expect(japaneseBells.locator('option')).toHaveCount(6);
   for(const id of await japaneseBells.locator('option').evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value))) {
-    await japaneseBells.selectOption(id);
+    await japaneseBells.selectOption(id);await expect(japaneseBells).toBeEnabled();
     await expect(page.getByTestId('audio-credit')).toHaveText(`音源のクレジット: ${systemBellIds.includes(id)?'川口耕介':'915さん'}`);
   }
   await expect(page.getByRole('button',{name:'音楽を再生',exact:true})).toHaveCount(0);
@@ -343,10 +348,13 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   await closePanel(page);
   await expect(page.locator('canvas')).toHaveAttribute('data-identity','audio-preserved');
   await openPanel(page,'sound','ja');
-  await expect(page.getByLabel('発車ベル',{exact:true}).locator('option')).toHaveCount(6);
+  await expect(japaneseBells.locator('option')).toHaveCount(6);
   expect(musicRequests).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await assertExact(await bootstrap(page),before,"await bootstrap(page)");expect(errors).toEqual([]);
+  // Only the setting changed, and choosing the standard bell again restores the world exactly.
+  await japaneseBells.selectOption(systemBellIds[0]);await expect(japaneseBells).toBeEnabled();
+  const {revision:_after,...after}=await bootstrap(page),{revision:_before,...unchanged}=before;
+  await assertExact(after,unchanged,"bootstrap without its revision");expect(errors).toEqual([]);
 });
 
 test('bell hash failures remain localized and retryable; closing Music & sound fences late previews',async({page})=>{
@@ -357,6 +365,9 @@ test('bell hash failures remain localized and retryable; closing Music & sound f
       (window as any).__bellStarts++;return original.apply(this,args);
     };
   });
+  // The bells are the world's default departure bell setting, so this needs a world with stations.
+  const seed=await bootstrap(page);
+  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+seed.worldEpoch,{data:readFileSync('../protocol/saves/mixed-v16.json')})).ok()).toBe(true);
   await page.goto('/');await ready(page);await openPanel(page,'sound');
   const preview=page.getByRole('button',{name:'Preview bell',exact:true});
   await expect(preview).toBeEnabled();
@@ -402,11 +413,11 @@ test('mixed Save10 loads into the playable railway shell, steps and saves exactl
   await expect(page.getByTestId('reference-world')).toHaveText('Railway world');
   await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeEnabled();
   const initial=await bootstrap(page);expect(initial.mixed.voxels).toHaveLength(4);expect(initial.cash).toBe('7000000000');
-  await page.getByRole('button',{name:'Step',exact:false}).first().click();
+  await stepClock(page);
   await expect.poll(async()=>(await bootstrap(page)).tick).toBe('130082');
   const saved=JSON.parse((await(await page.request.get('/api/saves/download')).body()).toString());
   // P8-14: the step opens the stock market; everything else is unchanged.
-  expect(saved.saveVersion).toBe(15);const original=JSON.parse(data.toString()).mixed;await assertExact(withoutStockOpening(original,saved.mixed),original,"saved.mixed");
+  expect(saved.saveVersion).toBe(saveFormatVersion);const original=JSON.parse(data.toString()).mixed;await assertExact(withoutStockOpening(original,saved.mixed),original,"saved.mixed");
  // transport-test: Count joins and inject lifecycle transport during world creation.
   await page.routeWebSocket('**/api/session?*',route=>{
     const server=route.connectToServer();server.onMessage(message=>{const body=JSON.parse(String(message));if(body.type==='join')body.snapshot.liveMixed.geometryRevision='9223372036854775807';route.send(JSON.stringify(body));});

@@ -7,17 +7,20 @@
   import { contentText } from './lib/content-localization.ts';
   import { effectGain, loadSoundPreferences } from './lib/sound-effects.ts';
   // volume: the effects volume (owner direction 15 December 2026); where no panel passes it, the stored one.
-  let { locale, selected=$bindable(), disabled=false, volume, onchange }: { locale: Locale; selected?:string; disabled?:boolean; volume?:number; onchange?:(id:string)=>void } = $props();
+  // label: the drop-down's name. fallback: the bell that rings without a choice; it adds a first option, ''.
+  let { locale, selected=$bindable(), disabled=false, volume, label, fallback, onchange }: { locale: Locale; selected?:string; disabled?:boolean; volume?:number; label?:string; fallback?:string; onchange?:(id:string)=>void } = $props();
   const text = $derived(messages[locale]);
+  const name = $derived(label ?? text.departureBells);
   let catalog = $state<RenderCatalog>(), bells = $state<BundledBell[]>([]), loaded = $state(false), failed = $state(false);
   let bell = $state(''), bellFailed = $state(false);
+  const heard = $derived(bell || fallback || '');
   let bellContext: AudioContext | undefined, bellGeneration = 0;
   let active = false;
   const title = (item: BundledBell) => catalog ? contentText(catalog, item, 'name', item.name, locale) : item.name;
   function stopBell() { bellGeneration++; if (bellContext) void bellContext.close(); bellContext = undefined; }
   async function previewBell() {
     stopBell(); bellFailed = false;
-    const current = bellGeneration, item = bells.find(item => item.id === bell); if (!item) return;
+    const current = bellGeneration, item = bells.find(item => item.id === heard); if (!item) return;
     try {
       const context = bellContext = new AudioContext(); const resumed = context.resume();
       const response = await fetch(item.media.url); if (!response.ok) throw new Error('Bell unavailable');
@@ -53,10 +56,11 @@
 <!-- No box or heading of its own: the labelled drop-down names it (owner direction 15 December 2026). -->
 <div class="bell-controls" data-testid="bell-controls">
   {#if failed}<p role="status">{text.soundFailed}</p><button type="button" onclick={load}>{text.retryNow}</button>{/if}
-  <label class="field">{text.departureBells}<select aria-label={text.departureBells} bind:value={bell} disabled={!loaded||disabled} onchange={changed}>
+  <label class="field">{name}<select aria-label={name} bind:value={bell} disabled={!loaded||disabled} onchange={changed}>
+    {#if fallback !== undefined}<option value="">{text.platformDefaultBell.replace('{bell}', bells.filter(item => item.id === fallback).map(title)[0] ?? '')}</option>{/if}
     {#each bells as item (item.id)}<option value={item.id}>{title(item)}</option>{/each}
   </select></label>
-  <button type="button" disabled={!loaded || !bell} onclick={previewBell}>{text.previewBell}</button>
-  {#each bells.filter(item => item.id === bell) as item}<p data-testid="audio-credit">{text.audioCredit}: {catalog ? bellCredit(catalog, item, locale) : item.author}</p>{/each}
+  <button type="button" disabled={!loaded || !heard} onclick={previewBell}>{text.previewBell}</button>
+  {#each bells.filter(item => item.id === heard) as item}<p data-testid="audio-credit">{text.audioCredit}: {catalog ? bellCredit(catalog, item, locale) : item.author}</p>{/each}
   {#if bellFailed}<p role="status">{text.soundFailed}</p>{/if}
 </div>

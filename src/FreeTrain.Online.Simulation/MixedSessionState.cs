@@ -31,6 +31,9 @@ public sealed class MixedSessionState
     public bool ConstructionMode { get; }
     public Clock Clock { get; private set; }
     public RandomStreams Random { get; private set; }
+    // Not ExAV (owner request, 25 December 2026): the bell of platforms without one
+    // of their own. Null is the standard bell, as in ExAV and in every older save.
+    public DefinitionReference? DefaultBell { get; }
     public bool Paused { get; private set; }
     public long Revision { get; private set; }
     // Last successful minute only; absent from saves, snapshots and Freeze.
@@ -119,8 +122,13 @@ public sealed class MixedSessionState
         ClockState? clock = null, bool paused = true, RandomStreamsState? random = null, long revision = 0,
         TrainCallback? trainCallback = null, StationCallback? stationCallback = null,
         CityScheduledCallback? cityCallback = null, Func<MixedWorld,CityStructure,long>? cityLandValue = null,
-        EconomyScheduledCallback? economyCallback = null)
+        EconomyScheduledCallback? economyCallback = null, DefinitionReference? defaultBell = null)
     {
+        if (defaultBell != null)
+        {
+            (construction.World.Profile.Stations ?? throw new ArgumentException("Unavailable departure bell.")).Bell(defaultBell);
+            DefaultBell = defaultBell.ContributionId == StationBell.StandardId ? null : defaultBell;
+        }
         if (revision < construction.World.Revision) throw new ArgumentException("Invalid mixed session revision.");
         provenance.Validate(construction.World.Terrain);
         Construction=construction; Provenance=provenance; ConstructionMode=constructionMode; Paused=paused; Revision=revision;
@@ -191,7 +199,8 @@ public sealed class MixedSessionState
         // never an input to consumption (including after Freeze/reconnect).
         Construction=StationPassengerFeedback.Apply(Construction,Clock,result.PassengerEffects);
         PassengerEffects=PassengerEffects.AddRange(result.PassengerEffects);
-        DepartureBells=DepartureBells.AddRange(result.DepartureBells);
+        DepartureBells=DepartureBells.AddRange(result.DepartureBells.Select(b =>
+            b.FollowsDefault ? b with {Bell=DefaultBell ?? b.Bell,FollowsDefault=false} : b));
         if (!ReferenceEquals(before,Construction))
             Revision=checked(Revision+checked(World.Revision-before.World.Revision));
     }
@@ -210,7 +219,7 @@ public sealed class MixedSessionState
     {
         return new(World.Terrain,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,Bindings(World,false));
     }
-    public MixedSessionState Freeze() => new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher);
+    public MixedSessionState Freeze() => new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell);
     public void SetPaused(bool paused)
     { if (Paused==paused) return; var next=checked(Revision+1); Paused=paused; Revision=next; }
     public void AdvanceOneMinute()
@@ -295,7 +304,17 @@ public sealed class MixedSessionState
         var accounts = Construction.Accounts.WithSettings(settings);
         if (ReferenceEquals(accounts, Construction.Accounts)) return this;
         return new(new(World,accounts),Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
-            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher);
+            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell);
+    }
+    // Like the bankruptcy increment, the default bell is a shared rule outside the
+    // world geometry: only the session revision advances, and later departures ring it.
+    public MixedSessionState WithDefaultBell(DefinitionReference bell)
+    {
+        var next = bell.ContributionId == StationBell.StandardId ? null : bell;
+        (World.Profile.Stations ?? throw new InvalidOperationException("operationUnavailable")).Bell(bell);
+        if (next == DefaultBell) return this;
+        return new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
+            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,next);
     }
     public MixedSessionState Successor(long expectedRevision, MixedConstructionState candidate, bool constructionMode,
         RandomStreamsState? random = null, ClockState? clock = null)
@@ -312,6 +331,6 @@ public sealed class MixedSessionState
         // Cancel ONLY callbacks owned by removed trains/sites/stations/platforms. Unknown
         // payloads must reject, rather than disappearing through a broad filter.
         schedule=schedule with {Pending=schedule.Pending.Where(a => !previous.ContainsKey(a.HandlerId) || active.ContainsKey(a.HandlerId)).ToImmutableArray()};
-        return new(candidate,Provenance,constructionMode,schedule,Paused,random ?? Random.Capture(),checked(Revision+1),trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher);
+        return new(candidate,Provenance,constructionMode,schedule,Paused,random ?? Random.Capture(),checked(Revision+1),trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell);
     }
 }

@@ -76,6 +76,20 @@ public static partial class PluginPackCompiler
             shards.Add(new { pluginId = plugin.Id, url = media.Url, sha256 = media.Sha256, bytes = media.Bytes });
         }
 
+        // Fixed maps (FixedHeightmaps.Read). The image is kept byte for byte: the server decodes it when a
+        // world is created, and a heightmap has neither a color key nor a night variant.
+        var fixedHeightmaps = contributions.OfType<FixedHeightmapContributionRecord>().Select(m =>
+        {
+            var plugin = ordered.Single(p => p.Id == m.PluginId);
+            var bytes = File.ReadAllBytes(PluginXmlParser.ResolveSafeFile(plugin.DirectoryPath, m.ImageHref, m.SourcePath));
+            return new
+            {
+                id = m.Id, name = m.Name ?? "", author = m.Author ?? "", description = m.Description ?? "",
+                dimensions = new { h = m.SizeX, v = m.SizeY, z = m.Height }, waterLevel = m.WaterLevel,
+                image = writeFile($"media/heightmaps/{Sha256Hex(bytes)}.bin", bytes, "application/octet-stream")
+            };
+        }).ToArray();
+
         var browse = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["schemaVersion"] = 1,
@@ -95,6 +109,7 @@ public static partial class PluginPackCompiler
             ["localizations"] = localizations,
             ["notices"] = notices.Select(n => new { path = n.Path, url = n.Url, sha256 = n.Sha256 }).ToArray(),
             ["musicTracks"] = musicTracks,
+            ["fixedHeightmaps"] = fixedHeightmaps,
             // Departure bell (MelodySet) and BGM recordings: a browser binds and plays them from here.
             ["assets"] = assets.Values.Where(a => (string)a["mediaType"] is "wav" or "opus").ToArray(),
             ["shards"] = shards,

@@ -14,15 +14,15 @@
   "inputs": [
     {
       "path": "doc/parity/exav-action-review.json",
-      "sha256": "4494ab2bf4456f4eff43ef5bbca778bafbe8240fdb5fc65c32eaae64e18fb94d"
+      "sha256": "e2ff7283d438370155be652af6f3c7509a11d9d8d1d37d4f1f98c2594ebcf40e"
     },
     {
       "path": "doc/parity/exav-content-review.json",
-      "sha256": "cf18549b3f41267c444325cfedf6ce7504f3f9d8ff2cc7d4f86c4ffad4940a1a"
+      "sha256": "a4d7948724ed41100e68cd7a3a80c7ea6c8f59cd492431e3e227b75c12946f18"
     },
     {
       "path": "doc/parity/exav-scenarios.json",
-      "sha256": "0f589e512e9301b42d5e5fdcc26b0c3dd0519710116c419799545056c1beb285"
+      "sha256": "be93cac78c759e60b4da26454690b5a5edccff8b86cf53ce3707edb039c66dc6"
     },
     {
       "path": "doc/parity/exav-geometry-dependency-review.json",
@@ -3646,5 +3646,5 @@
   ],
   "runtimeStatus": "unimplemented",
   "approvalGates": [],
-  "reviewSha256": "050c689e621fba84cc712720a0003e6ef7d5e67a0fee00148b5fc31bf08adc0a"
+  "reviewSha256": "85c927874ef882cc33580cfe2ae093dc5babf084df6e3a6ddaffb072156cfd47"
 }

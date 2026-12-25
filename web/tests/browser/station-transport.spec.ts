@@ -1,4 +1,5 @@
-import {liveMixed,savedMixed} from './browser-helpers.ts';
+import { saveFormatVersion } from '../../src/lib/app-identity.ts';
+import {liveMixed,savedMixed,stepClock} from './browser-helpers.ts';
 import {bootstrapSnapshot} from './browser-helpers.ts';
 import { requireMixedState } from './session.ts';
 import type { Command } from '../../src/generated/contracts.ts';
@@ -40,7 +41,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
    const join=observed[i].messages.find(m=>m.type==='join');if(join?.type!=='join')throw new Error('Missing initial join');expect(join.protocolVersion).toBe(protocolVersion);await sessions.assertCheckpoint(observed[0],state=>state.mixed,liveMixed(save.mixed),'station provider join');
    await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','station-transport'));
   }
-  await page.getByRole('button',{name:'Step',exact:false}).first().click();
+  await stepClock(page);
   for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe('518');
   const before=await snapshot(page);await assertExact(before.mixed.stationGraph,save.mixed.stationGraph,"before.mixed.stationGraph");
   const corrupt=structuredClone(save);corrupt.mixed.stationGraph.buildings[0].children=['999'];
@@ -50,13 +51,13 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
   badProvider.mixed.stationGraph.listeners[0].provider.population.kind='MultiplierPopulation';
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:Buffer.from(JSON.stringify(badProvider))})).ok()).toBe(false);
   await assertExact((await snapshot(page)),before,"(await snapshot(page))");
-  const downloaded=await(await page.request.get('/api/saves/download')).json();expect(downloaded.saveVersion).toBe(15);
+  const downloaded=await(await page.request.get('/api/saves/download')).json();expect(downloaded.saveVersion).toBe(saveFormatVersion);
   await sessions.replaceSave(observed[0],Buffer.from(JSON.stringify(downloaded)),'station provider save replacement');
   for(const i of [0,1])await expect.poll(()=>latest(i)?.worldEpoch).toBe(String(BigInt(before.worldEpoch)+1n));
   for(const p of [page,peer]){await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");await expect(p.locator('canvas')).toHaveAttribute('data-instance','station-transport');}
   await sessions.restartCheckpoint(worldServer,[{session:observed[0]},{session:observed[1]}],'station provider checkpoint restart');await ready(peer,'ja');
   for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");
-  await page.getByRole('button',{name:'Step',exact:false}).first().click();
+  await stepClock(page);
   for(const p of [page,peer])await expect.poll(async()=>(await snapshot(p)).tick).toBe('519');
   expect(errors).toEqual([]);
  }finally{await context.close();}

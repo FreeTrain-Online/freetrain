@@ -16,7 +16,7 @@ internal static class CapacitySaveValidation
 
         // The small city's station 156 (ST 5) has a platform-dependent Math.Pow
         // result at the weekly rollover. Only this average uses two decimal places.
-        const double expectedAverage = 1.73;
+        const double expectedAverage = 1.33;
         Assert.Equal(expectedAverage, imports["lastWeekPerDay"]!.GetValue<double>(), precision: 2);
         imports["lastWeekPerDay"] = expectedAverage;
 

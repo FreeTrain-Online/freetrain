@@ -737,14 +737,22 @@ public static class PluginXmlParser
                 return new CoreMetaContributionRecord(id, pluginId, type, impl, sourcePath, line,
                     OptStr("name"), null, null, pop, cap, sx, sy, h, price, cel);
             }
-            case "roadAccessory" or "terrainOnlyNewGame":
+            case "terrainOnlyNewGame":
             {
-                var impl = !string.IsNullOrEmpty(className) ? className : type switch
-                {
-                    "roadAccessory" => "freetrain.world.road.accessory.RoadAccessoryContribution",
-                    "terrainOnlyNewGame" => "freetrain.tools.terrainloader.TerrainOnlyNewGameContribution",
-                    _ => ""
-                };
+                var (sx, sy) = Pair("size");
+                int h = Int("height", 1, WorldCreationProfile.MaxLevels), water = Int("waterLevel", 0, h - 1);
+                if (sx is < 1 or > WorldCreationProfile.MaxSide || sy is < 1 or > WorldCreationProfile.MaxSide || (long)sx * sy > WorldCreationProfile.MaxCells)
+                    throw new InvalidDataException($"<size> {sx},{sy} exceeds the world size limits.");
+                var href = cel.Element("image")?.Attribute("href")?.Value.Trim() ?? throw new InvalidDataException("Missing <image href>.");
+                if (new FileInfo(ResolveSafeFile(pluginDir, href, sourcePath)).Length is < 1 or > WorldCreationProfile.MaxImageBytes)
+                    throw new InvalidDataException($"Heightmap image '{href}' is empty or too large.");
+                return new FixedHeightmapContributionRecord(id, pluginId,
+                    !string.IsNullOrEmpty(className) ? className : "freetrain.tools.terrainloader.TerrainOnlyNewGameContribution",
+                    sourcePath, line, OptStr("name"), Str("description"), Str("author"), href, sx, sy, h, water);
+            }
+            case "roadAccessory":
+            {
+                var impl = !string.IsNullOrEmpty(className) ? className : "freetrain.world.road.accessory.RoadAccessoryContribution";
                 return new OptionalContributionRecord(id, pluginId, type, impl, sourcePath, line, cats, OptStr("name"), cel);
             }
             default:

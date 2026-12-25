@@ -132,6 +132,22 @@ export async function chooseCatalog(page: Page, id: string, options: { direction
   }
   if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
 }
+// The catalog adds cards in pages as the list's end nears. Scroll until every card is shown.
+export async function showAllCatalogCards(catalog: Locator) {
+  const more = catalog.locator('.catalog-more');
+  await expect.poll(async () => {
+    if (await more.count()) await more.scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {});
+    return more.count();
+  }).toBe(0);
+}
+// Platform styles and passage materials are menus in their own task cards, not catalog cards.
+const eitherLabel = (page: Page, ja: string, en: string) => page.getByRole('combobox', { name: new RegExp(`^(${ja}|${en})$`) });
+export async function choosePlatform(page: Page, style: string, direction?: 0 | 2 | 4 | 6) {
+  await eitherLabel(page, '狭いホームの種類', 'Slim platform style').selectOption(style);
+  if (direction !== undefined) await eitherLabel(page, 'ホームの向き', 'Platform direction').selectOption(String(direction));
+}
+export const choosePassageMaterial = (page: Page, material: string) =>
+  eitherLabel(page, '(?:通路|階段)の素材', '(?:Passage|Stair) material').selectOption(material);
 // Shows the tree, expands the node's ancestors and selects it. ExAV taxonomy
 // nodes use tax:<id>; tool-family shortcuts use their category id.
 // The module's JSON imports do not load in the Playwright runner.

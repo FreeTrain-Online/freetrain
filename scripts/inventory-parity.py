@@ -32,6 +32,11 @@ EXCLUDED = {
     'org.kohsuke.freetrain.tools.vcr': 'Archived video recorder/replacement excluded by owner scope.',
 }
 
+# Owner-updated author homepages: the archived manifests still name the retired address.
+HOMEPAGES = {
+    'http://www.rocket.ne.jp/~nao/': 'https://www7b.biglobe.ne.jp/~nao8140/freetrain/',
+}
+
 
 def git(repo, *args, data=None):
     return subprocess.run(['git', '-C', str(repo), *args], input=data,
@@ -257,7 +262,8 @@ def build_pack(tree, pack_id, prefix, current=None, base=None, base_tree=None, s
         record = common(f'{pack_id}:plugin:{plugin}', path, plugin, plugin)
         record.update(pluginId=plugin, sha256=digest(tree.read(path)),
                       title=root.findtext('title', ''), author=root.findtext('author', ''),
-                      homepage=root.findtext('homepage', ''), entities=entity_info,
+                      homepage=HOMEPAGES.get(root.findtext('homepage', '').strip(), root.findtext('homepage', '')),
+                      entities=entity_info,
                       behavior='Manifest contribution registration and declared dependencies.',
                       reachability='manifest-discovered',
                       currentPaths=current.get(tree.entries[path][1], []) if current else [])

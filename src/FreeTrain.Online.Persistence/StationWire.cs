@@ -42,7 +42,7 @@ public static class StationWire
         new(b.Passengers.Gone,b.Passengers.AccumulatedLoaded,b.Passengers.AccumulatedUnloaded),L(b.Imports),L(b.Exports),L(b.Trains),T(b.HourTimer),T(b.DayTimer));
     private static StationPlatformRead Platform(StationPlatform p) => new(p.Id,p.Revision,Tag(p.Kind),P(p.Location),p.Direction.Index,p.Length,p.Name,
         p.Roof,p.Lane0,p.Lane1,D(p.Bell),p.HostId,p.Children.ToArray(),p.Yards.Select(y => new PlatformYardRead(y.TrafficOwnerId,
-            P(y.Location),y.Lane,y.Index,y.Roof,new(Tag(y.Outlook.Kind),Tag(y.Outlook.Material),y.Outlook.Bridge,y.Outlook.Upward))).ToArray(),T(p.DayTimer));
+            P(y.Location),y.Lane,y.Index,y.Roof,new(Tag(y.Outlook.Kind),Tag(y.Outlook.Material),y.Outlook.Bridge,y.Outlook.Upward))).ToArray(),T(p.DayTimer),p.OwnBell ? true : null);
     private static StationPassageRead Passage(StationPassage p) => new(p.TrafficOwnerId,P(p.Location),p.Direction.Index,Tag(p.Material));
     private static StationListenerRead Listener(StationListener l) => new(l.ProviderId,l.Stations.ToArray(),P(l.Provider));
     private static StationListenerMembershipRead Membership(StationListenerMembership l) => new(l.StationId,l.Providers.ToArray());
@@ -74,7 +74,7 @@ public static class StationWire
                 new(b.Passengers.Gone,b.Passengers.AccumulatedLoaded,b.Passengers.AccumulatedUnloaded),L(b.Imports),L(b.Exports),L(b.Trains),T(b.HourTimer),T(b.DayTimer))),
             g.Platforms.Select(p => new StationPlatform(p.Id,p.Revision,EnumValue<PlatformKind>(p.Kind),P(p.Location),new(p.Direction),p.Length,
                 p.Name,p.Roof,p.Lane0,p.Lane1,D(p.Bell),p.HostId,p.Children.ToImmutableArray(),p.Yards.Select(y => new PlatformYard(y.TrafficOwnerId,
-                    P(y.Location),y.Lane,y.Index,y.Roof,new(EnumValue<PlatformOutlookKind>(y.Outlook.Kind),EnumValue<PassageMaterial>(y.Outlook.Material),y.Outlook.Bridge,y.Outlook.Upward))).ToImmutableArray(),T(p.DayTimer))),
+                    P(y.Location),y.Lane,y.Index,y.Roof,new(EnumValue<PlatformOutlookKind>(y.Outlook.Kind),EnumValue<PassageMaterial>(y.Outlook.Material),y.Outlook.Bridge,y.Outlook.Upward))).ToImmutableArray(),T(p.DayTimer),p.OwnBell ?? false)),
             g.Passages.Select(p => new StationPassage(p.TrafficOwnerId,P(p.Location),new(p.Direction),EnumValue<PassageMaterial>(p.Material))),g.NextStationName,g.NextPlatformName,
             g.Listeners.Select(l => new StationListener(l.ProviderId,l.Stations.ToImmutableArray(),P(l.Provider))),
             g.ListenerMemberships.Select(l => new StationListenerMembership(l.StationId,l.Providers.ToImmutableArray())));

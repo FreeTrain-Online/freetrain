@@ -23,7 +23,10 @@ The browser adapts this to one atomic, revision-checked command rather than thre
 live mutable setters. Names follow the existing online station policy: trim,
 1–128 UTF-16 code units and no control characters. A platform name never renames
 its station. Exact qualified bell IDs come from the existing prepared catalog;
-all six choices reuse source-bound EN/JA names, media hashes and credits.
+all six choices reuse source-bound EN/JA names, media hashes and credits. Since
+25 December 2026 the list starts with the world's
+[default bell](web-parity-departure-bells.md#the-worlds-default-bell), which a new
+platform follows; choosing the standard bell explicitly is a separate entry.
 
 The editor shows the saved resolved station, candidate direct IDs and resolved
 station IDs, a disconnected/pass-through warning, a draft destination summary,

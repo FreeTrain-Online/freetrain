@@ -20,7 +20,7 @@
     },
     {
       "path": "doc/parity/localization-overlay.json",
-      "sha256": "b683a6316ff1e62c7021660088cf256f0c35ad5fcae4f39a06409a421cbba768"
+      "sha256": "752a468406196f66e93e5cb390f18d107c8717a2efefe21127d13e31a707b1b0"
     }
   ],
   "actions": {
@@ -788,7 +788,6 @@
       "city.html#buildings",
       "city.html#development",
       "city.html#reports",
-      "interface.html#map",
       "interface.html#time",
       "railway.html#roads",
       "railway.html#track",

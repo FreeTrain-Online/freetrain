@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {restartWorldServer} from './session.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,ready} from './browser-helpers.ts';
+import {openPanel,ready,stepClock} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const economy=JSON.parse(readFileSync('../doc/parity/economy-fixtures.json','utf8'));
 const [rail,road,subsidiaries]=economy.groups.genres.cases[0].expected.genres.map((g:{id:string})=>g.id) as string[];
@@ -88,7 +88,7 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
 
   // One Step through the shell: Y2-04-01 00:00. Both peers refresh on the
   // lazy rollover: the March month closes and the fiscal year resets.
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'midnight, March month end and April 1');
+  await sessions.minute(owner,()=>stepClock(page),'midnight, March month end and April 1');
   for(const p of [page,peer])await expect(p.getByTestId('account-observed')).toHaveAttribute('data-minute',String(minute('Y2-04-01 00:00')));
   await expectWindow(page,after,'months','sales');
   await page.getByRole('radio',{name:en.accountExpenditures,exact:true}).check();

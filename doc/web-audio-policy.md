@@ -178,7 +178,9 @@ Settings item. It carries ExAV's 音楽 and 効果音 items together (owner dire
 - **Independence.** Music is separate from the Sound effects switch, as BGM and 効果音
   are in ExAV. The Sound effects section holds that switch, an effects volume (default
   100 %, the same squared curve) for the effects and departure bells, and the
-  departure bell preview, which used to be in Settings.
+  departure bell preview. Since 25 December 2026 the preview belongs to the world's
+  [default departure bell](web-parity-departure-bells.md#the-worlds-default-bell), which
+  only the Owner sets.
 - **Failures.** A failed fetch, hash check or decode shows a status message with
   Try again.
 

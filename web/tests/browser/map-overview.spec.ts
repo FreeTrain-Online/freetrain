@@ -57,7 +57,7 @@ async function follow(page:Page,id:string){
  await expect(map(page)).toHaveAttribute('data-following-train',id);await closePanel(page);
 }
 async function step(page:Page){
- await expect(page.locator('.transport .step')).toBeEnabled();
+ await expect(page.locator('.clock-toggle')).toBeEnabled();
  const tick=(await state(page)).tick;await map(page).focus();await page.keyboard.press('n');
  await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(tick)+1n));
 }

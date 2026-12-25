@@ -1,4 +1,4 @@
-import { bundledCatalog } from '../helpers/prepared-content.ts';
+import { bundledCatalog,bundledProfilesData } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -6,15 +6,20 @@ import {test,expect} from './fixtures.ts';
 import {ready,openPanel,closePanel,setHeightCut,canonicalState,stepClock,expectCompletedCity} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const catalog=bundledCatalog();
+/** The authored manifests that declare every building of a kind. */
+function manifests(kind:string){
+ const ids=new Set(bundledProfilesData().cityProfile.structures.filter((d:any)=>d.kind===kind).map((d:any)=>d.generatedFrom??d.reference.contributionId));
+ return [...new Set(catalog.contributions!.filter(c=>ids.has(c.id)).map(c=>c.sourcePath))].map(path=>readFileSync(`../${path}`,'utf8'));
+}
 async function harness(page:any){
  const code=renderingHarness('city');
  await page.route('**/__tests/city-rendering.js',(r:any)=>r.fulfill({contentType:'text/javascript',body:code}));
 }
 const save=(name:string,png:string)=>writeFileSync(`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/${name}.png`,Buffer.from(png.split(',')[1],'base64'));
-test('all 66 fixed definitions match independent pinned XML raw pixels and alpha picks in eight appearances',async({page})=>{
+test('all 66 fixed definitions match authored XML raw pixels and alpha picks in eight appearances',async({page})=>{
  test.setTimeout(240000);await harness(page);await page.goto('/');await ready(page);const reports=[];
  for(const season of ['spring','summer','autumn','winter'])for(const night of [false,true]){
-  const r=await page.evaluate(async({catalog,season,night})=>{const {cityGallery}=await import('/__tests/city-rendering.js');return cityGallery(catalog,{season,night});},{catalog,season,night});
+  const r=await page.evaluate(async({catalog,season,night,manifests})=>{const {cityGallery}=await import('/__tests/city-rendering.js');return cityGallery(catalog,{season,night},manifests);},{catalog,season,night,manifests:manifests('fixed')});
   expect(r.definitions).toBe(66);expect(r.pixels).toBe(66*400*300);expect(r.picks).toBe(r.pixels);save(`city-${season}-${night?'night':'day'}`,r.png);reports.push({...r,png:undefined,season,night});
  }
  writeFileSync(`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-rendering-report.json`,JSON.stringify(reports,null,2));
@@ -42,7 +47,7 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
    const point=await c.evaluate((el:any,p:any)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(p.x-cx)*z,y:r.y+r.height/2+(p.y-cy)*z};},pixel);
    await p.mouse.click(point.x,point.y);await expect(p.getByTestId('selected-object')).toContainText((locale==='ja'?'建物':'Building')+' · '+b.id);
    // P7-28: Structure.name (ConstructionSite's 建設現場 or the definition name) and isOwned.
-   const [siteName,buildingName]=locale==='ja'?['建設現場','分譲住宅一戸建て']:['Construction site','Detached house'];
+   const [siteName,buildingName]=locale==='ja'?['建設現場','分譲住宅']:['Construction site','Tract House'];
    await expect(p.getByTestId('city-building-name')).toHaveText(b.construction.length?`${siteName} · ${buildingName}`:buildingName);
    await expect(p.getByTestId('city-ownership')).toHaveAttribute('data-owned',String(b.owned));
    await p.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-${locale}-${b.construction.length?'site':'completed'}.png`});if(close)await closePanel(p);
@@ -90,16 +95,14 @@ test('city site stage completion and removal local pixels and picks match full s
 });
 test('every fixed footprint including invisible members paints and picks source brown cut pixels at forced winter night',async({page})=>{
  await harness(page);await page.goto('/');await ready(page);
- const r=await page.evaluate(async catalog=>{const {cityCutGallery}=await import('/__tests/city-rendering.js');return cityCutGallery(catalog);},catalog);
+ const r=await page.evaluate(async({catalog,manifests})=>{const {cityCutGallery}=await import('/__tests/city-rendering.js');return cityCutGallery(catalog,manifests);},{catalog,manifests:manifests('fixed')});
  expect(r.definitions).toBe(66);expect(r.members).toBeGreaterThan(150);save('city-cut-winter-night',r.png);
 });
 
 test('P7-10 all 55 variable definitions min max stacks match authored XML pixels alpha and gray cuts in eight appearances',async({page})=>{
  test.setTimeout(240000);await harness(page);await page.goto('/');await ready(page);const reports=[];
- const manifestPaths=new Set(catalog.contributions!.filter(c=>c.type==='varHeightBuilding').map(c=>c.sourcePath));
- const manifests=Array.from(manifestPaths,path=>readFileSync(`../${path}`,'utf8'));
  for(const season of ['spring','summer','autumn','winter'])for(const night of [false,true]){
-  const r=await page.evaluate(async({catalog,season,night,manifests})=>{const {variableCityGallery}=await import('/__tests/city-rendering.js');return variableCityGallery(catalog,{season,night},manifests);},{catalog,season,night,manifests});
+  const r=await page.evaluate(async({catalog,season,night,manifests})=>{const {variableCityGallery}=await import('/__tests/city-rendering.js');return variableCityGallery(catalog,{season,night},manifests);},{catalog,season,night,manifests:manifests('variable')});
   expect(r.definitions).toBe(55);expect(r.cases).toBe(110);expect(r.picks).toBe(r.pixels);save(`city-variable-${season}-${night?'night':'day'}`,r.png);reports.push({...r,png:undefined,season,night});
  }
  writeFileSync(`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-report.json`,JSON.stringify(reports,null,2));

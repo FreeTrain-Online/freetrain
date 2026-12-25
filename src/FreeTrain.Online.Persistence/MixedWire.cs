@@ -30,6 +30,7 @@ public static class MixedWire
     private sealed record ByteCount(long Value);
     private sealed record WorldBytes(long MixedWithoutAccounts, long Railway);
     private sealed record QueueSection([property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedQueueRead? Queue);
+    private sealed record BellSection(DefinitionRead DefaultBell);
     private static readonly ConstructionAccountsRead emptyAccounts = new(0, 0, []);
     private static readonly CityHeatRead emptyHeat = new(0, 0, [], [], []);
     private static readonly long emptyAccountBytes = Count(emptyAccounts);
@@ -178,8 +179,10 @@ public static class MixedWire
     {
         var data = Published(state).Mixed;
         var clock = state.Clock.Capture();
-        return data with { Queue = HasQueue(state.World) ? FleetWire.Queue(clock) : null };
+        return data with { Queue = HasQueue(state.World) ? FleetWire.Queue(clock) : null, DefaultBell = Read(state.DefaultBell) };
     }
+    // The session constructor checks that the bell is installed.
+    internal static DefinitionReference? DefaultBell(MixedRead data) => Restore(data.DefaultBell);
     // Fleet, station, city and economy callbacks share the one saved queue.
     private static bool HasQueue(MixedWorld w) => w.Fleet != null || w.Stations != null || w.City != null || w.Economy != null;
     private static readonly SharedRows<SpatialEntity, SpatialEntityRead> entities = new(TerrainWire.Entity);
@@ -217,7 +220,7 @@ public static class MixedWire
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
                     city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback),
-                data.Economy)
+                data.Economy, Read(state.DefaultBell))
         };
     }
     // P8-08: the newest retained rescue receipts. Cached per immutable accounts value
@@ -254,7 +257,8 @@ public static class MixedWire
         var accounts = accountBytes.GetValue(state.Construction.Accounts, a => new(Count(ReadAccounts(a)))).Value;
         var queue = HasQueue(state.World) ? FleetWire.Queue(state.Clock.Capture()) : null;
         var queueBytes = queue == null ? 0 : Count(new QueueSection(queue)) - 1; // two braces -> one comma
-        var mixedBytes = checked(sizes.MixedWithoutAccounts + accounts + queueBytes);
+        var bellBytes = state.DefaultBell == null ? 0 : Count(new BellSection(Read(state.DefaultBell)!)) - 1;
+        var mixedBytes = checked(sizes.MixedWithoutAccounts + accounts + queueBytes + bellBytes);
         CheckMixed(mixedBytes);
         return (mixedBytes, sizes.Railway);
     }

@@ -40,7 +40,7 @@ public sealed partial class SessionHost
             if (command.Name == null || command.Bell == null) return "invalidInput";
             var after = FreeTrain.Online.Simulation.PlatformProperties.Apply(state,command.Query.PlatformId,command.Query.ExpectedPlatformRevision,
                 command.Name,new(command.Bell.PackId,command.Bell.ContributionId,command.Bell.RecipeId),
-                command.HostId,command.ExpectedHostRevision,command.ExpectedStationRevision);
+                command.HostId,command.ExpectedHostRevision,command.ExpectedStationRevision,command.OwnBell ?? false);
             MixedWire.ValidateTransition(state,after);
             mixedState = after;
             return null;

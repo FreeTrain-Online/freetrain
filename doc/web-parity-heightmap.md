@@ -133,6 +133,9 @@ retaining image bytes verbatim and name/author/trimmed description/stored H/V/Z/
 water metadata in `fixedHeightmaps`. It does not apply sprite color keys or create
 an executable legacy plugin. Resources use the existing safe resolver, immutable
 hash-bound pack artifacts and notices; no non-free content enters this repository.
+Since 25 December 2026 the C# plugin loader does this again: it writes `fixedHeightmaps`
+into the pack's `browse.json` (the step was missing after it replaced the Python
+converter, so installed maps were not listed).
 
 `Content/FixedHeightmaps.cs` validates the qualified handler and owning pack,
 version/catalog hash/resource URL. Startup checks metadata. The browser lists

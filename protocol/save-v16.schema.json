@@ -1217,6 +1217,9 @@
         "accounts": {
           "$ref": "#/$defs/ConstructionAccounts"
         },
+        "defaultBell": {
+          "$ref": "#/$defs/Definition"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -2069,6 +2072,10 @@
             "$ref": "#/$defs/PlatformYard"
           },
           "maxItems": 8192
+        },
+        "ownBell": {
+          "type": "boolean",
+          "description": "Written only as true: a player chose the standard bell itself. Otherwise the standard bell means that the platform rings the default bell."
         },
         "dayTimer": {
           "anyOf": [

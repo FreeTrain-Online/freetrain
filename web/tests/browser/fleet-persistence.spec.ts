@@ -1,5 +1,6 @@
+import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { bundledCatalog } from '../helpers/prepared-content.ts';
-import {bootstrapSnapshot,liveMixed,savedMixed} from './browser-helpers.ts';
+import {bootstrapSnapshot,liveMixed,savedMixed,stepClock} from './browser-helpers.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { requireMixedState } from './session.ts';
 import { required } from './session.ts';
@@ -48,7 +49,7 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
    }
    const before=await snapshot(page);
    for(let now=phase.now+1;now<=phase.due;now++){
-    await page.getByRole('button',{name:'Step',exact:false}).first().click();
+    await stepClock(page);
     for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(now));
     // P8-14: each uploaded phase save holds no market; its first minute opens one.
     if(now<phase.due){const waiting=await snapshot(page);await assertExact(withoutStockOpening(before.mixed,waiting.mixed),before.mixed,"waiting.mixed");}
@@ -96,10 +97,10 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
    for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(saved.mixed),"(await snapshot(p)).mixed");
   });
   await test.step('Continue the restored trip after restart',async()=>{
-   await page.getByRole('button',{name:'Step',exact:false}).first().click();
+   await stepClock(page);
    for(const p of [page,peer])await expect.poll(async()=>(await snapshot(p)).tick).toBe('201');
    const current=await snapshot(page);expect(current.mixed.fleet.trains[0].moveCount).toBe(1);expect(current.cash).toBe('10057200');
-   await page.getByRole('button',{name:'Step',exact:false}).first().click();
+   await stepClock(page);
    for(const p of [page,peer])await expect.poll(async()=>(await snapshot(p)).tick).toBe('202');
    await assertExact((await snapshot(peer)).mixed,(await snapshot(page)).mixed,"(await snapshot(peer)).mixed");expect(errors).toEqual([]);
   });
@@ -124,7 +125,7 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
   let now=100;const charges:number[]=[];
   for(const [index,due] of times.entries()){
    while(now<due){
-    await page.getByRole('button',{name:'Step',exact:false}).first().click();now++;
+    await stepClock(page);now++;
     for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(now));
    }
    const current=await snapshot(page),fleet=current.mixed.fleet,move=index+1;
@@ -177,11 +178,11 @@ test('fleet Save10 two-peer load, scalar delta, rejected upload and reconnect re
   await assertExact(joined[0],joined[1],'peer join checkpoint');await assertExact(requireMixedState(joined[0],'fleet').mixed.fleet,save.mixed.fleet,"requireMixedState(joined[0],'fleet').mixed.fleet");
   expect(joined[0].cash).toBe('7050000000');expect(required((await savedMixed(page)).accounts.transactions.at(-1),'sale transaction').revenue).toBe('50000000');
   const beforeTime=await peer.getByTestId('game-time').textContent();
-  await page.getByRole('button',{name:'Step',exact:false}).first().click();
+  await stepClock(page);
   await expect.poll(async()=>(await snapshot(page)).tick).toBe('130090');
   await expect(peer.getByTestId('game-time')).not.toHaveText(beforeTime!);
   await sessions.checkpoint(observed[0],'scalar minute applied');for(const session of observed)await assertExact(session.latest()!.mixed!.fleet,save.mixed.fleet,"session.latest()!.mixed!.fleet");
-  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(15);await assertExact(withoutStockOpening(save.mixed,saved.mixed),save.mixed,"saved.mixed");
+  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(saveFormatVersion);await assertExact(withoutStockOpening(save.mixed,saved.mixed),save.mixed,"saved.mixed");
   const bad=structuredClone(saved);bad.mixed.fleet.trains[0].controllerId='999';
   const current=await snapshot(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+current.worldEpoch,{data:Buffer.from(JSON.stringify(bad))})).status()).toBe(400);

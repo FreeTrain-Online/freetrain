@@ -10,11 +10,11 @@
  "inputs": [
   {
    "path": "doc/parity/exav-ledger.json",
-   "sha256": "8afcd1b4efd995d537e908497aea9a0b94db1d22a399611558af7603ecf68142"
+   "sha256": "1bf74ae1094b21f4bb48efea75d1e050987d8131a8ba24763b813c78ff423a2e"
   },
   {
    "path": "doc/parity/exav-action-review.json",
-   "sha256": "4494ab2bf4456f4eff43ef5bbca778bafbe8240fdb5fc65c32eaae64e18fb94d"
+   "sha256": "e2ff7283d438370155be652af6f3c7509a11d9d8d1d37d4f1f98c2594ebcf40e"
   },
   {
    "path": "doc/parity/train-delivery.json",
@@ -2396,7 +2396,7 @@
   "p8Owner": "doc/parity/economy-review.json sourceBookings (P8-09..P8-20)",
   "scenario": {
    "save": "web/tests/fixtures/registered-bookings-v16.json",
-   "sha256": "54bbe8efe6240d1f1603493aa2f4368e788e99d5d6d9fd1124a77f613a4bccaa",
+   "sha256": "173220771a2c20e7a9ef86a6af6bc60209f74db203ac3d826401e6bc50bc67a3",
    "minute": 4800,
    "producer": "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs CityWorld (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT)",
    "report": {
@@ -2448,9 +2448,9 @@
      "expenditures": {
       "today": "1300000",
       "yesterday": "0",
-      "thisMonth": "92500000",
+      "thisMonth": "82600000",
       "lastMonth": "0",
-      "thisYear": "92500000",
+      "thisYear": "82600000",
       "lastYear": "0"
      }
     },

@@ -238,7 +238,7 @@ test('P10-10 EN: a missing forest picture draws red X placeholders, keeps the ma
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + worldEpoch, { data: readFileSync(browserFixture('forest') + '.planted') })).ok()).toBe(true);
   const planted = (await state(page)).terrain.occupants.map((o: any) => o.forest?.definition.recipeId).filter(Boolean);
   expect(planted.length).toBeGreaterThan(0);
-  await page.route('**/plugins/org.kohsuke.freetrain.land.forest/media/**', route => route.fulfill({ status: 404, body: '' }));
+  await page.route('**/media/plugins/org.kohsuke.freetrain.land.forest/**', route => route.fulfill({ status: 404, body: '' }));
   await page.reload(); await ready(page);
   const canvas = page.locator('canvas.world-canvas');
   await expect(canvas).toHaveAttribute('data-assets', 'ready');
@@ -263,7 +263,7 @@ test('P10-10 EN: a missing forest picture draws red X placeholders, keeps the ma
   for (const row of await rows.all()) {
     await expect(row).toHaveAttribute('data-kind', 'picture'); await expect(row).toHaveAttribute('data-reason', 'unavailable');
     await expect(row).toContainText(en.pluginsMissingPicture); await expect(row).toContainText('fto-bundled');
-    await expect(row).toContainText(en.pluginsMissing_unavailable); await expect(row).toContainText(/\.bmp\.day\.[0-9a-f]{64}\.png/);
+    await expect(row).toContainText(en.pluginsMissing_unavailable); await expect(row).toContainText(/\.png\.day\.[0-9a-f]{16}\.png/);
   }
   await page.screenshot({ path: evidence('missing-assets-en-plugins.png') });
   await page.keyboard.press('Escape'); await expect(plugins).toBeHidden();

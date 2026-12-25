@@ -1,4 +1,4 @@
-import {liveMixed,savedMixed,setGameSpeed} from './browser-helpers.ts';
+import {liveMixed,savedMixed,setGameSpeed,stepClock} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
@@ -112,8 +112,8 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     }
     await page.screenshot({path:`${evidence}/fleet-columns-purchase-en.png`});
     const before=await state(page);
-    await page.getByLabel('Company',{exact:true}).selectOption('JR東日本');await expect(page.locator('.fleet-catalog li')).toHaveCount(2);
-    await page.getByLabel('Type',{exact:true}).selectOption('485系');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
+    await page.getByLabel('Company',{exact:true}).selectOption('JR East');await expect(page.locator('.fleet-catalog li')).toHaveCount(2);
+    await page.getByLabel('Type',{exact:true}).selectOption('485 Series');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
     await page.getByRole('button',{name:/JR East.*485 Series.*Raicho/}).click();
     await page.getByLabel('Search catalog',{exact:true}).fill('no-such-stock');await expect(page.getByText('No rolling stock matches these filters.')).toBeVisible();
     await page.getByLabel('Search catalog',{exact:true}).fill('Raicho');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
@@ -126,7 +126,7 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     await expect(dialog).toContainText('400');await expect(dialog).toContainText('Capacities below are totals');
     await assertExact(await state(page),before,"await state(page)");await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Get purchase quote',exact:true})).toBeFocused();
     await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();await expect(dialog).toBeVisible();
-    await peer.getByRole('button',{name:'Step',exact:false}).first().click();
+    await stepClock(peer);
     await expect(dialog.getByText('This quote is out of date.',{exact:false})).toHaveCount(0);await expect(dialog.getByRole('button',{name:'Confirm purchase',exact:true})).toBeEnabled();
     await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
     await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();await expect(dialog).toBeVisible();

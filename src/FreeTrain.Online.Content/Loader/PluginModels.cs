@@ -225,6 +225,12 @@ public sealed record OptionalContributionRecord(
     ImmutableArray<CategoryMembership> Categories, string? Name, XElement RawXml)
     : TypedContribution(Id, PluginId, Type, Implementation, SourcePath, Line, Categories, Name);
 
+/// <summary>ExAV Terrain Loader's fixed map: a heightmap image with its world size and water level.</summary>
+public sealed record FixedHeightmapContributionRecord(
+    string Id, string PluginId, string Implementation, string SourcePath, int Line,
+    string? Name, string? Description, string? Author, string ImageHref, int SizeX, int SizeY, int Height, int WaterLevel)
+    : TypedContribution(Id, PluginId, "terrainOnlyNewGame", Implementation, SourcePath, Line, [], Name, Description: Description, Author: Author);
+
 public sealed record ParsedPluginManifest(
     string Id,
     string DirectoryPath,

@@ -220,6 +220,7 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(ConfigureCitySettingsCommand), "configureCitySettings")]
 [JsonDerivedType(typeof(InvestStadiumCommand), "investStadium")]
 [JsonDerivedType(typeof(ConfigureBankruptcyCommand), "configureBankruptcy")]
+[JsonDerivedType(typeof(ConfigureDefaultBellCommand), "configureDefaultBell")]
 [JsonDerivedType(typeof(TradeSubsidiaryCommand), "tradeSubsidiary")]
 [JsonDerivedType(typeof(BorrowBankCommand), "borrowBank")]
 [JsonDerivedType(typeof(DepositBankCommand), "depositBank")]
@@ -294,8 +295,13 @@ public sealed record PlatformPropertiesQuery(long ExpectedWorldEpoch, long Expec
 public sealed record PlatformHostCandidateRead(long Id, long Revision, PositionRead Location, bool IsStation,
     long StationId, long StationRevision, PositionRead StationLocation);
 public sealed record PlatformPropertiesRead(PlatformPropertiesQuery Query, PlatformHostCandidateRead[] Candidates);
+// OwnBell: see StationPlatformRead.
 public sealed record EditPlatformPropertiesCommand(PlatformPropertiesQuery Query, string Name, DefinitionRead Bell,
-    long? HostId, long ExpectedHostRevision, long ExpectedStationRevision) : CommandPayload;
+    long? HostId, long ExpectedHostRevision, long ExpectedStationRevision,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? OwnBell = null) : CommandPayload;
+// The world's default departure bell (not ExAV), Owner only. Expected is the bell the
+// Owner saw; a different current value is staleRevision.
+public sealed record ConfigureDefaultBellCommand(DefinitionRead Expected, DefinitionRead Bell) : CommandPayload;
 public sealed record RemovalQuery(long ExpectedWorldEpoch, long ExpectedGeometryRevision, string ExpectedContentVersion,
     PositionRead Position, long ExpectedEntityId, long ExpectedEntityRevision,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PositionRead? End = null,
@@ -418,7 +424,9 @@ public sealed record MixedRead(long GeometryRevision, long NextEntityId, Railway
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedQueueRead? Queue = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StationGraphRead? StationGraph = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CityRead? City = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomyRead? Economy = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomyRead? Economy = null,
+    // The default departure bell; absent means the standard bell.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null);
 public sealed record SpeedLimitsRead(PositionRead[] Low, PositionRead[] Medium, PositionRead[] Fast);
 
 // Explicit data-only fleet contract. IDs/counters use the canonical Int64 converter.
@@ -463,9 +471,13 @@ public sealed record StationBuildingRead(long Id, long Revision, DefinitionRead 
     StationLogRead Trains, MixedActionRead? HourTimer, MixedActionRead? DayTimer);
 public sealed record PlatformOutlookRead(string Kind, string Material, bool Bridge, bool Upward);
 public sealed record PlatformYardRead(long TrafficOwnerId, PositionRead Location, int Lane, int Index, bool Roof, PlatformOutlookRead Outlook);
+// The standard bell means that the platform rings the world's default bell (DefaultBell),
+// unless OwnBell is true: then a player chose the standard bell itself. It is written only
+// as true, so older saves read as platforms without a bell of their own.
 public sealed record StationPlatformRead(long Id, long Revision, string Kind, PositionRead Location, int Direction,
     int Length, string Name, bool Roof, bool Lane0, bool Lane1, DefinitionRead Bell, long? HostId,
-    long[] Children, PlatformYardRead[] Yards, MixedActionRead? DayTimer);
+    long[] Children, PlatformYardRead[] Yards, MixedActionRead? DayTimer,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? OwnBell = null);
 public sealed record StationPassageRead(long TrafficOwnerId, PositionRead Location, int Direction, string Material);
 public sealed record StationGraphRead(int NextStationName, int NextPlatformName, StationBuildingRead[] Buildings,
     StationPlatformRead[] Platforms, StationPassageRead[] Passages, StationListenerRead[] Listeners, StationListenerMembershipRead[] ListenerMemberships);

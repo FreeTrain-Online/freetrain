@@ -53,6 +53,7 @@
   import LanguageSelect from './LanguageSelect.svelte';
   import MusicControls from './MusicControls.svelte';
   import SoundEffectControls from './SoundEffectControls.svelte';
+  import DefaultBellSettings from './DefaultBellSettings.svelte';
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
   import { applyScheme, initialScheme } from './lib/ui-preferences.ts';
@@ -903,7 +904,9 @@
             tracks={musicEntries} catalogFailed={musicCatalogFailed} onretrycatalog={loadBaseMusic}
             onchoose={chooseMusic} onvolume={setMusicVolume} onretry={() => { music.unlock(); music.retry(); }}/>
           <SoundEffectControls locale={view.locale} preferences={soundPreferences} available={soundAvailable}
-            onswitch={setSoundEffects} onvolume={setSoundVolume}/>
+            onswitch={setSoundEffects} onvolume={setSoundVolume}>
+            <DefaultBellSettings {model} {view} volume={soundPreferences.volume}/>
+          </SoundEffectControls>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'accounts'}

@@ -1,14 +1,14 @@
 <script lang="ts">
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): ExAV 設定 → 効果音 あり/なし as one local switch, default on,
   // for the three effects and the departure bells. Owner direction 15 December 2026: it leaves the Game menu for
-  // the Sound effects section of the Music & sound panel, with a local volume (ExAV had none) and the departure
-  // bell preview that was in Settings. Applied at once and kept in this browser only (lib/sound-effects.ts).
+  // the Sound effects section of the Music & sound panel, with a local volume (ExAV had none).
+  // Applied at once and kept in this browser only (lib/sound-effects.ts). children: the world's default departure bell.
+  import type { Snippet } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import type { SoundPreferences } from './lib/sound-effects.ts';
-  import BellControls from './BellControls.svelte';
-  let { locale, preferences, available, onswitch, onvolume }: {
+  let { locale, preferences, available, onswitch, onvolume, children }: {
     locale: Locale; preferences: SoundPreferences; available: boolean;
-    onswitch: (on: boolean) => void; onvolume: (value: number) => void;
+    onswitch: (on: boolean) => void; onvolume: (value: number) => void; children?: Snippet;
   } = $props();
   const text = $derived(messages[locale]);
   const volumePercent = $derived(Math.round(preferences.volume * 100));
@@ -20,7 +20,7 @@
   {#if !available}<p role="status" data-testid="sound-unavailable">{text.soundUnavailable}</p>{/if}
   <label><input type="checkbox" data-testid="sound-effects" checked={available && preferences.effects} disabled={!available}
     onchange={e => onswitch(e.currentTarget.checked)}/>{text.soundEffectsEnabled}</label>
-  <BellControls {locale} volume={preferences.volume}/>
+  {@render children?.()}
   <label class="field">
     <span>{text.soundVolume}: <output data-testid="sound-volume-value">{volumePercent}%</output></span>
     <input type="range" min="0" max="100" step="5" value={volumePercent} disabled={!available} aria-label={text.soundVolume}

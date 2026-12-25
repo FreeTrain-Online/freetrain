@@ -340,8 +340,8 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     // retainUnchanged has already compared all received fields by value and
     // preserved equal subtrees. Comparing identities here never serializes heat.
     // P8-08: the bankruptcy increment is an accounts rule; changing it revises the
-    // session, never the geometry (MixedSessionState.WithEconomicSettings).
-    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
+    // session, never the geometry (MixedSessionState.WithEconomicSettings). So does the default bell.
+    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&k!=='defaultBell'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
     if((mixedChanged||terrainChanged||delta.entities!.length||delta.removed.entityIds!.length||
         delta.terrain!.constructionMode!==state.terrain!.constructionMode)&&BigInt(after.geometryRevision)<=BigInt(before.geometryRevision))return;
     // Payload changes require a revised owner even when its footprint is unchanged.

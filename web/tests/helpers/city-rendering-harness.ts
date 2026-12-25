@@ -2,18 +2,32 @@ import {addPassagePlatform} from './passage-scene.ts';
 import {trainSceneFixture} from './train-scene.ts';
 import {addStation,stationDefinitions} from './station-scene.ts';
 import source from '../../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
-// Test-only oracle: pinned XML/load3D and literal ConstructionSite sprite geometry.
+// Test-only oracle: authored XML/load3D and literal ConstructionSite sprite geometry.
 import sourceReview from '../../../doc/parity/exav-content-review.json' with {type:'json'};
 import {cityScene,addCity,fixedDefinitions} from './city-scene.ts';
 import {TerrainScene} from '../../src/lib/terrain-renderer.ts';
 import {TerrainViewport} from '../../src/lib/terrain-viewport.ts';
 import {WorldSpace} from '../../src/lib/map-geometry.ts';
 import {RecipeImageCache,variantKey,type RenderCatalog,type Variant} from '../../src/lib/content-recipes.ts';
-function sourceFrames(id:string) {
-  const e=sourceReview.recipes.find(r=>r.contributionId===id)!.declaration;
-  const text=(tag:string)=>e.children.find(c=>c.tag===tag)!.text;
-  const [X,Y]=text('size').split(',').map(Number),Z=Number(text('height')),a=e.children.find(c=>c.tag==='sprite')!.attributes as Record<string,string>;
-  const [ox,oy]=a.origin.split(',').map(Number),offset=a.offset===undefined?8*(2*Z+X-1):Number(a.offset);
+interface SourceStructure{size:[number,number];sprite:Element;height:number}
+const childNamed=(e:Element,...names:string[])=>[...e.children].filter(c=>names.includes(c.localName));
+/** Every fixed or variable building an authored manifest declares, by contribution ID. A GenericStructure
+ * declares {parent}-{color}:{sprite} for each color and sprite node; an opposite node swaps the footprint. */
+function sourceStructures(manifests:string[],nodes:string[]){
+  const result=new Map<string,SourceStructure>(),parser=new DOMParser();
+  for(const xml of manifests)for(const e of parser.parseFromString(xml,'application/xml').querySelectorAll('contribution')){
+    const sprites=childNamed(e,...nodes),size=childNamed(e,'size')[0]?.textContent;if(!sprites.length||!size)continue;
+    const id=e.getAttribute('id')!,[x,y]=size.split(',').map(Number),height=Number(childNamed(e,'height')[0]?.textContent);
+    if(e.getAttribute('type')!=='GenericStructure'){result.set(id,{size:[x,y],sprite:sprites[0],height});continue;}
+    const colors=Math.max(1,childNamed(e,'spriteType','colorVariation').length);
+    for(let c=0;c<colors;c++)for(const [s,sprite] of sprites.entries())
+      result.set(`${id}-${c}:${s}`,{size:sprite.getAttribute('opposite')==='true'?[y,x]:[x,y],sprite,height});
+  }
+  return result;
+}
+function sourceFrames({size:[X,Y],height:Z,sprite}:SourceStructure) {
+  const a={origin:sprite.getAttribute('origin')!,offset:sprite.getAttribute('offset')};
+  const [ox,oy]=a.origin.split(',').map(Number),offset=a.offset===null?8*(2*Z+X-1):Number(a.offset);
   const frames=[];
   for(let y=0;y<Y;y++)for(let x=0;x<X;x++)for(let z=0;z<Z;z++){
     const vx=ox+16*(x+y),vy=oy+offset+8*(y-x)-16*z;
@@ -29,7 +43,8 @@ function sourceFrames(id:string) {
   return frames;
 }
 
-export async function cityGallery(catalog:RenderCatalog,variant:Variant) {
+export async function cityGallery(catalog:RenderCatalog,variant:Variant,manifests:string[]) {
+ const source=sourceStructures(manifests,['picture','sprite']);
  const cache=new RecipeImageCache(),key=variantKey(variant),gallery=document.createElement('canvas');gallery.width=6*400;gallery.height=11*300;
  const contact=gallery.getContext('2d')!,actual=new OffscreenCanvas(400,300),expected=new OffscreenCanvas(400,300),ctx=actual.getContext('2d')!,want=expected.getContext('2d')!;
  let pixels=0,picks=0;
@@ -38,7 +53,7 @@ export async function cityGallery(catalog:RenderCatalog,variant:Variant) {
   const q=space.project(b.location),view={x:60-q.x,y:210-q.y,zoom:1};ctx.clearRect(0,0,400,300);want.clearRect(0,0,400,300);
   scene.paintOperations(ctx as unknown as CanvasRenderingContext2D,view,400,300,ops);
   const recipe=catalog.renderRecipes.find(r=>r.id===d.reference.recipeId)!,sheet=new Image();sheet.src=catalog.surfaceSets[recipe.frames.find(f=>f.surfaceSet)!.surfaceSet!][key].image.url;await sheet.decode();
-  const frames=sourceFrames(d.reference.contributionId).map(f=>({...f,p:{x:b.location.x+f.cell[0],y:b.location.y+f.cell[1],z:2+f.cell[2]}}));
+  const frames=sourceFrames(source.get(d.reference.contributionId)!).map(f=>({...f,p:{x:b.location.x+f.cell[0],y:b.location.y+f.cell[1],z:2+f.cell[2]}}));
   frames.sort((a,b)=>{const p=space.storage(a.p),q=space.storage(b.p);return p.v-q.v||p.h-q.h||p.z-q.z;});
   for(const f of frames){const p=space.project(f.p),[sx,sy,w,h]=f.rect;want.drawImage(sheet,sx,sy,w,h,view.x+p.x-f.anchor[0],view.y+p.y-f.anchor[1],w,h);}
   const got=ctx.getImageData(0,0,400,300).data,target=want.getImageData(0,0,400,300).data;
@@ -113,12 +128,13 @@ export async function cityLocalPixels(catalog:RenderCatalog,width:number,height:
  }
  return reports;
 }
-export async function cityCutGallery(catalog:RenderCatalog){
+export async function cityCutGallery(catalog:RenderCatalog,manifests:string[]){
+ const source=sourceStructures(manifests,['picture','sprite']);
  const gallery=document.createElement('canvas');gallery.width=6*200;gallery.height=11*120;const contact=gallery.getContext('2d')!,cache=new RecipeImageCache();let members=0;
  for(const [i,d] of fixedDefinitions.entries()){
   const s=cityScene(),b=addCity(s,d),space=new WorldSpace(40,60,32),scene=await TerrainScene.prepare(s,catalog,cache,{season:'winter',night:true},2),q=space.project(b.location),view={x:30-q.x,y:40-q.y,zoom:1},canvas=new OffscreenCanvas(200,120),ctx=canvas.getContext('2d')!;
   const ops=scene.operations.filter(o=>o.target.kind==='building');scene.paintOperations(ctx as unknown as CanvasRenderingContext2D,view,200,120,ops);
-  const declaration=sourceReview.recipes.find(r=>r.contributionId===d.reference.contributionId)!.declaration,[sx,sy]=declaration.children.find(c=>c.tag==='size')!.text.split(',').map(Number);
+  const [sx,sy]=source.get(d.reference.contributionId)!.size;
   for(let x=0;x<sx;x++)for(let y=0;y<sy;y++){
    const p=space.center({x:b.location.x+x,y:b.location.y+y,z:2}),pixel={x:view.x+p.x,y:view.y+p.y};
    const rgba=[...ctx.getImageData(pixel.x,pixel.y,1,1).data];if(JSON.stringify(rgba)!=='[179,115,51,255]')throw new Error('Source brown cut pixel');
@@ -134,17 +150,14 @@ export async function cityCutGallery(catalog:RenderCatalog){
 export async function variableCityGallery(catalog:RenderCatalog,variant:Variant,manifests:string[]){
  const {cityProfile}=await import('../../src/lib/city-state.ts');
  const definitions=cityProfile.structures.filter(d=>d.kind==='variable'),cache=new RecipeImageCache(),images=new Map<string,HTMLImageElement>();
- const parser=new DOMParser(),picturesById=new Map<string,Element>();
- for(const xml of manifests)for(const e of parser.parseFromString(xml,'application/xml').querySelectorAll('contribution[type="varHeightBuilding"]')){
-  picturesById.set(e.getAttribute('id')!,e.querySelector('pictures')!);
- }
+ const source=sourceStructures(manifests,['pictures','sprites']);
  const gallery=document.createElement('canvas');gallery.width=6*200;gallery.height=Math.ceil(definitions.length*2/6)*180;const contact=gallery.getContext('2d')!;
  let cases=0,pixels=0,picks=0;
  for(const d of definitions)for(const height of [d.minimumHeight,d.maximumHeight]){
   const s=cityScene(),b=addCity(s,d,10,22,undefined,0,false,height),space=new WorldSpace(40,60,32),scene=await TerrainScene.prepare(s,catalog,cache,variant,31),ops=scene.operations.filter(o=>o.target.kind==='building');
   const actual=new OffscreenCanvas(400,320),expected=new OffscreenCanvas(400,320),ctx=actual.getContext('2d')!,want=expected.getContext('2d')!,q=space.project(b.location),view={x:130-q.x,y:270-q.y,zoom:1};
   scene.paintOperations(ctx as unknown as CanvasRenderingContext2D,view,400,320,ops);
-  const pictures=picturesById.get(d.reference.contributionId)!,bottoms=pictures.querySelectorAll('bottom'),tops=pictures.querySelectorAll('top'),middle=pictures.querySelector('middle')!;
+  const pictures=source.get(d.reference.contributionId)!.sprite,bottoms=pictures.querySelectorAll('bottom'),tops=pictures.querySelectorAll('top'),middle=pictures.querySelector('middle')!;
   const cells=[];for(let x=0;x<d.sizeX;x++)for(let y=0;y<d.sizeY;y++)for(let z=0;z<height;z++)cells.push({x,y,z});
   cells.sort((a,c)=>{const p=space.storage({x:b.location.x+a.x,y:b.location.y+a.y,z:a.z}),q=space.storage({x:b.location.x+c.x,y:b.location.y+c.y,z:c.z});return p.v-q.v||p.h-q.h||p.z-q.z;});
   const recipe=catalog.renderRecipes.find(r=>r.id===d.reference.recipeId)!;

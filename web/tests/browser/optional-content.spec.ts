@@ -68,7 +68,8 @@ test('installed plugins names the enabled optional sets and About does not',asyn
 
 test('changed authoritative catalog blocks join and never reveals a ready world',async({page})=>{
   let sockets=0;page.on('websocket',()=>sockets++);
-  await page.route('**/api/content/fixture-one/**/catalog.json',async route=>{await route.fulfill({status:200,body:'{}',contentType:'application/json'});});
+  // The browser reads a prepared set's browse document instead of its whole catalog.
+  await page.route('**/api/content/fixture-one/**/browse.json',async route=>{await route.fulfill({status:200,body:'{}',contentType:'application/json'});});
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();
   expect(sockets).toBe(0);

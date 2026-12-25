@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import { ready,openPanel,exposeMapPoint,liveMixed,bootstrapSnapshot,openTask,expectTaskDisabled } from './browser-helpers.ts';
+import { ready,openPanel,exposeMapPoint,liveMixed,bootstrapSnapshot,openTask,expectTaskDisabled, stepClock } from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 import type {ObservedSession} from './session.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
@@ -74,7 +74,7 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
   await operatorSession.ready();await observerSession.ready();
   for(const [p,l] of [[page,'en'],[operator,'ja']] as const)await demand(p,l,'0');
   const atSite=BigInt((await snapshot(page)).cash);
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'stadium completion');
+  await sessions.minute(owner,()=>stepClock(page),'stadium completion');
   await assertExact((await snapshot(page)).mixed,liveMixed(oracle.mixed),'completed stadium');
   expect(atSite-BigInt((await snapshot(page)).cash)).toBe(330_000_000n);
   for(const [p,l] of [[page,'en'],[operator,'ja']] as const)await demand(p,l,'10');

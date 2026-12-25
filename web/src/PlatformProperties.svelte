@@ -4,6 +4,7 @@
  import BellControls from './BellControls.svelte';
  import {messages} from './lib/localization.ts';
  import {currentPlatformProperties,outdatedPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from './lib/platform-properties.ts';
+ import {defaultBellId,ownBellId,platformBell} from './lib/default-bell.ts';
  import {bundledProfiles} from './lib/content-profiles.ts';
  const profile = bundledProfiles.stationProfile;
  import type {PlatformProperties} from './generated/contracts.ts';
@@ -15,21 +16,21 @@
  let properties=$state.raw<PlatformProperties>(),name=$state(''),host=$state(''),bell=$state(''),dirty=$state(false),composing=$state(false),failed=$state(false),loading=$state(false);
  let request:AbortController|undefined,version=0;
  const stale=$derived(!!properties&&!currentPlatformProperties(view.read,properties));
- const canApply=$derived(!disabled&&!loading&&!composing&&dirty&&!!properties&&!stale&&validPlatformName(name)&&profile.bells.some(b=>b.contributionId===bell)&&(!host||!!properties.candidates.find(c=>c.id===host)));
+ const canApply=$derived(!disabled&&!loading&&!composing&&dirty&&!!properties&&!stale&&validPlatformName(name)&&!!platformBell(profile.bells,bell)&&(!host||!!properties.candidates.find(c=>c.id===host)));
  const proposedStation=$derived(host?properties?.candidates.find(c=>c.id===host)?.stationId:undefined);
  const memberName=(id:string)=>view.read?.mixed?.stationGraph?.buildings.find(b=>b.id===id)?.name??view.read?.mixed?.stationGraph?.platforms.find(p=>p.id===id)?.name??id;
  export async function resetDraft(){
   const read=view.read,p=platform;if(!read||!p)return;
   request?.abort();request=new AbortController();const current=++version;properties=undefined;dirty=false;failed=false;loading=true;
-  name=p.name;host=p.hostId??'';bell=p.bell.contributionId;
+  name=p.name;host=p.hostId??'';bell=ownBellId(p);
   try{const result=await model.platformProperties(platformPropertiesQuery(read,p),request.signal);if(current===version)properties=result;}
   catch{if(current===version)failed=true;}finally{if(current===version)loading=false;}
  }
  export function discardDraft(){void resetDraft();}
  export async function applyDraft(){
   if(!canApply||!properties)return false;
-  const current=version,c=properties.candidates.find(c=>c.id===host),definition=profile.bells.find(b=>b.contributionId===bell)!;
-  const accepted=await model.send({kind:'editPlatformProperties',query:properties.query,name,bell:definition,hostId:host||null,expectedHostRevision:c?.revision??'0',expectedStationRevision:c?.stationRevision??'0'});
+  const current=version,c=properties.candidates.find(c=>c.id===host),choice=platformBell(profile.bells,bell)!;
+  const accepted=await model.send({kind:'editPlatformProperties',query:properties.query,name,...choice,hostId:host||null,expectedHostRevision:c?.revision??'0',expectedStationRevision:c?.stationRevision??'0'});
   if(accepted&&current===version){await resetDraft();return true;}return false;
  }
  $effect(()=>{void id;untrack(()=>void resetDraft());});
@@ -53,7 +54,7 @@
  {#each properties?.candidates??[] as c(c.id)}<option value={c.id}>{memberName(c.id)} · {c.id} → {memberName(c.stationId)} · {c.stationId}</option>{/each}
  </select></label>
  <p data-testid="platform-proposed-station">{text.platformResolvedStation}: {proposedStation?memberName(proposedStation):text.platformNoHost}</p>
- <BellControls locale={view.locale} selected={bell} disabled={disabled||stale} onchange={value=>{dirty=true;bell=value;}}/>
+ <BellControls locale={view.locale} selected={bell} fallback={defaultBellId(view.read)} disabled={disabled||stale} onchange={value=>{dirty=true;bell=value;}}/>
  </fieldset>
  <p class="hint">{text.platformPropertiesHelp}</p>
  {#if loading}<p role="status">{text.checkingGeometry}</p>{/if}

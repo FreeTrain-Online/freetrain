@@ -4,7 +4,7 @@
  "reviewedOn": "2026-12-05",
  "status": "owner-decided-bank-traces",
  "policy": "ECON-POLICY-001",
- "fixturesSha256": "01e467266730316c0a51e55796f5dba0b6dfe41550a09247a5c534278ad44653",
+ "fixturesSha256": "5eee3f5f5a1b335426ef63fbecf1501d4eb76b073900e682b79d80cbcc278e0b",
  "decisions": [
   {
    "id": "ECON-D035",
@@ -713,5 +713,5 @@
    ]
   }
  ],
- "sha256": "2dd9219d7dd774a5735cd7dd679431b682e285eb4b917dbef670578ef1d58685"
+ "sha256": "070d373a8b5624ab244cec244b884eb5fb785e1c1d4e982d5c4802e5e2310a10"
 }

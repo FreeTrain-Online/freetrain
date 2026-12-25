@@ -323,6 +323,44 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Equal("#3c1400", colors.GetProperty("titleBar").GetString());
     }
 
+    [Theory]
+    [InlineData("6", "1", null)]
+    [InlineData("6", "6", "<waterLevel>")]
+    [InlineData("65", "1", "<height>")]
+    public async Task Fixed_terrain_maps_keep_their_image_and_metadata_for_world_creation(string height, string water, string? error)
+    {
+        var setDir = CreateMinimalValidSet("test-fixed-map", pluginXmlOverride: $"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Fixed map test</title>
+              <author>Test Author</author>
+              <contribution type="terrainOnlyNewGame" id="fixture-map">
+                <name>Prepared terrain</name>
+                <author>Map Author</author>
+                <description>  Source map  </description>
+                <image href="sheet.png" />
+                <size>3,2</size>
+                <height>{height}</height>
+                <waterLevel>{water}</waterLevel>
+              </contribution>
+            </plug-in>
+            """);
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        if (error != null)
+        {
+            var issue = Assert.Single(PluginPackCompiler.CheckSets([setDir], coreDir).Errors);
+            Assert.Equal("fixture-map", issue.ContributionId);
+            Assert.Contains(error, issue.Message);
+            return;
+        }
+
+        var registry = await PluginStartup.Load([setDir], cacheDirectory: Path.Combine(tempRoot, "cache"), coreDirectory: coreDir);
+        var map = Assert.Single(FixedHeightmaps.Read(registry));
+        Assert.Equal(("fixture-map", "Prepared terrain", "Map Author", "Source map"), (map.Binding.ContributionId, map.Name, map.Author, map.Description));
+        Assert.Equal((3, 2, 6, 1), (map.Dimensions.H, map.Dimensions.V, map.Dimensions.Z, map.WaterLevel));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(setDir, "plugins/com.example.valid/sheet.png")), registry.ReadFile(map.ImageUrl));
+    }
+
     [Fact]
     public async Task Server_loads_shared_picture_and_notices_with_the_same_filename()
     {

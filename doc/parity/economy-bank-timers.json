@@ -12,8 +12,8 @@
   "ECON-D036"
  ],
  "dependencies": {
-  "doc/parity/economy-fixtures.json": "01e467266730316c0a51e55796f5dba0b6dfe41550a09247a5c534278ad44653",
-  "doc/parity/economy-bank-decisions.json": "978aa2e126bc6af384de0843dd61b7318de7063b48988392d2f8435c0e34113d"
+  "doc/parity/economy-fixtures.json": "5eee3f5f5a1b335426ef63fbecf1501d4eb76b073900e682b79d80cbcc278e0b",
+  "doc/parity/economy-bank-decisions.json": "f3de7986ac6ca9f116291d05dad5cbfb69bd73d42f191b502093f730bdf95326"
  },
  "model": "scripts/economy-bank-timers.py: LoanWarning (no booking), LoanDue (bankLoanDue spends amountDue minus the fixed interest, closes the loan and recalculates both running totals, ECON-D011) and DepositDue (renewal by compounding, no booking and no recalculation); interest is trunc(corpus * rate * whole years of the term); no production imports",
  "rows": "events [at, kind, bookings [operation, revenue, expenditure], bank state after the minute]",
@@ -106,5 +106,5 @@
    }
   }
  ],
- "sha256": "dafab2fb5c7a74842f5fa90116bbbb7363997d2d618bf58192c928b4d9ccc450"
+ "sha256": "99206a662e132b4714d82a1d3be0ec9253c6526b17e9d496053bfc19b854f6f0"
 }

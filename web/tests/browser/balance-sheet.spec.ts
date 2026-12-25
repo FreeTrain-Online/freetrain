@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,ready} from './browser-helpers.ts';
+import {openPanel,ready,stepClock} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // BalanceSheetTests writes the mixed-economy world (FREETRAIN_BALANCE_SHEET_OUTPUT):
 // funds, one deposit, holdings in 1801 and 1802, owned subsidiaries 1 (fixed) and 3
@@ -65,7 +65,7 @@ test('P8-21 balance sheet: EN Owner and JA narrow Observer read the independentl
 
   // One shell Step reaches 13:00: the stock update reprices the holdings, so the
   // securities line, both totals and the net move on every peer; nothing else does.
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'13:00 stock update');
+  await sessions.minute(owner,()=>stepClock(page),'13:00 stock update');
   await expectSheet(page,en,record.sheets.stepped);
   await expectSheet(peer,ja,record.sheets.stepped);
   await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/balance-sheet-ja-narrow.png`});

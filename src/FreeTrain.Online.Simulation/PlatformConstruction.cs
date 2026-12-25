@@ -42,7 +42,7 @@ internal static class PlatformConstruction
                 var id = next; next = checked(next+1);
                 platform = new(id,0,kind,position,direction,length,
                     "ホーム"+graph.NextPlatformName.ToString(CultureInfo.InvariantCulture).PadLeft(2),roof,true,secondLane,
-                    profile.Bells.Single(b=>b.Reference.ContributionId=="{9B087AEA-6E9C-48cd-A1F3-1B774500752E}").Reference,null,[],[]);
+                    profile.StandardBell,null,[],[]);
                 var yards = ImmutableArray.CreateBuilder<PlatformYard>();
                 if (kind == PlatformKind.Wide)
                 {

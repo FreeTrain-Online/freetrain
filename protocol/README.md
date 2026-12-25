@@ -38,6 +38,20 @@ Snapshots keep complete rows; only their `trainMotion` has the new form.
 (at most 200 ms) instead of adding a publication of their own. Protocol 19 clients
 receive HTTP 426; deploy the server and web client together.
 
+## Default departure bell (additive)
+
+On 25 December 2026 Protocol 20 and Save 16 gained optional fields without new version
+numbers. Deploy the server and web client together: an older client does not know them.
+
+- `mixed.defaultBell` is the world's default departure bell. When absent, it is the
+  standard bell. In a delta it is a field patch, like the other mixed fields.
+- `ownBell` on a platform is written only as `true`: a player chose the standard bell
+  itself. Otherwise a platform with the standard bell rings the world's default.
+  `editPlatformProperties` accepts the same optional member.
+- `configureDefaultBell` has `expected` (the bell the Owner saw) and `bell`. It is
+  Owner only (`notAuthorized`); a changed current bell is `staleRevision`.
+- `departureBell` events carry the bell that rings, after the default is applied.
+
 ## Save 16 (compact city heat)
 
 Save 16 kept Protocol 19 unchanged. A save's `mixed.city.heat` keeps

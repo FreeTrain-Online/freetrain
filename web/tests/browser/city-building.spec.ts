@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0';
 const stations=bundledProfilesData().stationProfile;
@@ -205,6 +205,13 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
  }finally{await context.close();}
 });
 
+// A building with several colors and several facings has a button per color and per facing, not one per combination.
+const twoRows=(d:any)=>{const g=bundledProfilesData().genericStructures.find((g:any)=>g.reference.contributionId===d.generatedFrom);return !!g&&g.colors>1&&g.sprites>1;};
+const catalogButtons=()=>{
+ const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
+ const parents=new Set(definitions.filter(twoRows).map((d:any)=>d.generatedFrom));
+ return definitions.filter((d:any)=>!twoRows(d)).length+bundledProfilesData().genericStructures.filter((g:any)=>parents.has(g.reference.contributionId)).reduce((n:number,g:any)=>n+g.colors+g.sprites,0);
+};
 for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'} all 129 identities art and authoritative quotes`,async({page})=>{
  test.setTimeout(240000);const locale=ja?'ja':'en',t=texts[ja?1:0];
  if(ja)await page.setViewportSize({width:430,height:860});await page.addInitScript(l=>localStorage.setItem('freetrain-online.locale',l),locale);
@@ -213,15 +220,22 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
  const before=await bytes(page);await page.getByRole('button',{name:t.cityTask,exact:true}).click();
  const cat=page.locator('#building-catalog'),cards=cat.locator('[data-catalog-variant]'),search=cat.getByLabel(t.catalogSearch,{exact:true});
- await expect(cards).toHaveCount(129);
+ await showAllCatalogCards(cat);await expect(cards).toHaveCount(catalogButtons());
  const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
  const ids=await cards.evaluateAll(buttons=>buttons.map(b=>b.getAttribute('data-catalog-variant')));
- expect(new Set(ids)).toEqual(new Set(definitions.map((d:any)=>d.reference.recipeId)));
+ expect(definitions).toHaveLength(129);
+ const single=definitions.filter((d:any)=>!twoRows(d)).map((d:any)=>d.reference.recipeId);
+ expect(ids.filter(id=>single.includes(id)).sort()).toEqual([...single].sort());
  await page.getByLabel(t.cityX,{exact:true}).fill('14');await page.getByLabel(t.cityY,{exact:true}).fill('12');
  const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true}),check=page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true});
  for(const [i,d] of definitions.entries()){
   const id=d.reference.recipeId;
-  await cat.locator(`[data-catalog-variant="${id}"]`).click();
+  if(twoRows(d)){
+   const card=cat.locator('.catalog-item').filter({has:page.locator(`[data-catalog-variant^="${d.generatedFrom}-"]`)});
+   for(const [label,index] of [[t.catalogGenericColor,d.color],[t.catalogGenericFacing,d.sprite]] as const)
+    await card.getByRole('group',{name:new RegExp(`${label}$`)}).getByRole('button').nth(index).click();
+  }else await cat.locator(`[data-catalog-variant="${id}"]`).click();
+  await expect(cat.locator('.catalog-active')).toHaveAttribute('data-variant',id);
   await expect(confirm).toBeDisabled();
   const preview=cat.locator('.catalog-active .catalog-preview');await expect(preview).toHaveAttribute('data-preview-id',id);
   const image=preview.locator('img');await expect(image).toHaveCount(1);await image.evaluate(el=>(el as HTMLImageElement).decode());
@@ -256,10 +270,10 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  // The plugin's ExAV Single Houses category includes its authored old houses.
  const oldHouses=catalogNode('city','tax:0101');
  await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);await expect(confirm).toBeEnabled();
- await search.fill(ja?'切妻二階建て':'Two-story gabled');await expect(cards).toHaveCount(8);
+ await search.fill(ja?'切妻二階建て':'Gabled roof two-story');await expect(cards).toHaveCount(8);
  await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();
  // P9-11-A05: the task's Choose from catalog reveals its current choice, which is not an old house: the node widens to City buildings.
- await expect(search).toHaveValue(ja?'切妻二階建て':'Two-story gabled');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
+ await expect(search).toHaveValue(ja?'切妻二階建て':'Gabled roof two-story');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
  await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
  await search.fill('');await chooseCatalogNode(cat,'city');
@@ -284,7 +298,7 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
   expect((await operator.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await operator.goto('/');await ready(operator);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);
   await openPanel(viewer,'catalog');const viewerCatalog=viewer.locator('#building-catalog');await chooseCatalogNode(viewerCatalog,'city');
-  await expect(viewerCatalog.locator('[data-catalog-variant]')).toHaveCount(129);await viewerCatalog.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
+  await showAllCatalogCards(viewerCatalog);await expect(viewerCatalog.locator('[data-catalog-variant]')).toHaveCount(catalogButtons());await viewerCatalog.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
   await expect(viewer.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewer.locator('.city-task')).toHaveCount(0);
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();const cat=page.locator('#building-catalog');await cat.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
   await page.getByLabel(t.cityHeight,{exact:true}).fill('12');await quote(page,t);const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});

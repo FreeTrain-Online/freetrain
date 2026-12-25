@@ -1,0 +1,18 @@
+{
+  "type": "command",
+  "requestId": "default-bell-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "configureDefaultBell",
+    "expected": {
+      "packId": "fto-bundled",
+      "contributionId": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}",
+      "recipeId": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}"
+    },
+    "bell": {
+      "packId": "fto-bundled",
+      "contributionId": "{87B1BA1B-C18F-4E39-AD50-245255F34388}",
+      "recipeId": "{87B1BA1B-C18F-4E39-AD50-245255F34388}"
+    }
+  }
+}

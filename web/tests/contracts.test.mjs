@@ -94,6 +94,15 @@ Deno.test('stadium renames carry the owner, both drafted names and the confirmed
   }
   const extra=structuredClone(fixture);extra.payload.expectedRevision='1';assert.equal(validate(extra),false);
 });
+Deno.test('the default bell command carries the bell shown and the bell chosen', async () => {
+  const fixture=JSON.parse(await readFile(new URL('fixtures/command-default-bell.json',root),'utf8'));
+  assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const [field,value] of [['bell',null],['bell','{87B1BA1B-C18F-4E39-AD50-245255F34388}'],['expected',null],['expected',{}]]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;
+    assert.equal(validate(invalid),false,field);
+  }
+  const extra=structuredClone(fixture);extra.payload.volume=1;assert.equal(validate(extra),false);
+});
 Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
   const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
   assert.ok(validate(fixture),JSON.stringify(validate.errors));

@@ -13,6 +13,7 @@ const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 import {fleetRailPorts} from './fleet-state.ts';
 import {move,WorldSpace} from './map-geometry.ts';
 import {maximumGameMinute} from './game-time.ts';
+import {standardBellId} from './default-bell.ts';
 const equal=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const key=(p:{x:number;y:number;z:number})=>`${p.x},${p.y},${p.z}`;
 const validName=(s:string)=>s.trim().length>0&&!/[\u0000-\u001f\u007f-\u009f]/u.test(s);
@@ -143,6 +144,9 @@ export function certifyStations(previous:Snapshot,read:Snapshot,{moved,rebuilt,s
  const changed=new Set([...listeners.gone,...listeners.fresh].map(l=>l.providerId)),own=new Set(memberships.fresh);
  return g.listenerMemberships.every(l=>l.providers.every(id=>!own.has(l)&&!changed.has(id)||member(l,id,providers.get(id))));
 }
+/** The world's default bell is an installed one, and absent when it is the standard bell. */
+export const validDefaultBell=(read:Snapshot)=>{const b=read.mixed!.defaultBell;
+ return !b||b.contributionId!==standardBellId&&profile.bells.some(x=>equal(x,b));};
 export function validStations(read:Snapshot):boolean {
  const m=read.mixed!,g=m.stationGraph;
  if(!g)return !m.voxels.some(v=>v.traffic?.platform);
@@ -175,7 +179,7 @@ export function validStations(read:Snapshot):boolean {
    ports?.includes(direction)&&(ports[0]+4)%8===ports[1]?v:undefined;
  };
  for(const p of g.platforms){
-  if(!profile.bells.some(b=>equal(b,p.bell))||!validTimer(read,p.dayTimer,`platform/${p.id}/day`,'1440')||
+  if(!profile.bells.some(b=>equal(b,p.bell))||p.ownBell!==undefined&&(!p.ownBell||p.bell.contributionId!==standardBellId)||!validTimer(read,p.dayTimer,`platform/${p.id}/day`,'1440')||
    p.kind==='thin'&&(!p.lane0||p.lane1||entities.has(p.id))||p.kind==='wide'&&p.roof||
    p.yards.length!==p.length*(Number(p.lane0)+Number(p.lane1)))return false;
   if(p.kind==='wide'){

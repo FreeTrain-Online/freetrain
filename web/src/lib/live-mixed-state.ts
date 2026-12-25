@@ -159,6 +159,8 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
   };
   const limits = field(before.speedLimits, patch.speedLimits);
   if (limits) next.speedLimits = limits;
+  const defaultBell = field(before.defaultBell, patch.defaultBell);
+  if (defaultBell) next.defaultBell = defaultBell;
   const fleet = section(before.fleet, patch.fleet, (old, d) => {
     const groups = rows(old.groups, d.groups, id);
     const controllers = rows(old.controllers, d.controllers, id);

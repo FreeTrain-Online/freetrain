@@ -22,7 +22,11 @@ public sealed record StationArt(DefinitionReference Reference, StationArtKind Ki
 {
     public bool Ready => Frames.All(f => !f.InvalidSourceCrop);
 }
-public sealed record StationBell(DefinitionReference Reference, string Name, string SourcePath, string Sha256, string MediaPath);
+public sealed record StationBell(DefinitionReference Reference, string Name, string SourcePath, string Sha256, string MediaPath)
+{
+    // DepartureBellContribution.DEFAULT: the bell every new platform starts with.
+    public const string StandardId = "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}";
+}
 
 public sealed class StationProfile
 {
@@ -65,6 +69,7 @@ public sealed class StationProfile
         ? d : throw new ArgumentException("Unavailable station definition.");
     public StationBell Bell(DefinitionReference reference) => bells.TryGetValue(reference,out var b)
         ? b : throw new ArgumentException("Unavailable departure bell.");
+    public DefinitionReference StandardBell => Bells.Single(b => b.Reference.ContributionId == StationBell.StandardId).Reference;
     public StationArt Recipe(StationArtKind kind, int index, PassageMaterial? material = null) =>
         art.TryGetValue((kind,index,material),out var a) ? a : throw new ArgumentException("Unavailable station recipe.");
     public StationArt ThinRecipe(Heading direction, bool roof) => direction.IsCardinal

@@ -5,14 +5,14 @@ import { previewResponse } from './transport-helpers.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {canonicalState as state,ready,exposeMapPoint,chooseCatalog,stepClock} from './browser-helpers.ts';
+import {canonicalState as state,ready,exposeMapPoint,choosePassageMaterial,stepClock} from './browser-helpers.ts';
 test.use({hasTouch:true});
 const catalog=bundledCatalog();
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function empty(p:Page,ja=false){const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Passages',dimensions:{h:48,v:40,z:8},waterLevel:2,epoch:s.worldEpoch,revision:s.revision}}),c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(p,ja?'ja':'en');}
 async function task(p:Page,ja=false){const button=p.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();await p.getByRole('tab',{name:ja?'連絡通路':'Passages',exact:true}).click();}
 async function quote(p:Page,ja=false,material='concrete',action='place',x=24,endX=27,y=25){
- await p.getByLabel(ja?'通路の操作':'Passage action',{exact:true}).selectOption(action);await chooseCatalog(p,material);
+ await p.getByLabel(ja?'通路の操作':'Passage action',{exact:true}).selectOption(action);await choosePassageMaterial(p,material);
  for(const [label,value] of [[ja?'通路の始点 X':'Passage start X',x],[ja?'通路の始点 Y':'Passage start Y',y],[ja?'通路の終点 X':'Passage end X',endX],[ja?'通路の終点 Y':'Passage end Y',y],[ja?'通路の高さ':'Passage level',2]] as const)await p.getByLabel(label,{exact:true}).fill(String(value));
  const response=previewResponse(p,'/api/station/passage/preview');await p.locator('.passage-task form').getByRole('button',{name:ja?'配置を確認':'Check placement',exact:true}).click();return(await response).json();
 }
@@ -85,7 +85,7 @@ for(const ja of [false,true])test(`stairs ${ja?'JA narrow touch':'EN'} materials
  async function stair(material='concrete',action='place',y=26){
   await page.getByLabel(ja?'部品':'Part',{exact:true}).selectOption('stairs');
   await page.getByLabel(ja?'階段の操作':'Stair action',{exact:true}).selectOption(action);
-  await chooseCatalog(page,material);
+  await choosePassageMaterial(page,material);
   await page.getByLabel(ja?'階段 X':'Stair X',{exact:true}).fill('25');
   await page.getByLabel(ja?'階段 Y':'Stair Y',{exact:true}).fill(String(y));
   await page.getByLabel(ja?'階段の高さ':'Stair level',{exact:true}).fill('2');

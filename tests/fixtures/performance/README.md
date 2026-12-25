@@ -208,6 +208,14 @@ hashes were refreshed. With saveVersion rewritten to 13 and the news log removed
 in a disposable diagnostic copy of `SaveCodec`, all 18 reproduced the preceding
 expectations; the operation counts are unchanged.
 
+The pins were refreshed on 25 December 2026 for commit `f01f27b3`, which converted
+plugin manifests to colour-and-sprite children and corrected prices. In the pinned
+saves, only the converted building's definition ID (`{BC43CE38…}` became
+`…-0:0`), its price (20,000,000 became 2,000,000) and the resulting cash differ. At the
+commit before it (`8da8d6f3`) the previous pins still pass. The city and economy
+capacity pins were refreshed for the same reason. The world-default departure bell added
+at the same time changes no pinned save: a world without that choice writes no new field.
+
 ## Interpretation
 
 `GC.GetAllocatedBytesForCurrentThread` brackets synchronous operations with no
