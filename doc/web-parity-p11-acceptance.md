@@ -60,7 +60,7 @@ Silicon laptop running the arm64 image; a shared-core cloud VM will be slower.
 | F003 | One sign-in counter for everybody | Fixed |
 | F004, F005 | Deployment check outdated; CI never built the image | Fixed |
 | F006 | Guides named removed commands | Fixed |
-| F007 | The capacity probe lost its command line in the attic cleanup | Open, see below |
+| F007 | The capacity probe lost its command line in the attic cleanup | Fixed by restoring [TerrainTransportProbe](../tools/TerrainTransportProbe/Program.cs) |
 | F008 | Stopping the server with a browser tab open killed it before the last save | Fixed, with a regression test |
 | F009 | Old compiled versions of optional packs were never deleted (19 GB) | Fixed, with a regression test |
 | F010 | Outdated runtime and packages | Fixed |
@@ -75,7 +75,7 @@ invited-only server with cities like the ones above.
 | Finding | Disposition |
 | --- | --- |
 | P4-CAP-001/002, FLEET-CAP-002, STATION-CAP-002 (slow feedback in dense scenes) | Known limitation of the measured extreme scenes, not rerun. Replies in the played cities are given above |
-| FLEET-CAP-001, STATION-CAP-001/004 (128 trains or 128 stations run below nominal speed; a pause can go unanswered for 15 s) | Known limitation. The scenes were not rerun since; the probe must be restored first (F007) |
+| FLEET-CAP-001, STATION-CAP-001/004 (128 trains or 128 stations run below nominal speed; a pause can go unanswered for 15 s) | Known limitation from the earlier browser measurements. A fresh browser capacity run is pending |
 | CITY-CAP-002, CITY-CAP-BUDGET, browser city capacity | Known limitation: 8,192 city owners per world |
 | ECON-CAP-001..003 (busy minutes at or over 400 ms) | Known limitation. The longest reply in 66 days of the medium city was 761 ms |
 | ECON-CAP-004 and the unmeasured items | A year of growth is now measured: 377 days of the imported city took the save from 4.9 to 6.6 MB. The 8,192-instrument medium city, bulk subsidiary purchases and crowded game days remain unmeasured |
