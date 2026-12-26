@@ -118,6 +118,8 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
   await waitForExact(async()=>(await state(peer)).mixed?.stationGraph?.buildings,built.mixed.stationGraph.buildings,"async()=>(await state(peer)).mixed?.stationGraph?.buildings");
   await page.locator('canvas.world-canvas').focus();await page.keyboard.press('i');await expect(page.getByRole('button',{name:ja?'確認':'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');
   await pick(page,b,ja);await expect(page.getByTestId('confirmed-name')).toHaveText(b.name);
+  const catalogName=page.getByTestId('station-catalog-name'),catalogTitle=ja?'函館駅':'Hakodate Station';
+  await expect(catalogName).toHaveText(catalogTitle);
   const input=page.getByLabel(ja?'駅名':'Station name',{exact:true});await input.fill('Draft / 下書き');
   await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:ja?'編集を続ける':'Keep editing',exact:true}).click();await expect(input).toHaveValue('Draft / 下書き');
@@ -128,6 +130,7 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
   const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,ja?'ja':'en');
   await assertExact(await bytes(page),saved,"await bytes(page)");await expect(page.locator('.primary-panel')).toHaveCount(0);
   await pick(page,b,ja);await expect(input).toHaveValue('Central / 中央駅');
+  await expect(catalogName).toHaveText(catalogTitle);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/station-playable-${ja?'ja':'en'}-properties.png`});
   await page.getByRole('button',{name:ja?'駅舎を撤去…':'Remove station building…',exact:true}).click();
   await expect(page.locator('.remove-task')).toBeVisible();await expect(page.locator('.station-task')).toHaveCount(0);

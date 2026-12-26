@@ -23,7 +23,7 @@
  });
 </script>
 <dl class="details" data-testid="city-owner-information">
- <div><dt>{text.cityBuildingName}</dt><dd data-testid="city-building-name">{building.construction.length?`${text.cityConstructionSite} · `:''}{ownName??name??building.definition.contributionId}</dd></div>
+ <div><dt>{ownName === undefined ? text.catalogName : text.cityBuildingName}</dt><dd data-testid="city-building-name">{building.construction.length?`${text.cityConstructionSite} · `:''}{ownName??name??building.definition.contributionId}</dd></div>
  <div><dt>{text.height}</dt><dd data-testid="city-height">{building.height}</dd></div>
  <div><dt>{text.cityOwnership}</dt><dd data-testid="city-ownership" data-owned={building.owned}>{building.owned?text.cityOwnedByCompany:building.construction.length?text.cityUnownedSite:text.cityUnowned}</dd></div>
  {#if company}

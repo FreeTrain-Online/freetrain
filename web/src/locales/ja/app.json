@@ -775,6 +775,7 @@
   "stationaryTarget": "撤去対象",
   "stationaryPlace": "設置",
   "catalogCategory": "カテゴリ",
+  "catalogName": "カタログ名",
   "catalogSearch": "一覧を検索",
   "catalogResults": "{total}件中{count}件",
   "catalogTreeCurrent": "選択中",

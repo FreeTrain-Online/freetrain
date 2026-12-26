@@ -48,6 +48,7 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
    await p.mouse.click(point.x,point.y);await expect(p.getByTestId('selected-object')).toContainText((locale==='ja'?'建物':'Building')+' · '+b.id);
    // P7-28: Structure.name (ConstructionSite's 建設現場 or the definition name) and isOwned.
    const [siteName,buildingName]=locale==='ja'?['建設現場','分譲住宅']:['Construction site','Tract House'];
+   await expect(p.getByTestId('city-owner-information').locator('dt').first()).toHaveText(locale==='ja'?'カタログ名':'Catalog name');
    await expect(p.getByTestId('city-building-name')).toHaveText(b.construction.length?`${siteName} · ${buildingName}`:buildingName);
    await expect(p.getByTestId('city-ownership')).toHaveAttribute('data-owned',String(b.owned));
    await p.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-${locale}-${b.construction.length?'site':'completed'}.png`});if(close)await closePanel(p);

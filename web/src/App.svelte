@@ -32,6 +32,7 @@
   import TrainInformation from './TrainInformation.svelte';
   import StationInformation from './StationInformation.svelte';
   import StationList from './StationList.svelte';
+  import { stationCatalog } from './lib/station-building-edit.ts';
   import FleetDeploymentControls from './FleetDeploymentControls.svelte';
   import { isReferenceWorld, isTerrainWorld, isMixedWorld } from './lib/world-identity.ts';
   import { toolbar } from './lib/toolbar.ts';
@@ -286,6 +287,7 @@
   const selectedCarId = $derived(mapSelection?.kind === 'train' && 'carId' in mapSelection ? mapSelection.carId : undefined);
   const fleetCar = $derived(fleetTrain?.cars.find(c=>c.id===selectedCarId));
   const stationBuilding = $derived(mapSelection?.kind === 'station' ? read?.mixed?.stationGraph?.buildings.find(b=>b.id===mapSelection?.id) : undefined);
+  const stationCatalogEntries = $derived(inspectedCatalog ? stationCatalog(inspectedCatalog, view.locale) : []);
   const station = $derived(mapSelection?.kind === 'station' ? read?.stations.find(item => item.id === mapSelection?.id) : undefined);
   const cityBuilding = $derived(mapSelection?.kind === 'building' ? read?.mixed?.city?.structures.find(b=>b.id===mapSelection?.id) : undefined);
   // StadiumStructure.onClick opens its property dialog: a completed stadium with its season.
@@ -824,7 +826,13 @@
             <FleetControllerAssignment {model} {view} targetId={fleetTrain.id} disabled={clockDisabled||synchronizing}/>
             <ObjectProvenance id={fleetCar.definition.contributionId} packId={fleetCar.definition.packId} locale={view.locale}/>
           {:else if stationBuilding || (mixed && mapSelection?.kind==='station' && view.draftDirty)}
-            <dl class="details"><div><dt>{text.confirmedName}</dt><dd data-testid="confirmed-name">{stationBuilding?.name ?? text.unavailableObject}</dd></div></dl>
+            {@const definition = stationBuilding?.definition}
+            {@const catalogName = definition && stationCatalogEntries.find(entry =>
+              entry.reference.packId === definition.packId && entry.reference.contributionId === definition.contributionId)?.title}
+            <dl class="details">
+              {#if catalogName}<div><dt>{text.catalogName}</dt><dd data-testid="station-catalog-name">{catalogName}</dd></div>{/if}
+              <div><dt>{text.confirmedName}</dt><dd data-testid="confirmed-name">{stationBuilding?.name ?? text.unavailableObject}</dd></div>
+            </dl>
             <form id="station-name-form" onsubmit={event=>{event.preventDefault();if(canApply)void model.rename();}}>
               <label class="field">{text.stationName}<input value={view.draft} oninput={event=>model.setDraft(event.currentTarget.value)} oncompositionstart={()=>model.setComposing(true)} oncompositionend={()=>model.setComposing(false)} onblur={()=>model.setComposing(false)} onkeydown={event=>{if(event.key==='Enter'&&(event.isComposing||event.keyCode===229||view.composing))event.preventDefault();}} maxlength="128"/></label>
               <p class="hint">{draftConflict?text.draftConflict:text.draft}</p>

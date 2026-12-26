@@ -775,6 +775,7 @@
   "stationaryTarget": "Accessory to remove",
   "stationaryPlace": "Place",
   "catalogCategory": "Category",
+  "catalogName": "Catalog name",
   "catalogSearch": "Search catalog",
   "catalogResults": "{count} of {total} items",
   "catalogTreeCurrent": "current choice",
