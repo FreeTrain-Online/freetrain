@@ -1,8 +1,8 @@
 # FreeTrain Online deployment and recovery
 
 Current formats: **Save 16, protocol 20**. Deploy the matching server and web build
-together. For Google Cloud, follow the [Google Cloud runbook](gcp-deployment.md); this
-guide has the details behind each step.
+together. For Google Cloud, start with the [Google Cloud deployment](#google-cloud-deployment)
+at the end of this guide.
 
 Deploy one authoritative world with multiple participants and one save-directory writer.
 See the [multiplayer operation guide](web-multiplayer-operation.md) for participant
@@ -48,18 +48,29 @@ claimed. Rebuild deliberately when updating security patches. Keep the prior
 image and save backup for rollback. The archives are local artifacts, not a
 published registry release.
 
-On another host, copy the archive/checksums and the `deploy/` directory, verify
-the hashes in their archive directory, then load:
+### Load the release on the host
+
+Copy the image archive, `SHA256SUMS`, and the deployment files to the host. Create
+`deploy/.env` and `deploy/players.env` there so local keys stay on your computer.
+From the directory containing the archive, verify it before loading it:
 
 ```sh
-sha256sum -c SHA256SUMS
-gzip -dc freetrain-online-linux-x64.tar.gz | docker load
+sha256sum -c --ignore-missing SHA256SUMS && gzip -dc freetrain-online-linux-x64.tar.gz | docker load
 ```
 
-On macOS, use `shasum -a 256 -c SHA256SUMS` for verification.
+`--ignore-missing` allows for the static archive, which the host does not need.
+On macOS, use `shasum -a 256 -c --ignore-missing SHA256SUMS` for verification.
+If your Docker installation requires `sudo`, use it for the Docker commands in this guide.
 
-Use a release-specific tag or registry digest for a hosted rollout rather than
-overwriting the only retained image. Set `FREETRAIN_ONLINE_IMAGE` in `deploy/.env`.
+For a hosted rollout, give the image a release-specific tag so the previous tag
+stays available for rollback:
+
+```sh
+RELEASE=$(date -u +%Y%m%dT%H%M%SZ)
+docker tag freetrain-online:prototype "freetrain-online:$RELEASE"
+```
+
+Set `FREETRAIN_ONLINE_IMAGE` in `deploy/.env` to that tag or to a registry digest.
 
 ## Local HTTPS/WSS
 
@@ -100,9 +111,20 @@ inaccessible to public clients.
 
 ## Controlled public Linux host
 
-On a single persistent Linux x64 machine, install Docker/Compose, transfer/load
-the image and deploy configuration, point the intended DNS hostname at the
-machine, and set these values in `deploy/.env`:
+On a single persistent Linux x64 machine, install Docker/Compose,
+[transfer and load the release](#load-the-release-on-the-host), and point the DNS
+hostname at the machine. For a new deployment, create the environment files
+from the directory containing `deploy/`:
+
+```sh
+umask 077
+cp deploy/env.example deploy/.env
+cp deploy/players.env.example deploy/players.env
+openssl rand -hex 32   # one for the owner and one for each player
+```
+
+Set the owner key, the release image tag, and the settings for the host's
+[server size](#server-sizes) in `deploy/.env`, along with these public settings:
 
 ```dotenv
 FREETRAIN_ONLINE_SITE=game.example.org
@@ -112,13 +134,26 @@ FREETRAIN_ONLINE_HTTP_PORT=80
 FREETRAIN_ONLINE_HTTPS_PORT=443
 ```
 
-Replace the example hostname/email/key with actual values. Allow inbound TCP
-80/443 for HTTP redirect, ACME and HTTPS/WSS. Caddy uses the email form of `tls`
-for a publicly issued certificate; preserve its volumes through deployment.
-Verify public DNS, certificate issuance, browser trust, firewall access,
-persistent storage, HTTPS/WSS from an external client, host restart and an
-independent backup restore on the target host. Local emulation checks cover
-the container workflow; record host-specific validation separately.
+Use your hostname and email, and configure the [invited player keys](#invited-players)
+in `deploy/players.env`. Allow inbound TCP 80/443 for HTTP redirect, ACME and
+HTTPS/WSS. Caddy uses the email form of `tls` for a publicly issued certificate.
+Preserve its volumes through deployment.
+
+Start the stack and inspect its logs. Use the same Compose shorthand for upgrades
+and restores. If Docker needs root access, put `sudo` before `docker` in the function.
+If you installed an [optional pack](#optional-packs), add its Compose file to the function.
+
+```sh
+compose() { docker compose --env-file deploy/.env -p freetrain-online -f deploy/compose.yaml "$@"; }
+compose up -d --no-build
+compose logs --tail 50
+```
+
+From another computer, run `curl https://game.example.org/health` and confirm it
+reports `"status":"ok"` with a trusted certificate. Verify public DNS, firewall
+access, and HTTPS/WSS by signing in as owner and as an invited player. Verify
+persistent storage after a host restart and test an independent backup restore
+on the target host. Record those host checks separately from local emulation results.
 
 ## Configuration and readiness
 
@@ -214,7 +249,7 @@ game image, with a copy of
 
 ```sh
 ./scripts/build-pack-image.sh ../AdditionalPluginSet freetrain-pack-additional:prototype
-python3 scripts/check-bundled-deployment.py --pack freetrain-pack-additional:prototype
+./scripts/check-bundled-deployment.py --pack freetrain-pack-additional:prototype
 ```
 
 The script writes `tmp/release/freetrain-pack-additional-prototype.tar.gz` (76 MB; about
@@ -235,6 +270,8 @@ sudo chmod -R a+rX /var/lib/freetrain-online/additional-pack
 Set `FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR` in `deploy/.env` if you extract to a different or
 dated directory (default `/var/lib/freetrain-online/additional-pack`), and add
 `-f deploy/compose.additional-plugins.yaml` after `-f deploy/compose.yaml` in every Compose command.
+For each new game release, rebuild the pack and extract it to a fresh directory.
+Keep the previous pack directory for rollback.
 
 - The pack must be compiled beforehand: compiling needs about 3.2 GB of memory and fails
   inside a 4 GB server's game container. Compiled, it starts in about 8 seconds and adds
@@ -314,6 +351,19 @@ successful checkpoint; repeated disk-write failures can make that window
 longer. HTTP/WS acknowledgement means committed in memory, not crash-durable.
 Do not use `docker compose down --volumes` for a real deployment.
 
+## Upgrade the release
+
+1. [Validate the new release](#release-checks) and copy its artifacts to the host.
+2. Run `deploy/backup.sh` and retain the archive with the previous image tag.
+   Use `sudo` if required for Docker or the backup directory.
+3. [Load and tag the new image](#load-the-release-on-the-host). If using an
+   [optional pack](#optional-packs), extract the new pack to a fresh directory.
+4. Set `FREETRAIN_ONLINE_IMAGE` and, if used, `FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR`
+   in `deploy/.env`. Run `compose up -d --no-build` with the
+   [public host configuration](#controlled-public-linux-host). The game saves,
+   restarts and comes back paused. Players sign in again.
+5. Check `/health`, sign in, and verify the city before retiring the previous release.
+
 ## Restore and rollback
 
 Stop the writer before touching its files. If you suspect checkpoint corruption,
@@ -351,20 +401,35 @@ confirming. Missing referenced IDs or failed admission block the load. The game
 opens a restored world paused. For pack errors, ExAV reports and offline import,
 see the [save compatibility and plugin authoring guide](web-save-content-compatibility.md).
 
-For code rollback, stop the game, select the retained prior image together with
-a compatible backup, then start and verify. Arbitrary backwards save migration
-is not implemented; older images must not overwrite a newer unsupported save.
+For code rollback, stop the game, select the prior image and its matching pack
+directory if used, then restore the compatible pre-upgrade backup into a fresh
+volume. Start and verify the restored game before retiring the upgraded volume.
 
 ## Repeat validation
 
+Install Chromium for the local browser and deployment checks.
+
+```sh
+deno task --cwd web install:browser
+```
+
+### Release checks
+
+Run these checks before transferring a release. If needed, install Chromium
+as described under [Repeat validation](#repeat-validation).
+
 ```sh
 ./scripts/check-web-prototype.sh
-deno task --cwd web install:browser
-FREETRAIN_ONLINE_TEST_SERVER_PORT=5182 FREETRAIN_ONLINE_TEST_WEB_PORT=4182 \
-  deno task --cwd web test:browser
 ./scripts/build-web-release.sh
 deno task --cwd web test:deployment
-python3 scripts/check-bundled-deployment.py
+./scripts/check-bundled-deployment.py
+```
+
+### Browser regression checks
+
+```sh
+FREETRAIN_ONLINE_TEST_SERVER_PORT=5182 FREETRAIN_ONLINE_TEST_WEB_PORT=4182 \
+  deno task --cwd web test:browser
 ```
 
 These commands use Playwright's default browser cache. If you use a custom
@@ -381,3 +446,168 @@ regression captures go in `web/test-results/`.
 
 The browser commands above exercise Chromium. Validate other supported browser
 and OS combinations separately before claiming coverage for those targets.
+
+## Google Cloud deployment
+
+One Compute Engine VM runs the game and its HTTPS proxy with Docker Compose.
+Only invited people with an access key can play.
+
+Use Compute Engine for the long-lived game process and connections. Cloud Run
+[ends WebSocket connections after at most 60 minutes](https://docs.cloud.google.com/run/docs/triggering/websockets).
+
+**Status as of 25 December 2026.** The image, Compose stack, backup and restore
+have been tested locally. The first deployment still needs to verify the Google Cloud steps.
+
+### 1. Choose the size
+
+| Machine type | Memory | Settings to use |
+| --- | --- | --- |
+| `e2-standard-2` | 8 GB | 8 GB row of [Server sizes](#server-sizes) |
+| `e2-medium` | 4 GB | 4 GB row (default) |
+| `e2-small` | 2 GB | 2 GB row |
+
+The game used 3–12% of one CPU core at normal speed with four clients. Memory decides the
+size. See [current prices](https://cloud.google.com/products/compute/pricing/general-purpose).
+The machine type can be changed later while the VM is stopped.
+
+### 2. Create the resources
+
+You need a project with billing, the [gcloud CLI](https://docs.cloud.google.com/sdk/docs/install)
+on your computer, and a DNS name you control. Set these values for your deployment.
+
+```sh
+PROJECT=my-project REGION=europe-north1 ZONE=europe-north1-a
+BUCKET=my-freetrain-backups   # globally unique
+gcloud config set project "$PROJECT"
+gcloud services enable compute.googleapis.com iap.googleapis.com monitoring.googleapis.com storage.googleapis.com
+```
+
+Create a separate network so that only the web ports are public. SSH is reachable
+through Google's Identity-Aware Proxy (`35.235.240.0/20`).
+
+```sh
+gcloud compute networks create freetrain --subnet-mode=auto
+gcloud compute firewall-rules create freetrain-web --network=freetrain --allow=tcp:80,tcp:443 --target-tags=freetrain
+gcloud compute firewall-rules create freetrain-ssh --network=freetrain --allow=tcp:22 --source-ranges=35.235.240.0/20 --target-tags=freetrain
+gcloud compute addresses create freetrain --region="$REGION"
+gcloud compute addresses describe freetrain --region="$REGION" --format='value(address)'
+```
+
+Point the DNS name's A record at that address for certificate issuance.
+
+Create a backup bucket. Give the VM's service account permission to add and read
+backups. The bucket's lifecycle rule removes old backups.
+
+```sh
+gcloud storage buckets create "gs://$BUCKET" --location="$REGION" --uniform-bucket-level-access --public-access-prevention
+cat > lifecycle.json <<'JSON'
+{"rule": [{"action": {"type": "Delete"}, "condition": {"age": 60}}]}
+JSON
+gcloud storage buckets update "gs://$BUCKET" --lifecycle-file=lifecycle.json
+gcloud iam service-accounts create freetrain-vm
+for role in objectCreator objectViewer; do
+  gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+    --member="serviceAccount:freetrain-vm@$PROJECT.iam.gserviceaccount.com" --role="roles/storage.$role"
+done
+```
+
+Create the VM with daily disk snapshots in addition to the save backups. Use the
+machine type selected in step 1 in place of `e2-medium` if needed.
+
+```sh
+gcloud compute instances create freetrain --zone="$ZONE" --machine-type=e2-medium \
+  --network=freetrain --address=freetrain --tags=freetrain \
+  --image-family=debian-13 --image-project=debian-cloud \
+  --boot-disk-size=30GB --boot-disk-type=pd-balanced \
+  --service-account="freetrain-vm@$PROJECT.iam.gserviceaccount.com" --scopes=cloud-platform \
+  --shielded-secure-boot --deletion-protection
+gcloud compute resource-policies create snapshot-schedule freetrain-daily --region="$REGION" \
+  --daily-schedule --start-time=03:00 --max-retention-days=7
+gcloud compute disks add-resource-policies freetrain --zone="$ZONE" --resource-policies=freetrain-daily
+```
+
+### 3. Build and copy the release
+
+Run the [release checks](#release-checks) on your computer. From the repository
+root, copy the image, checksum manifest, and deployment files through IAP.
+
+```sh
+gcloud compute ssh freetrain --zone="$ZONE" --tunnel-through-iap --command='mkdir -p freetrain/deploy'
+gcloud compute scp --zone="$ZONE" --tunnel-through-iap \
+  tmp/release/freetrain-online-linux-x64.tar.gz tmp/release/SHA256SUMS freetrain:freetrain/
+gcloud compute scp --zone="$ZONE" --tunnel-through-iap \
+  deploy/compose.yaml deploy/compose.additional-plugins.yaml deploy/Caddyfile \
+  deploy/env.example deploy/players.env.example deploy/backup.sh freetrain:freetrain/deploy/
+```
+
+If using AdditionalPluginSet, [build the pack](#optional-packs) and copy its
+archive and `.sha256` file to `freetrain:freetrain/` as well.
+
+### 4. Start the game
+
+```sh
+gcloud compute ssh freetrain --zone="$ZONE" --tunnel-through-iap
+```
+
+On the VM, install Docker using [Docker's Debian guide](https://docs.docker.com/engine/install/debian/).
+From `~/freetrain`, [verify, load and tag the release](#load-the-release-on-the-host)
+using `sudo` for Docker. Extract the [optional pack](#optional-packs) if using it.
+Follow the [public Linux host setup](#controlled-public-linux-host) with the DNS
+name from step 2 and the size from step 1. Use `sudo docker` in the Compose
+shorthand. Send each player their key privately.
+
+### 5. Backups and monitoring
+
+Install the [gcloud CLI](https://docs.cloud.google.com/sdk/docs/install) on the
+VM for the scheduled upload. Replace `my-freetrain-backups` with the bucket from
+step 2 and schedule an hourly backup on the VM. See [Back up and stop/redeploy](#back-up-and-stopredeploy)
+for the backup script settings.
+
+```sh
+sudo tee /etc/cron.d/freetrain-backup <<CRON
+SHELL=/bin/sh
+PATH=/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+FREETRAIN_ONLINE_BACKUP_KEEP=48
+FREETRAIN_ONLINE_BACKUP_BUCKET=gs://my-freetrain-backups
+17 * * * * root $HOME/freetrain/deploy/backup.sh 2>&1 | logger -t freetrain-backup
+CRON
+sudo env FREETRAIN_ONLINE_BACKUP_BUCKET=gs://my-freetrain-backups "$HOME/freetrain/deploy/backup.sh"
+```
+
+The last command must print an archive name, and the file must be in the bucket. Later
+runs are in `journalctl -t freetrain-backup`. Check weekly that new archives arrive.
+
+Create an uptime check from your computer. `/health` answers with an error status when a
+checkpoint fails as well as when the game is down.
+
+```sh
+gcloud monitoring uptime create freetrain --resource-type=uptime-url \
+  --resource-labels=host=game.example.org,project_id="$PROJECT" --protocol=https --path=/health --period=5 --timeout=30
+```
+
+In the console, add an alert for that check with your email address (Monitoring → Uptime
+checks → the check's menu → Add alert policy), and a budget alert (Billing → Budgets).
+A budget alert does not stop spending.
+
+Test a [restore](#restore-and-rollback) with an archive downloaded from the bucket,
+on your computer or into a new volume on the VM.
+
+### 6. Upgrade and roll back
+
+Follow the [release upgrade procedure](#upgrade-the-release), using the IAP transfer
+in [step 3](#3-build-and-copy-the-release). To return to the previous release,
+follow [Restore and rollback](#restore-and-rollback).
+
+Update Debian and Docker monthly with `sudo apt update && sudo apt full-upgrade`, then
+restart the VM. The game starts again by itself. Rebuild the release for security updates
+to .NET and Caddy. Their versions are pinned in `deploy/Dockerfile` and `deploy/compose.yaml`.
+
+### 7. Go-live checklist
+
+- [ ] The site opens with a valid certificate, and `http://` redirects to `https://`.
+- [ ] A browser without a key sees only the sign-in form.
+- [ ] The owner and one invited player play together for an hour.
+- [ ] After `sudo reboot` the same city is back, paused.
+- [ ] A backup is in the bucket, and one has been restored.
+- [ ] Stopping the game for ten minutes sends you an uptime alert.
+- [ ] `gcloud compute firewall-rules list --filter=network:freetrain` shows only the two rules above.

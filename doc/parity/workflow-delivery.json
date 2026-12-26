@@ -103,7 +103,7 @@
           "id": "P9-03-A15",
           "topic": "Source menu labels and View order (owner direction 25 December)",
           "source": "Owner screenshots of ExAV 2.1.1.12 show the running menus: File has マップ全体の画像を保存 before プラグイン一覧, and View lists its plugin items as 売上情報, 子会社売買, 列車情報, 建物類別一覧, 借入金・預金一覧, 駅一覧, 保有株式一覧, 銀行, 地価の検査, 証券会社. The menu names the work (線路工事, 駅工事); 銀行 opens the 銀行窓口 window and 証券会社 the 株式市場 window.",
-          "port": "Items carry the source Japanese without mnemonics, dots and (仮); English follows FreeTrain SE where it is clear. Folded items join their names (開く・保存, 地表・土地売買, 音楽・効果音). Railway and Construction tasks, Bank and Stock market have menu-only labels; the tool strip, task cards and panel headings keep theirs. The map image moves from Help to File, before Leave game. View follows the screenshot order. Kept: ゲームから退出 (the shared world keeps running), 地形操作, 撤去 and 表示."
+          "port": "Items carry the source Japanese without mnemonics, dots and (仮); English follows FreeTrain SE where it is clear. Folded items join their names (開く・保存, 地表・土地売買, 音楽・効果音). Railway and Construction tasks, Bank and Stock market have menu-only labels; the tool strip, task cards and panel headings keep theirs. The map image moves from Help to File, before Leave game. View follows the screenshot order with Land value inspection moved below Stock market. Kept: ゲームから退出 (the shared world keeps running), 地形操作, 撤去 and 表示."
         },
         {
           "id": "P9-03-A08",
@@ -182,12 +182,12 @@
               "fixtureText": "銀行"
             },
             {
-              "source": "core/world/development/LandValueInspectorPlugin.cs",
-              "fixtureText": "地価の検査"
-            },
-            {
               "source": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
               "fixtureText": "証券会社"
+            },
+            {
+              "source": "core/world/development/LandValueInspectorPlugin.cs",
+              "fixtureText": "地価の検査"
             }
           ]
         },

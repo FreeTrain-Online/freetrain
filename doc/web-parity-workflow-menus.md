@@ -28,14 +28,14 @@ ExAV's seven menus (merge orders 0–6) sit under four launchers (owner directio
 - **Narrower:** one `Menu ▾` (メニュー) lists the four. Each opens with a Back item, and
   the list also carries the overflow Step and the time summary.
 
-Each source menu keeps its heading, item order and items:
+The web client shows these menu headings and items in order.
 
-| Launcher | Source menu | Items (source order) |
+| Launcher | Source menu | Items |
 | --- | --- | --- |
 | Game | File | New world · Open and save · Save image of entire map · Leave game (Ctrl+Q) |
 | | Settings | Options (with Test train colors) · Display (with Show electric poles) · Music & sound effects · City growth parameters (P9-03-A10) |
 | | Help | Online help · Plugin list · About FreeTrain Online |
-| View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Building catalog · Loans and deposits · Station list · Stock holdings · Bank · Land value inspection · Stock market |
+| View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Building catalog · Loans and deposits · Station list · Stock holdings · Bank · Stock market · Land value inspection |
 | Railway | Railway | Lay track · Lay slope · Build station (with Footbridge) · Accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Diagram settings · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
 | Construction | Road | Road construction (with Road accessories) · Cars |
 | | Construction | Buildings (with Half-voxel buildings and Soccer stadium) · Modify terrain (with Rectangle and repair, Terraces and cuts) · Ground cover and land trading · Remove |
@@ -44,8 +44,8 @@ Each source menu keeps its heading, item order and items:
 Japanese labels, without the `(&X)` letters, `...` and `(仮)`; English follows FreeTrain SE where
 it is clear. Folded items join their names (開く・保存, 地表・土地売買). Railway and Construction
 tasks, Bank (銀行) and Stock market (証券会社) have menu-only labels: the tool strip, task cards
-and panel headings keep Track, City buildings, Bank counter (銀行窓口) and 株式市場. View follows
-the order of ExAV 2.1.1.12 as it runs. Four labels stay the port's own: Leave game
+and panel headings keep Track, City buildings, Bank counter (銀行窓口) and 株式市場. The web client's
+View menu ends with Stock market followed by Land value inspection. Four labels stay the port's own: Leave game
 (ゲームから退出, as the shared world keeps running), Modify terrain, Remove and Display.
 
 **Folded items (P9-03-A14, owner direction 9 December).** Where ExAV has several items for

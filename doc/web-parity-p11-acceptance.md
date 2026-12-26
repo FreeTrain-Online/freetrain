@@ -3,8 +3,8 @@
 **Scope, owner decisions of 25 December 2026:** P11 exits when the game is ready to deploy
 to Google Cloud. Only invited people with access keys play. The operator sets the largest
 map, so that 8, 4 and 2 GB servers are possible, and may limit forest to save memory.
-The deployment itself follows the [Google Cloud runbook](gcp-deployment.md) and is the
-owner's to start. Formats: Save 16, protocol 20.
+The owner starts the deployment using the [Google Cloud runbook](web-deployment.md#google-cloud-deployment).
+Formats: Save 16, protocol 20.
 
 ## Exit criteria
 
@@ -84,7 +84,7 @@ invited-only server with cities like the ones above.
 
 ## Handed on
 
-- **Owner, at deployment:** the [go-live checklist](gcp-deployment.md#7-go-live-checklist).
+- **Owner, at deployment:** the [go-live checklist](web-deployment.md#7-go-live-checklist).
 - **UX3:** real devices, input methods and browsers other than Chromium.
 - **POST-BRANDS, POST-ASSETS, POST-HASHES, POST-SAVES:** unchanged. Real brand names are
   still in the bundled content; settle POST-BRANDS before opening the server to the public.
