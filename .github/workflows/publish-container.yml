@@ -1,0 +1,218 @@
+name: Publish container
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Target channel to publish
+        type: choice
+        required: true
+        default: dev
+        options:
+          - dev
+          - stable
+      promote_source:
+        description: Optional existing image tag or digest to promote without rebuilding (e.g. dev, sha-abcdef123456, or sha256:...)
+        type: string
+        required: false
+      release_tag:
+        description: Optional extra version tag (e.g. v1.0.0) when publishing or promoting to stable
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-container-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+
+jobs:
+  promote:
+    name: Promote GHCR image
+    if: github.event_name == 'workflow_dispatch' && inputs.promote_source != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Promote existing image to target channel
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          PROMOTE_SOURCE: ${{ inputs.promote_source }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+
+          if ! printf '%s' "$PROMOTE_SOURCE" | grep -Eq '^(sha256:[0-9a-f]{64}|[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})$'; then
+            echo "Invalid promote_source: $PROMOTE_SOURCE" >&2
+            exit 2
+          fi
+          if [ -n "$RELEASE_TAG" ] && ! printf '%s' "$RELEASE_TAG" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'; then
+            echo "Invalid release_tag: $RELEASE_TAG" >&2
+            exit 2
+          fi
+
+          if printf '%s' "$PROMOTE_SOURCE" | grep -q '^sha256:'; then
+            source_ref="${image}@${PROMOTE_SOURCE}"
+          else
+            source_ref="${image}:${PROMOTE_SOURCE}"
+          fi
+
+          digest=$(docker buildx imagetools inspect "$source_ref" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          if [ -z "$digest" ]; then
+            echo "Could not resolve digest for $source_ref" >&2
+            exit 1
+          fi
+          pinned_ref="${image}@${digest}"
+
+          tag_args=(-t "${image}:${CHANNEL}")
+          published_tags=("${image}:${CHANNEL}")
+          if [ -n "$RELEASE_TAG" ]; then
+            tag_args+=(-t "${image}:${RELEASE_TAG}")
+            published_tags+=("${image}:${RELEASE_TAG}")
+          fi
+
+          docker buildx imagetools create "${tag_args[@]}" "$pinned_ref"
+
+          {
+            echo "### Promoted container image"
+            echo ""
+            echo "- **Channel:** \`${CHANNEL}\`"
+            echo "- **Source:** \`${source_ref}\`"
+            echo "- **Digest:** \`${pinned_ref}\`"
+            echo "- **Tags:**"
+            for t in "${published_tags[@]}"; do
+              echo "  - \`${t}\`"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build-and-publish:
+    name: Build, verify, and publish container
+    if: github.event_name != 'workflow_dispatch' || inputs.promote_source == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Resolve image metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          short_sha=$(printf '%s' "$GITHUB_SHA" | cut -c1-12)
+          created=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            channel="$INPUT_CHANNEL"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            channel="stable"
+          else
+            channel="dev"
+          fi
+
+          if [ -n "$INPUT_RELEASE_TAG" ] && ! printf '%s' "$INPUT_RELEASE_TAG" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'; then
+            echo "Invalid release_tag: $INPUT_RELEASE_TAG" >&2
+            exit 2
+          fi
+
+          tags="${image}:${channel}
+          ${image}:sha-${short_sha}"
+          version="${channel}-${short_sha}"
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            tags="${tags}
+          ${image}:${REF_NAME}"
+            version="${REF_NAME}"
+          elif [ -n "$INPUT_RELEASE_TAG" ]; then
+            tags="${tags}
+          ${image}:${INPUT_RELEASE_TAG}"
+            version="${INPUT_RELEASE_TAG}"
+          fi
+
+          {
+            echo "image=${image}"
+            echo "channel=${channel}"
+            echo "short_sha=${short_sha}"
+            echo "version=${version}"
+            echo "created=${created}"
+            echo "tags<<EOF"
+            printf '%s\n' "$tags" | sed 's/^[[:space:]]*//' | awk '!seen[$0]++'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build release image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: freetrain-online:ci
+          cache-from: type=gha,scope=freetrain-game
+          cache-to: type=gha,mode=max,scope=freetrain-game
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.created }}
+            org.opencontainers.image.title=FreeTrain Online
+            org.opencontainers.image.description=Web-based multiplayer FreeTrain server and static client
+            org.opencontainers.image.licenses=LGPL-2.1-or-later
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+            org.freetrain.channel=${{ steps.meta.outputs.channel }}
+
+      - name: Verify release image
+        run: python3 scripts/check-bundled-deployment.py --image freetrain-online:ci --platform linux/amd64
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push verified image to GHCR
+        env:
+          CHANNEL: ${{ steps.meta.outputs.channel }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          set -euo pipefail
+          first_tag=""
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker tag freetrain-online:ci "$tag"
+            docker push "$tag"
+            [ -n "$first_tag" ] || first_tag="$tag"
+          done <<< "$TAGS"
+
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$first_tag")
+          {
+            echo "### Published container image"
+            echo ""
+            echo "- **Channel:** \`${CHANNEL}\`"
+            echo "- **Digest:** \`${digest}\`"
+            echo "- **Tags:**"
+            while IFS= read -r tag; do
+              [ -n "$tag" ] || continue
+              echo "  - \`${tag}\`"
+            done <<< "$TAGS"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -11,9 +11,47 @@ The [Compose configuration](../deploy/compose.yaml) runs a Linux x64 .NET servic
 serving the release static client, Caddy for one HTTPS/WSS origin, and named
 persistent save and TLS volumes. Production runs neither Deno nor Node.
 
-Run all commands from the repository root. Building the image requires Docker
+Run all commands from the repository root. Building the image locally requires Docker
 with Compose; local validation also needs the .NET SDK, Deno and Python versions
-described in [the web README](../README.web.md#prerequisites-and-checks).
+described in [the web README](../README.web.md#prerequisites-and-checks). Deploying
+published images from GitHub Container Registry (GHCR) requires only Docker with
+Compose on the host.
+
+## Container packages and channels (GHCR)
+
+GitHub Actions builds, verifies and publishes `linux/amd64` container packages to
+GitHub Container Registry under `FreeTrain-Online`:
+
+| Package | Repository | Contents |
+| --- | --- | --- |
+| `ghcr.io/freetrain-online/freetrain` | `FreeTrain-Online/freetrain` | Server, bundled plugins and static web client |
+| `ghcr.io/freetrain-online/additionalpluginset` | `FreeTrain-Online/AdditionalPluginSet` | Compiled optional plugin pack (`FROM scratch`, files only) |
+
+Both repositories publish the same two release channels plus immutable commit tags:
+
+| Channel | Mutable tag | Trigger | Additional immutable tags |
+| --- | --- | --- | --- |
+| Development | `:dev` | Every push to `main` (and manual `workflow_dispatch`) | `:sha-<12-char-sha>` |
+| Stable | `:stable` | Version tag push (`v*`) / GitHub Release, or manual `workflow_dispatch` promotion | `:vX.Y.Z`, `:sha-<12-char-sha>` |
+
+- **Verification before push:** `freetrain` runs `scripts/check-bundled-deployment.py`
+  against the built image before pushing. `AdditionalPluginSet` compiles against the
+  matching `FreeTrain-Online/freetrain` tag (for `v*` tags) or `main` (for `main`
+  pushes), extracts the pack image via `docker cp`, and verifies it with
+  `check-bundled-deployment.py --pack-dir` before pushing.
+- **Promoting a tested build to `stable` without rebuilding:** run the **Publish container**
+  (and **Publish pack container** in `AdditionalPluginSet`) workflow manually with
+  `channel: stable`, `promote_source` set to a tested tag or digest (for example `dev`,
+  `sha-abcdef123456`, or `sha256:...`), and an optional `release_tag` (for example `v1.0.0`).
+  `docker buildx imagetools create` re-tags the exact existing manifest on GHCR.
+- **Package visibility:** new GHCR packages under an organization default to private.
+  After the first workflow push for each repository, set package visibility to **Public**
+  in GitHub (**Package settings → Change visibility**) so hosts can pull without
+  credentials.
+- **Rebuilding the pack for engine updates:** the two workflows run independently. When a
+  `freetrain` change updates the plugin preparation format or bundled catalog, trigger
+  **Publish pack container** in `AdditionalPluginSet` (optionally setting `freetrain_ref`)
+  so the pack image is recompiled against that engine revision.
 
 ## Build and transfer
 
@@ -160,7 +198,12 @@ on the target host. Record those host checks separately from local emulation res
 | Setting | Meaning |
 | --- | --- |
 | `FREETRAIN_ONLINE_OPERATOR_SECRET` | Compose injects server-only operator key; never put it in a bundle or URL |
-| `FREETRAIN_ONLINE_IMAGE` | Matched server/static image; default `freetrain-online:prototype` |
+| `FREETRAIN_ONLINE_IMAGE` | Matched server/static image; default `freetrain-online:prototype` (pinned to a GHCR `@sha256:...` digest by `deploy/deploy.sh`) |
+| `FREETRAIN_ONLINE_CHANNEL` | GHCR channel for `deploy/deploy.sh`: `stable` (default) or `dev` |
+| `FREETRAIN_ONLINE_REGISTRY_IMAGE` | GHCR game repository; default `ghcr.io/freetrain-online/freetrain` |
+| `FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED` | Set `true` so `deploy/deploy.sh` pulls, extracts and mounts AdditionalPluginSet; default `false` |
+| `FREETRAIN_ONLINE_ADDITIONAL_PACK_IMAGE` | GHCR pack repository; default `ghcr.io/freetrain-online/additionalpluginset` |
+| `FREETRAIN_ONLINE_ADDITIONAL_PACK_ROOT` | Parent directory for digest-versioned extracted packs; default `/var/lib/freetrain-online/additional-packs` |
 | `FREETRAIN_ONLINE_SAVE_VOLUME` | Optional existing/new named save volume; default `<project>_saves` |
 | `FREETRAIN_ONLINE_CHECKPOINT_INTERVAL` | Default `00:00:30`; supported range one second to five minutes |
 | `FREETRAIN_ONLINE_SITE`, `FREETRAIN_ONLINE_TLS` | Hostname and private-CA `internal` or public-certificate email |
@@ -241,11 +284,20 @@ minute from one address.
 
 ## Optional packs
 
-The game image contains the bundled plugins only. AdditionalPluginSet can be compiled into a
-second image that holds nothing but the prepared pack, then extracted to a read-only host
-directory mounted into the game; no extra container runs. Build it from the same commit as the
-game image, with a copy of
-[AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet):
+The game image contains the bundled plugins only. AdditionalPluginSet is published as a
+separate compiled container package (`ghcr.io/freetrain-online/additionalpluginset:stable`
+and `:dev`), or can be built locally into a second image that holds nothing but the
+prepared pack, then extracted to a read-only host directory mounted into the game; no
+extra container runs.
+
+With [GHCR deployment](#google-cloud-deployment), set
+`FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED=true` in `deploy/.env` and let
+[`deploy/deploy.sh`](../deploy/deploy.sh) pull the matching channel image, extract it
+atomically to `/var/lib/freetrain-online/additional-packs/<digest>`, and include
+`deploy/compose.additional-plugins.yaml` automatically.
+
+To build the pack locally instead, run from the same commit as the game image with a copy
+of [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet):
 
 ```sh
 ./scripts/build-pack-image.sh ../AdditionalPluginSet freetrain-pack-additional:prototype
@@ -455,6 +507,15 @@ Only invited people with an access key can play.
 Use Compute Engine for the long-lived game process and connections. Cloud Run
 [ends WebSocket connections after at most 60 minutes](https://docs.cloud.google.com/run/docs/triggering/websockets).
 
+Two deployment models share the same VM, firewall, backup and monitoring setup:
+
+- **GHCR container pull (recommended):** the VM pulls signed-off `:stable` or `:dev`
+  images directly from `ghcr.io/freetrain-online/freetrain` (and optionally
+  `ghcr.io/freetrain-online/additionalpluginset`) using [`deploy/deploy.sh`](../deploy/deploy.sh).
+  No local Docker build or large archive upload is needed.
+- **Local archive transfer:** build release archives locally and copy them over IAP for
+  offline testing or unpushed commits.
+
 **Status as of 25 December 2026.** The image, Compose stack, backup and restore
 have been tested locally. The first deployment still needs to verify the Google Cloud steps.
 
@@ -526,7 +587,25 @@ gcloud compute resource-policies create snapshot-schedule freetrain-daily --regi
 gcloud compute disks add-resource-policies freetrain --zone="$ZONE" --resource-policies=freetrain-daily
 ```
 
-### 3. Build and copy the release
+### 3. Copy deployment files (or local archives)
+
+#### Option A: GHCR container pull (recommended)
+
+Copy only the Compose files and host scripts to the VM (no local build needed):
+
+```sh
+gcloud compute ssh freetrain --zone="$ZONE" --tunnel-through-iap --command='mkdir -p freetrain/deploy'
+gcloud compute scp --zone="$ZONE" --tunnel-through-iap \
+  deploy/compose.yaml deploy/compose.additional-plugins.yaml deploy/Caddyfile \
+  deploy/env.example deploy/players.env.example deploy/backup.sh deploy/deploy.sh \
+  freetrain:freetrain/deploy/
+```
+
+Ensure both GHCR packages (`ghcr.io/freetrain-online/freetrain` and, if used,
+`ghcr.io/freetrain-online/additionalpluginset`) are published and set to **Public**
+(see [Container packages and channels (GHCR)](#container-packages-and-channels-ghcr)).
+
+#### Option B: Local build and archive transfer
 
 Run the [release checks](#release-checks) on your computer. From the repository
 root, copy the image, checksum manifest, and deployment files through IAP.
@@ -550,6 +629,37 @@ gcloud compute ssh freetrain --zone="$ZONE" --tunnel-through-iap
 ```
 
 On the VM, install Docker using [Docker's Debian guide](https://docs.docker.com/engine/install/debian/).
+
+#### Option A: GHCR container pull
+
+From `~/freetrain`, create `deploy/.env` and `deploy/players.env` as described in
+[Controlled public Linux host](#controlled-public-linux-host), using the DNS name from
+step 2 and the size from step 1. Configure the GHCR channel and optional pack in
+`deploy/.env`:
+
+```dotenv
+FREETRAIN_ONLINE_CHANNEL=stable                     # or dev
+FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED=true       # or false for bundled plugins only
+FREETRAIN_ONLINE_BACKUP_BUCKET=gs://my-freetrain-backups
+```
+
+Pull and start the stack:
+
+```sh
+chmod +x deploy/backup.sh deploy/deploy.sh
+sudo ./deploy/deploy.sh deploy
+sudo ./deploy/deploy.sh status
+```
+
+`deploy/deploy.sh` pulls `ghcr.io/freetrain-online/freetrain:<channel>` (and
+`ghcr.io/freetrain-online/additionalpluginset:<channel>` when enabled), pins
+`FREETRAIN_ONLINE_IMAGE` to the pulled `@sha256:...` digest, extracts the pack to a
+digest-named read-only host directory under `/var/lib/freetrain-online/additional-packs/`,
+starts Compose, and waits until `/health` reports `"status":"ok"`. Send each player their
+key privately.
+
+#### Option B: Local archive transfer
+
 From `~/freetrain`, [verify, load and tag the release](#load-the-release-on-the-host)
 using `sudo` for Docker. Extract the [optional pack](#optional-packs) if using it.
 Follow the [public Linux host setup](#controlled-public-linux-host) with the DNS
@@ -594,13 +704,58 @@ on your computer or into a new volume on the VM.
 
 ### 6. Upgrade and roll back
 
+#### Option A: GHCR container pull
+
+On the VM, pull and deploy the latest image on the configured channel:
+
+```sh
+sudo ~/freetrain/deploy/deploy.sh deploy
+```
+
+Switch channels or deploy a specific version tag when needed:
+
+```sh
+sudo ~/freetrain/deploy/deploy.sh deploy --channel dev
+sudo ~/freetrain/deploy/deploy.sh deploy --channel stable --tag v1.0.0
+sudo ~/freetrain/deploy/deploy.sh deploy --channel stable --tag v1.0.0 --pack-tag v1.0.1
+```
+
+If the pulled digest matches the running release, `deploy.sh` exits without restarting the
+game. Otherwise it runs `deploy/backup.sh`, records the previous image digest, pack
+directory and backup archive in `deploy/.release-state.prev`, extracts any new pack into a
+fresh directory, restarts Compose, and verifies `/health`.
+
+To roll back to the previous pinned digest and matching pack directory:
+
+```sh
+sudo ~/freetrain/deploy/deploy.sh rollback
+```
+
+If the newer release wrote a save format or catalog that the previous release cannot load,
+restore the recorded pre-upgrade backup into a fresh save volume during rollback (leaving
+the upgraded volume untouched for diagnosis):
+
+```sh
+sudo ~/freetrain/deploy/deploy.sh rollback --restore-backup
+```
+
+Inspect logs or remove older extracted packs (keeping the active and rollback directories):
+
+```sh
+sudo ~/freetrain/deploy/deploy.sh compose logs --tail 50
+sudo ~/freetrain/deploy/deploy.sh prune
+```
+
+#### Option B: Local archive transfer
+
 Follow the [release upgrade procedure](#upgrade-the-release), using the IAP transfer
-in [step 3](#3-build-and-copy-the-release). To return to the previous release,
-follow [Restore and rollback](#restore-and-rollback).
+in [step 3](#3-copy-deployment-files-or-local-archives). To return to the previous
+release, follow [Restore and rollback](#restore-and-rollback).
 
 Update Debian and Docker monthly with `sudo apt update && sudo apt full-upgrade`, then
-restart the VM. The game starts again by itself. Rebuild the release for security updates
-to .NET and Caddy. Their versions are pinned in `deploy/Dockerfile` and `deploy/compose.yaml`.
+restart the VM. The game starts again by itself. Rebuild (or pull updated GHCR builds)
+for security updates to .NET and Caddy. Their versions are pinned in `deploy/Dockerfile`
+and `deploy/compose.yaml`.
 
 ### 7. Go-live checklist
 

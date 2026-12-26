@@ -32,14 +32,18 @@ def files(value):
         yield from files(item)
 
 
-def run(image, platform, packs=()):
+def run(image, platform, packs=(), pack_dirs=()):
     secret = secrets.token_hex(24)
     container = None
+    mounts = []
+    for i, pack in enumerate(packs):
+        mounts.extend(['--mount', f'type=image,source={pack},target=/plugins/{i}', '-e', f'FreeTrainOnline__PluginDirectories__{i}=/plugins/{i}'])
+    for i, pack_dir in enumerate(pack_dirs, start=len(packs)):
+        mounts.extend(['--mount', f'type=bind,source={Path(pack_dir).resolve()},target=/plugins/{i},readonly', '-e', f'FreeTrainOnline__PluginDirectories__{i}=/plugins/{i}'])
     try:
         container = subprocess.check_output(['docker', 'run', '-d', '--platform', platform,
             '--read-only', '--tmpfs', '/tmp', '--tmpfs', '/data:rw,mode=1777', '-p', '127.0.0.1::8080',
-            *(option for i, pack in enumerate(packs) for option in (
-                '--mount', f'type=image,source={pack},target=/plugins/{i}', '-e', f'FreeTrainOnline__PluginDirectories__{i}=/plugins/{i}')),
+            *mounts,
             '-e', 'FreeTrainOnline__OperatorSecret=' + secret, image], text=True).strip()
         binding = json.loads(subprocess.check_output(['docker', 'inspect', container], text=True))[0]['NetworkSettings']['Ports']['8080/tcp'][0]
         base = 'http://127.0.0.1:' + binding['HostPort']
@@ -60,7 +64,7 @@ def run(image, platform, packs=()):
         assert health['status'] == 'ok', health
         content = json.loads(get('/api/content'))
         # The default image carries the bundled set only; optional sets are mounted by the operator.
-        assert len(content['packs']) == len(packs), content['packs']
+        assert len(content['packs']) == len(packs) + len(pack_dirs), content['packs']
         bundled = content['bundled']
         raw = get(bundled['catalogUrl'])
         digest = hashlib.sha256(raw).hexdigest()
@@ -105,8 +109,9 @@ def main():
     parser.add_argument('--image', default='freetrain-online:prototype')
     parser.add_argument('--platform', default='linux/amd64')
     parser.add_argument('--pack', action='append', default=[], help='pack image to mount (scripts/build-pack-image.sh); repeatable')
+    parser.add_argument('--pack-dir', action='append', default=[], help='extracted pack directory to bind-mount read-only; repeatable')
     args = parser.parse_args()
-    run(args.image, args.platform, args.pack)
+    run(args.image, args.platform, args.pack, args.pack_dir)
 
 
 if __name__ == '__main__':

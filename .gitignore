@@ -22,3 +22,5 @@ TestResults/
 data/
 deploy/.env
 deploy/players.env
+deploy/.release-state.prev
+deploy/.release-history
