@@ -68,12 +68,14 @@
   .roll { position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; overflow-wrap: normal;
     padding-inline: 8px; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.7; color: #fff;
     /* The outline is painted under the fill, so it never thins the letters. */
-    -webkit-text-stroke: 5px #10131f; paint-order: stroke fill; text-shadow: 0 3px 4px #000c; }
+    -webkit-text-stroke: 5px #10131f; paint-order: stroke fill; }
   .roll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* One empty screen before the first line and after the last. */
   .roll::before, .roll::after { content: ''; display: block; height: 100%; }
   section { margin-block-end: 48px; }
   section:last-child { margin-block-end: 0; }
+  /* Shadow the painted outline and fill together to avoid Safari's text-shadow clipping. */
+  h3, li, p { filter: drop-shadow(0 3px 2px #000c); }
   h3 { margin: 0 0 8px; font-size: 22px; color: #ffe27a; }
   ul { margin: 0; padding: 0; list-style: none; }
   p { margin: 0 0 12px; text-wrap: balance; }
