@@ -294,6 +294,10 @@ export type CommandPayload =
       kind: "configureBankruptcy";
       expectedIncrement: EntityId;
       increment: EntityId;
+      /**
+       * True ends the game when funds run out; absent keeps the current rule.
+       */
+      hardBankruptcy?: boolean;
     }
   | {
       kind: "configureDefaultBell";
@@ -683,6 +687,10 @@ export interface ConstructionAccounts {
    */
   transactions: AccountTransaction[];
   baseline?: AccountBaseline;
+  /**
+   * Written only as true: the game ends when funds run out. Otherwise the bankruptcy increment is added.
+   */
+  hardBankruptcy?: true;
 }
 export interface AccountTransaction {
   sequence: EntityId;
@@ -1851,6 +1859,10 @@ export interface LiveMixed {
    */
   bankruptcyIncrement: string;
   /**
+   * Written only as true: the game ends when funds run out. A patch always carries the current value.
+   */
+  hardBankruptcy?: true;
+  /**
    * P8-08: the newest retained journal entries that needed rescues, oldest first.
    *
    * @maxItems 16
@@ -2400,7 +2412,8 @@ export interface Rejected {
     | "controlBusy"
     | "operationUnavailable"
     | "controllerReferenced"
-    | "moneyLimit";
+    | "moneyLimit"
+    | "gameOver";
   arguments: {
     [k: string]: string;
   };
@@ -2489,6 +2502,10 @@ export interface LiveMixedPatch {
    * P8-08 shared bankruptcy increment used by later bookings.
    */
   bankruptcyIncrement: string;
+  /**
+   * Written only as true: the game ends when funds run out. A patch always carries the current value.
+   */
+  hardBankruptcy?: true;
   /**
    * P8-08: when present, replaces the rescue receipt list.
    *

@@ -1415,6 +1415,10 @@
             },
             "increment": {
               "$ref": "#/$defs/EntityId"
+            },
+            "hardBankruptcy": {
+              "type": "boolean",
+              "description": "True ends the game when funds run out; absent keeps the current rule."
             }
           },
           "required": [
@@ -1726,7 +1730,8 @@
             "controlBusy",
             "operationUnavailable",
             "controllerReferenced",
-            "moneyLimit"
+            "moneyLimit",
+            "gameOver"
           ]
         },
         "arguments": {
@@ -3622,6 +3627,10 @@
         },
         "baseline": {
           "$ref": "#/$defs/AccountBaseline"
+        },
+        "hardBankruptcy": {
+          "const": true,
+          "description": "Written only as true: the game ends when funds run out. Otherwise the bankruptcy increment is added."
         }
       },
       "required": [
@@ -7859,6 +7868,10 @@
           "$ref": "#/$defs/EntityId",
           "description": "P8-08 shared bankruptcy increment used by later bookings."
         },
+        "hardBankruptcy": {
+          "const": true,
+          "description": "Written only as true: the game ends when funds run out. A patch always carries the current value."
+        },
         "rescues": {
           "type": "array",
           "description": "P8-08: the newest retained journal entries that needed rescues, oldest first.",
@@ -9204,6 +9217,10 @@
         "bankruptcyIncrement": {
           "$ref": "#/$defs/EntityId",
           "description": "P8-08 shared bankruptcy increment used by later bookings."
+        },
+        "hardBankruptcy": {
+          "const": true,
+          "description": "Written only as true: the game ends when funds run out. A patch always carries the current value."
         },
         "rescues": {
           "type": "array",

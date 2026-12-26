@@ -87,7 +87,7 @@ public static class MixedWire
     private static ConstructionAccountsRead ReadAccounts(ConstructionAccounts a) =>
         new(a.InitialCash,a.Settings.BankruptcyIncrement,a.Transactions.Select(ReadTransaction).ToArray(),
             a.Baseline is not {} b ? null : new(b.TopUps,ReadTransaction(b.Last),Enum.GetValues<AccountGenre>()
-                .Select(g => new AccountGenreHistoryRead(g.SourceId(),ReadRecorder(b.History[g].Sales),ReadRecorder(b.History[g].Expenditures))).ToArray()));
+                .Select(g => new AccountGenreHistoryRead(g.SourceId(),ReadRecorder(b.History[g].Sales),ReadRecorder(b.History[g].Expenditures))).ToArray()),a.Settings.Hard ? true : null);
     private static AccountBaseline? RestoreBaseline(AccountBaselineRead? b)
     {
         if (b == null) return null;
@@ -171,7 +171,7 @@ public static class MixedWire
             data.SpeedLimits is {} limits ? new SpeedLimits(Locations(limits.Low),Locations(limits.Medium),Locations(limits.Fast)) : null,
             FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(data.StationGraph, profile.Stations), CityWire.Restore(data.City,profile.City),
             EconomyWire.Restore(data.Economy));
-        var accounts = ConstructionAccounts.Restore(new(data.Accounts.InitialCash,new(data.Accounts.BankruptcyIncrement),
+        var accounts = ConstructionAccounts.Restore(new(data.Accounts.InitialCash,new(data.Accounts.BankruptcyIncrement,data.Accounts.HardBankruptcy ?? false),
             data.Accounts.Transactions.Select(RestoreTransaction).ToImmutableArray(),RestoreBaseline(data.Accounts.Baseline)));
         return new(world,accounts);
     }
@@ -220,7 +220,7 @@ public static class MixedWire
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
                     city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback),
-                data.Economy, Read(state.DefaultBell))
+                data.Economy, Read(state.DefaultBell), state.Construction.Accounts.Settings.Hard ? true : null)
         };
     }
     // P8-08: the newest retained rescue receipts. Cached per immutable accounts value

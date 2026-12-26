@@ -380,12 +380,14 @@ function validMixedAccounts(read:Snapshot):boolean {
   if(BigInt(e.sequence)!==sequence++||r<1n||r<revision||r>BigInt(m.geometryRevision)||time<minute||time>BigInt(read.tick)||
      r===revision&&(time!==minute||e.operation!==operation)||!e.operation.trim()||e.operation.length>128||/[\u0000-\u001f\u007f-\u009f]/u.test(e.operation))return false;
   if(amount>0n&&revenue>0n)return false;
-  cash+=revenue-amount;if(cash<minimum||cash>maximum)return false;
+  const before=cash;cash+=revenue-amount;if(cash<minimum||cash>maximum)return false;
   // P8-08: an entry may have been rescued under an earlier Owner setting. Its own
   // increment is (cashAfter - remainder) / topUps; it must be current or offered,
   // with the source loop's minimal count (ConstructionAccounts.RescueIncrement).
+  // Under hard bankruptcy an entry that ran out of funds, and any after it, leaves zero.
   const rescue=BigInt(e.topUps),after=BigInt(e.cashAfter);
-  if(rescue===0n?cash<0n||after!==cash:cash>=0n||(after-cash)%rescue!==0n||
+  const over=accounts.hardBankruptcy&&after===0n&&(cash<0n||before===0n);
+  if(rescue===0n?!over&&(cash<0n||after!==cash):cash>=0n||(after-cash)%rescue!==0n||
      !rescueIncrementAllowed((after-cash)/rescue,increment)||after<0n||after>=(after-cash)/rescue)return false;
   cash=after;topUps+=rescue;
   if(cash>maximum||topUps>maximum||sequence>maximum)return false;

@@ -52,6 +52,21 @@ numbers. Deploy the server and web client together: an older client does not kno
   Owner only (`notAuthorized`); a changed current bell is `staleRevision`.
 - `departureBell` events carry the bell that rings, after the default is applied.
 
+## Hard bankruptcy (additive)
+
+On 26 December 2026 Protocol 20 and Save 16 gained optional fields without new version
+numbers. Deploy the server and web client together: an older client does not know them.
+
+- `mixed.accounts.hardBankruptcy` in a save, and `hardBankruptcy` in the live projection,
+  are written only as `true`. When absent, bankruptcy adds funds as before. Unlike
+  `defaultBell`, a patch always carries the current value: absent means off.
+- `configureBankruptcy` accepts an optional boolean `hardBankruptcy`; absent keeps the
+  current rule. It is Owner only, and `operationUnavailable` when funds are already zero.
+- Under the rule, a journal entry whose payment exceeds the funds has `topUps` 0 and
+  `cashAfter` 0, and so has every entry after funds reached zero.
+- The game is over when the rule is on and cash is zero. The clock stays paused, and every
+  command is rejected with the new code `gameOver`. Saves and loads still work.
+
 ## Save 16 (compact city heat)
 
 Save 16 kept Protocol 19 unchanged. A save's `mixed.city.heat` keeps

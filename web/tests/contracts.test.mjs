@@ -111,4 +111,7 @@ Deno.test('bankruptcy settings carry canonical positive increments only', async 
     assert.equal(validate(invalid),false,field);
   }
   const extra=structuredClone(fixture);extra.payload.showMessage=true;assert.equal(validate(extra),false);
+  for(const [value,valid] of [[true,true],[false,true],['true',false]]) {
+    const hard=structuredClone(fixture);hard.payload.hardBankruptcy=value;assert.equal(validate(hard),valid,String(value));
+  }
 });

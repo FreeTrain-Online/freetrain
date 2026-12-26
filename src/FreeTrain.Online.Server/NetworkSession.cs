@@ -132,6 +132,18 @@ public sealed partial class NetworkSession
         if (storage == null) return;
         await storage.Write(id, await CaptureSave(epoch, participant));
     }
+    // A world that ended in hard bankruptcy keeps its previous checkpoint: overwriting it
+    // would leave nothing to load but the game over.
+    public async Task AutomaticCheckpoint()
+    {
+        if (!SavingAvailable) throw new InvalidDataException("savingUnavailable");
+        if (storage == null) return;
+        if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
+        byte[]? save;
+        try { Task<byte[]?> capture; lock (gate) capture = host.CaptureCheckpoint(); save = await capture; }
+        finally { saveWorkers.Release(); }
+        if (save != null) await storage.Write("checkpoint", save);
+    }
     // P10-08: an import's final load reports its two phases ("load" decodes and admits, "apply" replaces the
     // world on the host boundary) and stops on cancellation until the replacement is handed to the host. Once
     // applied it completes: the world has already changed for every participant.
@@ -215,9 +227,9 @@ public sealed partial class NetworkSession
     public async Task FinalCheckpoint()
     {
         if (storage == null || !SavingAvailable) return;
-        Task<byte[]> capture;
-        lock (gate) { capture = host.CaptureSave(); host.Pump(); }
-        await storage.Write("checkpoint", await capture);
+        Task<byte[]?> capture;
+        lock (gate) { capture = host.CaptureCheckpoint(); host.Pump(); }
+        if (await capture is {} save) await storage.Write("checkpoint", save);
     }
     public string ContentVersion => host.LiveSnapshot().ContentVersion;
     public static readonly JsonSerializerOptions Json = WireJson.CreateOptions();
@@ -517,7 +529,7 @@ public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver>
                     checkpoint = null;
                 }
                 if (session.AutomaticCheckpointAvailable && checkpoint == null && (now >= next || session.TakeCheckpointRequest()))
-                { checkpoint = session.Checkpoint(); next = now + interval; }
+                { checkpoint = session.AutomaticCheckpoint(); next = now + interval; }
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }

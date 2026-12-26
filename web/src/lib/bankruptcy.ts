@@ -24,6 +24,12 @@ export function currentBankruptcyIncrement(read:ReadState|undefined):string {
  return m?.bankruptcyIncrement??m?.accounts?.bankruptcyIncrement??defaultBankruptcyIncrement;
 }
 
+// Hard bankruptcy (owner request, 26 December 2026; not ExAV): instead of adding funds, the
+// game ends when they run out. The server keeps funds at zero from then on, so the two
+// together mean that the world is over, also after a reload or a load of such a save.
+export const hardBankruptcy=(read:ReadState|undefined):boolean=>!!(read?.mixed?.hardBankruptcy??read?.mixed?.accounts?.hardBankruptcy);
+export const isGameOver=(read:ReadState|undefined):boolean=>hardBankruptcy(read)&&read!.cash==='0';
+
 // Receipts already present when this browser first sees a world (join, reload or
 // a new epoch) are history, not news, and are never announced. Later reads
 // announce each receipt with a higher sequence once, oldest first, including ones

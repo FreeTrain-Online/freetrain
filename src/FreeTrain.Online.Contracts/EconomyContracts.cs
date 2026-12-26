@@ -101,7 +101,9 @@ public sealed record CancelDepositCommand(EconomyQuery Query, long[] Deposits, s
 
 // P8-08 (ECON-D006): the shared bankruptcy increment, Owner only. Expected is the
 // increment the Owner reviewed; a different current value is staleRevision.
-public sealed record ConfigureBankruptcyCommand(long ExpectedIncrement, long Increment) : CommandPayload;
+public sealed record ConfigureBankruptcyCommand(long ExpectedIncrement, long Increment,
+    // Absent keeps the current rule. True ends the game when funds run out (not ExAV).
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null) : CommandPayload;
 // One recent journal entry that needed rescues: the receipt behind the per-client
 // bankruptcy notification. Increment is the value it was rescued by.
 public sealed record AccountRescueRead(long Sequence, long AbsoluteMinute, string Operation, string Genre,

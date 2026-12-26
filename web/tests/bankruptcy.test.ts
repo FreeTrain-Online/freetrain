@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {parseMessageValue,immutable,applyDelta} from '../src/lib/protocol.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
 import {bankruptcyAvailable,createRescueTracker,currentBankruptcyIncrement,defaultBankruptcyIncrement,
- isOfferedIncrement,offeredBankruptcyIncrements,rescueNoticeText} from '../src/lib/bankruptcy.ts';
+ hardBankruptcy,isGameOver,isOfferedIncrement,offeredBankruptcyIncrements,rescueNoticeText} from '../src/lib/bankruptcy.ts';
 import {messages} from '../src/lib/localization.ts';
 import fixtures from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 import type {AccountRescue,Delta,Snapshot} from '../src/generated/contracts.ts';
@@ -123,4 +123,36 @@ Deno.test('a settings-only delta revises the session without a geometry revision
  // Any other mixed change still needs a geometry revision.
  const rescued={...delta,mixedPatch:{...delta.mixedPatch,rescues:[rescue(m.journalCursor,{absoluteMinute:base.tick})]}};
  assert.equal(applyDelta(base,parseMessageValue(rescued) as Delta),undefined);
+});
+
+// Hard bankruptcy (owner request, 26 December 2026): the rule and the game over it ends in.
+Deno.test('the live rule turns on and off without a geometry revision, and the game is over only at zero funds',async()=>{
+ const base=live(await read('.before.json')) as any,{entityRevisions:_,...template}=await read('.delta.json'),m=base.mixed;
+ assert.equal(hardBankruptcy(base),false);assert.equal(hardBankruptcy(undefined),false);assert.equal(isGameOver(undefined),false);
+ const change=(from:any,patch:object,over:object={})=>applyDelta(from,parseMessageValue({...template,baseRevision:from.revision,revision:String(BigInt(from.revision)+1n),
+  tick:from.tick,cash:from.cash,trains:[],stations:[],buildings:[],tracks:[],entities:[],terrain:{...template.terrain,cells:[],occupants:[]},
+  mixedPatch:{geometryRevision:m.geometryRevision,nextEntityId:m.nextEntityId,journalCursor:m.journalCursor,bankruptcyIncrement:m.bankruptcyIncrement,...patch},...over}) as Delta);
+ const on=change(base,{hardBankruptcy:true}) as ReadState;assert(on);
+ assert.equal(hardBankruptcy(on),true);assert.equal(isGameOver(on),false);assert.equal(on.mixed!.voxels,m.voxels);
+ // Funds move only with a booking, which advances the cursor and the geometry revision.
+ const booked={journalCursor:String(BigInt(m.journalCursor)+1n),geometryRevision:String(BigInt(m.geometryRevision)+1n)};
+ const over=change(on,{hardBankruptcy:true,...booked},{cash:'0'}) as ReadState;assert(over);assert.equal(isGameOver(over),true);
+ // The same funds without the rule are an ordinary moment of the game.
+ assert.equal(isGameOver(change(base,booked,{cash:'0'}) as ReadState),false);
+ const off=change(on,{}) as ReadState;assert(off);assert.equal(hardBankruptcy(off),false);assert(!('hardBankruptcy' in off.mixed!));
+ assert.throws(()=>parseMessageValue({...template,mixedPatch:{...template.mixedPatch,hardBankruptcy:false}}));
+});
+
+Deno.test('durable accounts admit lost funds only under hard bankruptcy',async()=>{
+ const durable=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-mixed.json',import.meta.url)));
+ // The fixture's first spend is beyond the funds: here it ends the game, and nothing after it brings funds back.
+ const over=structuredClone(durable);over.mixed.accounts.hardBankruptcy=true;over.cash='0';
+ for(const e of over.mixed.accounts.transactions){e.topUps='0';e.cashAfter='0';}
+ const parsed=snapshotRead(parseMessageValue(over) as Snapshot) as ReadState;
+ assert.equal(isGameOver(parsed),true);
+ const soft=structuredClone(over);delete soft.mixed.accounts.hardBankruptcy;
+ assert.throws(()=>parseMessageValue(soft));
+ // The rule itself does not disturb a history of earlier rescues.
+ const rescued=structuredClone(durable);rescued.mixed.accounts.hardBankruptcy=true;
+ assert.equal(isGameOver(snapshotRead(parseMessageValue(rescued) as Snapshot) as ReadState),false);
 });

@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {restartWorldServer} from './session.ts';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,liveRescues,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,liveRescues,openPanel,ready} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const E10='10000000000',E11='100000000000',E12='1000000000000';
@@ -52,9 +52,9 @@ test('P8-08 bankruptcy: Owner-only shared increment applied on choice, exact top
   await openPanel(page,'settings');await openPanel(peer,'settings','ja');await openPanel(operator,'settings');
   await expect(settings(page).getByRole('heading')).toHaveText(en.bankruptcySettings);
   await expect(radio(page,E10)).toBeChecked();await expect(radio(page,E10)).toBeEnabled();
-  await expect(settings(page).getByRole('checkbox')).toHaveCount(0);await expect(settings(page).getByRole('button')).toHaveCount(0);
+  await expect(settings(page).getByRole('checkbox')).toHaveCount(1);await expect(settings(page).getByRole('button')).toHaveCount(0);
   await expect(settings(page).getByRole('radio')).toHaveCount(3);
-  await expect(settings(page).locator('label.choice')).toHaveText(['¥10,000,000,000','¥100,000,000,000','¥1,000,000,000,000']);
+  await expect(settings(page).locator('fieldset label.choice')).toHaveText(['¥10,000,000,000','¥100,000,000,000','¥1,000,000,000,000']);
   for(const [p,t] of [[peer,ja],[operator,en]] as const){
    await expect(radio(p,E10)).toBeChecked();await expect(radio(p,E11)).toBeDisabled();
    await expect(settings(p).getByTestId('bankruptcy-owner-only')).toHaveText(t.bankruptcyOwnerOnly);
@@ -143,4 +143,101 @@ test('P8-08 bankruptcy: Owner-only shared increment applied on choice, exact top
   await assertExact((await state(page)).mixed.rescues,liveRescues(saved.mixed.accounts),'receipts reopen with their increment');
   expect(errors).toEqual([]);
  }finally{await observerContext.close();await operatorContext.close();}
+});
+
+// Hard bankruptcy (owner request, 26 December 2026; not ExAV): with "Continue game after
+// bankruptcy" cleared, running out of funds stops the shared game behind a Game Over dialog.
+test('hard bankruptcy: the Owner turns continuing off, and every peer sees Game Over until the Owner loads a game or creates a world',
+ async({page,browser,baseURL,sessions})=>{
+ test.setTimeout(120000);const [en,ja]=texts;
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
+ const context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},isMobile:true,hasTouch:true});
+ const peer=await context.newPage();peer.on('pageerror',e=>errors.push(String(e)));
+ try{
+  const owner=await sessions.observe(page,'owner');
+  await page.goto('/');await ready(page);
+  await sessions.replaceSave(owner,lowFunds(),'economy at 5,000,000');
+  expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
+  await peer.goto('/');await ready(peer,'ja');
+
+  // On by default. Cleared, it applies at once for everyone, and the amount has no use.
+  const continues=(p:Page)=>p.getByTestId('bankruptcy-continue');
+  await openPanel(page,'settings');await openPanel(peer,'settings','ja');
+  await expect(settings(page).getByRole('checkbox',{name:'Continue game after bankruptcy',exact:true})).toBeChecked();
+  await expect(continues(peer)).toBeChecked();await expect(continues(peer)).toBeDisabled();
+  await owner.acceptedAction(()=>continues(page).uncheck());
+  await expect(continues(page)).not.toBeChecked();await expect(continues(page)).toBeEnabled();
+  await expect(continues(peer)).not.toBeChecked();
+  await expect(radio(page,E10)).toBeDisabled();await expect(radio(page,E10)).toBeChecked();
+  await settings(page).scrollIntoViewIfNeeded();
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/hard-bankruptcy-settings-en.png`});
+  await owner.acceptedAction(()=>continues(page).check());await expect(radio(page,E10)).toBeEnabled();
+  await owner.acceptedAction(()=>continues(page).uncheck());
+  await page.reload();await ready(page);await openPanel(page,'settings');await expect(continues(page)).not.toBeChecked();
+  const epoch=(await state(page)).worldEpoch;
+  expect((await page.request.post('/api/saves/slot1/save?expectedWorldEpoch='+epoch)).ok()).toBe(true);
+
+  // 10,000,000 against funds of 5,000,000. An open panel makes way for the dialog, and Escape does not close it.
+  const dialog=(p:Page,t:Record<string,string>)=>p.getByRole('dialog',{name:t.gameOverTitle,exact:true});
+  const button=(p:Page,t:Record<string,string>,name:string)=>dialog(p,t).getByRole('button',{name,exact:true});
+  expect((await owner.command(await invest(page,'hard-bankruptcy'))).type).toBe('accepted');
+  await expect(dialog(page,en)).toBeVisible();await expect(dialog(peer,ja)).toBeVisible();
+  await expect(page.locator('.primary-panel')).toHaveCount(0);
+  await expect(page.getByTestId('current-funds')).toHaveText('¥0');
+  await expect(dialog(page,en).getByRole('button')).toHaveText([en.gameOverLoad,en.newWorld,en.leaveGame]);
+  await expect(dialog(peer,ja).getByRole('button')).toHaveText([ja.leaveGame]);
+  await expect(dialog(peer,ja).getByTestId('game-over-join-another')).toHaveText(ja.gameOverJoinAnother);
+  await expect(dialog(page,en).getByTestId('game-over-join-another')).toHaveCount(0);
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/game-over-en.png`});
+  await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/game-over-ja-observer.png`});
+  for(let i=0;i<2;i++)await page.keyboard.press('Escape');
+  await expect(dialog(page,en)).toBeVisible();
+  const over=await state(page);await assertExact([over.cash,over.paused,over.mixed.rescues],['0',true,[]],'no funds, no rescue and a stopped clock');
+  const run=await owner.command({type:'command',requestId:'hard-bankruptcy-run',expectedWorldEpoch:epoch,payload:{kind:'run'}});
+  expect(run.type==='rejected'&&run.code).toBe('gameOver');
+  // A reload does not get around it.
+  await page.reload();await expect(dialog(page,en)).toBeVisible();
+
+  // Load game opens Saves; closing it without loading brings the dialog back.
+  await button(page,en,en.gameOverLoad).click();
+  await expect(dialog(page,en)).toHaveCount(0);await expect(page.locator('.primary-panel h2')).toHaveText(en.saves);
+  await closePanel(page);await expect(dialog(page,en)).toBeVisible();
+  await button(page,en,en.gameOverLoad).click();
+  await page.locator('#save-slot').selectOption('slot1');
+  await page.getByRole('button',{name:en.loadGame,exact:true}).click();
+  await page.getByRole('button',{name:en.confirmLoad,exact:true}).click();
+  await expect(dialog(peer,ja)).toHaveCount(0);await expect(dialog(page,en)).toHaveCount(0);
+  await expect.poll(async()=>(await state(page)).cash).toBe('5000000');
+  await closePanel(page);await expect(dialog(page,en)).toHaveCount(0);
+
+  // The loaded world keeps the rule. This time, New world: closing it brings the dialog back,
+  // and a created world, which starts with the rule off, ends it for both.
+  await ready(page);
+  const hard=await (await page.request.get('/api/saves/download')).body();
+  expect((await owner.command(await invest(page,'hard-bankruptcy-again'))).type).toBe('accepted');
+  await button(page,en,en.newWorld).click();
+  await expect(dialog(page,en)).toHaveCount(0);await expect(page.locator('.primary-panel h2')).toHaveText(en.newWorld);
+  await closePanel(page);await expect(dialog(page,en)).toBeVisible();
+  await button(page,en,en.newWorld).click();
+  await page.getByRole('button',{name:en.previewWorld,exact:true}).click();
+  await page.getByRole('button',{name:en.createWorld,exact:true}).click();
+  await page.locator('dialog.decision-dialog').getByRole('button',{name:en.createWorld,exact:true}).click();
+  await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
+  await ready(page);await closePanel(page);await expect(dialog(page,en)).toHaveCount(0);await expect(dialog(peer,ja)).toHaveCount(0);
+  // An untouched new world reports no funds until it has accounts; the rule must not end it.
+  await openPanel(page,'settings');await expect(continues(page)).toBeChecked();
+  await owner.acceptedAction(()=>continues(page).uncheck());
+  await expect(continues(page)).not.toBeChecked();expect((await state(page)).cash).toBe('15000000000');
+  await expect(dialog(page,en)).toHaveCount(0);
+
+  // Back in the hard world, leave.
+  await sessions.replaceSave(owner,hard,'hard world again');
+  await ready(page);await ready(peer,'ja');
+  expect((await owner.command(await invest(page,'hard-bankruptcy-leave'))).type).toBe('accepted');
+  await button(peer,ja,ja.leaveGame).tap();await expect(dialog(peer,ja)).toHaveCount(0);
+  await expect(peer.locator('.session-dialog')).toBeVisible();
+  await button(page,en,en.leaveGame).click();
+  await expect(page.locator('.session-dialog')).toBeVisible();await expect(dialog(page,en)).toHaveCount(0);
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
 });

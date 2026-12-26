@@ -89,6 +89,9 @@ public sealed partial class SessionHost : IDisposable
     public static readonly TimeSpan FastestPumpBudget = TimeSpan.FromMilliseconds(30);
     private void ResetPlayback() { PlaybackRate = 1; minuteAllowance = 0; lastRealtimePump = null; }
     private bool IsPaused => CanonicalPaused;
+    // Hard bankruptcy: funds ran out, so the clock stays paused and every command is
+    // refused. Only replacing the world (load, import, new world) goes on from here.
+    public bool IsGameOver { get { lock (gate) return mixedState?.Construction.Accounts.IsGameOver == true; } }
     private string? SetPlaybackRate(ParticipantContext participant, double rate)
     {
         if (participant.Role != ParticipantRole.Owner) return "notAuthorized";
@@ -223,10 +226,16 @@ public sealed partial class SessionHost : IDisposable
             return completion.Task;
         }
     }
-    public async Task<byte[]> CaptureSave(long? expectedEpoch = null, ParticipantContext? participant = null)
+    public async Task<byte[]> CaptureSave(long? expectedEpoch = null, ParticipantContext? participant = null) =>
+        (await Capture(expectedEpoch, participant, false))!;
+    // The automatic checkpoint, or null when the game is over: the last one from before
+    // the bankruptcy is what players can still load.
+    public Task<byte[]?> CaptureCheckpoint() => Capture(null, null, true);
+    private async Task<byte[]?> Capture(long? expectedEpoch, ParticipantContext? participant, bool unlessGameOver)
     {
-        var capture = await AtBoundary<Func<byte[]>>(() =>
+        var capture = await AtBoundary<Func<byte[]>?>(() =>
         {
+            if (unlessGameOver && IsGameOver) return null;
             if (participant != null && participant.Role != ParticipantRole.Owner) throw new UnauthorizedAccessException();
             if (expectedEpoch != null && expectedEpoch != WorldEpoch) throw new InvalidOperationException("staleEpoch");
             if (mixedState is {} mixed)
@@ -245,7 +254,7 @@ public sealed partial class SessionHost : IDisposable
             var bytes = referenceWorld != null ? SaveCodec.Write(referenceWorld) : throw new InvalidDataException("savingUnavailable");
             return () => bytes;
         });
-        return await Task.Run(capture);
+        return capture == null ? null : await Task.Run(capture);
     }
     public SaveCodec.LoadedWorld PrepareSave(ReadOnlyMemory<byte> save) => SaveCodec.ReadWorld(save.Span, terrainResolver, railwayResolver, mixedState?.TrainDispatcher, mixedState?.StationDispatcher,mixedState?.CityDispatcher,mixedState?.CityLandValue,mixedState?.EconomyDispatcher);
     public Task<SnapshotMessage> LoadSave(ReadOnlyMemory<byte> save, long? expectedEpoch = null, ParticipantContext? participant = null) => AtBoundary<SnapshotMessage>(() =>
@@ -349,6 +358,7 @@ public sealed partial class SessionHost : IDisposable
             else referenceWorld!.AdvanceOneMinute();
             RecordDepartureBells(nextBellSequence);
             HaltReason = null;
+            if (IsGameOver) CanonicalPause(true);
             return true;
         }
         catch (CityConsumerUnavailableException)
@@ -407,6 +417,7 @@ public sealed partial class SessionHost : IDisposable
                     string? code = !Current(queued.Participant) || queued.Participant.Role == ParticipantRole.Observer
                         ? "notAuthorized" : queued.Command.ExpectedWorldEpoch != WorldEpoch ? "staleEpoch" : null;
                     if (code == null && queued.InputInvalidated) code="invalidInput";
+                    if (code == null && IsGameOver) code = Rejections.GameOver;
                     if (code == null)
                     {
                         switch (queued.Command.Payload)
@@ -464,7 +475,7 @@ public sealed partial class SessionHost : IDisposable
                 }
                 applied++;
             }
-            if (safetyPause) { CanonicalPause(true); safetyPause = false; }
+            if (safetyPause || IsGameOver) { CanonicalPause(true); safetyPause = false; }
             if (!CanonicalCanAdvance) Halt(HaltReasons.ClockLimit);
             if (advanced >= tickBudget || CanonicalPaused) break;
             if (!CanonicalAdvance()) break;

@@ -413,7 +413,9 @@ public sealed record AccountTransactionRead(long Sequence, long WorldRevision, l
 // Transactions is the bounded recent journal. Baseline, absent until the journal
 // first overflows, carries what older entries folded into.
 public sealed record ConstructionAccountsRead(long InitialCash, long BankruptcyIncrement, AccountTransactionRead[] Transactions,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccountBaselineRead? Baseline = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccountBaselineRead? Baseline = null,
+    // Written only as true: the game ends when funds run out. Absent means rescues.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null);
 public sealed record AccountBaselineRead(long TopUps, AccountTransactionRead Last, AccountGenreHistoryRead[] History);
 public sealed record AccountGenreHistoryRead(string Genre, AccountRecorderRead Sales, AccountRecorderRead Expenditures);
 public sealed record AccountRecorderRead(long Day, long Month, long Year, long Yesterday, long LastMonth, long LastYear,

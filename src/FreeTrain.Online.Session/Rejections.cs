@@ -8,5 +8,7 @@ namespace FreeTrain.Online.Session;
 internal static class Rejections
 {
     public const string MoneyLimit = "moneyLimit";
+    // Hard bankruptcy: the world is over and takes no more commands.
+    public const string GameOver = "gameOver";
     public static string Code(Exception error, string fallback) => error is MoneyLimitException ? MoneyLimit : fallback;
 }

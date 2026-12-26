@@ -179,7 +179,7 @@ type Accounts=NonNullable<NonNullable<ReadState['mixed']>['accounts']>;
 // The retained journal slides forward. Entries both reads retain must match by
 // sequence; the baseline is reused until it folds, then ends at a retained entry.
 function validAccountsSuccessor(a:Accounts|undefined,b:Accounts|undefined):boolean {
-  if(!a||!b||b.initialCash!==a.initialCash||b.bankruptcyIncrement!==a.bankruptcyIncrement)return false;
+  if(!a||!b||b.initialCash!==a.initialCash||b.bankruptcyIncrement!==a.bankruptcyIncrement||b.hardBankruptcy!==a.hardBankruptcy)return false;
   if(a===b||a.transactions===b.transactions&&a.baseline===b.baseline)return true;
   const first=(x:Accounts)=>x.baseline?BigInt(x.baseline.last.sequence)+1n:1n;
   const next=(x:Accounts)=>first(x)+BigInt(x.transactions.length);
@@ -339,9 +339,9 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     if(terrainChanged&&BigInt(delta.terrain!.geometryRevision)<=BigInt(state.terrain!.geometryRevision))return;
     // retainUnchanged has already compared all received fields by value and
     // preserved equal subtrees. Comparing identities here never serializes heat.
-    // P8-08: the bankruptcy increment is an accounts rule; changing it revises the
+    // P8-08: the bankruptcy settings are accounts rules; changing them revises the
     // session, never the geometry (MixedSessionState.WithEconomicSettings). So does the default bell.
-    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&k!=='defaultBell'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
+    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&k!=='hardBankruptcy'&&k!=='defaultBell'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
     if((mixedChanged||terrainChanged||delta.entities!.length||delta.removed.entityIds!.length||
         delta.terrain!.constructionMode!==state.terrain!.constructionMode)&&BigInt(after.geometryRevision)<=BigInt(before.geometryRevision))return;
     // Payload changes require a revised owner even when its footprint is unchanged.

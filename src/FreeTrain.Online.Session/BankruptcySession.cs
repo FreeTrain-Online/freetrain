@@ -11,6 +11,9 @@ public sealed partial class SessionHost
     // Observers are refused. Exactly the three offered values are admitted. The
     // change reschedules nothing and affects later bookings only. The show-message
     // flag is a per-client preference and never reaches the server.
+    // HardBankruptcy (owner request, 26 December 2026) is part of the same rule: true ends
+    // the game when funds run out. It cannot be chosen at zero funds, where it would end
+    // the game at once.
     private string? ConfigureBankruptcy(ParticipantContext participant, ConfigureBankruptcyCommand command)
     {
         if (participant.Role != ParticipantRole.Owner) return "notAuthorized";
@@ -24,7 +27,9 @@ public sealed partial class SessionHost
                 state = RailwayState(WorldEpoch, terrain.World.Revision, TerrainProfile.ContentVersion);
             if (state == null) return "operationUnavailable";
             if (state.Construction.Accounts.Settings.BankruptcyIncrement != command.ExpectedIncrement) return "staleRevision";
-            var after = state.WithEconomicSettings(state.Revision, new(command.Increment));
+            var hard = command.HardBankruptcy ?? state.Construction.Accounts.Settings.Hard;
+            if (hard && state.Construction.Accounts.Cash == 0) return "operationUnavailable";
+            var after = state.WithEconomicSettings(state.Revision, new(command.Increment, hard));
             if (ReferenceEquals(after, state)) return null;
             MixedWire.ValidateTransition(state, after);
             mixedState = after; terrainState = null;

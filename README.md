@@ -21,6 +21,7 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 - Owner, Operator, and Observer roles with separate privileges
 - Create new maps procedurally or with a heightmap image
 - Automatic checkpoint saves
+- Optional hard bankruptcy mode, where running out of funds ends the game
 - BGM recorded with free and open-source sound banks from midi originals
 - External content pack schema to package plugins
 - [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version

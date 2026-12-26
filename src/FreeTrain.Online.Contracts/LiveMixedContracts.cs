@@ -15,7 +15,8 @@ public sealed record LiveMixedRead(long GeometryRevision, long NextEntityId, lon
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StationGraphRead? StationGraph = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveCityRead? City = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomyRead? Economy = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null);
 
 public sealed record LiveCityRead(int Format, CityPropertyRead[] Properties, CityStructureRead[] Structures,
     CityGroundRead[] Ground, CityProducerRead[] Producers, CityFenceRead[] Fences, CitySettingsRead Settings,
@@ -38,6 +39,7 @@ public sealed record SectionPatch<T, TChanges>(
 // With a fleet on both sides, a voxel whose only change is its fleet car is not
 // listed: the decoder derives traffic.car from the target fleet's inside cars.
 // BankruptcyIncrement is always present; Rescues, when present, replaces the list.
+// HardBankruptcy is the complete current value too: true, or absent when off.
 public sealed record LiveMixedPatch(long GeometryRevision, long NextEntityId, long JournalCursor, long BankruptcyIncrement,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<RailwayVoxelRead>? Voxels = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<SlopeOwnerRead>? Slopes = null,
@@ -48,7 +50,8 @@ public sealed record LiveMixedPatch(long GeometryRevision, long NextEntityId, lo
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SectionPatch<LiveCityRead, LiveCityChanges>? City = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SectionPatch<EconomyRead, LiveEconomyChanges>? Economy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccountRescueRead[]? Rescues = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<DefinitionRead>? DefaultBell = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<DefinitionRead>? DefaultBell = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null);
 
 public sealed record LiveFleetChanges(long RootGroupId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<FleetTrainRead>? Trains = null,

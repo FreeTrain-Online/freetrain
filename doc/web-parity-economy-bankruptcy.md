@@ -161,3 +161,36 @@ instead. Apply/Cancel and the shell-kept draft were removed too, as above.
 
 No save version, limit, native/optional or P8-exit credit. The P8-12 bank warning
 notice is separate (ECON-D016) and still unpresented.
+
+## Hard bankruptcy (26 December 2026)
+
+Owner request; not in ExAV, which always adds funds. **Continue game after bankruptcy**
+(破産後もゲームを続ける) comes first in the Bankruptcy section and is checked by default.
+Only the Owner can change it, and a change applies at once. Cleared, the game ends when
+funds run out, so the three amounts are disabled.
+
+- **When.** Funds reach zero, or a payment exceeds them, whether a player's command or a
+  scheduled minute books it. Spending exactly everything counts, for example a deposit of
+  all funds.
+- **Ledger.** `ConstructionAccounts.Transact` adds nothing: funds become zero and stay
+  zero, so later calls of the same operation or minute cannot revive the company. Every
+  call is still booked in full, which keeps the account summary exact. No rescue receipt
+  exists, so no rescue notice appears.
+- **Game over** is `IsGameOver`: the rule is on and funds are zero. It needs no field of
+  its own, and a save of such a world is over when it is loaded. The rule cannot be turned
+  on at zero funds, where it would end the game at once.
+- **Session.** The clock pauses in the same minute, and every command is rejected with
+  `gameOver`. Loading a save, importing one and creating a world still work.
+- **Checkpoint.** The automatic and shutdown checkpoints skip a world that is over, so the
+  last one from before the bankruptcy can still be loaded. A server restart therefore
+  resumes from that checkpoint. Saving by hand still works.
+- **Dialog.** Every participant sees **Game Over**. **Load game** opens *Open and save*
+  and **New world** opens the New world panel; both are for the Owner only. Closing either
+  panel without replacing the world brings the dialog back. A new world starts with the
+  rule off, like any other. **Leave game** is for everyone;
+  other participants are told to leave and join another game.
+  Escape does nothing. Unsaved drafts are discarded.
+
+Tests: `HardBankruptcyTests`, `bankruptcy.test.ts`, and the second test of
+`bankruptcy.spec.ts`. The wire fields are in the
+[protocol notes](../protocol/README.md#hard-bankruptcy-additive).

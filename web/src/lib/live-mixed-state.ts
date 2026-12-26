@@ -157,6 +157,7 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
     voxels: rows(before.voxels, patch.voxels, row => `${row.ownerId}/${pos(row.position)}`),
     slopes: rows(before.slopes, patch.slopes, row => row.entityId),
   };
+  if (patch.hardBankruptcy) next.hardBankruptcy = true;
   const limits = field(before.speedLimits, patch.speedLimits);
   if (limits) next.speedLimits = limits;
   const defaultBell = field(before.defaultBell, patch.defaultBell);

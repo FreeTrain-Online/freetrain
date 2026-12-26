@@ -44,7 +44,9 @@ internal static class Money
     }
 }
 
-public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000)
+// Hard (owner request, 26 December 2026; not ExAV, which always rescues): the game ends
+// when funds run out instead of adding BankruptcyIncrement. See ConstructionAccounts.IsGameOver.
+public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000, bool Hard = false)
 {
     // P8-08 (ECON-D006): ConfigDialog's three 破産 radios. The Owner command admits
     // exactly these; any other value is refused without changing the setting.
@@ -205,6 +207,9 @@ public sealed class ConstructionAccounts
     public long TopUps { get; }
     public long NextSequence { get; }
     public long LastSequence => NextSequence - 1;
+    // Hard bankruptcy: funds reached zero, and Transact keeps them there. Derived from
+    // the saved accounts, so a reopened save is over too.
+    public bool IsGameOver => Settings.Hard && Cash == 0;
     // Per-genre history folded through the newest entry, as of that entry's
     // minute. Maintained per booking so the overflow check runs where the
     // booking is made and HistoryAt only rolls forward from it.
@@ -256,14 +261,16 @@ public sealed class ConstructionAccounts
     // remainder, divided by its rescue count. It must be the current setting or one of
     // the three offers, and the count must be the source loop's (0 <= cashAfter <
     // increment), so no per-entry increment is stored and Save 13 is unchanged. Returns
-    // 0 for an entry without rescues; an inconsistent entry throws.
+    // 0 for an entry without rescues; an inconsistent entry throws. Under hard bankruptcy
+    // an entry that ran out of funds, and any after it, has no rescue and leaves zero.
     private static long RescueIncrement(long cashBefore, AccountTransaction entry, EconomicSettings settings)
     {
         long remainder;
         try { remainder = checked(cashBefore - checked(entry.Expenditure - entry.Revenue)); }
         catch (OverflowException) { throw new MoneyLimitException(); }
         if (entry.TopUps == 0)
-            return remainder >= 0 && entry.CashAfter == remainder ? 0 : throw new ArgumentException("Inconsistent transaction history.");
+            return remainder >= 0 && entry.CashAfter == remainder ||
+                settings.Hard && entry.CashAfter == 0 && (remainder < 0 || cashBefore == 0) ? 0 : throw new ArgumentException("Inconsistent transaction history.");
         var added = (Int128)entry.CashAfter - remainder;
         if (remainder >= 0 || added % entry.TopUps != 0) throw new ArgumentException("Inconsistent transaction history.");
         var increment = added / entry.TopUps;
@@ -273,8 +280,8 @@ public sealed class ConstructionAccounts
         return (long)increment;
     }
 
-    // P8-08 (ECON-D006): only the increment changes. Cash, journal, rescue totals and
-    // history are kept; the next booking rescues by the new value.
+    // P8-08 (ECON-D006): only the settings change. Cash, journal, rescue totals and
+    // history are kept; the next booking follows the new values.
     public ConstructionAccounts WithSettings(EconomicSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -359,7 +366,7 @@ public sealed class ConstructionAccounts
         var history = current; var previous = Previous;
         foreach (var charge in booking.Charges)
         {
-            (cash, var rescueCount) = Spend(cash,charge.Amount,Settings.BankruptcyIncrement);
+            (cash, var rescueCount) = Transact(cash,charge.Amount);
             topUps = Money.Add(topUps, rescueCount);
             var entry = new AccountTransaction(sequence,worldRevision,time.AbsoluteMinute,operation,charge.Genre,charge.Amount,rescueCount,cash);
             entries.Add(entry); history = Fold(history,previous,entry); previous = entry;
@@ -401,11 +408,18 @@ public sealed class ConstructionAccounts
     {
         if (amount < 0 || !Enum.IsDefined(genre)) throw new ArgumentException("Invalid revenue.");
         ValidateContext(worldRevision,time,operation,Previous,allowSameRevision);
-        var (cash, rescues) = Spend(Cash,-amount,Settings.BankruptcyIncrement);
+        var (cash, rescues) = Transact(Cash,-amount);
         var entry = new AccountTransaction(NextSequence,worldRevision,time.AbsoluteMinute,operation,genre,0,rescues,cash,amount);
         return new(InitialCash,Settings,Transactions.Add(entry),Baseline,cash,Money.Add(TopUps,rescues),checked(NextSequence+1),
             Fold(current,Previous,entry));
     }
+
+    // Hard bankruptcy adds no funds: a spend beyond the funds leaves zero, and zero is
+    // final, so later calls of the same operation or minute cannot revive the company.
+    // They are still booked, which keeps journal order and category totals exact.
+    private (long Cash, long TopUps) Transact(long cash, long amount) => Settings.Hard
+        ? (cash == 0 ? 0 : Math.Max(0, Money.Add(cash, -amount)), 0)
+        : Spend(cash, amount, Settings.BankruptcyIncrement);
 
     // Closed form of the source while(cash < 0) loop. Widening the rescue
     // calculation avoids negating Int64.MinValue and billions of loop iterations;

@@ -15,7 +15,7 @@ namespace FreeTrain.Online.Tests;
 // bookings only. Each retained rescue keeps the increment it was rescued by, so
 // reopen stays exact after a change, and the live projection publishes the
 // rescue receipts that clients present as notifications.
-public class BankruptcyTests
+public partial class BankruptcyTests
 {
     const long E10 = 10_000_000_000, E11 = 100_000_000_000, E12 = 1_000_000_000_000;
     static readonly ParticipantContext Owner = new("owner"), Operator = new("operator",ParticipantRole.Operator),

@@ -1182,6 +1182,10 @@
         },
         "baseline": {
           "$ref": "#/$defs/AccountBaseline"
+        },
+        "hardBankruptcy": {
+          "const": true,
+          "description": "Written only as true: the game ends when funds run out. Otherwise the bankruptcy increment is added."
         }
       },
       "required": [

@@ -19,7 +19,7 @@
   import {createNewsTracker,newsLines,type StockNews} from './lib/stock-market.ts';
   import {companyStatus} from './lib/subsidiary-market.ts';
   import BankruptcySettings from './BankruptcySettings.svelte';
-  import {createRescueTracker,rescueNoticeText} from './lib/bankruptcy.ts';
+  import {createRescueTracker,isGameOver,rescueNoticeText} from './lib/bankruptcy.ts';
   import type {AccountRescue} from './generated/contracts.ts';
   import CityOwnerInformation from './CityOwnerInformation.svelte';
   import StadiumProperties from './StadiumProperties.svelte';
@@ -55,6 +55,7 @@
   import MusicControls from './MusicControls.svelte';
   import SoundEffectControls from './SoundEffectControls.svelte';
   import DefaultBellSettings from './DefaultBellSettings.svelte';
+  import GameOverDialog from './GameOverDialog.svelte';
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
   import { applyScheme, initialScheme } from './lib/ui-preferences.ts';
@@ -196,6 +197,9 @@
   // enters the news ticker.
   let bankruptcyNotices=$state<{id:string;rescue:AccountRescue}[]>([]);
   const rescueTracker=createRescueTracker();
+  // Hard bankruptcy: the Game Over dialog covers the game, except while the Owner replaces the
+  // world from Saves (Load game) or New world. Closing that panel brings it back.
+  let replacingWorld=$state(false);
   // P9-08 (P9-D005, P9-D017): one local message system. Every message is the news ticker's latest line
   // and enters its history (OWNER-NEWS-TICKER-2026-12-08). Errors
   // also become persistent messages when the preference asks; unexpected client errors always do, with
@@ -261,7 +265,7 @@
   function dropSave(event: DragEvent) {
     const file = event.dataTransfer?.files[0];
     if (!file || view.role !== 'owner' || !/\.(ftgd|ftgt|json)$/i.test(file.name)) return;
-    event.preventDefault(); droppedSave = file;
+    event.preventDefault(); droppedSave = file; replacingWorld = gameOver;
     if (panel !== 'saves') openPanel('saves');
   }
   let navigation = $state<(() => void) | undefined>();
@@ -273,6 +277,7 @@
     moneyLimit: 'haltMoneyLimit', economyConsumerUnavailable: 'haltEconomyConsumerUnavailable',
   } as const satisfies Record<HaltReason, keyof typeof text>;
   const read = $derived(view.read);
+  const gameOver = $derived(isGameOver(read));
   // A same-socket state transfer keeps the completed world on screen.
   const synchronizing = $derived(view.connection === 'loading' && view.connectionStage === 'synchronizing');
   const live = $derived((view.connection === 'ready' || synchronizing) && !!read && !view.leaving && !view.signedOut && renderState === 'ready');
@@ -314,7 +319,7 @@
   const reference = $derived(isReferenceWorld(read) || terrain || mixed);
   const worldHint = $derived(mixed ? text.mixedWorldHint : terrain ? text.terrainWorldHint : text.referenceWorldHint);
   const presenceLabel = $derived(view.participants ? text.sessionPresence.replace('{count}', String(view.participants.length)) : text.session);
-  const clockDisabled = $derived(saveBusy || view.pending || view.connection !== 'ready' || !live || view.role === 'observer');
+  const clockDisabled = $derived(saveBusy || view.pending || view.connection !== 'ready' || !live || view.role === 'observer' || gameOver);
   const disabled = $derived(reference || clockDisabled);
   const draftStation = $derived(read?.mixed?.stationGraph?.buildings.find(item=>item.id===view.draftStationId) ?? read?.stations.find(item => item.id === view.draftStationId));
   const draftConflict = $derived(view.draftDirty && (!draftStation || draftStation.revision !== view.draftRevision));
@@ -349,6 +354,17 @@
     untrack(()=>{bankruptcyNotices=[...bankruptcyNotices,...fresh.map(r=>({id:`${current!.worldEpoch}:${r.sequence}`,rescue:r}))].slice(-4);
       for(const r of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>rescueNoticeText(r,t,locale)});});
   });
+  // Game over: put everything away for the dialog, but let a load that is under way finish.
+  const gameOverShown = $derived(live && gameOver && !(replacingWorld && (panel === 'saves' || panel === 'newWorld')));
+  $effect(() => {
+    if (!live || !gameOver) return;
+    untrack(() => {
+      map?.resetInteraction(); menu = undefined; catalogOpen = false; infoDialog = undefined; navigation = undefined;
+      replacingWorld = saveBusy;
+      if (!saveBusy) { discardDrafts(); void tick().then(() => { if (!replacingWorld) panel = undefined; }); }
+    });
+  });
+  function replaceAfterGameOver(target: 'saves' | 'newWorld') { replacingWorld = true; panel = target; }
   // The special-rail card follows the active garage/bridge/girder/tunnel task (P9-10).
   $effect(() => { const id = specialRailId(tool); if (id) untrack(() => { if (view.catalogSelections.specialRail !== id) model.selectCatalogItem('specialRail', id); }); });
   $effect(() => {
@@ -607,6 +623,7 @@
   // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.
   function focusMapView() { followingTrainId = undefined; map?.focusMap(); }
 
+  function discardDrafts() { model.resetDraft(); fleetControls?.discardDraft(); platformProperties?.discardDraft(); stadiumProperties?.discardDraft(); }
   async function resolveDraft(apply: boolean) {
     const action = navigation, epoch = read?.worldEpoch;
     if (apply) {
@@ -615,7 +632,7 @@
       else if(fleetDirty){if(!fleetCanApply||!await fleetControls?.applyDraft())return;}
       else if (!canApply || !await model.rename() || view.draftDirty) return;
       if(!live||read?.worldEpoch!==epoch||navigation!==action)return;
-    } else {model.resetDraft();fleetControls?.discardDraft();platformProperties?.discardDraft();stadiumProperties?.discardDraft();}
+    } else discardDrafts();
     navigation = undefined; await tick(); action?.();
   }
   function leaveNow() { if (saveBusy) return; audio.disable(); effectOutput.disable(); effects.reset(); soundStarted = false; map?.resetInteraction(); void model.leave(leaveGame); }
@@ -968,6 +985,7 @@
     </DecisionModal>
   {/if}
   {#if !live}<SessionGate {model} {view} renderFailed={renderState === 'failed'} onleave={leaveNow} soundOn={soundAvailable && soundPreferences.effects} {soundAvailable} onsound={setSoundEffects} musicOn={music.available && connectionMusicOn} musicAvailable={music.available} onmusic={setConnectionMusic} {scheme} onscheme={value => { scheme = value; }}/>{/if}
+  {#if gameOverShown}<GameOverDialog {text} owner={view.role === 'owner'} onload={() => replaceAfterGameOver('saves')} onnew={() => replaceAfterGameOver('newWorld')} onleave={leaveNow}/>{/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'manual'}<ManualDialog locale={view.locale} src={manualStart} onclose={() => { infoDialog = undefined; }}/>{/if}
