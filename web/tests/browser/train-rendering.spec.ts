@@ -102,6 +102,18 @@ test('moving cars stay above viaducts one level below a raised track',async({pag
  expect(compared).toBeGreaterThan(0);expect(overlapping).toBeGreaterThan(0);
 });
 
+test('moving cars stay behind multi-voxel station buildings on the near side of the track',async({page})=>{
+ const harness=renderingHarness('train');
+ await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
+ await page.goto('/');await ready(page);
+ const catalog=bundledCatalog();
+ const {compared,occluded}=await page.evaluate(async catalog=>{
+  const {nearStationBuildingPixels}=await import('/__tests/train-rendering.js');
+  return nearStationBuildingPixels(catalog,'{000B7EA8-D97B-4BD0-899F-B3808E7339AF}');
+ },catalog);
+ expect(compared).toBeGreaterThan(0);expect(occluded).toBeGreaterThan(0);
+});
+
 test('moving cars preserve platform foregrounds and backgrounds across tile boundaries',async({page})=>{
  test.setTimeout(60_000);
  const harness=renderingHarness('train');

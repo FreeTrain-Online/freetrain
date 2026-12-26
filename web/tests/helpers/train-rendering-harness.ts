@@ -189,6 +189,88 @@ export async function viaductDeckPixels(catalog: RenderCatalog, viaduct: string)
  return { compared, overlapping };
 }
 
+/** A multi-voxel station building on the near side (x-1) of a north-south track.
+ * Its right-edge slices share the depth row of the nearer track endpoint, so a
+ * moving car crossing into that cell must still stay behind the building. */
+export async function nearStationBuildingPixels(catalog: RenderCatalog, stationId: string) {
+ const variant: Variant = { season: 'spring', night: false };
+ const cache = new RecipeImageCache(), stock = catalog.renderRecipes.find(r => r.handler === 'train-composition')!;
+ const d = stationProfile.definitions.find(entry => entry.reference.recipeId === stationId);
+ if (!d) throw new Error(`Unknown station definition: ${stationId}`);
+ const space = new WorldSpace(24, 48, 6);
+ const location = space.location({ h: 8, v: 20, z: 2 }), trackX = location.x + d.sizeX;
+ const focus = space.project({ x: trackX, y: location.y + Math.floor(d.sizeY / 2), z: location.z });
+ const width = 160, height = 160, view = { x: 80 - focus.x, y: 80 - focus.y, zoom: 1 };
+ const canvas = new OffscreenCanvas(width, height), reference = new OffscreenCanvas(width, height);
+ const paint = canvas.getContext('2d', { willReadFrequently: true })! as unknown as CanvasRenderingContext2D;
+ const ref = reference.getContext('2d', { willReadFrequently: true })! as unknown as CanvasRenderingContext2D;
+ const definition = (id: string) => ({ packId: catalog.packId, recipeId: id, contributionId: id });
+ let compared = 0, occluded = 0;
+ for (const trackZ of [location.z, location.z + d.height - 1]) for (const heading of [0, 4]) {
+  const read = trainSceneFixture(source as Snapshot, catalog, stock, false, 24, 48), mixed = read.mixed!, train = mixed.fleet!.trains[0];
+  const car = train.cars[0];
+  train.cars = [car];
+  const yStart = location.y + 1, count = 4;
+  Object.assign(car.state, { location: { x: trackX, y: yStart + 1, z: trackZ }, heading });
+  const template = structuredClone(mixed.voxels[0]), entityTemplate = structuredClone(read.entities![0]);
+  mixed.voxels = []; read.entities = [];
+  for (let i = 0; i < count; i++) {
+   const id = String(i + 1), position = { x: trackX, y: yStart + i, z: trackZ };
+   const v = structuredClone(template);
+   v.ownerId = id; v.position = position;
+   v.traffic!.rail = { ...v.traffic!.rail!, pattern: 10, definition: definition('system:pattern/10') };
+   v.traffic!.car = i === 1 ? { trainId: train.id, carId: car.id, definition: car.definition } : null;
+   mixed.voxels.push(v);
+   read.entities.push({ ...structuredClone(entityTemplate), id, anchor: position });
+  }
+  const footprint = [];
+  for (let x = 0; x < d.sizeX; x++) for (let y = 0; y < d.sizeY; y++) for (let z = 0; z < d.height; z++)
+   footprint.push({ offset: { x, y, z }, transparent: false });
+  const log = () => ({ today: 0, yesterday: 0, thisWeek: 0, lastWeekPerDay: 0 });
+  read.entities.push({ id: '40', revision: '0', definition: d.reference, anchor: location, owned: true, silentlyReclaimable: false, value: '0', footprint });
+  mixed.stationGraph = {
+   nextStationName: 2, nextPlatformName: 1, platforms: [], passages: [], listeners: [], listenerMemberships: [],
+   buildings: [{ id: '40', revision: '0', definition: d.reference, location, name: 'Station', children: [],
+    passengers: { gone: 0, accumulatedLoaded: 0, accumulatedUnloaded: 0 }, imports: log(), exports: log(), trains: log(), hourTimer: null, dayTimer: null }],
+  };
+  mixed.nextEntityId = '50';
+  const scene = await TerrainScene.prepare(read, catalog, cache, variant, 5);
+  const original = scene.operations.find(o => o.target.kind === 'train')!;
+  const building = scene.operations.filter(o => o.target.kind === 'station');
+  const base = scene.operations.filter(o => o !== original && !building.includes(o));
+  const compositor = new TrainCompositor();
+  const raster = { view, width, height, index: new TerrainOperationIndex(scene, scene.operations) };
+  const recipe = catalog.renderRecipes.find(r => r.id === car.definition.recipeId)!;
+  for (let i = 0; i < count - 1; i++) for (const progress of [0, .25, .49, .5, .51, .55, .75, 1]) {
+   const a = { x: trackX, y: yStart + (heading === 4 ? i : i + 1), z: trackZ };
+   const b = { x: trackX, y: yStart + (heading === 4 ? i + 1 : i), z: trackZ };
+   const moving = { trainId: train.id, carId: car.id, from: { position: a, heading, outgoing: heading, reversed: false }, to: { position: b, heading, outgoing: heading, reversed: false }, progress };
+   const sprite = { target: original.target, layer: movingCarLayer(recipe, moving, space.centerX) };
+   paint.fillStyle = ref.fillStyle = scene.backgroundColor;
+   paint.fillRect(0, 0, width, height); ref.fillRect(0, 0, width, height);
+   scene.draw(paint, view, width, height);
+   compositor.draw(paint, view, width, height, scene, scene.operations, catalog, [moving], space.horizontalSize, space.centerX, raster);
+   const order = [...base, sprite, ...building];
+   scene.paintOperations(ref, view, width, height, order);
+   const actual = paint.getImageData(0, 0, width, height).data, expected = ref.getImageData(0, 0, width, height).data;
+   const box = scene.boundsFor(sprite);
+   const x0 = Math.max(0, Math.floor(view.x + box.left) - 1), x1 = Math.min(width, Math.ceil(view.x + box.right) + 1);
+   const y0 = Math.max(0, Math.floor(view.y + box.top) - 1), y1 = Math.min(height, Math.ceil(view.y + box.bottom) + 1);
+   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const p = { x: x + .5, y: y + .5 };
+    if (!scene.pickOperations(p, view, [sprite])) continue;
+    compared++;
+    if (scene.pickOperations(p, view, building)) occluded++;
+    const idx = 4 * (y * width + x);
+    if (!actual.subarray(idx, idx + 4).every((value, j) => value === expected[idx + j]) ||
+        JSON.stringify(compositor.pick(p, view)) !== JSON.stringify(scene.pickOperations(p, view, order)))
+     throw new Error(`Near station building at z=${trackZ}/${heading}/${i}/${progress}/${x},${y}`);
+   }
+  }
+ }
+ return { compared, occluded };
+}
+
 /** Replay the native platform passes over the full sprite, with authority ahead
  * of the animation. Check the painted image and picks from the same fixture. */
 export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant,buildings=false) {

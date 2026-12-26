@@ -250,3 +250,53 @@ Deno.test('overlapping damage joins only where one replay is cheaper, and every 
  const damage=add(long);assert(damage.length>1);
  assert(damage.reduce((sum,b)=>sum+area(b),0)<area(long.reduce((a,b)=>({...a,right:b.right,bottom:b.bottom})))*.7,'a diagonal train must not replay its bounding rectangle');
 });
+Deno.test('moving cars stay behind a multi-voxel station building on the near side when crossing tile boundaries',async()=>{
+ const {bundledProfiles}=await import('../src/lib/content-profiles.ts');
+ const d=bundledProfiles.stationProfile.definitions.find(entry=>entry.reference.recipeId==='{000B7EA8-D97B-4BD0-899F-B3808E7339AF}')!;
+ const space=new WorldSpace(24,48,6),location=space.location({h:8,v:20,z:2}),trackX=location.x+d.sizeX;
+ const s=trainSceneFixture(source,catalog,stocks[0],false,24,48),mixed=s.mixed!,train=mixed.fleet!.trains[0],car=train.cars[0];
+ train.cars=[car];car.state.location={x:trackX,y:location.y+2,z:location.z};car.state.heading=4;
+ const template=structuredClone(mixed.voxels[0]),entityTemplate=structuredClone(s.entities![0]);
+ mixed.voxels=[];s.entities=[];
+ for(let i=0;i<4;i++){
+  const id=String(i+1),position={x:trackX,y:location.y+1+i,z:location.z},v=structuredClone(template);
+  v.ownerId=id;v.position=position;
+  v.traffic!.rail={...v.traffic!.rail!,pattern:10,definition:{packId:catalog.packId,contributionId:'system:pattern/10',recipeId:'system:pattern/10'}};
+  v.traffic!.car=i===1?{trainId:train.id,carId:car.id,definition:car.definition}:null;
+  mixed.voxels.push(v);s.entities.push({...structuredClone(entityTemplate),id,anchor:position});
+ }
+ const footprint=[];
+ for(let x=0;x<d.sizeX;x++)for(let y=0;y<d.sizeY;y++)for(let z=0;z<d.height;z++)footprint.push({offset:{x,y,z},transparent:false});
+ const log=()=>({today:0,yesterday:0,thisWeek:0,lastWeekPerDay:0});
+ s.entities.push({id:'40',revision:'0',definition:d.reference,anchor:location,owned:true,silentlyReclaimable:false,value:'0',footprint});
+ mixed.stationGraph={nextStationName:2,nextPlatformName:1,platforms:[],passages:[],listeners:[],listenerMemberships:[],
+  buildings:[{id:'40',revision:'0',definition:d.reference,location,name:'Station',children:[],
+   passengers:{gone:0,accumulatedLoaded:0,accumulatedUnloaded:0},imports:log(),exports:log(),trains:log(),hourTimer:null,dayTimer:null}]};
+ mixed.nextEntityId='50';
+ const scene=await TerrainScene.prepare(s,catalog,cache(),day,5),compositor=new TrainCompositor();
+ const recipe=catalog.renderRecipes.find(r=>r.id===car.definition.recipeId)!;
+ const buildingOps=scene.operations.filter(o=>o.target.kind==='station');
+ const carOp=scene.operations.find(o=>o.target.kind==='train')!;
+ const view={x:0,y:0,zoom:1};
+ const noop=new Proxy({getTransform:()=>({a:1}),setTransform:()=>{},clearRect:()=>{},fillRect:()=>{},save:()=>{},restore:()=>{},beginPath:()=>{},rect:()=>{},clip:()=>{},drawImage:()=>{},stroke:()=>{},fill:()=>{},closePath:()=>{},moveTo:()=>{},lineTo:()=>{},globalCompositeOperation:'source-over',fillStyle:'',imageSmoothingEnabled:false},{get:(t,k)=>Reflect.get(t,k)??(()=>{})});
+ const originalOffscreen=globalThis.OffscreenCanvas;
+ (globalThis as Record<string,unknown>).OffscreenCanvas=class{width:number;height:number;constructor(w:number,h:number){this.width=w;this.height=h;}getContext(){return noop;}};
+ try{
+  let checked=0;
+  for(const progress of [.49,.5,.51,.55]){
+   const moving:MovingCar={trainId:train.id,carId:car.id,
+    from:{position:{x:trackX,y:location.y+1,z:location.z},heading:4,outgoing:4,reversed:false},
+    to:{position:{x:trackX,y:location.y+2,z:location.z},heading:4,outgoing:4,reversed:false},progress};
+   compositor.draw(noop as unknown as CanvasRenderingContext2D,view,4000,4000,scene,scene.operations,catalog,[moving],space.horizontalSize,space.centerX);
+   const sprite={target:carOp.target,layer:movingCarLayer(recipe,moving,space.centerX)};
+   const box=scene.boundsFor(sprite);
+   for(let y=Math.floor(box.top);y<=Math.ceil(box.bottom);y++)for(let x=Math.floor(box.left);x<=Math.ceil(box.right);x++){
+    const p={x:x+.5,y:y+.5};
+    if(!scene.pickOperations(p,view,[sprite])||!scene.pickOperations(p,view,buildingOps))continue;
+    checked++;
+    assert.equal(compositor.pick(p,view)?.kind,'station',`car leaked over station at progress=${progress} (${x},${y})`);
+   }
+  }
+  assert(checked>0);
+ }finally{(globalThis as Record<string,unknown>).OffscreenCanvas=originalOffscreen;}
+});

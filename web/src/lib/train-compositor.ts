@@ -165,9 +165,33 @@ export class TrainCompositor {
     if(a.x===b.x&&a.y!==b.y)return p.x>a.x&&near(p.y,a.y,b.y);
     return false;
   }
+  /** Cells beside a straight run on its near side (higher y-x) are in front of
+   * the whole car, apart from ground/beds and lower structures below the track
+   * plane. Its rounded depth slot can otherwise follow a same-row neighbor,
+   * e.g. a station building along x-1 while the car spans y..y+1. */
+  private inFrontOfTrack(op:TerrainOperation,car:TerrainOperation) {
+    if(car.target.kind!=='train'||this.isMoving(op))return false;
+    const route=this.routes.get(car.target.carId)!;
+    const a=route.from.position,b=route.to.position,p=op.target.position;
+    const near=(v:number,s:number,t:number)=>v>=Math.min(s,t)-1&&v<=Math.max(s,t)+1;
+    const ahead=a.y===b.y&&a.x!==b.x?p.y>a.y&&near(p.x,a.x,b.x):
+      a.x===b.x&&a.y!==b.y?p.x<a.x&&near(p.y,a.y,b.y):false;
+    if(!ahead)return false;
+    const pose=route.from.slope?route.from:route.to,slope=pose.slope;
+    const base=slope?pose.position.z-Math.floor(slope.level/2):route.from.position.z;
+    if(this.isBed(op)&&p.z<=base+(slope?1:0))return false;
+    if(this.belowTrack(op,route,base))return false;
+    if(!('layer' in op))return p.z>base||p.z===base&&op.target.kind==='terrain'&&op.target.surface==='mountain';
+    if(op.target.kind==='terrain'&&p.z<=base&&['ground','water','underground','creek'].includes(op.target.surface))return false;
+    if(op.target.kind==='railway'&&p.z<=base&&(
+      op.target.component==='road'&&op.layer.position[2]+(op.layer.frame.anchor?.[1]??0)/16<=base||
+      op.target.component==='platform'&&op.layer.recipeId==='system:yard'))return false;
+    if(op.target.kind==='building'&&p.z<=base&&op.layer.recipeId.startsWith('system:ground/'))return false;
+    return true;
+  }
   private foregroundCovers(op:TerrainOperation,car:TerrainOperation) {
     return this.tunnelCovers(op,car)||this.platformPass(op,car)==='foreground'||
-      this.tracksidePass(op,car)==='foreground';
+      this.tracksidePass(op,car)==='foreground'||this.inFrontOfTrack(op,car);
   }
   private tracksidePass(op:TerrainOperation,car:TerrainOperation) {
     const road=op.target.kind==='railway'&&op.target.component==='road';
@@ -187,8 +211,8 @@ export class TrainCompositor {
     if(!('layer' in op)||op.target.kind==='train'||!op.layer.frame.anchor)return false;
     const [x,y,z]=op.layer.position,top=z+op.layer.frame.anchor[1]/16;
     // Beside a ramp, the flat end of the step still carries the car higher.
-    return top<=base||[route.from,route.to].some(({slope,position:p})=>!slope&&
-      p.x===x+this.centerX&&p.y===y&&top<=p.z);
+    return z<base&&top<=base||[route.from,route.to].some(({slope,position:p})=>!slope&&
+      p.x===x+this.centerX&&p.y===y&&z<p.z&&top<=p.z);
   }
   private maskedBy(op:TerrainOperation,car:TerrainOperation) {
     if(!this.isMoving(car)||car.target.kind!=='train')return false;
@@ -251,8 +275,8 @@ export class TrainCompositor {
     // General foregrounds keep source order. Clip each car in its own small
     // surface once per replay, then reuse that mask for every overlapping bed.
     const masks=new Map<TerrainOperation,{image:OffscreenCanvas;left:number;top:number;width:number;height:number}|undefined>();
-    const foregrounds=ops.filter(op=>op.tunnel||isPlatform(op)||isAccessory(op));
-    const blockers=new Map(moving.map(car=>[car,foregrounds.filter(op=>this.foregroundCovers(op,car)&&overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car)))]));
+    const staticOps=ops.filter(op=>!this.isMoving(op));
+    const blockers=new Map(moving.map(car=>[car,staticOps.filter(op=>overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car))&&this.foregroundCovers(op,car))]));
     let maskCount=0;
     const clip=(car:TerrainOperation,covers:readonly TerrainOperation[])=>{
       const b=this.scene!.boundsFor(car),left=Math.max(0,Math.floor(view.x+b.left*view.zoom)-1),top=Math.max(0,Math.floor(view.y+b.top*view.zoom)-1);
