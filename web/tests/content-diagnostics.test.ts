@@ -6,7 +6,7 @@ import { messages } from '../src/lib/localization.ts';
 import { saveFormatVersion } from '../src/lib/app-identity.ts';
 import { aboutLines, bundledIdentity, deadHomepages, bundledPluginRows, diagnoseSave, excludedPlugins, initialPluginSort, installedPacks, lineage,
   lineageIcons, nextPluginSort, packPluginRows, portIcon, portLineage, readSaveIdentity, sortPlugins, type AboutLabels, type PluginRow } from '../src/lib/content-diagnostics.ts';
-import { creditSections, originalAuthor } from '../src/lib/credits.ts';
+import { creditSections } from '../src/lib/credits.ts';
 import { sha256 } from '../src/lib/content-recipes.ts';
 const catalog = bundledCatalog() as any;
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
@@ -132,10 +132,22 @@ Deno.test('attribution matches the recorded lineage and consolidated plugin noti
   for (const entry of Deno.readDirSync(new URL('doc/notices/', root)))
     if (entry.isDirectory && !license.includes(`doc/notices/${entry.name}/`)) fail('Third-party notice not in License: ' + entry.name);
   // Credits names the author in both scripts. The browser test checks the homepage in About's lineage.
-  same(originalAuthor, { ja: '川口耕介', roman: lineage[0].holder }, 'Original author names');
+  const sections = creditSections(messages.en);
+  same(sections.map(section => section.title), [
+    'FreeTrain Developers', 'FreeTrain EX A-version Developers',
+    'FreeTrain SE Developers', 'FreeTrain Online Developers',
+  ], 'English credits headings');
+  same(creditSections(messages.ja).map(section => section.title), [
+    'FreeTrainの開発チーム', 'FreeTrain EX A-versionの開発チーム',
+    'FreeTrain SEの開発チーム', 'FreeTrain Onlineの開発チーム',
+  ], 'Japanese credits headings');
+  same(sections[0].names[0], { ja: '川口耕介', roman: lineage[0].holder },
+    'Creator opens the FreeTrain roster in both scripts');
+  same(sections.flatMap(section => section.names).filter(name => typeof name !== 'string' && name.ja === '川口耕介').length,
+    1, 'Creator appears once');
   // One name per line: a Japanese name always carries its romanization (an alias in brackets, as 477's, needs none),
   // and nobody is listed twice in a section.
-  for (const { title, names } of creditSections) {
+  for (const { title, names } of sections) {
     const lines = names.map(n => typeof n === 'string' ? n : `${n.ja} / ${n.roman}`);
     if (!lines.length || new Set(lines).size !== lines.length) fail('Credits section ' + title);
     for (const n of names) if (/[^\x20-\x7e]/.test(typeof n === 'string' ? n.replace(/ \(.*\)$/, '') : n.roman))

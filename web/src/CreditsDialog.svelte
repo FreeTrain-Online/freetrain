@@ -4,10 +4,11 @@
   import { onMount } from 'svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { creditSections, originalAuthor, type CreditName } from './lib/credits.ts';
+  import { creditSections, specialThanks, type CreditName } from './lib/credits.ts';
   let { locale, onclose }: { locale: Locale; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
-  const sections = $derived([{ title: text.originalAuthor, names: [originalAuthor] }, ...creditSections]);
+  const sections = $derived(creditSections(text));
+  const thanks = $derived(specialThanks(text));
   const PIXELS_PER_SECOND = 40, REST_MS = 3000;
   let roll: HTMLElement;
   let restUntil = 0;
@@ -51,10 +52,8 @@
         </section>
       {/each}
       <section data-testid="credits-thanks">
-        <h3>{text.specialThanks}</h3>
-        <p>{text.thanksATrainThread}</p>
-        <p>{text.thanksDevelopmentThread}</p>
-        <p>{text.thanksEverybody}</p>
+        <h3>{thanks.title}</h3>
+        {#each thanks.paragraphs as paragraph}<p>{paragraph}</p>{/each}
       </section>
     </div>
   </div>
