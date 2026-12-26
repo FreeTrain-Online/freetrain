@@ -25,7 +25,7 @@ test('P9-14 EN desktop Owner: ConfigDialog options in Settings and View with the
   await page.goto('/'); await ready(page);
   const initial = await save(page);
 
-  // ツール → オプション is Game → Settings → Game options.
+  // ツール → オプション is Game → Settings → Options.
   await openMenu(page, 'settings');
   const item = page.locator('#game-menu button[data-menu-source~="menuItem_option"]');
   await expect(item).toHaveText(en.gameOptions);

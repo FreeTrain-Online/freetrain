@@ -1,5 +1,5 @@
 <script lang="ts">
-  // P9-13: Game → Installed plugins (ExAV File → プラグイン一覧, PluginListDialog "インストールされているプラグイン").
+  // P9-13: Game → Plugin list (ExAV File → プラグイン一覧, PluginListDialog "インストールされているプラグイン").
   // ExAV lists every loaded plugin (名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ) in a ListView
   // sorted by a column click. The browser shows the localized titles of the server's content sets,
   // then every plugin with the set holding it and its dependencies.

@@ -94,7 +94,7 @@
   const effectOutput = createWebAudioOutput();
   const effects = createEffectTriggers(effectOutput, position => !!map?.departureVisible(position));
   const soundAvailable = effectOutput.available;
-  // Owner direction 15 December 2026: the switch and a local effects volume sit in the Music & sound panel.
+  // Owner direction 15 December 2026: the switch and a local effects volume sit in the Music & sound effects panel.
   const storedSound = loadSoundPreferences();
   let soundPreferences = $state(storedSound);
   let soundStarted = $state(false), saveBusy = $state(false);
@@ -146,7 +146,7 @@
     effectOutput.enable();
     void audio.enable().then(ok => { if (!ok && soundPreferences.effects) soundStarted = false; });
   }
-  // 効果音 あり/なし: the Music & sound panel switch, saved at once like GlobalOptions.save().
+  // 効果音 あり/なし: the Music & sound effects panel switch, saved at once like GlobalOptions.save().
   function setSoundEffects(on: boolean) {
     if (!soundAvailable) return;
     soundPreferences = { ...soundPreferences, effects: on };
@@ -231,7 +231,7 @@
   // and the catalog component (View → 建物類別一覧 focuses its tree).
   let catalogTreeOpen = $state(false), catalogReveal = $state(0), buildingCatalog = $state<ReturnType<typeof BuildingCatalog>>();
   let catalogLauncher: HTMLElement | undefined;
-  // P9-13: Game → Installed plugins (PluginListDialog) or About (AboutDialog).
+  // P9-13: Game → Plugin list (PluginListDialog) or About (AboutDialog).
   let infoDialog = $state<'plugins' | 'about' | 'manual'>();
   let manualStart = $state('');
   const dialogOpen = $derived(!!infoDialog);
@@ -561,9 +561,9 @@
   function menuVisible(item: MenuItem) {
     return item.target.kind !== 'tool' || map?.availability(item.target.tool) !== 'hidden';
   }
-  // The item named after its panel toggles it, like the old launcher; other items
-  // reaching the same panel (the Trains pages) always open it.
-  const primaryMenuItem = (item: MenuItem) => item.target.kind === 'panel' && item.labelKey === panels[item.target.panel];
+  // A panel's item toggles it, like the old launcher; items for one page of a panel
+  // (the Trains pages) always open it.
+  const primaryMenuItem = (item: MenuItem) => item.target.kind === 'panel' && !item.target.tab;
   async function downloadMap() {
     if (!live || mapExportBusy) return;
     mapExportBusy = true;

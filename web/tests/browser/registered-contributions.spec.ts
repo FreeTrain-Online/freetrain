@@ -49,7 +49,7 @@ async function tour(p:Page,t:Record<string,string>,language:'en'|'ja',owner:bool
   await expect(p.locator('#primary-panel h2')).toHaveText(panelTitle(t,panel));
  }
  await closePanel(p);
- // The Player's manual is a dialog around the stand-alone manual site, not a panel.
+ // Online help is a dialog around the stand-alone manual site, not a panel.
  await localManual(p);await openPanel(p,'help',language);
  await expect(p.frameLocator('dialog.decision-dialog iframe').locator('h1')).toBeVisible();await closePanel(p);
  for(const tool of tools){

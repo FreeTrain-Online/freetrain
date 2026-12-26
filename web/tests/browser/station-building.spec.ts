@@ -33,7 +33,7 @@ async function task(p:Page,ja=false){await closePanel(p);const t=p.getByRole('bu
 async function quote(p:Page,ja=false,x=25,y=25){
  if(!await p.locator('#building-catalog').count())await p.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
  await chooseCatalogVariant(p.locator('#building-catalog'),type.reference.recipeId);
- await p.getByRole('button',{name:ja?'建物一覧を閉じる':'Close building catalog',exact:true}).click();
+ await p.getByRole('button',{name:ja?'建物類別一覧を閉じる':'Close building catalog',exact:true}).click();
  await p.getByLabel(ja?'駅舎 X':'Station X',{exact:true}).fill(String(x));await p.getByLabel(ja?'駅舎 Y':'Station Y',{exact:true}).fill(String(y));
  await p.locator('.station-task form').getByRole('button',{name:ja?'配置を確認':'Check placement',exact:true}).click();
  await expect(p.getByRole('button',{name:ja?'駅舎の建設を確定':'Confirm station building',exact:true})).toBeEnabled();
@@ -229,7 +229,7 @@ for(const mode of ['en-all','ja-one','ja-all'] as const)test(`P6-28 ${mode==='en
   if(!await page.locator('#building-catalog').count())await page.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
   const catalog=page.locator('#building-catalog'),entry=catalogCard(catalog,definition.reference.recipeId);
   await expect(entry).toHaveCount(1);await expect(entry).not.toHaveText('');await chooseCatalogVariant(catalog,definition.reference.recipeId);
-  await page.getByRole('button',{name:ja?'建物一覧を閉じる':'Close building catalog',exact:true}).click();
+  await page.getByRole('button',{name:ja?'建物類別一覧を閉じる':'Close building catalog',exact:true}).click();
   await page.getByLabel(ja?'駅舎 X':'Station X',{exact:true}).fill('25');
   await page.getByLabel(ja?'駅舎 Y':'Station Y',{exact:true}).fill('25');
   await page.locator('.station-task form').getByRole('button',{name:ja?'配置を確認':'Check placement',exact:true}).click();

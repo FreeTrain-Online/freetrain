@@ -1,6 +1,6 @@
 // P9-15: English/Japanese localization closure. On a city world with stations and the economy, every panel family
 // (each menu panel, the selected-object inspector, every construction task's card and the About, Credits, License
-// and Installed plugins dialogs) opens in English and in Japanese at 1280 and 360 px. Its text must fit: nothing may
+// and Plugin list dialogs) opens in English and in Japanese at 1280 and 360 px. Its text must fit: nothing may
 // spill past the panel or the viewport or be clipped by its own box (accepted horizontal scrollers such as wide
 // tables excepted), no Latin word or number may break across lines, no message key or "undefined" may show, and the
 // document language follows the choice. Each
@@ -19,7 +19,7 @@ const keys = new Set(Object.keys(messages.en));
 const evidence = (name: string) => `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/${name}`;
 const save = async (p: Page) => (await p.request.get('/api/saves/download')).body();
 // Every menu panel (the inspector, the building catalog and the manual dialog are checked below, as players reach
-// them). Help → Player's manual opens the manual dialog, not a panel (P9-D011).
+// them). Help → Online help opens the manual dialog, not a panel (P9-D011).
 const PANELS = ['newWorld', 'saves', 'session', 'view', 'settings', 'sound', 'development', 'stations', 'landValue', 'fleet', 'accounts',
   'balance', 'market', 'bank', 'bankbook', 'shares', 'holdings'] as const;
 // Every construction task (Inspect has no card).
@@ -203,14 +203,14 @@ for (const locale of ['en', 'ja'] as const) {
       await page.locator('#game-menu button[data-menu-source~="{C7E08038-DADA-46FD-C477-AEB5A4112B1C}"]').click();
       await expect(menuCatalog).toBeHidden();
       await closeMenus(page);
-      // Help → Player's manual: the manual dialog (P9-HELP-04); its iframe content is the manual site's own.
+      // Help → Online help: the manual dialog (P9-HELP-04); its iframe content is the manual site's own.
       await openMenu(page, 'help');
       await page.locator('#game-menu button[data-menu-source~="menuItem_onlineHelp"]').click();
       const manual = page.locator('dialog.decision-dialog');
       await expect(page.frameLocator('dialog.decision-dialog iframe').locator('h1')).toBeVisible();
       await check(page, manual, locale, width, 'dialog-manual', issues);
       await page.keyboard.press('Escape'); await expect(manual).toHaveCount(0);
-      // Help → About, its Credits and License, and Help → Installed plugins.
+      // Help → About, its Credits and License, and Help → Plugin list.
       await openMenu(page, 'help');
       await page.locator('#game-menu button[data-menu-source~="menuItem_About"]').click();
       const about = page.getByRole('dialog', { name: t.menuAbout });

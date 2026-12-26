@@ -16,7 +16,7 @@
 // - P9-D010 / OWNER-SOUND-SWITCH-2026-12-08: one local switch, default on, per browser in localStorage; it
 //   gates these effects and the departure bells (as ExAV's SoundEffectManager does). Browsers allow audio
 //   only after a click or key press, so output starts at the first one (P9-09-A02). Owner direction
-//   15 December 2026: the switch and a volume sit in the Music & sound panel with the music.
+//   15 December 2026: the switch and a volume sit in the Music & sound effects panel with the music.
 // - The browser sees the simulation through publications, so one applied publication is one source turn,
 //   and the steps and moves are read from it: a construction cell's state increase and a train's moveCount
 //   increase (P9-09-A03). Peers' construction and trains are heard where visible on this map; the purchase
@@ -224,7 +224,7 @@ export function createWebAudioOutput(options: {
       } catch { context = undefined; gain = undefined; enabled = false; failed = true; return false; }
       void context.resume().catch(() => { failed = true; });
       const current = context;
-      // P10-10: each clip loads on its own; a failed one plays as silence and Installed plugins lists it.
+      // P10-10: each clip loads on its own; a failed one plays as silence and Plugin list lists it.
       loading ??= Promise.all((Object.keys(effectClips) as EffectId[]).map(async id => {
         try {
           const buffer = await current.decodeAudioData(await load(effectClips[id]));

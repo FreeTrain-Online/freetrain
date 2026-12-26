@@ -150,13 +150,13 @@ Deno.test('the switch is local, default on, saved at once and falls back per fie
   const output = createWebAudioOutput({ hidden: () => false });
   assert.equal(output.available, unavailable.menusEnabled);
   assert.equal(output.enable(), false); assert.equal(output.play('train', 0), null);
-  // Registry, labels and EN/JA wording: the switch and volume are in the Music & sound panel (owner direction 15 December 2026).
+  // Registry, labels and EN/JA wording: the switch and volume are in the Music & sound effects panel (owner direction 15 December 2026).
   assert.deepEqual(registry['sound-effects'], { kind: 'switch', labelKey: 'soundEffectsEnabled', icon: 'switch', destination: 'sound', availability: 'local' });
   assert.deepEqual([registry['sound-volume'].kind, registry['sound-volume'].labelKey], ['field', 'soundVolume']);
   for (const key of ['soundEffects', 'soundEffectsEnabled', 'soundVolume', 'soundUnavailable', 'soundFailed'] as const)
     assert.ok((en as Record<string, string>)[key]?.trim() && (ja as Record<string, string>)[key]?.trim(), key);
   assert.equal((ja as Record<string, string>).soundEffects, '効果音');
-  // 効果音 and its あり/なし pair open the Music & sound panel, with 音楽, as one menu item.
+  // 効果音 and its あり/なし pair open the Music & sound effects panel, with 音楽, as one menu item.
   const item = menuItem('menuItem_soundEffect')!;
   assert.deepEqual(item.sources, ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect']);
   assert.deepEqual([item.labelKey, item.target], ['soundAndMusic', { kind: 'panel', panel: 'sound' }]);

@@ -193,7 +193,7 @@ export class RasterCache {
  * loaded, every recipe (contribution) that uses it is drawn as a placeholder, a red
  * X across each voxel the object occupies (owner direction, 17 December). The
  * object stays pickable, and the failure is reported to missingAssets for
- * Help → Installed plugins. ExAV throws from the first draw instead
+ * Help → Plugin list. ExAV throws from the first draw instead
  * (BitmapSurfaceLoader.load, see missing-assets.ts). The failure is remembered for
  * this cache's lifetime, so scenes prepared per publication do not refetch it; a
  * new world or catalog makes a new cache and retries. */

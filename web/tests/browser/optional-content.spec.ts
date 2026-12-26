@@ -37,13 +37,13 @@ test('Japanese set titles fit a narrow dialog that closes by keyboard',async({pa
   await page.keyboard.press('Escape');await expect(plugins).toBeHidden();
 });
 
-// P9-13: with synthetic optional sets enabled, Installed plugins lists each set and its plugins from the verified
+// P9-13: with synthetic optional sets enabled, Plugin list lists each set and its plugins from the verified
 // catalogs beside the bundled set. About no longer names plugin sets.
 test('installed plugins names the enabled optional sets and About does not',async({page})=>{
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
   const content=await (await page.request.get('/api/content')).json();
-  const dialog=await openInstalledPlugins(page,'Installed plugins');
+  const dialog=await openInstalledPlugins(page,'Plugin list');
   const contentSets=dialog.getByTestId('content-sets');
   await expect(contentSets.getByTestId('content-set-titles')).toHaveText('FreeTrain Online bundled plugin set, Fixture set one, Fixture set two');
   await expect(contentSets.getByRole('button')).toHaveCount(0);

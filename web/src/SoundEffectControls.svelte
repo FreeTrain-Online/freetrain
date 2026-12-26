@@ -1,7 +1,7 @@
 <script lang="ts">
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): ExAV 設定 → 効果音 あり/なし as one local switch, default on,
   // for the three effects and the departure bells. Owner direction 15 December 2026: it leaves the Game menu for
-  // the Sound effects section of the Music & sound panel, with a local volume (ExAV had none).
+  // the Sound effects section of the Music & sound effects panel, with a local volume (ExAV had none).
   // Applied at once and kept in this browser only (lib/sound-effects.ts). children: the world's default departure bell.
   import type { Snippet } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';

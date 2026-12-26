@@ -175,7 +175,7 @@ export const registry = {
   'train-color-copy': action('trainColorCopy','settings','local'),
   'train-color-export': action('trainColorExport','settings','local'),
   'train-color-apply': action('trainColorApply','settings','mutation'),
-  // Owner direction 15 December 2026: one Music & sound panel holds 設定 → 音楽 and 設定 → 効果音, local per browser.
+  // Owner direction 15 December 2026: one Music & sound effects panel holds 設定 → 音楽 and 設定 → 効果音, local per browser.
   sound: { kind: 'panel', panel: 'sound', labelKey: 'soundAndMusic', icon: 'window', availability: 'local' },
   // BGM (owner decision 15 December 2026, P9-D015): 音楽 as None, Ambient or Choose track, with a volume.
   music: field('music', 'sound', 'local'),
@@ -320,25 +320,30 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // ExAV's menu bar (MainWindow merge orders 0–6) with its plugin contributions merged.
 // Where the source plugin order is unspecified (P9-F011), the port fixes one
 // admissible order: Rail keeps 速度制限 before the separator and the garage before
-// the three rail-plugin special rails; View and Construction plugin groups follow
-// the P9-02 fixture listing. Items with no browser destination (MRU) stay with
-// P10 and are not shown; the plugin list and About are P9-13's
+// the three rail-plugin special rails; Construction plugin groups follow the P9-02
+// fixture listing. View follows the 25 December screenshots of ExAV 2.1.1.12, with
+// Land value inspection moved below Stock market. Items with no browser destination (MRU) stay with P10 and are not shown; the plugin list and About are P9-13's
 // (owner direction 9 December: the plugin list sits under Help, before About).
-// 音楽 and the 効果音 submenu with its あり/なし pair are one item opening the Music & sound panel (owner
+// 音楽 and the 効果音 submenu with its あり/なし pair are one item opening the Music & sound effects panel (owner
 // direction 15 December 2026; before then 効果音 was an on/off switch in the menu, P9-09).
 // Owner direction 8 December: the File menu shows no visible heading in the Game menu
 // (its name stays as the group's accessible name), and the Game menu drops the separators
-// after Save and restore, Session, Sound effects and Help.
+// after Open and save, Session, Sound effects and Help.
 // Owner direction 9 December: Session leaves the Game menu; the header's players button opens it.
 // Owner direction 9 December (P9-03-A14): items that duplicated another item or a panel
 // fold into it. Map goes (one map view per page, P9-D007; Ctrl+M still focuses it);
 // Train information and Train tracking open their own Train information panel; Show
-// electric poles and Height cut fold into Settings → Display; Test train colors into Game options.
+// electric poles and Height cut fold into Settings → Display; Test train colors into Options.
+// Owner direction 25 December (P9-03-A15): items carry ExAV's own menu labels, English after
+// FreeTrain SE. Tasks, the bank and the stock market have menu-only labels (menu*), as ExAV's
+// menu names the work (線路工事) and its toolbar or window names the thing.
 export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; hideHeading?: true; items: readonly MenuItem[] }[] = [
   { id: 'file', labelKey: 'menuFile', hideHeading: true, items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
     // One Saves panel serves both ExAV dialogs (open and save).
     panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
+    // ExAV's File → マップ全体の画像を保存 (owner direction 25 December; before then under Help).
+    { sources: ['port:download-map'], labelKey: 'downloadMap', target: { kind: 'download-map' } },
     { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },
   ] },
   { id: 'view', labelKey: 'view', items: [
@@ -347,26 +352,26 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', 'subsidiaryMarket', 'market'),
     // TrainInformationWindow and MapView 列車追跡 (TrainTrackingWindow) show the same train details, move and follow.
     panel(['{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking'], 'trainInformation', 'trains'),
-    panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'holdings'),
-    panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
     panel('{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'buildings', 'catalog'),
+    panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
     panel('port:stations', 'stationList', 'stations', { icon: 'station-list' }),
+    panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'holdings'),
+    panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuBank', 'bank', { icon: 'bank' }),
+    panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'menuSecurities', 'shares', { icon: 'securities' }),
     panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue'),
-    panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'sharesMarket', 'shares', { icon: 'securities' }),
-    panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'bankCounter', 'bank', { icon: 'bank' }),
   ] },
   { id: 'rail', labelKey: 'menuRail', items: [
-    tool('menuItem_RailRoadConstruction', 'trackTask', 'build'),
-    tool('menuItem_SlopeRailRoad', 'slopeTask', 'slope'),
+    tool('menuItem_RailRoadConstruction', 'menuTrack', 'build'),
+    tool('menuItem_SlopeRailRoad', 'menuSlope', 'slope'),
     // 跨線橋 is the Stations task's footbridge page.
-    tool(['menuItem_Platform', 'menuItem_stationPassageway'], 'stationTask', 'station'),
-    tool('menuItem_railStationary', 'stationaryTask', 'stationary'),
+    tool(['menuItem_Platform', 'menuItem_stationPassageway'], 'menuStation', 'station'),
+    tool('menuItem_railStationary', 'menuAccessories', 'stationary'),
     tool('plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs', 'signalTask', 'signal'),
     // The 速度制限 submenu's level, slope and removal items are the Speed limits task's sections.
     tool(['plugins/SpeedLimit/MenuContributionImpl.cs#0', 'plugins/SpeedLimit/MenuContributionImpl.cs#1', 'plugins/SpeedLimit/MenuContributionImpl.cs#2'], 'speedTask', 'speed'),
     panel('menuItem_TrainPlacement', 'menuTrainPlacement', 'fleet', { tab: 'owned', separator: true }),
     panel('menuItem_TrainTrading', 'menuTrainTrading', 'fleet', { tab: 'purchase' }),
-    panel('{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}', 'controllerManager', 'fleet', { tab: 'controllers' }),
+    panel('{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}', 'menuDiagram', 'fleet', { tab: 'controllers' }),
     tool('plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs', 'poleTask', 'pole', undefined, true),
     tool('plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs', 'garageTask', 'garage'),
     tool('core/world/rail/BridgeRail.cs', 'bridgeTask', 'bridge'),
@@ -382,32 +387,31 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   { id: 'construction', labelKey: 'menuConstruction', items: [
     // Half-voxel buildings and the soccer stadium are City buildings catalog categories.
     tool(['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
-      'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'cityTask', 'city'),
+      'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'menuBuildings', 'city'),
     // Rectangle and terraces are the Modify terrain task's scopes.
     tool(['menuItem_terrain', 'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
       'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs'], 'terrainTool', 'terrain'),
     // Ground cover and land trading are the Land task's actions.
-    tool(['menuItem_land', 'menuItem_landProperty'], 'landTask', 'land'),
+    tool(['menuItem_land', 'menuItem_landProperty'], 'menuLand', 'land'),
     // ExAV's Bulldoze button has no menu item; the port adds one so every toolbar task has a menu equivalent.
     tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
   ] },
   { id: 'settings', labelKey: 'settings', items: [
-    // Owner direction 15 December 2026: Game options, Display, Music & sound, City growth parameters.
-    // 試験列車の色設定 is the Game options panel's train colors section (P9-03-A14).
+    // Owner direction 15 December 2026: Options, Display, Music & sound effects, City growth parameters.
+    // 試験列車の色設定 is the Options panel's train colors section (P9-03-A14).
     panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'gameOptions', 'settings'),
     // Owner direction 7 December (P9-03-A10): the Display panel and ExAV's View →
     // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 is a Display panel
     // control (P9-D007, P9-03-A14). Owner direction 14 December: the height-cut items have
     // no menu item; the map navigation's height-cut button replaces them (P9-06-A01).
     panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide'], 'display', 'view'),
-    // 音楽 (BGM) and 効果音 あり/なし: the Music & sound panel's choices (owner direction 15 December 2026).
+    // 音楽 (BGM) and 効果音 あり/なし: the Music & sound effects panel's choices (owner direction 15 December 2026).
     panel(['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], 'soundAndMusic', 'sound'),
     panel('core/world/development/DevelopConfigurePlugin.cs', 'developmentSettings', 'development'),
   ] },
   { id: 'help', labelKey: 'help', items: [
     panel('menuItem_onlineHelp', 'playersManual', 'help'),
-    { sources: ['port:download-map'], labelKey: 'downloadMap', target: { kind: 'download-map' } },
-    // Owner direction 9 December: Installed plugins moves from File to between Help and About.
+    // Owner direction 9 December: Plugin list moves from File to between Help and About.
     { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
     // Credits and License open from About.
     { sources: ['menuItem_About'], labelKey: 'menuAbout', target: { kind: 'about' } },

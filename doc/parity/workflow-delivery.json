@@ -100,6 +100,12 @@
           "port": "One item per destination, carrying every source item, opening the task or panel as it is, where its modes are chosen: Railway → Stations, Speed limits; Construction → Road construction, City buildings (with the stadium), Modify terrain, Land and ground cover. View → Train information opens a Train information panel (selector, live details, Move and Follow train) in place of the View panel section. Pole display and height cut fold into Game → Settings → View, train colors into Settings. View → Map goes (one map view per page, P9-D007); Ctrl+M still focuses the map. Installed plugins sits under Help."
         },
         {
+          "id": "P9-03-A15",
+          "topic": "Source menu labels and View order (owner direction 25 December)",
+          "source": "Owner screenshots of ExAV 2.1.1.12 show the running menus: File has マップ全体の画像を保存 before プラグイン一覧, and View lists its plugin items as 売上情報, 子会社売買, 列車情報, 建物類別一覧, 借入金・預金一覧, 駅一覧, 保有株式一覧, 銀行, 地価の検査, 証券会社. The menu names the work (線路工事, 駅工事); 銀行 opens the 銀行窓口 window and 証券会社 the 株式市場 window.",
+          "port": "Items carry the source Japanese without mnemonics, dots and (仮); English follows FreeTrain SE where it is clear. Folded items join their names (開く・保存, 地表・土地売買, 音楽・効果音). Railway and Construction tasks, Bank and Stock market have menu-only labels; the tool strip, task cards and panel headings keep theirs. The map image moves from Help to File, before Leave game. View follows the screenshot order. Kept: ゲームから退出 (the shared world keeps running), 地形操作, 撤去 and 表示."
+        },
+        {
           "id": "P9-03-A08",
           "topic": "Bank and securities icons (P9-D018)",
           "source": "bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).",
@@ -121,6 +127,10 @@
             {
               "source": "MenuItem_File_Save",
               "fixtureText": "保存(&S)..."
+            },
+            {
+              "source": "port:download-map",
+              "fixtureText": null
             },
             {
               "source": "menuQuit",
@@ -152,20 +162,24 @@
               "fixtureText": "列車追跡(&T)"
             },
             {
-              "source": "{25FBD928-C82D-4EB3-C477-D08AC8A5504F}",
-              "fixtureText": "保有株式一覧"
+              "source": "{C7E08038-DADA-46FD-C477-AEB5A4112B1C}",
+              "fixtureText": "建物類別一覧"
             },
             {
               "source": "{8254AA45-A93B-4989-C477-3D3BD31F7A8D}",
               "fixtureText": "借入金・預金一覧"
             },
             {
-              "source": "{C7E08038-DADA-46FD-C477-AEB5A4112B1C}",
-              "fixtureText": "建物類別一覧"
-            },
-            {
               "source": "port:stations",
               "fixtureText": "駅一覧"
+            },
+            {
+              "source": "{25FBD928-C82D-4EB3-C477-D08AC8A5504F}",
+              "fixtureText": "保有株式一覧"
+            },
+            {
+              "source": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
+              "fixtureText": "銀行"
             },
             {
               "source": "core/world/development/LandValueInspectorPlugin.cs",
@@ -174,10 +188,6 @@
             {
               "source": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
               "fixtureText": "証券会社"
-            },
-            {
-              "source": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
-              "fixtureText": "銀行"
             }
           ]
         },
@@ -359,10 +369,6 @@
             {
               "source": "menuItem_onlineHelp",
               "fixtureText": "オンラインヘルプ(&O)"
-            },
-            {
-              "source": "port:download-map",
-              "fixtureText": null
             },
             {
               "source": "menuItem_listPlugins",

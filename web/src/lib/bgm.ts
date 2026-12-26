@@ -225,7 +225,7 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
           if (generationAtStart !== generation) return;
           data = await ctx.decodeAudioData(bytes);
         } catch (error) {
-          // P10-10: the track stays silent (status "failed") and Installed plugins lists it. A cancelled load is not missing.
+          // P10-10: the track stays silent (status "failed") and Plugin list lists it. A cancelled load is not missing.
           if (generationAtStart === generation && !controller.signal.aborted)
             missingAssets.report({ kind: 'sound', packId: track.packId ?? bundledPackId, contributionId: track.id, url: track.url, reason: failureReason(error) });
           throw error;

@@ -2,10 +2,10 @@
 
 **Delivered at bundled browser/portable scope.** Players can now see what content a server runs and which
 build they are using, and a save the server cannot open is explained before anything is replaced:
-- **Game → Installed plugins** (プラグイン一覧) lists the content sets and every plugin, sortable by column;
+- **Game → Help → Plugin list** (プラグイン一覧) lists the content sets and every plugin, sortable by column;
 - **Game → Help → About FreeTrain Online** (FreeTrain Onlineについて) shows the build, protocol, save format
   and content identity, with ExAV's copyright lines;
-- **Save and restore** explains a rejected upload: what content and format it needs, and what this server has.
+- **Open and save** explains a rejected upload: what content and format it needs, and what this server has.
 
 No simulation rule, booking, random draw, economic result, protocol, save or content changes (protocol 18,
 Save 14, bundled catalog `0d444d7e…`). The slice consumes the [P9-01 contract](web-parity-workflows.md): 21
@@ -31,7 +31,7 @@ deno task check:generated                                          # web/src/gen
 
 ## What the player gets
 
-**Installed plugins.** **Game → File → Installed plugins** opens a dialog. Every role can open it; it
+**Plugin list.** **Game → Help → Plugin list** opens a dialog. Every role can open it; it
 never pauses shared time and keeps nothing between visits.
 - **Content sets.** First the sets the server selected:
   - the bundled set: `fto-bundled 2`, ExAV 2.1.1.12 at the pinned revision, its catalog hash and its
@@ -80,7 +80,7 @@ loaded yet.
 There is no video memory or display mode line: a browser has no such figure, and none is invented (P9-D006).
 
 **A rejected save.** When the Owner uploads a save and the server rejects it as incompatible, before any
-replacement is offered, **Save and restore** shows **What this save needs**:
+replacement is offered, **Open and save** shows **What this save needs**:
 - the save's format and world rules;
 - each pack it requires, marked **installed**, **not installed**, **version … is installed** or **a
   different catalog of this version is installed**;
@@ -118,7 +118,7 @@ nothing is imported or converted (P10).
 
 | Id | Source | Port |
 | --- | --- | --- |
-| P9-13-A01 | A ListView of every loaded plugin with six columns, sorted by column click. | Game → File → Installed plugins: a table with the same columns, the content set in place of the directory and the dependencies added; sort buttons with `aria-sort` and the same toggle; ties keep load order. |
+| P9-13-A01 | A ListView of every loaded plugin with six columns, sorted by column click. | Game → Help → Plugin list: a table with the same columns, the content set in place of the directory and the dependencies added; sort buttons with `aria-sort` and the same toggle; ties keep load order. |
 | P9-13-A02 | Nothing about the installation as a whole. | The content sets come first, with identity and notices; base-only is stated; the two excluded ExAV plugins are named. |
 | P9-13-A03 | Extra plugin directories appear in the same list. | Optional sets' plugins come from their verified catalogs; their text is shown as declared; their credits stay in Help. |
 | P9-13-A04 | File version, video memory with a bar and display mode (P9-D006). | Build, protocol, save format, world rules and required content, bundled and optional content, enabled set; Copy details; no video memory figure. |

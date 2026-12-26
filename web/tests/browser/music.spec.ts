@@ -1,4 +1,4 @@
-// BGM (owner decision 15 December 2026): Settings → Music & sound (owner direction 15 December 2026). A
+// BGM (owner decision 15 December 2026): Settings → Music & sound effects (owner direction 15 December 2026). A
 // Chromium witness of the None / Ambient / Choose track choice, gesture gating, gapless loop settings, Ambient's
 // timed loop, the music and effects volumes, local persistence and EN/JA presentation. Started music sources
 // (any buffer over 10 s: effects and bells are short) are recorded with their loop settings; the served Opus
@@ -42,7 +42,7 @@ async function openSound(p:Page,text=en){
  await expect(p.locator('.primary-panel h2')).toHaveText(text.soundAndMusic);
 }
 
-test('BGM: Music & sound offers None, Ambient and Choose track, local per browser, with both volumes, EN and JA',async({page,browser,baseURL})=>{
+test('BGM: Music & sound effects offers None, Ambient and Choose track, local per browser, with both volumes, EN and JA',async({page,browser,baseURL})=>{
  test.setTimeout(120000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await witness(page);await page.goto('/');await ready(page);

@@ -32,13 +32,21 @@ Each source menu keeps its heading, item order and items:
 
 | Launcher | Source menu | Items (source order) |
 | --- | --- | --- |
-| Game | File | New world · Save and restore · Leave game (Ctrl+Q) |
-| | Settings | Sound effects · Settings (with Test train colors) · View (with Show electric poles) · City growth (P9-03-A10) |
-| | Help | Help · Installed plugins · About FreeTrain Online · optional-set credits |
-| View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Stock holdings · Loans and deposits · Building catalog · Station list · Land value inspection · Stock market · Bank counter |
-| Railway | Railway | Track · Slope · Stations (with Footbridge) · Railway accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Controller manager · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
-| Construction | Road | Road construction (with Road accessories and Cars) |
-| | Construction | City buildings (with Half-voxel buildings and Soccer stadium) · Modify terrain (with Rectangle and repair, Terraces and cuts) · Land and ground cover (Ground cover, Land trading) · Remove |
+| Game | File | New world · Open and save · Save image of entire map · Leave game (Ctrl+Q) |
+| | Settings | Options (with Test train colors) · Display (with Show electric poles) · Music & sound effects · City growth parameters (P9-03-A10) |
+| | Help | Online help · Plugin list · About FreeTrain Online |
+| View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Building catalog · Loans and deposits · Station list · Stock holdings · Bank · Land value inspection · Stock market |
+| Railway | Railway | Lay track · Lay slope · Build station (with Footbridge) · Accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Diagram settings · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
+| Construction | Road | Road construction (with Road accessories) · Cars |
+| | Construction | Buildings (with Half-voxel buildings and Soccer stadium) · Modify terrain (with Rectangle and repair, Terraces and cuts) · Ground cover and land trading · Remove |
+
+**Labels and View order (P9-03-A15, owner direction 25 December).** Items carry ExAV's own
+Japanese labels, without the `(&X)` letters, `...` and `(仮)`; English follows FreeTrain SE where
+it is clear. Folded items join their names (開く・保存, 地表・土地売買). Railway and Construction
+tasks, Bank (銀行) and Stock market (証券会社) have menu-only labels: the tool strip, task cards
+and panel headings keep Track, City buildings, Bank counter (銀行窓口) and 株式市場. View follows
+the order of ExAV 2.1.1.12 as it runs. Four labels stay the port's own: Leave game
+(ゲームから退出, as the shared world keeps running), Modify terrain, Remove and Display.
 
 **Folded items (P9-03-A14, owner direction 9 December).** Where ExAV has several items for
 one task or panel, the port shows one item carrying all their source ids (`data-menu-source`).
@@ -82,8 +90,8 @@ information panel. The View panel no longer has a train section.
   - Signals, electric poles and speed limits have no button, as ExAV's menu-only plugins.
   - Every task keeps its menu item, catalog cards and letter shortcut (B, V, U, H, F, E,
     L, K, …), which open that exact task.
-- **Panels.** The item named after a panel toggles it, like the old launcher. Other items
-  that reach the same panel always open it (for example Place trains → Trains).
+- **Panels.** A panel's item toggles it, like the old launcher. Items for one page of a
+  panel always open it (for example Place trains → Trains).
 - **Availability.** The tool strip, its letter shortcuts and the menu share one rule
   (`toolAvailability`):
   - railway tasks are hidden in a world without railway layers;
@@ -100,7 +108,7 @@ information panel. The View panel no longer has a train section.
   - On coarse pointers every item is at least 44 px. At 390 px every item scrolls into view inside its menu.
 - **Bank and securities icons (P9-D018).** ExAV embeds `bank_icon.bmp` and
   `SEC_icon.bmp` but never shows them (P9-F012). They now appear after the labels of
-  Bank counter (24 px from 32 px) and Stock market (64×16, native) as decorative images.
+  Bank (24 px from 32 px) and Stock market (64×16, native) as decorative images.
   Placing them after the label keeps every label on one start edge. They are kept for now;
   the owner confirms the look.
 
@@ -111,18 +119,19 @@ Each source result is recorded beside its port behaviour in the delivery record.
 | Id | Source | Port |
 | --- | --- | --- |
 | P9-03-A01 | Quit calls `Form.Close()`. Once the clock passes three days, `OnClosing` asks ゲームを保存しないで終了しますか？ (default No). | File → Leave game and Ctrl+Q run the existing Leave game, with its unsaved-draft decision. The shared world keeps running on the server, so nothing is lost and there is no save prompt (MAN-M01: Exit → participant Leave). |
-| P9-03-A02 | Separate Open and Save dialogs. | One Save and restore item and panel serve both. |
+| P9-03-A02 | Separate Open and Save dialogs. | One Open and save (開く・保存) item and panel serve both. |
 | P9-03-A03 | Bulldoze has no menu item. | Construction → Remove, so every toolbar task has a menu equivalent (MAN-A01). |
 | P9-03-A04 | ハイトカット submenu and ハイトカットウィンドウ. | No menu item (owner direction 14 December): the map navigation height-cut button opens a vertical slider (P9-D007, P9-06-A01). The cut steps stay with P9-06. |
 | P9-03-A05 | A menu item and its toolbar button run the same `Command`. | Menu items open, the strip toggles; source modes are selected on entry. |
-| P9-03-A06 | Plugin order is unspecified (P9-F011). | Rail uses admissible order 3: 速度制限 before the separator, and 機関庫 before the three special rails. View and Construction plugin groups follow the fixture listing. |
+| P9-03-A06 | Plugin order is unspecified (P9-F011). | Rail uses admissible order 3: 速度制限 before the separator, and 機関庫 before the three special rails. Construction plugin groups follow the fixture listing; View follows the running program (P9-03-A15). |
 | P9-03-A07 | `&` mnemonics with four collisions (P9-F015). | No access keys: browsers reserve Alt+letter, and the menu has roving focus. Labels drop `(&X)` and the `...`. |
 | P9-03-A08 | Icons embedded, never loaded (P9-F012). | Shown after the two labels (P9-D018), owner review requested. |
 | P9-03-A10 | 発展パラメータ調整 is a View item; the View panel is a port addition. | Both sit in Game → Settings after Settings (owner direction 7 December). View keeps the source order of its other items. |
 | P9-03-A09 | Seven top-level menus. | Four launchers (Game, View, Railway, Construction) from 1,100 px, one Menu list below. Source headings, order and items unchanged (owner direction 7 December). |
 | P9-03-A12 | Three train buttons (車両設置, 車両売買, ダイアグラム設定) share the commands of their Rail items. | Three joined strip buttons after Inspect, named by the source tooltips; each opens its Trains page and is pressed while it is open (owner direction 8 December). |
 | P9-03-A13 | Ten 16×15 4-bit `Toolbar.bmp` icons keyed on #C0C0C0. | Inline vector traces (`ToolIcon.svelte`), currentColor with the source grey at half opacity; Inspect, Road and Land drawn on the same grid (owner direction 8 December). |
-| P9-03-A14 | Several items per destination (跨線橋, the three 速度制限 items, アクセサリ/自動車, 地表/土地売買, 半ボクセル建築/サッカースタジアム, 整地/地形操作/雛壇, 列車情報/列車追跡, 架線柱を非表示, 試験列車の色設定, the height-cut items), マップ, and File → プラグイン一覧. | One item per destination carrying every source id, opening the task or panel as it is; a Train information panel; View → Map removed (Ctrl+M kept); Installed plugins under Help (owner direction 9 December). |
+| P9-03-A14 | Several items per destination (跨線橋, the three 速度制限 items, アクセサリ/自動車, 地表/土地売買, 半ボクセル建築/サッカースタジアム, 整地/地形操作/雛壇, 列車情報/列車追跡, 架線柱を非表示, 試験列車の色設定, the height-cut items), マップ, and File → プラグイン一覧. | One item per destination carrying every source id, opening the task or panel as it is; a Train information panel; View → Map removed (Ctrl+M kept); Plugin list under Help (owner direction 9 December). |
+| P9-03-A15 | Menu names the work (線路工事, 駅工事, 建物総合); 銀行 opens the 銀行窓口 window and 証券会社 the 株式市場 window. File has マップ全体の画像を保存. | Source labels on the menu items, port names on the tool strip and panels; the map image under File; View in the order the owner's ExAV 2.1.1.12 screenshots show (owner direction 25 December). |
 | P9-03-A11 | The toolbar holds Track, Slope, Station, Railway accessories, three train buttons, Terrain, Buildings and Bulldoze. Special rails share one controller; signals, poles and speed limits are menu-only. | Twelve strip buttons (from 19). Special rails opens the catalog's choice; City buildings holds the stadium; signals, poles and speed limits keep their menu item, catalog and letter only (owner direction 8 December, option C). |
 
 Not shown, with their owners:

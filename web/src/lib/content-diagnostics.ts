@@ -12,7 +12,7 @@ import type { PluginPack } from './optional-content.ts';
 
 export interface Pack { id: string; version: string }
 
-// ---- Installed plugins (PluginListDialog) -------------------------------------------------
+// ---- Plugin list (PluginListDialog) -------------------------------------------------
 // ExAV's columns: 名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ. The directory becomes
 // the content set holding the plugin (P9-13-A01), and the declared dependencies are added. The web table omits Ver.
 export const pluginColumns = ['id', 'title', 'author', 'homepage', 'set', 'dependencies'] as const;
@@ -95,7 +95,7 @@ export const portIcon = '/ui/about-freetrain-ol.png';
 export const bundledIdentity: Pack = terrain.requiredPacks.find(p => p.id === manifests.packId) ?? terrain.requiredPacks[0];
 export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;
-  // The connect dialog has no world and shows only the build lines. Plugin sets are listed in Installed plugins.
+  // The connect dialog has no world and shows only the build lines. Plugin sets are listed in Plugin list.
   world?: boolean; ruleset?: string; contentVersion?: string;
 }
 export interface AboutLabels { build: string; protocol: string; saveFormat: string; worldRules: string; none: string }

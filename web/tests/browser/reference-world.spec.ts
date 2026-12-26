@@ -314,7 +314,7 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+seed.worldEpoch,{data:readFileSync('../protocol/saves/mixed-v16.json')})).ok()).toBe(true);
   await page.goto('/');await ready(page);const before=await bootstrap(page);
   await page.locator('canvas').evaluate(el=>{el.dataset.identity='audio-preserved';});
-  // Owner direction 15 December 2026: the bell preview sits in Music & sound with the sound-effect switch.
+  // Owner direction 15 December 2026: the bell preview sits in Music & sound effects with the sound-effect switch.
   await openPanel(page,'sound');
   await expect(page.getByRole('button',{name:'Play music',exact:true})).toHaveCount(0);
   expect(await page.evaluate(()=>(window as any).__audioContexts.length)).toBe(0);
@@ -357,7 +357,7 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   await assertExact(after,unchanged,"bootstrap without its revision");expect(errors).toEqual([]);
 });
 
-test('bell hash failures remain localized and retryable; closing Music & sound fences late previews',async({page})=>{
+test('bell hash failures remain localized and retryable; closing Music & sound effects fences late previews',async({page})=>{
   await page.addInitScript(()=>{
     (window as any).__bellStarts=0;
     const original=AudioBufferSourceNode.prototype.start;

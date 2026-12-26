@@ -17,6 +17,20 @@ Deno.test('menu groups follow the ExAV menu bar and the recorded source order', 
   if (new Set(all).size !== all.length) fail('A source item appears twice');
 });
 
+// P9-03-A15 (owner direction 25 December): labels follow the source text without its mnemonic, dots and (仮).
+Deno.test('menu items carry the ExAV menu labels', () => {
+  const plain = (s: string) => s.replace(/\(&\w\)|&\(\w\)|&|\.\.\.|（仮）|\(仮\)/g, '');
+  // Leave game keeps the shared world running; terrain is named after 地形操作; About names this game; folds join two names.
+  const own: Record<string, string> = { menuQuit: 'ゲームから退出', menuItem_terrain: '地形操作', menuItem_About: 'FreeTrain Onlineについて',
+    MenuItem_File_Open: '開く・保存', menuItem_land: '地表・土地売買', menuItem_music: '音楽・効果音', 'port:view': '表示', 'port:bulldoze': '撤去', 'port:download-map': 'マップ全体の画像を保存',
+    'plugins/SpeedLimit/MenuContributionImpl.cs#0': '速度制限' }; // The submenu's own name; the record holds its items.
+  for (const group of record.menu) for (const { source, fixtureText } of group.sources as { source: string; fixtureText: string | null }[]) {
+    const item = menuItem(source)!;
+    if (item.sources[0] !== source) continue; // Folded into the first source's item (P9-03-A14).
+    same(messages.ja[item.labelKey], own[source] ?? plain(fixtureText ?? fail(`No source text for ${source}`)), source);
+  }
+});
+
 Deno.test('four launchers hold the seven source menus once each, in source order (owner direction)', () => {
   same(menuBar.map(b => b.id), ['game', 'view', 'rail', 'construction'], 'launchers');
   const order = menuGroups.map(g => g.id);
@@ -45,10 +59,12 @@ Deno.test('every menu label exists in English and Japanese and every target is a
     if (id === 'inspector' || id === 'session') continue;
     if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id))) fail(`Panel ${id} lost its menu item`);
   }
-  // Items named after their panel keep the panel's label (the toggle launcher).
+  // Every panel has a whole-panel item (the toggle launcher), named after it except where ExAV's
+  // menu and window names differ (P9-03-A15: 銀行 opens 銀行窓口, 証券会社 opens 株式市場).
+  const menuNames: Record<string, string> = { bank: 'menuBank', shares: 'menuSecurities' };
   for (const [id, label] of Object.entries(panels)) {
     if (id === 'inspector' || id === 'fleet' || id === 'session') continue;
-    if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && i.labelKey === label))) fail(`Panel ${id} has no launcher item`);
+    if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && !i.target.tab && i.labelKey === (menuNames[id] ?? label)))) fail(`Panel ${id} has no launcher item`);
   }
 });
 

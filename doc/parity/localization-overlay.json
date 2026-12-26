@@ -32,7 +32,7 @@
       "P9-12": 16
     },
     "boundLocaleKeys": 38,
-    "glossaryTerms": 46
+    "glossaryTerms": 48
   },
   "rules": [
     {
@@ -682,6 +682,32 @@
       "decision": "Stock refers to shares only; rolling stock is 'trains' in labels (P9-15)."
     },
     {
+      "id": "securities-company",
+      "ja": "証券会社",
+      "enForms": [
+        "Stock market"
+      ],
+      "exact": true,
+      "keys": [
+        "menuSecurities"
+      ],
+      "source": "P9-03-A15",
+      "decision": "ExAV's View menu item 証券会社 opens the 株式市場 window; FreeTrain SE calls both Stock Market."
+    },
+    {
+      "id": "diagram-settings",
+      "ja": "ダイヤ設定",
+      "enForms": [
+        "Diagram settings"
+      ],
+      "exact": true,
+      "keys": [
+        "menuDiagram"
+      ],
+      "source": "P9-03-A15",
+      "decision": "ExAV's Rail menu item, as FreeTrain SE and the tool strip's ダイアグラム設定 button; the page it opens stays Controller manager."
+    },
+    {
       "id": "buy-trains",
       "ja": "車両購入",
       "enForms": [
@@ -852,7 +878,8 @@
       "keys": [
         "landTask",
         "landBuy",
-        "landSell"
+        "landSell",
+        "menuLand"
       ],
       "source": "MAN-O12",
       "decision": "土地 = land (ownership and trading)."
@@ -919,7 +946,8 @@
       ],
       "keys": [
         "bankStatus",
-        "bankCounter"
+        "bankCounter",
+        "menuBank"
       ],
       "source": "P8",
       "decision": "銀行 = bank."
@@ -946,7 +974,8 @@
       ],
       "keys": [
         "track",
-        "trackTask"
+        "trackTask",
+        "menuTrack"
       ],
       "source": "P4",
       "decision": "線路 = track; the slope tool's picture row says Rail."
@@ -4017,7 +4046,7 @@
       ],
       "match": "adapted",
       "en": [
-        "Installed plugins"
+        "Plugin list"
       ],
       "ja": [
         "インストールされているプラグイン"
@@ -8158,7 +8187,7 @@
     },
     {
       "path": "web/src/locales/glossary.json",
-      "sha256": "4328edecaf492fc2921bd78262f2bc6cd18aa8a85fd3e48a071be3ccce3593a5"
+      "sha256": "46d4bfe59d68cbb7c629423f707243173c2bf100d85ce88d9e643bb9da6032fa"
     }
   ]
 }

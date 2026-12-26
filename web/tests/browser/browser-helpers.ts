@@ -1,6 +1,6 @@
 import {snapshotRead} from '../../src/lib/live-mixed-state.ts';
 import { savedHeatNumbers } from '../helpers/saved-heat.ts';
-import { menuBarOf, menuGroups, panels, toolStrip, toolbarMenu, type MenuGroupId, type Tool } from '../../src/lib/game-ui.ts';
+import { menuBarOf, menuGroups, toolStrip, toolbarMenu, type MenuGroupId, type Tool } from '../../src/lib/game-ui.ts';
 import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contracts.ts';
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
@@ -85,7 +85,7 @@ export async function ready(page: Page, language = 'en') {
 export async function closePanel(page: Page) {
   const close = page.locator('.primary-panel .panel-title button:last-child');
   if (await close.count()) await close.click();
-  // Help → Player's manual opens a modal manual dialog instead of a panel (b9f7a119).
+  // Help → Online help opens a modal manual dialog instead of a panel (b9f7a119).
   const manual = page.locator('.decision-dialog:has(iframe)');
   if (await manual.count()) { await manual.locator('.panel-footer button.primary').click(); await expect(manual).toHaveCount(0); }
 }
@@ -145,7 +145,7 @@ export async function chooseCatalog(page: Page, id: string, options: { direction
     await preview.scrollIntoViewIfNeeded();
     await expect(preview.locator('img')).toBeVisible();
   }
-  if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
+  if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物類別一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
 }
 // The catalog adds cards in pages as the list's end nears. Scroll until every card is shown.
 export async function showAllCatalogCards(catalog: Locator) {
@@ -228,7 +228,7 @@ export async function confirmRemoval(page:Page,ja=false){
  await expect(page.getByRole('button',{name:ja?'撤去を確定':'Confirm removal',exact:true})).toBeDisabled();
 }
 export async function openPanel(page: Page, id: string, language = 'en') {
-  const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車の情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新しい世界'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物一覧'], saves: ['Save and restore', '保存と復元'], view: ['Display', '表示'], settings: ['Game options', 'ゲームオプション'], sound: ['Music & sound', '音楽・効果音'], development: ['City growth parameters', '発展パラメータ調整'], accounts: ['Sales report', '売上レポート'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank counter', '銀行窓口'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '株式市場'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ["Player's manual", 'プレイヤーマニュアル'] };
+  const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新規作成'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物類別一覧'], saves: ['Open and save', '開く・保存'], view: ['Display', '表示'], settings: ['Options', 'オプション'], sound: ['Music & sound effects', '音楽・効果音'], development: ['City growth parameters', '発展パラメータ調整'], accounts: ['Sales report', '売上情報'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank', '銀行'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '証券会社'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Online help', 'オンラインヘルプ'] };
   await closePanel(page);
   // P9-03-A12: Train trading opens Trains on its purchase page.
   if (id === 'fleet') {
@@ -328,7 +328,7 @@ export async function closeMenus(page: Page) {
 }
 // P9-03: the ExAV menu holding a panel's own launcher item.
 export function panelMenu(id: string): MenuGroupId {
-  const group = menuGroups.find(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && i.labelKey === panels[id as keyof typeof panels]));
+  const group = menuGroups.find(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && !i.target.tab));
   if (!group) throw new Error(`No menu launches panel ${id}`);
   return group.id;
 }
@@ -359,9 +359,9 @@ export async function openMenu(page: Page, group: MenuGroupId, tap = false) {
   }
   await expect(menu.locator(`[data-menu-group="${group}"]`)).toBeVisible();
 }
-// P9-09: the Sound effects switch, a check box in Game → Settings → Music & sound (owner direction
+// P9-09: the Sound effects switch, a check box in Game → Settings → Music & sound effects (owner direction
 // 15 December 2026), reached by its source menu item in either language. Clicking it is a real gesture,
-// so switching on also starts audio output. Any open panel is closed, and so is Music & sound.
+// so switching on also starts audio output. Any open panel is closed, and so is Music & sound effects.
 export async function openSoundPanel(page: Page) {
   await closePanel(page);
   await openMenu(page, 'settings');

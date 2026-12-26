@@ -1,5 +1,5 @@
 import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
-// P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Help → Installed plugins
+// P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Help → Plugin list
 // (owner direction 9 December): the selected content set titles, then every plugin with ExAV's columns and the source's
 // column-click sorting. Help → FreeTrain Ex Avについて (AboutDialog) is About FreeTrain Online: build, protocol, save
 // format and world rules instead of DirectDraw VRAM (P9-D006), with about.html's lineage. A rejected upload is
@@ -27,7 +27,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const initial = await save(page), s = await state(page);
   const currentSaveFormat = String(JSON.parse(initial.toString('utf8')).saveVersion);
 
-  // Help → Installed plugins, between Help and About (owner direction 9 December).
+  // Help → Plugin list, between Help and About (owner direction 9 December).
   await openMenu(page, 'help');
   const item = page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]');
   await expect(item).toHaveText(en.menuInstalledPlugins); await expect(item).toHaveAttribute('aria-haspopup', 'dialog');
@@ -85,7 +85,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(line(en.aboutProtocol)).toHaveText('20');
   await expect(line(en.aboutSaveFormat)).toHaveText(currentSaveFormat);
   await expect(line(en.aboutWorldRules)).toHaveText(`${s.ruleset} · ${s.contentVersion}`);
-  // Plugin sets are listed in Installed plugins, not in About.
+  // Plugin sets are listed in Plugin list, not in About.
   await expect(identity.locator('dt')).toHaveText([en.aboutBuild, en.aboutProtocol, en.aboutSaveFormat, en.aboutWorldRules]);
   await expect(identity).not.toContainText(bundledPack.id);
   await expect(about).not.toContainText(/VRAM|video memory/i);
@@ -223,14 +223,14 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
 });
 
 // P10-10 (owner direction 17 December): when this browser lacks a picture for an object the server has a plugin
-// for, the object draws as a red X across each of its voxels; the map still loads and Installed plugins lists the
+// for, the object draws as a red X across each of its voxels; the map still loads and Plugin list lists the
 // failure. The forest fixture's planted world shows a cedar forest; failing the forest plugin's media affects only it.
 const redPixels = (p: Page) => p.locator('canvas.world-canvas').evaluate((canvas: HTMLCanvasElement) => {
   const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
   let count = 0; for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 40 && data[i + 2] < 40) count++;
   return count;
 });
-test('P10-10 EN: a missing forest picture draws red X placeholders, keeps the map and is listed in Installed plugins', async ({ page }) => {
+test('P10-10 EN: a missing forest picture draws red X placeholders, keeps the map and is listed in Plugin list', async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/'); await ready(page);

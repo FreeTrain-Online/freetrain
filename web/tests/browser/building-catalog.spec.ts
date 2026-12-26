@@ -116,7 +116,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await expect(catalog.locator('.catalog-active .catalog-preview')).toHaveAttribute('data-direction', '0');
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click(); await expect(confirm).toBeEnabled();
 
-    await catalog.getByRole('button', { name: ja ? '建物一覧を閉じる' : 'Close building catalog', exact: true }).click();
+    await catalog.getByRole('button', { name: ja ? '建物類別一覧を閉じる' : 'Close building catalog', exact: true }).click();
     await expect(catalog).toHaveCount(0); await expect(confirm).toBeEnabled();
     await page.getByRole('button', { name: ja ? '一覧から選択' : 'Choose from catalog', exact: true }).click();
     await expectCatalogNode(catalog, 'signal'); await expect(confirm).toBeEnabled();
@@ -222,7 +222,7 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   await expect(catalog.locator('.catalog-active')).toHaveAttribute('data-variant', ids[1]);
   await expect(page.getByLabel(ja ? '駅舎 X' : 'Station X', { exact: true })).toHaveValue('30');
   await check.click(); await expect(confirm).toBeEnabled();
-  await catalog.getByRole('button', { name: ja ? '建物一覧を閉じる' : 'Close building catalog', exact: true }).click();
+  await catalog.getByRole('button', { name: ja ? '建物類別一覧を閉じる' : 'Close building catalog', exact: true }).click();
   await page.getByRole('button', { name: ja ? '一覧から選択' : 'Choose from catalog', exact: true }).click();
   await expect(confirm).toBeEnabled();
   const tabs = page.locator('.station-task [role=tab]');

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // BGM (owner decision 15 December 2026, P9-D015): ExAV 設定 → 音楽 as the Music section of the Music & sound
+  // BGM (owner decision 15 December 2026, P9-D015): ExAV 設定 → 音楽 as the Music section of the Music & sound effects
   // panel. Owner direction 15 December 2026: None, Ambient (an occasional random piece, lib/bgm.ts) and Choose
   // track, a drop-down of the bundled tracks with the selected track's composer always below it; choosing from the
   // drop-down also chooses Choose track. A choice applies at once. The volume and the choice are kept in this

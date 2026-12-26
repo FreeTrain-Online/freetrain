@@ -33,7 +33,7 @@ async function closeCard(p:Page){
  await expect(pressed(p)).toHaveAttribute('aria-label',texts[0].referenceInspect);
 }
 
-test('Download image of map exports the full map at native scale and full height', async ({page,sessions},testInfo) => {
+test('Save image of entire map exports the full map at native scale and full height', async ({page,sessions},testInfo) => {
  const owner=await sessions.observe(page,'owner');
  await page.goto('/');await ready(page);
  await sessions.replaceSave(owner,save,'Map export world');
@@ -41,9 +41,9 @@ test('Download image of map exports the full map at native scale and full height
  await expect(canvas).toHaveAttribute('data-terrain-cut','63');
 
  async function downloadMap(filename:string) {
-  await openMenu(page,'help');
+  await openMenu(page,'file');
   const command=item(page,'port:download-map');
-  await expect(command).toHaveAccessibleName('Download image of map');
+  await expect(command).toHaveAccessibleName('Save image of entire map');
   const download=page.waitForEvent('download');
   await command.click();
   const png=await download;

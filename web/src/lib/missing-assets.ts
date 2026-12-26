@@ -1,7 +1,7 @@
 /** P10-10: content media that failed to load in this browser page while the server has the plugin. A
  * contribution whose picture is missing draws as a placeholder, a red X across each voxel it occupies, and
  * stays pickable (owner direction, 17 December); a sound plays as silence. The world itself is untouched;
- * the server and other browsers keep the object. Help → Installed plugins lists the entries so the
+ * the server and other browsers keep the object. Help → Plugin list lists the entries so the
  * placeholder is explained, not silent.
  *
  * ExAV has no fallback either: `BitmapSurfaceLoader.load` (core/framework/graphics/SurfaceLoaders.cs, pinned

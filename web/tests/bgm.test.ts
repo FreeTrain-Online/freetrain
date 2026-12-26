@@ -1,5 +1,5 @@
 import { bundledCatalog } from './helpers/prepared-content.ts';
-// BGM (owner decision 15 December 2026): track binding, local preferences, the Music & sound menu item and the
+// BGM (owner decision 15 December 2026): track binding, local preferences, the Music & sound effects menu item and the
 // Web Audio player's gesture, loop, Ambient (owner direction 15 December 2026), visibility, cancellation and
 // failure behavior.
 import assert from 'node:assert/strict';
@@ -76,17 +76,17 @@ Deno.test('music preferences are local, default to Ambient, migrate the track-on
   assert.equal(musicGain(0), 0); assert.equal(musicGain(1), 1); assert.equal(musicGain(0.5), 0.25);
 });
 
-Deno.test('Settings → Music & sound is the third Settings item and holds 音楽 and 効果音', () => {
+Deno.test('Settings → Music & sound effects is the third Settings item and holds 音楽 and 効果音', () => {
   const settings = menuGroups.find(g => g.id === 'settings')!;
-  // Owner direction 15 December 2026: Game options, Display, Music & sound, City growth parameters.
+  // Owner direction 15 December 2026: Options, Display, Music & sound effects, City growth parameters.
   assert.deepEqual(settings.items.map(i => i.labelKey), ['gameOptions', 'display', 'soundAndMusic', 'developmentSettings']);
   assert.deepEqual(settings.items[2].sources, ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect']);
   assert.deepEqual(menuItem('menuItem_music')?.target, { kind: 'panel', panel: 'sound' });
   assert.deepEqual(settings.items[0].sources[0], 'menuItem_option');
-  assert.deepEqual([en.gameOptions, en.display, en.developmentSettings], ['Game options', 'Display', 'City growth parameters']);
+  assert.deepEqual([en.gameOptions, en.display, en.developmentSettings], ['Options', 'Display', 'City growth parameters']);
   assert.deepEqual(registry.sound, { kind: 'panel', panel: 'sound', labelKey: 'soundAndMusic', icon: 'window', availability: 'local' });
   assert.deepEqual([registry.music.kind, registry['music-track'].labelKey], ['field', 'musicChooseTrack']);
-  assert.equal(en.soundAndMusic, 'Music & sound'); assert.equal(ja.soundAndMusic, '音楽・効果音');
+  assert.equal(en.soundAndMusic, 'Music & sound effects'); assert.equal(ja.soundAndMusic, '音楽・効果音');
   assert.equal(en.music, 'Music'); assert.equal(ja.music, '音楽'); assert.equal(ja.musicNone, 'なし');
   assert.equal(en.musicAmbient, 'Ambient'); assert.equal(en.musicChooseTrack, 'Choose track');
 });

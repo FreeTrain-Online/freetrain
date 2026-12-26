@@ -17,14 +17,15 @@ const root = new URL('../../', import.meta.url);
 const read = (path: string) => Deno.readTextFileSync(new URL(path, root));
 const record = delivery.slices['P9-13'];
 
-Deno.test('Help → Installed plugins and Help → About sit at their menu positions with EN/JA labels', () => {
+Deno.test('Help → Plugin list and Help → About sit at their menu positions with EN/JA labels', () => {
   const sources = (id: string) => menuGroups.find(g => g.id === id)!.items.flatMap(i => i.sources);
   const file = sources('file'), help = sources('help');
   // ExAV File: 新規作成, 開く, 保存, -, プラグイン一覧, -, MRU, -, 終了. Help: オンラインヘルプ, FreeTrain Ex Avについて.
   // Owner direction 9 December: プラグイン一覧 moves from File to Help, between Help and About.
-  // Download map image (port:download-map) sits between Help and Installed plugins.
-  if (file.includes('menuItem_listPlugins')) fail('Installed plugins is still in File');
-  same(help.slice(0, 4), ['menuItem_onlineHelp', 'port:download-map', 'menuItem_listPlugins', 'menuItem_About'], 'Help order');
+  // Owner direction 25 December: the map image is a File item, before 終了, as in ExAV.
+  if (file.includes('menuItem_listPlugins')) fail('Plugin list is still in File');
+  same(help.slice(0, 3), ['menuItem_onlineHelp', 'menuItem_listPlugins', 'menuItem_About'], 'Help order');
+  same(file.slice(-2), ['port:download-map', 'menuQuit'], 'File order');
   for (const key of ['menuInstalledPlugins', 'installedPluginsTitle', 'menuAbout'] as const)
     if (!messages.en[key]?.trim() || !messages.ja[key]?.trim()) fail('Missing label ' + key);
   same([messages.ja.installedPluginsTitle, messages.ja.menuInstalledPlugins], ['インストールされているプラグイン', 'プラグイン一覧'], 'source wording');

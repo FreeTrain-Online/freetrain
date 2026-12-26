@@ -85,7 +85,7 @@ test('P9-09 construction, train and purchase sounds play at their triggers behin
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await witness(page);await page.goto('/');await ready(page);
- // Before any real gesture nothing is created or played; untrusted clicks open Game → Settings → Music & sound,
+ // Before any real gesture nothing is created or played; untrusted clicks open Game → Settings → Music & sound effects,
  // whose Sound effects switch is on, without starting audio (owner direction 15 December 2026: the switch left
  // the Game menu for that panel). Settings holds neither the switch nor the departure bells.
  await launcher(page).dispatchEvent('click');
@@ -129,7 +129,7 @@ test('P9-09 construction, train and purchase sounds play at their triggers behin
   }
   expect(await count(peer,'vehiclePurchase'),'a peer\'s purchase is not heard').toBe(0);
 
-  // Game → Settings → Music & sound → Play sound effects: a check box, saved at once, that stops every effect.
+  // Game → Settings → Music & sound effects → Play sound effects: a check box, saved at once, that stops every effect.
   await openSoundPanel(page);
   const toggle=page.getByTestId('sound-effect-controls').getByRole('checkbox',{name:en.soundEffectsEnabled});
   await expect(toggle).toBeChecked();

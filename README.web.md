@@ -1,4 +1,6 @@
-**Default departure bell — 25 December:** **Settings → Music & sound → Default departure bell** now belongs to the world. It rings at every platform without a bell of its own, and only the Owner can change it; it replaces the local bell preview that was there. A platform follows the default until you choose a bell for it in its properties, where the standard bell can also be chosen explicitly. ExAV has only the per-platform choice. Save 16 and Protocol 20 keep their numbers (the new fields are optional), but deploy the server and web build together. [Departure bells](doc/web-parity-departure-bells.md#the-worlds-default-bell).
+**Menu labels — 25 December:** [Menus](doc/web-parity-workflow-menus.md). Menu items now use ExAV's own names, such as **線路工事** (Lay track), **駅工事** (Build station), **建物総合** (Buildings), **ダイヤ設定** (Diagram settings), **銀行** (Bank) and **証券会社** (Stock market); English follows FreeTrain SE. The tool strip, task cards and most panel headings keep their names. **Save image of entire map** moved from Help to the top of the Game menu, and View follows ExAV's order. Web only.
+
+**Default departure bell — 25 December:** **Settings → Music & sound effects → Default departure bell** now belongs to the world. It rings at every platform without a bell of its own, and only the Owner can change it; it replaces the local bell preview that was there. A platform follows the default until you choose a bell for it in its properties, where the standard bell can also be chosen explicitly. ExAV has only the per-platform choice. Save 16 and Protocol 20 keep their numbers (the new fields are optional), but deploy the server and web build together. [Departure bells](doc/web-parity-departure-bells.md#the-worlds-default-bell).
 
 **Compact live updates — 23 December:** Running trains, car positions, the scheduled queue and share prices are now sent to browsers as small changes instead of complete rows. On a long-played 1500×1090 map with 96 running cars, an average update fell from 180 KB to 13.5 KB. Departure bells wait for the next regular update, up to 0.2 seconds. This is **Protocol 20** (see the [protocol notes](protocol/README.md#protocol-20-compact-train-traffic)): deploy the server and web build together; older clients get HTTP 426. Save 16 is unchanged.
 
@@ -303,7 +305,7 @@ with **Save 10** and protocol **9**. Construct railways, stations and platforms,
 purchase/deploy trains, configure Simple/shared TAT service, exchange passengers
 from controlled supply and book source-derived fares/upkeep. City population
 producers remain P7 and full accounting reports remain P8.
-Settings → Music & sound holds the sound effects switch and volume, and the world's default
+Settings → Music & sound effects holds the sound effects switch and volume, and the world's default
 departure bell (six bundled bells, set by the Owner). Its Music section plays the three original MIDI compositions as
 [pre-rendered PC-98 OPNA recordings](doc/web-audio-policy.md) (owner decision,
 15 December 2026): Ambient, now and then, or one chosen track looped gaplessly, with a
@@ -443,7 +445,7 @@ is complete at source level. [P0 coverage is closed](doc/web-parity-phase-gates.
 
 Keep LGPL bundled content separate from the non-LGPL V2 additional set, canonical
 [https://github.com/FreeTrain-Online/additional-plugins-nonfree]. Startup support
-uses explicit repeatable `--plugin-dir` arguments. Installed plugins shows the
+uses explicit repeatable `--plugin-dir` arguments. Plugin list shows the
 localized title of each enabled set from its `plugin-set.xml`.
 See [the implemented loading/credits interface and source diagnostics](doc/web-parity-plugin-startup.md).
 The [P12-02 conversion record](doc/web-parity-additional-plugin-set.md) tracks
@@ -846,7 +848,7 @@ names of the original author and contributors, the English version's and this
 project's over the original FreeTrain splash screen; its **License** button
 displays the full LGPL 2.1 text and the third-party notices.
 
-**Save 15 is the current canonical format.** The Save and restore panel also imports
+**Save 15 is the current canonical format.** The Open and save panel also imports
 supported ExAV binary and SOAP files. It previews what can be kept and shows an
 import report after replacement. Legacy uploads have a 64 MiB limit. Current
 save uploads, downloads, snapshots and checkpoints have a 256 MiB limit.
@@ -868,7 +870,7 @@ See the [Save 16 contract](protocol/save-v16.schema.json),
 [recovery procedure](doc/web-deployment.md#restore-and-rollback) and
 [save compatibility and plugin authoring guide](doc/web-save-content-compatibility.md).
 
-**Settings → Music & sound → Play sound effects** (on by default, kept per browser, with its own
+**Settings → Music & sound effects → Play sound effects** (on by default, kept per browser, with its own
 volume) plays committed canonical train departures and the construction, train and purchase
 effects; sound starts at your first click or key press. The world's **Default departure
 bell**, in the same panel, is shared by all players and set by the Owner. Local switch,
