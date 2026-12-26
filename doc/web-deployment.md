@@ -206,9 +206,10 @@ minute from one address.
 
 ## Optional packs
 
-The game image contains the bundled plugins only. AdditionalPluginSet can be added as a
-second image that holds nothing but the compiled pack. It is mounted read-only into the game;
-no extra container runs. Build it from the same commit as the game image, with a copy of
+The game image contains the bundled plugins only. AdditionalPluginSet can be compiled into a
+second image that holds nothing but the prepared pack, then extracted to a read-only host
+directory mounted into the game; no extra container runs. Build it from the same commit as the
+game image, with a copy of
 [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet):
 
 ```sh
@@ -216,9 +217,23 @@ no extra container runs. Build it from the same commit as the game image, with a
 python3 scripts/check-bundled-deployment.py --pack freetrain-pack-additional:prototype
 ```
 
-The script also writes `tmp/release/freetrain-pack-additional-prototype.tar.gz` (76 MB; about
-700 MB when loaded). Load it on the server like the game image, set
-`FREETRAIN_ONLINE_ADDITIONAL_PACK` in `deploy/.env` if the tag differs, and add
+The script writes `tmp/release/freetrain-pack-additional-prototype.tar.gz` (76 MB; about
+700 MB when loaded) and a `.sha256` file. On the server, verify and load the archive, then
+extract its compiled files to a host directory readable by the unprivileged game user (UID 1654):
+
+```sh
+sha256sum -c freetrain-pack-additional-prototype.tar.gz.sha256
+gzip -dc freetrain-pack-additional-prototype.tar.gz | sudo docker load
+sudo mkdir -p /var/lib/freetrain-online/additional-pack
+sudo chmod 755 /var/lib/freetrain-online
+sudo docker create --name pack-extract freetrain-pack-additional:prototype /ignored
+sudo docker cp pack-extract:/. /var/lib/freetrain-online/additional-pack/
+sudo docker rm pack-extract
+sudo chmod -R a+rX /var/lib/freetrain-online/additional-pack
+```
+
+Set `FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR` in `deploy/.env` if you extract to a different or
+dated directory (default `/var/lib/freetrain-online/additional-pack`), and add
 `-f deploy/compose.additional-plugins.yaml` after `-f deploy/compose.yaml` in every Compose command.
 
 - The pack must be compiled beforehand: compiling needs about 3.2 GB of memory and fails
@@ -226,7 +241,12 @@ The script also writes `tmp/release/freetrain-pack-additional-prototype.tar.gz` 
   up to 0.8 GB to the memory peak at startup.
 - **Adding it is hard to undo:** a save made with the pack needs the pack to load again.
   Back up first.
-- Mounting an image needs a recent Docker Engine; tested with 29.9 and Compose 5.7.
+- Compose mounts the extracted host directory read-only rather than using a `type: image`
+  volume mount. Docker's `type: image` mounts hit
+  [moby/moby#53931](https://github.com/moby/moby/issues/53931) after a Docker daemon restart or
+  host reboot, leaving an empty `0700` stub directory that fails with `Permission denied` for
+  UID 1654. (`check-bundled-deployment.py --pack` still uses `--mount type=image` for its
+  one-shot local verification container.)
 - The pack may be published with FreeTrain (owner's statement, 25 December 2026).
   **Do not package MelodySet or load it on a hosted server:** its recordings belong to
   Japanese railway companies. People can use it locally with their own copy of the game.

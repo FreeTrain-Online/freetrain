@@ -92,10 +92,13 @@ gcloud compute scp --recurse --zone="$ZONE" --tunnel-through-iap \
   tmp/release/freetrain-online-linux-x64.tar.gz tmp/release/SHA256SUMS deploy freetrain:freetrain/
 ```
 
-To include AdditionalPluginSet, also build and copy its image as described in
-[Optional packs](web-deployment.md#optional-packs). On the VM, load it with `docker load`, tag it
-with the same date, set `FREETRAIN_ONLINE_ADDITIONAL_PACK`, and add its Compose file to the
-`compose` shorthand below. Rebuild it together with every new game release.
+To include AdditionalPluginSet, also build and copy its pack archive as described in
+[Optional packs](web-deployment.md#optional-packs). On the VM, load it with `docker load`,
+extract it into `/var/lib/freetrain-online/additional-pack` (or a dated directory set via
+`FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR` in `deploy/.env`) with `chmod -R a+rX`, and add
+`-f deploy/compose.additional-plugins.yaml` to the `compose` shorthand below. Rebuild and
+re-extract it together with every new game release (extract into a fresh directory when
+upgrading so the previous pack stays intact for rollback).
 
 Do not copy a `deploy/.env` or `deploy/players.env` with test keys; create them on the VM.
 
@@ -181,8 +184,11 @@ from the bucket, on your computer or into a new volume on the VM.
 ## 6. Upgrade and roll back
 
 1. Build, check and copy the new release as in step 3.
-2. On the VM, run `backup.sh`, then load the image and tag it with the new date.
-3. Set `FREETRAIN_ONLINE_IMAGE` to the new tag and run `compose up -d --no-build`. The game
+2. On the VM, run `backup.sh`, then load the image and tag it with the new date. If using
+   AdditionalPluginSet, also extract the new pack archive into a fresh directory (e.g.
+   `/var/lib/freetrain-online/additional-pack-<release>`) with `chmod -R a+rX`.
+3. Set `FREETRAIN_ONLINE_IMAGE` (and `FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR` if used) to the new
+   release and run `compose up -d --no-build`. The game
    saves, restarts and comes back paused; everybody signs in again.
 4. Check `/health`, sign in and look at the city.
 

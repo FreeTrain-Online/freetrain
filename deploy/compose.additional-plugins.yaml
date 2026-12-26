@@ -1,9 +1,13 @@
-# Adds AdditionalPluginSet. Use together with compose.yaml; see "Optional packs" in doc/web-deployment.md.
+# Adds AdditionalPluginSet as a read-only bind mount. Use together with compose.yaml; see
+# "Optional packs" in doc/web-deployment.md.
+# Uses a bind mount instead of Docker's `type: image` mount to avoid moby/moby#53931
+# (image mounts leave an empty 0700 stub after a daemon restart or host reboot).
 services:
   game:
     environment:
       FreeTrainOnline__PluginDirectories__0: /plugins/additional
     volumes:
-      - type: image
-        source: ${FREETRAIN_ONLINE_ADDITIONAL_PACK:-freetrain-pack-additional:prototype}
+      - type: bind
+        source: ${FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR:-/var/lib/freetrain-online/additional-pack}
         target: /plugins/additional
+        read_only: true
