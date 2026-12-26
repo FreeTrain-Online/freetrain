@@ -362,6 +362,11 @@ export class ReadyScene {
     if(!image){image=this.images.get(id)?.image;if(!image)throw new Error('Scene assets not ready');this.normalImages.set(id,image);}
     return image;
   }
+  /** The decoded sheet that holds a layer's sprite. */
+  sheet(l:Layer):SpriteImage {
+    const sheet=this.images.get(l.frame.surfaceSet!);if(!sheet)throw new Error('Scene assets not ready');
+    return sheet;
+  }
   /** Names a layer's source pixels. Rasters keyed by it can outlive this scene,
    * so it includes the decoded image's identity, not just its surface set id. */
   spriteName(l:Layer):number {

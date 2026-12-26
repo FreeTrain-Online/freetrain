@@ -54,7 +54,10 @@ export class TerrainOperationIndex {
   while(lo<hi){const mid=(lo+hi)>>>1;if(this.scene.columnIndex(operations[mid])<column)lo=mid+1;else hi=mid;}
   return lo;
  }
- column(column:number):readonly TerrainOperation[] {return this.operations.slice(this.lower(column),this.lower(column+1));}
+ /** Where a column's operations start and end. */
+ range(column:number):[start:number,end:number] {return [this.lower(column),this.lower(column+1)];}
+ column(column:number):readonly TerrainOperation[] {return this.operations.slice(...this.range(column));}
+ position(op:TerrainOperation):number {return this.operations.indexOf(op,this.lower(this.scene.columnIndex(op)));}
  /** The operations touching a box, in source paint order. */
  query(bounds:Bounds):TerrainOperation[] {
   const found=new Set<TerrainOperation>();

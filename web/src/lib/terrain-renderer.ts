@@ -8,7 +8,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
-import { RecipeImageCache, RasterCache, rasterKey, rasterName, rasterPair, creekArtConnection, missingArtRecipes, pixelPhase, placeholderBounds, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
+import { RecipeImageCache, RasterCache, rasterKey, rasterName, rasterPair, creekArtConnection, missingArtRecipes, pixelPhase, placeholderBounds, type RenderCatalog, type Layer, type Variant, type ReadyScene, type SpriteImage, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -590,6 +590,8 @@ export class TerrainScene {
     return !!a&&!!b&&a.terrain===b.terrain&&sameMasks(a.grid,b.grid);
   }
   boundsFor(op:TerrainOperation):Bounds {return this.operationBounds(op);}
+  spriteImage(l:Layer):SpriteImage {return this.ready.sheet(l);}
+  lacksArt(l:Layer):boolean {return this.ready.lacksArt(l);}
   draw(ctx:CanvasRenderingContext2D,view:View,width:number,height:number):number {
     this.prepareView(view,width,height);
     const dpr=typeof ctx.getTransform==='function'?ctx.getTransform().a:1;
@@ -650,7 +652,8 @@ export class TerrainScene {
     if(Object.isExtensible(op))remember(op,shapeName,name);
     return name;
   }
-  private maskKey(op:Operation,b:Bounds):string {
+  /** Names an operation's holes, relative to its bounds. */
+  maskKey(op:Operation,b:Bounds):string {
     return (op.terrainMasks??[]).map(m=>[m.key,m.left-b.left,m.top-b.top].join(',')).join('/');
   }
   private paintPolygon(ctx:CanvasRenderingContext2D,view:View,op:Extract<Operation,{points:Point[]}>,dpr:number):boolean {

@@ -17,6 +17,7 @@ import { normalPorts } from './world-identity.ts';
 import { mapSpace } from './map-space.ts';
 import { TerrainScene, type SceneTarget } from './terrain-renderer.ts';
 import { TerrainViewport } from './terrain-viewport.ts';
+import { WebGLMapView } from './webgl-map-view.ts';
 import { renderMapPng, yieldMapExport } from './map-png.ts';
 import { RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { bundledCatalog } from './bundled-catalog.ts';
@@ -43,6 +44,7 @@ import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
 import { DemoRailway } from './demo-railway.ts';
 import { demoCar, demoLoop } from './demo-railway-path.ts';
 import type { RailwayPickPolicy } from './railway-renderer.ts';
+import type { TerrainOperationIndex } from './terrain-operation-index.ts';
 import {stationNamePositions,type StationLabels} from './station-labels.ts';
 import {labelFont,labelPixels} from './name-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
@@ -114,12 +116,32 @@ export class MapRenderer {
   private terrainPreparedKey='';
   private terrainWorldKey='';
   private terrainScene?:TerrainScene;
-  private terrainViewport?:TerrainViewport;
+  private terrainViewport?:TerrainViewport|WebGLMapView;
   needsFrame=false;
   private demoRailway?:DemoRailway;
   private terrainError?:unknown;
   private terrainView?:{x:number;y:number;zoom:number};
-  constructor(private canvas: HTMLCanvasElement, private invalidate=()=>{}) {}
+  /** With `glCanvas`, a canvas right below the other one, WebGL2 paints the map and
+   * its trains there, and this canvas keeps the previews and labels. */
+  constructor(private canvas: HTMLCanvasElement, private invalidate=()=>{}, private glCanvas?: HTMLCanvasElement) {
+    // Phones take the context away in the background. Canvas 2D fills in until it is back.
+    const change=(lost:boolean)=>(event:Event)=>{
+      event.preventDefault();this.glLost=lost;
+      if(this.terrainViewport&&this.terrainScene)this.terrainViewport=this.newViewport(this.terrainScene);
+      this.invalidate();
+    };
+    glCanvas?.addEventListener('webglcontextlost',change(true));glCanvas?.addEventListener('webglcontextrestored',change(false));
+  }
+  private glLost=false;
+  private dropViewport() {if(this.terrainViewport instanceof WebGLMapView)this.terrainViewport.dispose();this.terrainViewport=undefined;}
+  private newViewport(scene:TerrainScene):TerrainViewport|WebGLMapView {
+    if(this.terrainViewport instanceof WebGLMapView)this.terrainViewport.dispose();
+    if(this.glCanvas&&!this.glLost) {
+      try {return new WebGLMapView(this.glCanvas,scene,this.read!.map);}
+      catch(error) {console.warn('The map falls back to Canvas 2D.',error);this.glCanvas=undefined;}
+    }
+    return new TerrainViewport(scene);
+  }
   setRead(read: ReadState) {
     if(this.read&&this.read.worldEpoch!==read.worldEpoch)this.lastMoving.clear();
     this.motion.update(read,performance.now());
@@ -233,7 +255,7 @@ export class MapRenderer {
         this.canvas.dataset.presentation='pending';
         // Keep the front buffer during edits and sprite/cut changes in this world.
         // setScene renders into the spare buffer and flips only when complete.
-        if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.terrainViewport=undefined;this.demoRailway=undefined;this.terrainView=undefined;this.references=undefined;}
+        if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.dropViewport();this.demoRailway=undefined;this.terrainView=undefined;this.references=undefined;}
         this.terrainKey=key;this.terrainWorldKey=worldKey;this.terrainError=undefined;
         const packKey=packKeyOf(read);
         if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.references=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
@@ -243,8 +265,8 @@ export class MapRenderer {
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;
             if(!decorative&&scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
               if(this.terrainViewport)this.terrainViewport.setScene(scene);
-              else this.terrainViewport=new TerrainViewport(scene);
-            }else this.terrainViewport=undefined;
+              else this.terrainViewport=this.newViewport(scene);
+            }else this.dropViewport();
             this.demoRailway=railway;this.invalidate();
           }
         }).catch(error=>{this.references=undefined;if(this.terrainKey===key){this.terrainError=error;this.invalidate();}});
@@ -253,7 +275,17 @@ export class MapRenderer {
       this.canvas.dataset.assets=this.terrainScene?'ready':'loading';
       if(!this.terrainScene)return false;
       this.terrainView={x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom};
-      const progressive=this.terrainViewport?.draw(ctx,this.terrainView,width,height,dpr);
+      const gl=this.terrainViewport instanceof WebGLMapView?this.terrainViewport:undefined;
+      this.canvas.dataset.renderer=gl?'webgl2':'canvas2d';
+      let progressive:ReturnType<WebGLMapView['prepare']>&{drawn?:number}|undefined;
+      try {progressive=gl?gl.prepare(this.terrainView,width,height):(this.terrainViewport as TerrainViewport|undefined)?.draw(ctx,this.terrainView,width,height,dpr);}
+      catch(error) {
+        if(!gl)throw error;
+        // Art that this painter cannot hold: draw this and later frames the other way.
+        console.warn('The map falls back to Canvas 2D.',error);
+        gl.dispose();this.glCanvas=undefined;this.terrainViewport=new TerrainViewport(this.terrainScene);this.invalidate();
+        this.canvas.dataset.assets='loading';this.needsFrame=true;return false;
+      }
       this.needsFrame=progressive?.pending??false;
       // The previous scene stays usable while replacement assets/raster work
       // finish. Expose completion separately from retained-buffer readiness.
@@ -264,7 +296,7 @@ export class MapRenderer {
       this.canvas.dataset.terrainUpdate=progressive?.updateKind??'full';
       this.canvas.dataset.renderZoom=String(progressive?.renderZoom??camera.zoom);
       if(progressive&&!progressive.ready){this.canvas.dataset.assets='loading';return false;}
-      const count=progressive?.drawn??(this.demoRailway
+      let count=gl?0:progressive?.drawn??(this.demoRailway
         ?this.demoRailway.draw(ctx,this.terrainScene,this.terrainView,width,height,dpr,options.demoTime!)
         :this.terrainScene.draw(ctx,this.terrainView,width,height));
       if(this.demoRailway){this.canvas.dataset.demoLoop=String(demoLoop.length);this.canvas.dataset.demoTrain=JSON.stringify(demoCar(options.demoTime!,0));}
@@ -282,8 +314,16 @@ export class MapRenderer {
       this.needsFrame ||= !landValues&&this.motion.hasActiveTravel;
       const completed=this.terrainViewport?.presentation??{scene:this.terrainScene,operations:this.terrainScene.operations};
       this.motionPainted=false;
-      if(this.renderCatalog&&moving.length) {
-        const stats=this.compositor.draw(ctx,this.terrainView,width,height,completed.scene,completed.operations,this.renderCatalog,moving,read.map.width,Math.trunc((read.map.height-1)/2),'view' in completed?completed as {view:import('./content-recipes.ts').View;width:number;height:number}:undefined);
+      const centerX=Math.trunc((read.map.height-1)/2);
+      if(gl) {
+        const cars=this.renderCatalog&&moving.length&&'index' in completed
+          ?this.compositor.layers(this.terrainView,width,height,completed.scene,completed.operations,this.renderCatalog,moving,read.map.width,centerX,completed.index as TerrainOperationIndex):undefined;
+        count=gl.paint(this.terrainView,width,height,dpr,cars?.hidden??new Set(),cars?.layers??[]);
+        ctx.clearRect(0,0,width,height);
+        this.motionPainted=!!cars?.hidden.size;
+        this.canvas.dataset.movingCars=String(cars?.hidden.size??0);this.canvas.dataset.motionOperations=String(cars?.operations??0);
+      }else if(this.renderCatalog&&moving.length) {
+        const stats=this.compositor.draw(ctx,this.terrainView,width,height,completed.scene,completed.operations,this.renderCatalog,moving,read.map.width,centerX,'view' in completed?completed as unknown as {view:import('./content-recipes.ts').View;width:number;height:number}:undefined);
         this.motionPainted=stats.cars>0;
         this.canvas.dataset.movingCars=String(stats.cars);this.canvas.dataset.motionOperations=String(stats.operations);
       }else {this.canvas.dataset.movingCars='0';this.canvas.dataset.motionOperations='0';}
@@ -548,7 +588,7 @@ export class MapRenderer {
       this.canvas.dataset.terrainCut=String(options.heightCut);
       return true;
     }
-    this.terrainKey='';this.terrainWorldKey='';this.terrainScene=undefined;this.terrainViewport=undefined;this.demoRailway=undefined;this.terrainView=undefined;
+    this.terrainKey='';this.terrainWorldKey='';this.terrainScene=undefined;this.dropViewport();this.demoRailway=undefined;this.terrainView=undefined;
     const space=this.space;
     const screen=(p:Position)=>toScreen(p,camera,width,height,space);
     const zoom=camera.zoom;

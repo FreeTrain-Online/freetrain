@@ -124,6 +124,7 @@ export const browserSpecs = {
     'train-rendering.spec.ts',
     'keyboard-controls.spec.ts',
     'map-panning.spec.ts',
+    'webgl-renderer.spec.ts',
     'messages.spec.ts',
     'primary-action.spec.ts',
     'session-lifecycle.spec.ts',

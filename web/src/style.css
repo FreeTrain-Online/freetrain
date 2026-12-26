@@ -52,6 +52,8 @@ input[type="range"] { padding: 0; }
 .map-viewport.demo { inset: 0; }
 .world-canvas { display: block; width: 100%; height: 100%; touch-action: none; background: #d8e5d9; }
 .world-canvas:focus-visible { outline-offset: -4px; }
+.world-canvas-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.world-canvas.layered { position: relative; background: none; }
 .tool-strip { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--strip); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 3px; background: var(--ui-menu-bar); border-inline-end: 1px solid var(--border); z-index: 10; }
 .tool-strip button { flex-shrink: 0; font-size: 19px; width: 100%; }
 /* P9-03-A12: the three train buttons read as one split button. */

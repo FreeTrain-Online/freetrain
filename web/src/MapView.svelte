@@ -61,6 +61,9 @@
   const text = $derived(messages[view.locale]);
   const liveScene = $derived((view.connection === 'ready' || view.connection === 'loading' && view.connectionStage === 'synchronizing') && !!view.read && !view.leaving && !view.signedOut);
   let canvas: HTMLCanvasElement;
+  // Prototype: ?renderer=webgl2 paints the map with WebGL2 on a canvas of its own.
+  const webgl = new URLSearchParams(location.search).get('renderer') === 'webgl2';
+  let glCanvas = $state<HTMLCanvasElement>();
   let renderer: MapRenderer | undefined;
   const space = $derived(mapSpace(view.read?.map ?? demoScene.map));
   let camera: Camera = demoCamera(1280,900);
@@ -621,7 +624,7 @@
     const compact = matchMedia('(max-width: 639px)');
     const density = () => { narrow = compact.matches; }; density(); compact.addEventListener('change', density);
     const resize = new ResizeObserver(entries => { cancelGesture();width = entries[0].contentRect.width; height = entries[0].contentRect.height; dirty = true; }); resize.observe(canvas);
-    renderer = new MapRenderer(canvas, () => { if (active) dirty = true; });
+    renderer = new MapRenderer(canvas, () => { if (active) dirty = true; }, glCanvas);
     renderer.setRead(liveScene && view.read ? view.read : demoScene);
     frameWorld();
     dirty = true;
@@ -712,7 +715,8 @@
 <svelte:window onpointerdown={dismissHeightCut}/>
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
-  <canvas bind:this={canvas} class="world-canvas" data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  {#if webgl}<canvas bind:this={glCanvas} class="world-canvas-gl" aria-hidden="true"></canvas>{/if}
+  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}

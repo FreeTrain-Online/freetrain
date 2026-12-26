@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {trainCarLayer,carOutgoing} from '../src/lib/train-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {TrainCompositor,addDamage} from '../src/lib/train-compositor.ts';
+import {TerrainOperationIndex} from '../src/lib/terrain-operation-index.ts';
 import {movingCarLayer,type MovingCar} from '../src/lib/train-motion.ts';
 import {RailwayRenderPlan} from '../src/lib/railway-renderer.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
@@ -282,7 +283,7 @@ Deno.test('moving cars stay behind a multi-voxel station building on the near si
  const originalOffscreen=globalThis.OffscreenCanvas;
  (globalThis as Record<string,unknown>).OffscreenCanvas=class{width:number;height:number;constructor(w:number,h:number){this.width=w;this.height=h;}getContext(){return noop;}};
  try{
-  let checked=0;
+  let checked=0,visible=0;
   for(const progress of [.49,.5,.51,.55]){
    const moving:MovingCar={trainId:train.id,carId:car.id,
     from:{position:{x:trackX,y:location.y+1,z:location.z},heading:4,outgoing:4,reversed:false},
@@ -290,13 +291,19 @@ Deno.test('moving cars stay behind a multi-voxel station building on the near si
    compositor.draw(noop as unknown as CanvasRenderingContext2D,view,4000,4000,scene,scene.operations,catalog,[moving],space.horizontalSize,space.centerX);
    const sprite={target:carOp.target,layer:movingCarLayer(recipe,moving,space.centerX)};
    const box=scene.boundsFor(sprite);
+   // The WebGL map paints the same car in one piece, less its covers.
+   const {layers,hidden}=compositor.layers(view,4000,4000,scene,scene.operations,catalog,[moving],space.horizontalSize,space.centerX,new TerrainOperationIndex(scene,scene.operations));
+   assert.deepEqual([...hidden],[car.id]);assert.equal(layers.length,1);
    for(let y=Math.floor(box.top);y<=Math.ceil(box.bottom);y++)for(let x=Math.floor(box.left);x<=Math.ceil(box.right);x++){
     const p={x:x+.5,y:y+.5};
-    if(!scene.pickOperations(p,view,[sprite])||!scene.pickOperations(p,view,buildingOps))continue;
+    if(!scene.pickOperations(p,view,[sprite]))continue;
+    const shows=!scene.pickOperations(p,view,layers[0].covers);visible+=+shows;
+    assert.equal(compositor.pick(p,view)?.kind==='train',shows,`painted and picked cars differ at progress=${progress} (${x},${y})`);
+    if(!scene.pickOperations(p,view,buildingOps))continue;
     checked++;
     assert.equal(compositor.pick(p,view)?.kind,'station',`car leaked over station at progress=${progress} (${x},${y})`);
    }
   }
-  assert(checked>0);
+  assert(checked>0&&visible>0);
  }finally{(globalThis as Record<string,unknown>).OffscreenCanvas=originalOffscreen;}
 });

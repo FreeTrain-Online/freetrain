@@ -321,8 +321,9 @@ export class TrainCompositor {
       if(this.isMoving(op))cars.push(op);
     }
   }
-  draw(ctx:CanvasRenderingContext2D,view:View,width:number,height:number,scene:TerrainScene,source:readonly TerrainOperation[],catalog:RenderCatalog,cars:MovingCar[],mapWidth:number,centerX:number,raster?:{view:View;width:number;height:number;index?:TerrainOperationIndex}) {
-    this.setSource(scene,source,mapWidth,centerX,raster?.index);this.dynamic=[];this.hidden.clear();this.positions.clear();this.routes.clear();
+  /** Places the moving cars and returns the areas they and their raster sprites cover. */
+  private pose(view:View,width:number,height:number,scene:TerrainScene,source:readonly TerrainOperation[],catalog:RenderCatalog,cars:readonly MovingCar[],mapWidth:number,centerX:number,index?:TerrainOperationIndex):Bounds[] {
+    this.setSource(scene,source,mapWidth,centerX,index);this.dynamic=[];this.hidden.clear();this.positions.clear();this.routes.clear();
     if(this.catalog!==catalog){this.catalog=catalog;this.recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));}
     this.culled.clear();
     const damage:Bounds[]=[],paths=new Map<string,MovingCarPath>();
@@ -347,6 +348,25 @@ export class TrainCompositor {
       addDamage(damage,{left:b.left-pad,top:b.top-pad,right:b.right+pad,bottom:b.bottom+pad});
     }
     this.paths=paths;
+    return damage;
+  }
+  /** For a painter that draws the scene without the moving cars and then each car
+   * in this order, except where one of its covers has a pixel. Gives the same
+   * picture as paintOperations. */
+  layers(view:View,width:number,height:number,scene:TerrainScene,source:readonly TerrainOperation[],catalog:RenderCatalog,cars:readonly MovingCar[],mapWidth:number,centerX:number,index:TerrainOperationIndex) {
+    this.pose(view,width,height,scene,source,catalog,cars,mapWidth,centerX,index);
+    let operations=0;
+    const seen=(b:Bounds)=>view.x+b.right*view.zoom>=0&&view.y+b.bottom*view.zoom>=0&&view.x+b.left*view.zoom<=width&&view.y+b.top*view.zoom<=height;
+    const layers=this.dynamic.filter(op=>seen(scene.boundsFor(op)))
+      .sort((a,b)=>'layer' in a&&'layer' in b?compareTrainLayers(a.layer,b.layer):0)
+      .map(op=>{
+        const ops=this.compose(this.query(scene.boundsFor(op)),[op]),slot=ops.indexOf(op);operations+=ops.length;
+        return {op,covers:ops.filter((o,i)=>i!==slot&&(i>slot&&!this.maskedBy(o,op)||this.foregroundCovers(o,op)))};
+      });
+    return {layers,hidden:this.hidden as ReadonlySet<string>,operations};
+  }
+  draw(ctx:CanvasRenderingContext2D,view:View,width:number,height:number,scene:TerrainScene,source:readonly TerrainOperation[],catalog:RenderCatalog,cars:MovingCar[],mapWidth:number,centerX:number,raster?:{view:View;width:number;height:number;index?:TerrainOperationIndex}) {
+    const damage=this.pose(view,width,height,scene,source,catalog,cars,mapWidth,centerX,raster?.index);
     let operations=0;
     const density=ctx.getTransform().a;
     const rasterRegion=raster??{view:{x:view.x*density,y:view.y*density,zoom:view.zoom*density},width:Math.ceil(width*density),height:Math.ceil(height*density)};
