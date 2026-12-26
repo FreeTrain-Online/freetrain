@@ -4,7 +4,7 @@ const profile = bundledProfiles.terrainProfile;
 import type { Definition, TerrainOccupant, SpatialEntity, Delta } from '../generated/contracts.ts';
 import { WorldSpace, offset } from './map-geometry.ts';
 import { maximumGameMinute } from './game-time.ts';
-import { sameExcept } from './immutable-sharing.ts';
+import { isImmutable, sameExcept } from './immutable-sharing.ts';
 export const terrainProfile = profile;
 const sameDefinition=(a:Definition,b:Definition)=>a.packId===b.packId&&a.contributionId===b.contributionId&&a.recipeId===b.recipeId;
 
@@ -31,7 +31,7 @@ export function terrainById<T>(values:readonly T[],id:string,key:(value:T)=>stri
   // Packed terrain and mixed upserts need not retain ID order. Rendering an
   // entire viewport with a linear search per cell becomes quadratic. Index an
   // immutable array once; weak ownership releases it with its world snapshot.
-  if(!Object.isFrozen(values))return values.find(v=>key(v)===id);
+  if(!isImmutable(values))return values.find(v=>key(v)===id);
   let lookup=unorderedIds.get(values);
   if(!lookup){lookup=new Map();for(const value of values){const k=key(value);if(!lookup.has(k))lookup.set(k,value);}unorderedIds.set(values,lookup);}
   return lookup.get(id) as T|undefined;
@@ -118,7 +118,7 @@ const noTunnels:ReadonlyMap<number,number>=new Map();
 // Incremental validation is available only from an already validated immutable
 // snapshot. Untrusted replacements still take the full validator above.
 export function validTerrainDelta(before:Snapshot,read:Snapshot,delta:Delta):boolean {
- const original=indexes.get(before);if(!original||!Object.isFrozen(before))return validTerrain(read);
+ const original=indexes.get(before);if(!original||!isImmutable(before))return validTerrain(read);
  const changed=changedTerrain(original,before,read,{cells:delta.terrain!.cells,
   ids:new Set([...delta.entities!.map(e=>e.id),...delta.terrain!.occupants.map(o=>o.entityId),...delta.removed.entityIds!])});
  if(!changed)return false;
@@ -133,7 +133,7 @@ export function validTerrainDelta(before:Snapshot,read:Snapshot,delta:Delta):boo
 export function certifyMixedTerrain(before:Snapshot,read:Snapshot,ids:Iterable<string>,
  priorTunnels:ReadonlyMap<number,number>,tunnels:ReadonlyMap<number,number>):boolean {
  const original=indexes.get(before),a=before.terrain!,b=read.terrain!;
- if(!original||!Object.isFrozen(before)||before.map!==read.map||a.cells.length!==b.cells.length||BigInt(b.nextEntityId)<BigInt(a.nextEntityId)||
+ if(!original||!isImmutable(before)||before.map!==read.map||a.cells.length!==b.cells.length||BigInt(b.nextEntityId)<BigInt(a.nextEntityId)||
   !sameExcept(a,b,'cells','occupants','geometryRevision','nextEntityId','waterLevel','constructionMode')||
   new Set(b.occupants.map(o=>o.entityId)).size!==b.occupants.length)return false;
  const cells:{index:number;ground:number}[]=[];
@@ -204,7 +204,7 @@ function changedTerrain(original:Index,before:Snapshot,read:Snapshot,changes:Ter
 // Only immutable, validated consecutive geometry can certify a local redraw.
 // Replacements, lost predecessors and global water changes use the full path.
 export function terrainChangedColumns(before:Snapshot,after:Snapshot):readonly number[]|undefined {
- if(!Object.isFrozen(before)||!Object.isFrozen(after))return;
+ if(!isImmutable(before)||!isImmutable(after))return;
  const base=indexes.get(before);let current=indexes.get(after);if(!base||!current)return;
  const columns=new Set<number>();
  for(let n=0;n<64;n++){
@@ -216,7 +216,7 @@ export function terrainChangedColumns(before:Snapshot,after:Snapshot):readonly n
 }
 export function shareTerrainValidation(before:object,after:object){const index=indexes.get(before);if(index)indexes.set(after,index);}
 
-export function isValidatedTerrain(read:object){return Object.isFrozen(read)&&indexes.has(read);}
+export function isValidatedTerrain(read:object){return isImmutable(read)&&indexes.has(read);}
 
 export function terrainLookup(read:Snapshot){
  const graph=indexes.get(read)!;

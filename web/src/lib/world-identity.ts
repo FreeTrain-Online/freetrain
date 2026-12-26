@@ -6,6 +6,7 @@ import canonical from '../../../protocol/canonical-profile.json' with { type: 'j
 import catalog from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with { type: 'json' };
 import { WorldSpace, move } from './map-geometry.ts';
 import type { RequiredPack } from '../generated/contracts.ts';
+import {isImmutable} from './immutable-sharing.ts';
 export interface WorldIdentity { ruleset:string;contentVersion:string;requiredPacks:readonly RequiredPack[] }
 export class IncompatibleWorldError extends Error {}
 export function sameIdentity(a:WorldIdentity,b:WorldIdentity):boolean {
@@ -42,11 +43,11 @@ const validatedSnapshots=new WeakSet<object>();
 // Clock-only publications preserve the complete validated graph. Keep the
 // renderer's certificate as well as the terrain index across those reads.
 export function shareSnapshotValidation(before:object,after:object) {
-  if(Object.isFrozen(before)&&validatedSnapshots.has(before))validatedSnapshots.add(after);
+  if(isImmutable(before)&&validatedSnapshots.has(before))validatedSnapshots.add(after);
   shareMixedValidation(before,after);
 }
 export function validSnapshot(read:Snapshot,previous?:Snapshot):boolean {
-  if(Object.isFrozen(read)&&validatedSnapshots.has(read)||sameIdentity(read,terrainProfile)&&isValidatedTerrain(read))return true;
+  if(isImmutable(read)&&validatedSnapshots.has(read)||sameIdentity(read,terrainProfile)&&isValidatedTerrain(read))return true;
   const valid=validSnapshotUncached(read,previous);if(valid)validatedSnapshots.add(read);return valid;
 }
 function validSnapshotUncached(read:Snapshot,previous?:Snapshot):boolean {

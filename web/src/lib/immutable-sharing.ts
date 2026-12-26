@@ -1,8 +1,21 @@
+/** Values recorded as immutable throughout. Long arrays are recorded here instead of
+ * frozen: Safari visits every element each time Object.isFrozen reads a frozen array,
+ * and it reads the elements themselves more slowly. */
+const recorded=new WeakSet<object>();
+export const isRecorded=(value:object):boolean=>recorded.has(value);
+/** The caller vouches that every member is immutable already. */
+export function recordImmutable<T extends object>(value:T):T {
+ recorded.add(value);
+ return Array.isArray(value)?value:Object.freeze(value);
+}
+/** Whether the value never changes. Use this for data from a read, never Object.isFrozen,
+ * which does not know the recorded arrays. */
+export const isImmutable=(value:unknown):boolean=>Array.isArray(value)&&recorded.has(value)||Object.isFrozen(value);
 /** Reuse only equal immutable data. Incoming records are compared recursively,
  * never trusted merely because their revision matches. Inputs are not mutated. */
 export function retainUnchanged<T>(before:unknown,after:T):T {
  if(Object.is(before,after))return after;
- if(!before||!after||typeof before!=='object'||typeof after!=='object'||!Object.isFrozen(before)||Array.isArray(before)!==Array.isArray(after))return after;
+ if(!before||!after||typeof before!=='object'||typeof after!=='object'||!isImmutable(before)||Array.isArray(before)!==Array.isArray(after))return after;
  if(Array.isArray(before))return retainRows(before,after as unknown[]) as T;
  const a=before as Record<string,unknown>,b=after as Record<string,unknown>;
  const keys=Object.keys(b),old=Object.keys(a);

@@ -72,9 +72,17 @@ railway components, slopes and tunnel backups. Runtime station counters, city
 timers and construction state are checked separately. Natural terrain validation
 can survive mixed-owner changes only when all terrain owners, terrain data and
 tunnel backups remain identical. Changed geometry still receives full spatial
-validation. Heat certificates require frozen buffers and retain dimension checks.
+validation. Heat certificates require immutable buffers and retain dimension checks.
 Entity indexes are shared between city, fleet, station and successor checks and
 owned weakly by immutable arrays, allowing obsolete worlds to be collected.
+
+Objects and short arrays in a read are frozen. Long arrays are recorded in a
+`WeakSet` instead, because Safari visits every element when `Object.isFrozen`
+reads a frozen array and reads its elements more slowly. Client code asks
+`isImmutable` in `immutable-sharing.ts`, which knows both. In WebKit 27.2 this
+raised the medium developer city from 11 to 46 fps standing still and from 6 to
+36 fps panning (26 December 2026, headless, 1600×1000 at 2× pixels). Chrome
+stayed at 60 fps.
 
 Successor checks still reject journal rewrites, allocator/revision rewind,
 unversioned owner changes, invalid passenger/provider graphs and stale bases.

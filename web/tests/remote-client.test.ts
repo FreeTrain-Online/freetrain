@@ -1,4 +1,5 @@
 import { applyDelta, parseMessage } from '../src/lib/protocol.ts';
+import { isImmutable } from '../src/lib/immutable-sharing.ts';
 import fixture from '../../protocol/fixtures/snapshot.json' with { type: 'json' };
 import removal from '../../protocol/fixtures/delta-removal.json' with { type: 'json' };
 import type { Delta, Snapshot } from '../src/generated/contracts.ts';
@@ -13,7 +14,7 @@ Deno.test('delta applies complete scalar/entity/track changes immutably with exp
   } as Delta;
   const result = applyDelta(state, changed)!;
   assert(result.revision === '1' && !result.paused);
-  assert(Object.isFrozen(result) && Object.isFrozen(result.tracks));
+  assert(isImmutable(result) && isImmutable(result.tracks));
   assert(state.revision === '0' && state.paused);
 });
 Deno.test('money limit (ECON-D033) is a halt reason and rejection code with text in every locale', () => {

@@ -1,7 +1,7 @@
 import type {
   City, Fleet, FleetTrain, LiveCity, LiveMixed, LiveEconomyChanges as LiveEconomyPatchChanges, LiveMixedPatch, LiveTrainMove, Mixed, MixedAction, RailwayVoxel, Snapshot, StockCompany,
 } from '../generated/contracts.ts';
-import {retainUnchanged,retainWhole} from './immutable-sharing.ts';
+import {isImmutable,retainUnchanged,retainWhole} from './immutable-sharing.ts';
 import {cellKey as cell} from './map-geometry.ts';
 import {expandTrainMotion,type TrainMotionRead} from './train-motion-contract.ts';
 
@@ -22,7 +22,7 @@ export function snapshotRead(snapshot: Snapshot): SnapshotRead {
     const motion = trainMotion && expandTrainMotion(trainMotion);
     return {...state, ...(liveMixed ? {mixed: liveMixed} : {}), ...(motion ? {trainMotion: motion} : {})};
   };
-  if (!Object.isFrozen(snapshot)) return project();
+  if (!isImmutable(snapshot)) return project();
   let read = projected.get(snapshot);
   if (!read) {
     read = project();

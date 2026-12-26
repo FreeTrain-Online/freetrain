@@ -6,7 +6,7 @@ import type {ReadState} from './session-client.ts';
 import {WorldSpace,cellKey} from './map-geometry.ts';
 import {terrainById} from './terrain-state.ts';
 import {entitiesById,occupancyOf} from './entity-index.ts';
-import {rowChanges} from './immutable-sharing.ts';
+import {isImmutable,rowChanges} from './immutable-sharing.ts';
 import type {EntityChanges} from './mixed-state.ts';
 const equal=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const same=(a:Definition,b:Definition)=>a.packId===b.packId&&a.contributionId===b.contributionId&&a.recipeId===b.recipeId;
@@ -33,8 +33,8 @@ export const stadiumDefinition=(d:Definition)=>{const s=structureDefinition(d);r
 const price=(d:NonNullable<ReturnType<typeof structureDefinition>>,height:number)=>BigInt(d.unitPrice)*BigInt(d.kind==='variable'?height:1);
 const producerIndexes=new WeakMap<object,ReadonlyMap<string,City['producers'][number]>>();
 function producersById(rows:City['producers']) {
- let index=Object.isFrozen(rows)?producerIndexes.get(rows):undefined;
- if(!index){index=new Map(rows.map(p=>[p.ownerId,p]));if(Object.isFrozen(rows))producerIndexes.set(rows,index);}
+ let index=isImmutable(rows)?producerIndexes.get(rows):undefined;
+ if(!index){index=new Map(rows.map(p=>[p.ownerId,p]));if(isImmutable(rows))producerIndexes.set(rows,index);}
  return index;
 }
 /** The checks of single rows, against the rows they refer to. */
@@ -145,7 +145,7 @@ export function validCity(read:Snapshot):boolean {
  const heat=c.heat,n=(read.map.width+2)*(read.map.height+2);
  if((heat===undefined)!==(read.mixed?.journalCursor!==undefined))return false;
  if(heat){
- const reusableHeat=Object.isFrozen(heat)&&[heat.q,heat.back,heat.rho].every(Object.isFrozen);
+ const reusableHeat=isImmutable(heat)&&[heat.q,heat.back,heat.rho].every(isImmutable);
  if(heat.horizontalSize!==read.map.width||heat.verticalSize!==read.map.height||heat.q.length!==n||heat.back.length!==n||heat.rho.length!==n||
   (!reusableHeat||!validatedHeat.has(heat))&&([heat.q,heat.back,heat.rho].some(a=>a.some(v=>!Number.isFinite(v)||Math.abs(v)>3.4028234663852886e38))||heat.rho.some(v=>v<0)))return false;
  if(reusableHeat)validatedHeat.add(heat);

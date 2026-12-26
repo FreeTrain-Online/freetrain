@@ -15,6 +15,7 @@ import { prepareCar, type TrainTarget } from './train-renderer.ts';
 import { roadDrawOrder, roadLayer, roadMask, roadStyle } from './road-art.ts';
 import { crossingFlash, isCrossing } from './crossing-art.ts';
 import { bundledProfiles } from './content-profiles.ts';
+import {isImmutable} from './immutable-sharing.ts';
 const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 
 export interface RailwayTarget {
@@ -76,13 +77,13 @@ function bindingIndex() {
 }
 // Live reads are deeply frozen and keep unchanged rows across publications, so
 // the same frozen row has the same contents. Test fixtures are mutable: never reuse them.
-const frozen=(value:unknown)=>value===undefined||Object.isFrozen(value);
+const frozen=(value:unknown)=>value===undefined||isImmutable(value);
 /** Thin platform art reads each platform's kind, direction and yards, and the
  * yards of its neighbors. Equal inputs keep the previous plan's token. */
 function samePlatformYards(a:readonly Platform[]|undefined,b:readonly Platform[]|undefined) {
   if(a===b)return frozen(a);
   if(!a||!b||a.length!==b.length)return false;
-  return a.every((p,i)=>{const q=b[i];return p.id===q.id&&p.kind===q.kind&&p.direction===q.direction&&p.yards===q.yards&&Object.isFrozen(p.yards);});
+  return a.every((p,i)=>{const q=b[i];return p.id===q.id&&p.kind===q.kind&&p.direction===q.direction&&p.yards===q.yards&&isImmutable(p.yards);});
 }
 /** Preflight every saved binding, including offscreen and cut voxels. A car
  * requires its exact fleet pose and recipe; missing art never gains a fallback.
@@ -131,16 +132,16 @@ export class RailwayRenderPlan {
     }
     const current=(d:Dependency)=>{
       if(d.kind==='voxel')return this.voxels.get(d.key)===d.value&&frozen(d.value);
-      if(d.kind==='car'){const owner=cars.get(d.id);return owner?.train===d.train&&owner.index===d.index&&Object.isFrozen(d.train);}
-      if(d.kind==='owner')return owners.get(d.id)===d.value&&Object.isFrozen(d.value);
-      if(d.kind==='cell')return read.terrain!.cells[d.index]===d.value&&Object.isFrozen(d.value);
+      if(d.kind==='car'){const owner=cars.get(d.id);return owner?.train===d.train&&owner.index===d.index&&isImmutable(d.train);}
+      if(d.kind==='owner')return owners.get(d.id)===d.value&&isImmutable(d.value);
+      if(d.kind==='cell')return read.terrain!.cells[d.index]===d.value&&isImmutable(d.value);
       return this.platformToken===d.value;
     };
     const built=new Set<Column>();
     for(const [index,voxels] of states) {
       const old=reuse?.records.get(index);
       let record:Column;
-      if(old&&!old.volatile&&old.voxels.length===voxels.length&&old.voxels.every((v,i)=>v===voxels[i]&&Object.isFrozen(v))&&old.dependencies.every(current)) {
+      if(old&&!old.volatile&&old.voxels.length===voxels.length&&old.voxels.every((v,i)=>v===voxels[i]&&isImmutable(v))&&old.dependencies.every(current)) {
         record=old;
         for(const [id,structure] of old.structures) {
           this.structures.set(id,structure);

@@ -8,6 +8,7 @@ import { instantiate, missingArtRecipes, variableFrames, variantKey, type Layer,
 import {cityProfile,cityStructure,cityStructureByRecipe} from './city-state.ts';
 import {constructionParts} from './construction-renderer.ts';
 import {fenceLayer} from './fence-edit.ts';
+import {isImmutable} from './immutable-sharing.ts';
 export type CityTarget = {kind:'building';id:string;position:Position;definition:Definition} | {kind:'terrain';id:string;position:Position;surface:'ground'};
 export type FenceTarget={kind:'fence';id:string;hostOwnerId:string;position:Position;side:number};
 type FenceOperation={target:FenceTarget;layer:Layer};
@@ -16,16 +17,16 @@ const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
 /** Live reads are deeply frozen and keep unchanged rows, so the same frozen row
  * has the same contents. A mutable fixture row is never trusted by identity. */
 function sameFrozenRows(a:unknown,b:unknown):boolean {
-  if(!Array.isArray(a)||!Array.isArray(b))return a===b&&(typeof a!=='object'||a===null||Object.isFrozen(a));
-  if(a===b&&Object.isFrozen(a))return true;
-  return a.length===b.length&&a.every((row,i)=>row===b[i]&&Object.isFrozen(row));
+  if(!Array.isArray(a)||!Array.isArray(b))return a===b&&(typeof a!=='object'||a===null||isImmutable(a));
+  if(a===b&&isImmutable(a))return true;
+  return a.length===b.length&&a.every((row,i)=>row===b[i]&&isImmutable(row));
 }
 type Structure=NonNullable<NonNullable<ReadState['mixed']>['city']>['structures'][number];
 /** Some building's price, rent or population changes in most publications. The
  * plan reads none of them, so compare what it does read. */
 function sameStructure(x:Structure,y:Structure):boolean {
   const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
-  return Object.isFrozen(x)&&(x===y||Object.isFrozen(y)&&x.id===y.id&&x.height===y.height&&
+  return isImmutable(x)&&(x===y||isImmutable(y)&&x.id===y.id&&x.height===y.height&&
     same(x.definition,y.definition)&&same(x.location,y.location)&&same(x.construction,y.construction)&&same(x.halves,y.halves));
 }
 function sameStructures(a:readonly Structure[]|undefined,b:readonly Structure[]|undefined):boolean {
@@ -73,8 +74,8 @@ export class CityRenderPlan {
     const cells=read.terrain?.cells;
     let part!:Part;
     /** Starts a row's part, or takes the previous plan's. False if nothing is left to build. */
-    const begin=<T extends object>(name:string,row:T,same:(old:T,row:T)=>boolean=(a,b)=>a===b&&Object.isFrozen(b),ground?:object):boolean=>{
-      const old=reuse?.parts.get(name),kept=old&&same(old.row as T,row)&&old.cells===ground&&(!ground||Object.isFrozen(ground));
+    const begin=<T extends object>(name:string,row:T,same:(old:T,row:T)=>boolean=(a,b)=>a===b&&isImmutable(b),ground?:object):boolean=>{
+      const old=reuse?.parts.get(name),kept=old&&same(old.row as T,row)&&old.cells===ground&&(!ground||isImmutable(ground));
       part=kept?{...old,row}:{row,cells:ground,layers:[],columns:new Map()};
       this.parts.set(name,part);
       return !kept;

@@ -11,6 +11,7 @@ import { mapSpace } from './map-space.ts';
 import type { ReadState } from './session-client.ts';
 import { cityProfile, cityStructure } from './city-state.ts';
 import { bundledProfiles } from './content-profiles.ts';
+import {isImmutable} from './immutable-sharing.ts';
 const stationProfile = bundledProfiles.stationProfile;
 
 /** World pixels per plan column and per plan row. */
@@ -158,7 +159,7 @@ function hashInt(h: number, n: number): number {
 }
 
 function hashVoxels(voxels: NonNullable<ReadState['mixed']>['voxels']): string {
-  const cached = Object.isFrozen(voxels) ? voxelHashCache.get(voxels) : undefined;
+  const cached = isImmutable(voxels) ? voxelHashCache.get(voxels) : undefined;
   if (cached !== undefined) return cached;
   let h1 = 0x811c9dc5 | 0, h2 = 0x9e3779b9 | 0, count = 0;
   for (let i = 0; i < voxels.length; i++) {
@@ -174,7 +175,7 @@ function hashVoxels(voxels: NonNullable<ReadState['mixed']>['voxels']): string {
     h2 = Math.imul(h2 ^ ((p.x * 73856093) ^ (p.y * 19349663) ^ (kind * 83492791)), 2246822519);
   }
   const key = `${count}:${h1 >>> 0}:${h2 >>> 0}`;
-  if (Object.isFrozen(voxels)) voxelHashCache.set(voxels, key);
+  if (isImmutable(voxels)) voxelHashCache.set(voxels, key);
   return key;
 }
 
@@ -183,7 +184,7 @@ function hashFootprintOwners(
   cache: WeakMap<readonly unknown[], string>,
 ): string {
   if (!rows?.length) return '0';
-  const cached = Object.isFrozen(rows) ? cache.get(rows) : undefined;
+  const cached = isImmutable(rows) ? cache.get(rows) : undefined;
   if (cached !== undefined) return cached;
   let h1 = 0x811c9dc5 | 0, h2 = 0x9e3779b9 | 0;
   for (let i = 0; i < rows.length; i++) {
@@ -192,7 +193,7 @@ function hashFootprintOwners(
     h2 = hashString(hashString(Math.imul(h2 ^ ((r.location.x * 73856093) ^ (r.location.y * 19349663)), 2246822519), r.definition.packId), r.definition.contributionId);
   }
   const key = `${rows.length}:${h1 >>> 0}:${h2 >>> 0}`;
-  if (Object.isFrozen(rows)) cache.set(rows, key);
+  if (isImmutable(rows)) cache.set(rows, key);
   return key;
 }
 
@@ -254,7 +255,7 @@ export function overviewImage(read: ReadState, plan = overviewPlan(read)): { pla
     const w = read.map.width, h = read.map.height;
     const baseKey = `${columns}/${rows}/${w}/${h}/${levels}/${terrain?.waterLevel ?? ''}`;
     const cells = terrain?.cells;
-    const cached = cells && Object.isFrozen(cells) ? terrainBaseCache.get(cells) : undefined;
+    const cached = cells && isImmutable(cells) ? terrainBaseCache.get(cells) : undefined;
     if (cached && cached.key === baseKey) {
       pixels = new Uint8ClampedArray(cached.pixels);
     } else {
@@ -273,7 +274,7 @@ export function overviewImage(read: ReadState, plan = overviewPlan(read)): { pla
           if (c2 >= 0 && c2 < columns) words[rowOffset + c2] = px;
         }
       }
-      if (cells && Object.isFrozen(cells)) {
+      if (cells && isImmutable(cells)) {
         terrainBaseCache.set(cells, { key: baseKey, pixels: new Uint8ClampedArray(pixels) });
       }
     }

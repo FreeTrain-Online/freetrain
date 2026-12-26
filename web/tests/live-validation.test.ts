@@ -7,7 +7,7 @@ import {certifyCity} from '../src/lib/city-state.ts';
 import {certifyEconomy} from '../src/lib/economy-state.ts';
 import {certifyMixedQueue,certifyStations} from '../src/lib/station-state.ts';
 import {entitiesById,footprintCells,occupancyOf} from '../src/lib/entity-index.ts';
-import {retainUnchanged,retainWhole,rowChanges,sameExcept} from '../src/lib/immutable-sharing.ts';
+import {isImmutable,recordImmutable,retainUnchanged,retainWhole,rowChanges,sameExcept} from '../src/lib/immutable-sharing.ts';
 import {cellKey} from '../src/lib/map-geometry.ts';
 import type {Delta,Snapshot} from '../src/generated/contracts.ts';
 
@@ -258,13 +258,32 @@ Deno.test('rebuilt rows keep the identity that full comparison would keep',async
 
 const frozenThroughout=(value:unknown,path='state'):void=>{
  if(!value||typeof value!=='object')return;
- assert(Object.isFrozen(value),`${path} is not frozen`);
+ assert(isImmutable(value),`${path} is not immutable`);
  for(const [key,child] of Object.entries(value))frozenThroughout(child,`${path}.${key}`);
 };
 Deno.test('every publication is frozen throughout, down to its smallest rows',async()=>{
  for(const [i,world] of (await construction()).worlds.entries())frozenThroughout(world,`publication ${i}`);
  // A frozen outside proves nothing about the inside.
  frozenThroughout(immutable(Object.freeze({small:{x:1},rows:Object.freeze([{at:{x:1}}])})));
+});
+
+Deno.test('long arrays are recorded instead of frozen, and only a recorded one counts as immutable',()=>{
+ const rows=()=>Array.from({length:100},(_,i)=>({id:i})),read=immutable({long:rows(),short:[{id:0}]});
+ assert(isImmutable(read.long)&&!Object.isFrozen(read.long)&&Object.isFrozen(read.long[0]));
+ assert(Object.isFrozen(read.short)&&Object.isFrozen(read));
+ // A copy or an array nobody vouched for must not be trusted by identity.
+ assert(!isImmutable(rows())&&!isImmutable(read.long.slice())&&isImmutable(Object.freeze(rows())));
+ assert(isImmutable(recordImmutable(rows())));
+});
+Deno.test('client code asks isImmutable, because Object.isFrozen misses recorded arrays',async()=>{
+ const root=new URL('../src/',import.meta.url),found:string[]=[];
+ const scan=async(dir:URL):Promise<void>=>{
+  for await(const entry of Deno.readDir(dir)){
+   if(entry.isDirectory)await scan(new URL(entry.name+'/',dir));
+   else if(/\.(ts|svelte)$/.test(entry.name)&&entry.name!=='immutable-sharing.ts'&&(await Deno.readTextFile(new URL(entry.name,dir))).includes('Object.isFrozen'))found.push(entry.name);
+  }
+ };
+ await scan(root);assert.deepEqual(found,[]);
 });
 
 Deno.test('freezing records large values only and does not walk them again',()=>{

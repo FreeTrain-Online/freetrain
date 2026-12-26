@@ -2,7 +2,7 @@ import type { MixedRead, SnapshotRead as Snapshot } from './live-mixed-state.ts'
 import {certifyCity,cityProfile,validCity} from './city-state.ts';
 import {certifyEconomy,validEconomy} from './economy-state.ts';
 import {entitiesById,entityPositions,footprintCells,keepOccupancy,shareOccupancy,takeOccupancy,type Entity,type EntityIndex} from './entity-index.ts';
-import {rowChanges,sameExcept} from './immutable-sharing.ts';
+import {isImmutable,rowChanges,sameExcept} from './immutable-sharing.ts';
 import {certifyMixedQueue,certifyStations,validDefaultBell,validStations,validMixedQueue} from './station-state.ts';
 import {fleetRailPorts,railwayBinding,sameFleetGraph,validFleet,validTrains} from './fleet-state.ts';
 import {bundledProfiles} from './content-profiles.ts';
@@ -53,7 +53,7 @@ function movedEntities(before:Snapshot,after:Snapshot):ReadonlySet<string>|undef
  return x.voxels===y.voxels||y.voxels.every((v,i)=>sameTrack(v,x.voxels[i]))?moved:undefined;
 }
 export function shareMixedValidation(before:object,after:object) {
- if(Object.isFrozen(before)&&validatedMixed.has(before))validatedMixed.add(after);
+ if(isImmutable(before)&&validatedMixed.has(before))validatedMixed.add(after);
 }
 // Stations reserve IDs against the fleet. The queue expects one action per
 // placed train. Movement alone changes neither of these inputs.
@@ -307,7 +307,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  const m=read.mixed,t=read.terrain;
  if(!m||!t||!read.entities||read.tracks.length||read.trains.length||read.stations.length||read.buildings.length||
     BigInt(m.geometryRevision)>BigInt(read.revision)||BigInt(m.geometryRevision)<BigInt(t.geometryRevision)||BigInt(m.nextEntityId)<BigInt(t.nextEntityId))return false;
- const trusted=previous&&Object.isFrozen(previous)&&validatedMixed.has(previous)?previous:undefined;
+ const trusted=previous&&isImmutable(previous)&&validatedMixed.has(previous)?previous:undefined;
  const successor=trusted&&BigInt(read.tick)>=BigInt(trusted.tick)&&BigInt(m.nextEntityId)>=BigInt(trusted.mixed!.nextEntityId)&&
   read.requiredPacks[0].id===trusted.requiredPacks[0].id?trusted:undefined;
  const moved=successor&&movedEntities(successor,read);

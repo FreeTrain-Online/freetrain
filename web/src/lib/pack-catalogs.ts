@@ -10,6 +10,7 @@
  */
 import { missingArtRecipes, PluginContentError, sha256, validateCatalog, type RenderCatalog } from './content-recipes.ts';
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
+import {isImmutable} from './immutable-sharing.ts';
 
 export interface ShardDescriptor { pluginId: string; url: string; sha256: string; bytes: number }
 export interface BrowseDocument {
@@ -182,7 +183,7 @@ export function referencedRecipes(state: unknown, basePack: string, previous?: {
   const visit = (node: unknown, before: unknown, depth: number) => {
     if (depth > 12 || node === null || typeof node !== 'object') return;
     // Live reads are deeply frozen: the same row has the same contents.
-    if (node === before && Object.isFrozen(node)) return;
+    if (node === before && isImmutable(node)) return;
     if (Array.isArray(node)) {
       const old: unknown[] = Array.isArray(before) ? before : [];
       if (node.length && typeof node[0] === 'object') node.forEach((v, i) => visit(v, old[i], depth + 1));

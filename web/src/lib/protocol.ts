@@ -1,6 +1,6 @@
 import {cityProfile,cityOwners,validCitySuccessor} from './city-state.ts';
 import {fenceSelection,findFence} from './fence-edit.ts';
-import {retainUnchanged} from './immutable-sharing.ts';
+import {isImmutable,isRecorded,recordImmutable,retainUnchanged} from './immutable-sharing.ts';
 import {entitiesById,entityPositions,shareEntityPositions} from './entity-index.ts';
 import {passagePath} from './passage-edit.ts';
 import {validStationSuccessor} from './station-state.ts';
@@ -15,7 +15,7 @@ import type { ReadState } from './session-client.ts';
 import { IncompatibleWorldError, isReferenceWorld, isTerrainWorld, isMixedWorld, sameIdentity, supportedIdentity, validSnapshot, shareSnapshotValidation } from './world-identity.ts';
 import { maximumGameMinute } from './game-time.ts';
 import { terrainById, validTerrainDelta, shareTerrainValidation, shareIdOrder } from './terrain-state.ts';
-const validatedReads=new WeakSet<object>(),frozenObjects=new WeakSet<object>();
+const validatedReads=new WeakSet<object>();
 const ajv = new Ajv({ strict: true });
 for (const [name, unsigned] of [['int64', false], ['uint63', true]] as const) {
   ajv.addFormat(name, (value: string) => /^(0|-?[1-9][0-9]*)$/.test(value) &&
@@ -162,18 +162,18 @@ export function parseMessageValue(value:unknown):WireMessage {
 // With every row and car position in it, the set grew by thousands of entries a second,
 // and the page stopped for up to 50 ms each time V8 rebuilt the set's table.
 const recordedCost=16;
-export function immutable<T extends object>(value: T): T { freeze(value);frozenObjects.add(value);return value; }
+export function immutable<T extends object>(value: T): T { freeze(value);return recordImmutable(value); }
 // Returns about how many visits another walk of the frozen value takes. The members
 // that are a frozen predecessor's own need no visit.
 function freeze(value:object,before?:unknown):number {
-  if(frozenObjects.has(value))return 1;
-  const old=before&&typeof before==='object'&&frozenObjects.has(before)?before as Record<string,unknown>:undefined;
+  if(isRecorded(value))return 1;
+  const old=before&&typeof before==='object'&&isRecorded(before)?before as Record<string,unknown>:undefined;
   let cost=1;
   const visit=(child:unknown,prior:unknown)=>{if(child&&typeof child==='object')cost+=child===prior?recordedCost:freeze(child,prior);};
   if(Array.isArray(value)){const rows=old as unknown as unknown[]|undefined;cost+=value.length;for(let i=0;i<value.length;i++)visit(value[i],rows?.[i]);}
   else for(const key of Object.keys(value))visit((value as Record<string,unknown>)[key],old?.[key]);
-  if(cost>=recordedCost)frozenObjects.add(value);
-  Object.freeze(value);return cost;
+  if(cost>=recordedCost)recordImmutable(value);else Object.freeze(value);
+  return cost;
 }
 type Accounts=NonNullable<NonNullable<ReadState['mixed']>['accounts']>;
 // The retained journal slides forward. Entries both reads retain must match by
@@ -217,15 +217,15 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     const before=(state as Snapshot).mixed?.city?.heat,after=delta.mixed?.city?.heat;
     if(!mixed||delta.cityHeatBaseRevision!==state.revision||!before||!after||
       after.horizontalSize!==before.horizontalSize||after.verticalSize!==before.verticalSize||
-      after.q.length||after.back.length||after.rho.length||!Object.isFrozen(state)||!validSnapshot(state as Snapshot))return;
+      after.q.length||after.back.length||after.rho.length||!isImmutable(state)||!validSnapshot(state as Snapshot))return;
     delta={...delta,mixed:{...delta.mixed!,city:{...delta.mixed!.city!,heat:before}}};
   }
   let nextMixed: Snapshot['mixed'] = delta.mixed;
   if(delta.mixedPatch){
-    if(!Object.isFrozen(state)||!validSnapshot(state as Snapshot))return;
+    if(!isImmutable(state)||!validSnapshot(state as Snapshot))return;
     try { nextMixed=patchMixed(state.mixed as NonNullable<Snapshot['mixed']>,delta.mixedPatch); }
     catch { return; }
-  }else if(mixed&&Object.isFrozen(state))nextMixed=retainUnchanged(state.mixed,delta.mixed);
+  }else if(mixed&&isImmutable(state))nextMixed=retainUnchanged(state.mixed,delta.mixed);
   if((isReferenceWorld(state)||terrain)&&(!delta.entities||!delta.removed.entityIds))return;
   if(!isReferenceWorld(state)&&!terrain&&(delta.entities!==undefined||delta.removed.entityIds!==undefined))return;
   if(delta.entities&&(new Set(delta.entities.map(e=>e.id)).size!==delta.entities.length||
@@ -269,7 +269,7 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     delta.removed.trainIds.length===0&&delta.removed.stationIds.length===0&&delta.removed.buildingIds.length===0&&delta.removed.trackPositions.length===0) {
     // The unchanged graph was already checked before publication. Clock/run/pause
     // never clone or revalidate millions of terrain cells.
-    if(!frozenObjects.has(state)||!validatedReads.has(state)){if(!validSnapshot(state as Snapshot))return;}
+    if(!isRecorded(state)||!validatedReads.has(state)){if(!validSnapshot(state as Snapshot))return;}
     if(BigInt(delta.tick)<0n||BigInt(delta.tick)>maximumGameMinute||delta.cash!==(mixed?state.cash:'0')||typeof delta.paused!=='boolean')return;
     if(mixed&&(nextMixed!==state.mixed||
       state.mixed?.queue?.pending.some(a=>BigInt(a.dueMinute)<=BigInt(delta.tick))))return;
@@ -294,17 +294,17 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     // Removing a building or a rail removes no terrain occupant.
     if(!changed.length&&result.length===before.length)return before as T[];
     result.push(...[...changes.values()].sort((a,b)=>{const x=key(a),y=key(b);return x.length-y.length||(x<y?-1:x>y?1:0);}));
-    Object.freeze(result);frozenObjects.add(result);return result;
+    recordImmutable(result);return result;
   }
   // Most mixed publications only revise retained entities.
   function revisedEntities(before:NonNullable<Snapshot['entities']>,changed:NonNullable<Snapshot['entities']>) {
     const positions=entityPositions(before);
     if(!changed.length||changed.some(e=>!positions.has(e.id)))return;
     const result=before.slice();for(const e of changed)result[positions.get(e.id)!]=e;
-    Object.freeze(result);frozenObjects.add(result);shareEntityPositions(before,result);shareIdOrder(before,result);return result;
+    recordImmutable(result);shareEntityPositions(before,result);shareIdOrder(before,result);return result;
   }
   const terrainCells=terrain&&delta.terrain!.cells.length?state.terrain!.cells.slice():undefined;
-  if(terrainCells){for(const c of delta.terrain!.cells)terrainCells[c.index]=Object.freeze({ground:c.ground,surface:c.surface});Object.freeze(terrainCells);frozenObjects.add(terrainCells);}
+  if(terrainCells){for(const c of delta.terrain!.cells)terrainCells[c.index]=Object.freeze({ground:c.ground,surface:c.surface});recordImmutable(terrainCells);}
 
   const terrainState=terrain?{...state.terrain!,...delta.terrain!,
     cells:delta.terrain!.cells.length?terrainCells!:state.terrain!.cells,
@@ -365,7 +365,7 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     const frozen=immutable(next);validatedReads.add(frozen);return frozen;
   }
   if(terrain) {
-    if(!frozenObjects.has(state)||!validatedReads.has(state)){if(!validSnapshot(state as Snapshot))return;}
+    if(!isRecorded(state)||!validatedReads.has(state)){if(!validSnapshot(state as Snapshot))return;}
     try {if(!validTerrainDelta(state as Snapshot,next,delta))return;}catch{return;}
     const frozen=immutable(next);validatedReads.add(frozen);return frozen;
   }

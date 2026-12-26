@@ -4,6 +4,7 @@ import { demoDimensions, demoSpace as space, demoGroundGrid } from './demo-terra
 import { terrainProfile } from './terrain-state.ts';
 import { demoCorridor } from './demo-railway-path.ts';
 import type { Camera } from './map-display.ts';
+import {recordImmutable} from './immutable-sharing.ts';
 
 // A fixed presentation landscape, never a session candidate or a gameplay
 // generator. Geometry and realized trees use the same model as loaded worlds.
@@ -66,7 +67,7 @@ function landscape():Omit<Snapshot,'trainMotion'> {
   };
 }
 function freeze<T extends object>(value:T):T {
-  Object.values(value).forEach(child=>{if(child&&typeof child==='object')freeze(child);});return Object.freeze(value);
+  Object.values(value).forEach(child=>{if(child&&typeof child==='object')freeze(child);});return Array.isArray(value)?recordImmutable(value):Object.freeze(value);
 }
 export const demoScene:ReadState=freeze(landscape());
 /** Cover the viewport with the landscape, keeping the coast and highlands in
