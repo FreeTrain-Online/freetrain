@@ -215,16 +215,7 @@ must prove that non-free content does not enter default artifacts.
 
 ## Reproduction and completion boundary
 
-```sh
-python3 scripts/review-exav-optional.py \
-  --source-root /path/to/freetrain-exav-archive \
-  --optional-root /path/to/AdditionalPluginSet
-python3 scripts/review-exav-optional.py \
-  --source-root /path/to/freetrain-exav-archive \
-  --optional-root /path/to/AdditionalPluginSet --check
-python3 -m unittest discover -s scripts/tests
-git diff --check
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 The generator writes `doc/parity/exav-optional-review.json` in FreeTrain from
 the pinned Git objects in both explicit roots. FreeTrain’s legacy checks use

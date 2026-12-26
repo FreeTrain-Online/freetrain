@@ -42,7 +42,6 @@ index, sample naming and findings of doc/parity/legacy-import-resolution.json.
 """
 import argparse
 import hashlib
-import importlib.util
 import io
 import json
 from pathlib import Path
@@ -51,6 +50,8 @@ import re
 import subprocess
 import sys
 import zipfile
+
+import legacy_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / 'src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json'
@@ -70,7 +71,7 @@ PACKAGE_SUITES = SUITE_IDS[:3]
 MIRROR = 'https://ftp.iij.ad.jp/pub/osdn.jp/freetrain-exav/'
 PACKAGE_COUNT = 116
 # Local XML fragments declared as SYSTEM entities, by plugin directory: the P0-08 reviewed
-# includes (review-exav-optional.py).
+# includes (its review script is retired; see doc/parity/README.md).
 REVIEWED_INCLUDES = {
     '1703d.E233_keiyo': {'E233/E233keiyo.xml', 'E233/E233keiyo2.xml', '209/209keiyo.xml',
                          '209/209sobu.xml', '209/209kt.xml'},
@@ -86,10 +87,6 @@ EXCLUDED_DIRECTORIES = {
 # Mirrors LegacyGeneratedId (C#): plain decimals, at most nine digits.
 GENERATED = re.compile(r'^(.+)-(0|[1-9][0-9]{0,8}):(0|[1-9][0-9]{0,8})$')
 CONTRIBUTION_ID = re.compile(r'<contribution\b[^>]*\bid\s*=\s*["\']([^"\']+)')
-
-spec = importlib.util.spec_from_file_location('inventory_parity', ROOT / 'scripts/inventory-parity.py')
-inv = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(inv)
 
 
 def require(value, message):
@@ -142,14 +139,14 @@ def parse(data, directory, read_relative):
         text = text[:end] + re.sub(r'&([\w.-]+);', lambda m: fragments.get(m[1], m[0]), text[end:])
         text = re.sub(r'(<\?xml[^>]*encoding=[\'"])[^\'"]+', r'\g<1>utf-8', text)
         data = text.encode('utf-8')
-    root, _ = inv.manifest(data, allow_cp932=True)
+    root, _ = legacy_manifest.manifest(data, allow_cp932=True)
     contributions = []
     for node in root.findall('contribution'):
         if 'id' not in node.attrib:
             continue
         recipe = None
         if node.get('type') == 'GenericStructure':
-            colors, sprites = inv.child_recipe(node)
+            colors, sprites = legacy_manifest.child_recipe(node)
             recipe = (colors, len(sprites))
         contributions.append((node.attrib['id'], recipe))
     text = lambda tag: (root.findtext(tag) or '').strip()

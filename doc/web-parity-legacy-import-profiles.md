@@ -47,8 +47,9 @@ it as `LegacyProfiles`. The script also writes the review record,
   - the eight types ExAV stores in `World.otherObjects`: TransactionHistory, LandValue,
     SpeedLimit, SubsidiaryMarket, BankModule, Economy, RandomEx and StockCompanyModule.
 
-  With `--source-root`, the script proves the `otherObjects` list complete. The set of source
-  files with a live `otherObjects` mention must equal the reviewed files plus `World.cs`.
+  The `otherObjects` list was proved complete against the ExAV source: the files with a live
+  `otherObjects` mention equalled the reviewed files plus `World.cs`. That archive reader is
+  [retired](parity/README.md#retired-audit-tools); its results are frozen in the record.
 - **Adapter rules:** the reviewed rules below, which the C# adapters must mirror.
 
 The 0.4 and 0.6.2 cities are untracked. When they are absent, `--check` takes their layouts
@@ -209,7 +210,6 @@ element, so the change is covered by a reader unit test only.
 
 ```sh
 python3 scripts/review-legacy-profiles.py --check
-python3 scripts/review-legacy-profiles.py --source-root ../freetrain-exav-archive --check
 python3 -m unittest scripts/tests/test_legacy_profiles_review.py -v
 dotnet test tests/FreeTrain.Online.Tests --filter "FullyQualifiedName~LegacyImportTests"
 ```

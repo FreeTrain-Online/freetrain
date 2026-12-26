@@ -195,12 +195,16 @@ explicit accommodation; validate canonical bounds/anchors, all affected
 season/light variants, variable-height assemblies, directional context,
 transparency/effects and picking. The original malformed values survive only in
 source/provenance evidence, not as executable modern crop parameters. Retaining
-a diagnostic alone does not complete POST-ASSETS-07. No image, recipe or runtime
-parameter is changed by recording this work.
+a diagnostic alone does not complete POST-ASSETS-07.
+
+**26 December 2026 check:** all 21 requests are resolved. Every prepared frame (3,570 drawn, in
+four seasons, day and night) lies inside its sheet, `check:content` reports no warnings, and the two
+padded Mitsui sheets equal the original sheets plus transparent margins, pixel for pixel. The
+corrections for 19–21 keep the original rectangle in `sourceCorrection`.
 
 ## Implementation
 
-[The trusted compiler](../scripts/content_recipes.py) handles the source default
+[The trusted compiler](../src/FreeTrain.Online.Content/Loader/RenderRecipeCompiler.cs) (first written in Python as [content_recipes.py](https://github.com/FreeTrain-Online/freetrain/blob/c227f299f5aab0c1269de5ab942f8f8f7544e6de/scripts/content_recipes.py), now retired) handles the source default
 0D/2D/3D loaders, explicit invisible voxel cells, 3D top hats and bottom edges,
 fixed structures/stations/rail accessories, variable-height top/middle/bottom
 selection, half-voxel direction/side anchors, static/random land references,

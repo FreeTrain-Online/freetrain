@@ -18,26 +18,6 @@ def m(name, kind='p', info=8):
     return [name, kind, info] if kind in ('p', 'p[]', 'class') else [name, kind]
 
 
-class EnumDeclarations(unittest.TestCase):
-    def test_values_follow_csharp_rules(self):
-        text = 'namespace a {\n  // enum Phase { Old }\n  enum Phase : byte { A, B = 5, C, /* D, */ E = 1 }\n}'
-        parsed = review.parse_enum(text, 'Phase')
-        self.assertEqual(parsed['members'], [['A', 0], ['B', 5], ['C', 6], ['E', 1]])
-        self.assertEqual(parsed['underlying'], 2)
-        self.assertFalse(parsed['flags'])
-        self.assertEqual(parsed['lines'], [3, 3])
-
-    def test_commented_duplicate_declarations_are_ignored(self):
-        # AdvancedStationHandler.cs keeps the pre-YZ_20080906 StationAction commented out.
-        text = '//\tinternal enum StationAction {\n//\t\tpass,\n//\t}\n\tinternal enum StationAction {\n\t\tpass, // p\n\t\tstop\n\t}'
-        self.assertEqual(review.parse_enum(text, 'StationAction')['members'], [['pass', 0], ['stop', 1]])
-
-    def test_flags_and_ambiguity(self):
-        self.assertTrue(review.parse_enum('[Flags]\npublic enum Dir { N = 8, E = 4 }', 'Dir')['flags'])
-        with self.assertRaisesRegex(ValueError, '2 live declarations'):
-            review.parse_enum('enum State { A }\nclass X { enum State { B } }', 'State')
-
-
 class Layouts(unittest.TestCase):
     def test_variable_pattern(self):
         pattern = review.VARIABLE_LAYOUTS['System.DelegateSerializationHolder']
@@ -101,7 +81,7 @@ class CommittedTable(unittest.TestCase):
         self.record = json.loads(review.RECORD.read_text(encoding='utf-8'))
 
     def test_check_passes_and_runtime_hash_is_recorded(self):
-        text, record, _ = review.build(mock.Mock(source_root=None, check=True))
+        text, record, _ = review.build(mock.Mock(check=True))
         self.assertEqual(text, review.RUNTIME.read_text(encoding='utf-8'))
         self.assertEqual(record, self.record)
         self.assertEqual(record['runtimeTable']['sha256'], review.sha(text.encode('utf-8')))
@@ -110,7 +90,7 @@ class CommittedTable(unittest.TestCase):
         absent = {sha: (label, 'tmp/absent-' + label) if label in ('exav-0.4', 'exav-0.6.2') else (label, path)
                   for sha, (label, path) in review.KNOWN_SAMPLES.items()}
         with mock.patch.object(review, 'KNOWN_SAMPLES', absent):
-            text, record, notes = review.build(mock.Mock(source_root=None, check=True))
+            text, record, notes = review.build(mock.Mock(check=True))
         self.assertEqual(text, review.RUNTIME.read_text(encoding='utf-8'))
         self.assertEqual(record, self.record)
         self.assertTrue(any('exav-0.4 sample absent' in n for n in notes))

@@ -134,23 +134,7 @@ UTF-8/casing normalization at `55ac13e` is reviewed without repinning this ledge
 
 ## Reproduction and checks
 
-From this repository root, with Python 3.9 or newer and an explicit archive Git
-repository containing the pinned commit:
-
-```sh
-python3 scripts/inventory-parity.py --source exav --source-root /path/to/freetrain-exav-archive
-python3 scripts/inventory-parity.py --source exav --source-root /path/to/freetrain-exav-archive --check
-python3 scripts/review-exav-persistence.py --source-root /path/to/freetrain-exav-archive --check
-python3 scripts/review-exav-integration.py --source-root /path/to/freetrain-exav-archive --check
-python3 scripts/inventory-parity.py --source exav --source-root /path/to/freetrain-exav-archive --report tmp/parity-p0/exav-inventory.md
-
-# Historical outputs keep their source and review family.
-python3 scripts/inventory-parity.py --source historical --check
-
-# Includes offline ExAV metadata/accounting and isolated Git-subtree tests.
-# Does not require or search for an archive or optional sibling repository.
-python3 -m unittest discover -s scripts/tests -v
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 `--source exav` requires `--source-root` and writes/checks only
 `doc/parity/exav-ledger.json`; it rejects historical action-review and optional

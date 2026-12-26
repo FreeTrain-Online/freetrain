@@ -26,17 +26,7 @@ apply to the recorded historical input. Reuse conclusions only after reviewing
 the corresponding ExAV source and dependencies. Moving these files does not
 remove compatibility, optional-suite or manual reconciliation obligations.
 
-From the repository root, the existing historical checks now read/write this
-directory:
+These tools are [retired](../README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
-```sh
-python3 scripts/inventory-parity.py --source historical --check
-python3 scripts/reconcile-parity-content.py --check
-python3 scripts/parity-rail-gallery.py --check
-python3 scripts/review-parity-persistence.py --check
-```
-
-The optional-suite ledger requires its explicitly supplied pinned repository
-for regeneration/checking, as before. Default checks do not discover siblings.
 Use the [current artifact index](../README.md) and
 [source policy](../../web-feature-parity.md) for the ExAV authority.

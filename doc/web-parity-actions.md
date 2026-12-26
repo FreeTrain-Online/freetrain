@@ -213,12 +213,7 @@ starting feature implementation.
 
 ## Reproduction and validation
 
-```sh
-python3 scripts/inventory-parity.py --source exav --source-root /path/to/freetrain-exav-archive --check
-python3 scripts/reconcile-exav-actions.py --source-root /path/to/freetrain-exav-archive
-python3 scripts/reconcile-exav-actions.py --source-root /path/to/freetrain-exav-archive --check
-python3 -m unittest discover -s scripts/tests -v
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 Generation requires an explicit source repository and reads the configured commit,
 not HEAD or corrected working files. It checks the discovery file hashes, finding
@@ -280,12 +275,7 @@ and dispositions. It is not a C# semantic parser or evidence of running Windows.
 Source hashes and explicit decisions prevent new discovered items from silently
 receiving a default mapping.
 
-```sh
-python3 scripts/inventory-parity.py
-python3 scripts/inventory-parity.py --check
-python3 scripts/inventory-parity.py --action-report tmp/parity-p0/action-reconciliation.md
-python3 -m unittest discover -s scripts/tests -v
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 Generation needs only this checkout and Python's standard library. It reads no
 manual archive, temporary authoring helper, legacy assembly or sibling repository.

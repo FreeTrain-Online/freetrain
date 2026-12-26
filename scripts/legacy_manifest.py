@@ -1,13 +1,14 @@
-"""Bounded inert manifest XML parser, shared semantics with the P0 source scanner.
+"""Bounded, inert parser for historical FreeTrain plugin manifests.
 
-Only internal general entities are expanded; no external DTD, entity resolver or
-code activation. The optional-set layer expands explicitly declared local includes
-before calling this parser.
+Used by review-legacy-history.py to name legacy contribution IDs for the save importer.
+Only internal general entities are expanded; external DTDs and entities are rejected.
 """
 import re
 import xml.etree.ElementTree as ET
+
 XML_LIMIT = 4 * 1024 * 1024
 EXPANDED_LIMIT = 32 * 1024 * 1024
+
 
 def manifest(data, allow_cp932=False):
     """Bounded internal general entities, both quote forms; no external entities."""
@@ -91,3 +92,12 @@ def manifest(data, allow_cp932=False):
         raise ValueError('Manifest node limit')
     return root, dict(declarations=len(declarations), duplicates=duplicate_entities)
 
+
+def child_recipe(node):
+    """GenericStructureContribution.loadSprites registers ID-color:direction.
+
+    Heights and direction-table aliases are variants, not extra registrations.
+    """
+    colors = [n for n in node if n.tag in ('spriteType', 'colorVariation')]
+    sprites = [n for n in node if n.tag in ('picture', 'sprite', 'pictures', 'sprites')]
+    return max(1, len(colors)), sprites

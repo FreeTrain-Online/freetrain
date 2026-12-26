@@ -239,7 +239,8 @@ still require measured evidence with exact implementation/content/fixture hashes
 
 ## Reproduction and completion boundary
 
-The P0-07 checks on 21 October all passed using the pinned archive:
+The P0-07 checks on 21 October all passed using the pinned archive. These tools are now
+[retired](parity/README.md#retired-audit-tools):
 
 ```sh
 python3 scripts/inventory-parity.py --source exav --source-root /path/to/freetrain-exav-archive --check

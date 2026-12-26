@@ -52,7 +52,8 @@ explicit; heights and effects are not fabricated registered children. Duplicate
 IDs, missing/cyclic dependencies, ambiguous case-insensitive resource paths,
 traversal and unreviewed input files fail before output generation.
 
-[The decoder](../scripts/content_bitmap.py) supports reviewed uncompressed 4/8/24
+The first decoder ([content_bitmap.py](https://github.com/FreeTrain-Online/freetrain/blob/c227f299f5aab0c1269de5ab942f8f8f7544e6de/scripts/content_bitmap.py), now retired; the
+[C# codec](../src/FreeTrain.Online.Content/Loader/PluginImageCodec.cs) replaced it) supports reviewed uncompressed 4/8/24
 bit BMPs, row padding, palette bounds, odd indexed widths and top-down storage.
 All 213 sheets become native-size, color-keyed RGBA PNGs. The explicit RGB888
 night policy uses source quarter-darkening and the three light colors. Color

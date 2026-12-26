@@ -143,15 +143,7 @@ slices, not manufactured from passing prototype tests.
 
 ## Reproduction
 
-Run from the repository root with an explicit archive containing the pinned commit:
-
-```sh
-python3 scripts/reconcile-exav-content.py --source-root /path/to/freetrain-exav-archive
-python3 scripts/reconcile-exav-content.py --source-root /path/to/freetrain-exav-archive --check
-python3 scripts/inventory-parity.py --source exav --source-root /path/to/freetrain-exav-archive --check
-python3 scripts/reconcile-parity-content.py --check
-python3 -m unittest discover -s scripts/tests -v
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 The ExAV command writes/checks only `doc/parity/exav-content-review.json`; edit its
 rules and regenerate. It shares inert parsing/reconciliation mechanics with the
@@ -323,14 +315,7 @@ Two source distinctions require explicit treatment:
 
 ## Reproduction
 
-Run from the repository root, without the optional-suite checkout:
-
-```sh
-python3 scripts/inventory-parity.py --check
-python3 scripts/reconcile-parity-content.py
-python3 scripts/reconcile-parity-content.py --check
-python3 -m unittest discover -s scripts/tests -v
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 `--report` accepts a path under the checkout's temporary directory and emits a
 human-readable review. Maintained output is deterministic JSON; edit source rules

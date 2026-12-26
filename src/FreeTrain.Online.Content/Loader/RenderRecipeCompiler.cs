@@ -39,7 +39,7 @@ public sealed class CompiledRecipe
 }
 
 /// <summary>
-/// Trusted portable sprite compiler in C# matching scripts/content_recipes.py and system_recipes().
+/// Trusted portable sprite compiler for plugin and core system recipes.
 /// Out-of-bounds source crops emit warnings and mark affected frames invalid-source-crop rather than clipping.
 /// </summary>
 public sealed class RenderRecipeCompiler

@@ -76,7 +76,7 @@ passenger populations, host/catchment integration and departure bells.
 consume ramp, signal, visible-border and queue literals through the existing
 P1/P3/P4 APIs. They do not implement or mock a production train state machine.
 [Two client tests](../web/tests/train-fixtures.test.ts) and the
-[content-compiler regression](../scripts/tests/test_content_recipes.py) consume all
+content-compiler regression (since retired) consume all
 448 literal crops using exact bundled definition IDs. Future P5 slices must load
 the same literal data for live movement, controllers and rendering offsets;
 production output must never generate their expected results.

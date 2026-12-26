@@ -128,5 +128,18 @@ one that holds them:
   including the variable-height city art generator
 - [station delivery audit](https://github.com/FreeTrain-Online/freetrain/tree/fe7b3f3c7d5214d82e04cd4e238cf0593203315f/attic/tools/station-delivery-audit)
 
+The [source inventory and content review tools](https://github.com/FreeTrain-Online/freetrain/tree/c227f299f5aab0c1269de5ab942f8f8f7544e6de/scripts) were retired after P11
+acceptance (26 December 2026), because this project no longer compares itself with the older
+FreeTrain distributions. Revision `c227f299` is the last one that holds them:
+
+- `inventory-parity.py`, `parity_actions.py`, `parity_exav.py` and `parity_serialization.py`
+- `reconcile-exav-actions.py`, `reconcile-exav-content.py` and `reconcile-parity-content.py`
+- `review-exav-optional.py`, `review-exav-persistence.py`, `review-exav-scenarios.py` and
+  `review-parity-persistence.py`
+- the first sprite compiler (`content_recipes.py`, `content_bitmap.py`, `content_xml.py`) and
+  `static-ground-art.py`, replaced by the C# pack compiler
+- the archive reader (`--source-root`) of `review-legacy-profiles.py`; the enum declarations and
+  source pins it took are frozen in [legacy-import-profiles.json](legacy-import-profiles.json)
+
 The records they wrote stay here as evidence and as inputs to current checks. To
 replay an audit, use a checkout whose catalog matches the recorded evidence.

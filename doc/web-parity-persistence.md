@@ -418,17 +418,4 @@ Validation on 20 October: **93 Python tests**, fresh ExAV serializer/transition
 and both local sample checks, historical persistence reproducibility and
 `git diff --check` pass. These are source/tooling checks, not runtime acceptance.
 
-Reproduce from the repository root:
-
-```sh
-python3 scripts/review-exav-persistence.py --source-root ../freetrain-exav-archive
-python3 scripts/review-exav-persistence.py --source-root ../freetrain-exav-archive --check
-python3 -m unittest discover -s scripts/tests -v
-# Explicit local-only sample inspection; no search/download or object activation.
-python3 scripts/review-exav-persistence.py --source-root ../freetrain-exav-archive \
-  --sample 'tmp/チョココロネB400x600x16.ftgd' \
-  --sample-report tmp/parity-p0/exav-062-sample-review.json --check
-python3 scripts/review-exav-persistence.py --source-root ../freetrain-exav-archive \
-  --sample 'tmp/000-001-sample-save/データ０１.ftgd' \
-  --sample-report tmp/parity-p0/exav-04-sample-review.json --check
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.

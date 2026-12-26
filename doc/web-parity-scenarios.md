@@ -200,14 +200,9 @@ other engines and physical-device acceptance need their own evidence.
 
 ## Reproduction and handoff
 
-From the repository root, with an explicitly supplied archive repository:
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
-```sh
-python3 scripts/review-exav-scenarios.py --source-root /path/to/freetrain-exav-archive --check
-python3 -m unittest discover -s scripts/tests
-```
-
-The first command reads pinned Git objects only, checks all 38 file hashes and
+The scenario review read pinned Git objects only and checked all 38 file hashes and
 symbols, IDs/manual/artifact references, selected numeric traces and octagon
 geometry. It does not execute legacy assemblies or discover sibling checkouts.
 The JSON is a maintained specification; the checker does not regenerate expected

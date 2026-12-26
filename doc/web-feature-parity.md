@@ -241,30 +241,11 @@ The reference artifacts below retain historical provenance except where explicit
 | [Contract/content/persistence specification](web-parity-persistence.md), [ExAV transition decisions](parity/exav-domain-transition.json), [source evidence](parity/exav-persistence-rules.json) | P0-05: eight-direction/version boundaries, explicit prototype compatibility mode/reference disposition, pack requirements and authority/draft/readiness obligations; implementation remains P1/P2/P10 |
 | [ExAV serializer type/field inventory](parity/exav-serialization-review.json) | P0-05: all 195 candidate files, 377 declarations, 1,048 fields, nested identities/inheritance, custom serializers/callbacks and explicit exclusions; not a compiler, importer or runtime compatibility verdict |
 
-The following details and reproduction commands describe the historical review
-family. Use the [separate ExAV commands](web-parity-exav-inventory.md#reproduction-and-checks)
-for current-source discovery. Run historical commands from the repository root
-with Python 3.9 or newer; they do not validate ExAV behavior:
+The following details describe the historical review
+family. See the [separate ExAV inventory](web-parity-exav-inventory.md#reproduction-and-checks)
+for current-source discovery.
 
-```sh
-# Base generation/checks never discover or read a sibling checkout.
-python3 scripts/inventory-parity.py
-python3 scripts/inventory-parity.py --check
-python3 scripts/reconcile-parity-content.py --check
-python3 scripts/parity-rail-gallery.py --check
-python3 scripts/review-parity-persistence.py --check
-python3 -m unittest discover -s scripts/tests -v
-
-# Explicit optional metadata inventory; source directory is configurable.
-python3 scripts/inventory-parity.py --extra-root /path/to/freetrain_plugins
-python3 scripts/inventory-parity.py --extra-root /path/to/freetrain_plugins --check
-
-# Temporary review outputs, never release assets.
-python3 scripts/inventory-parity.py --report tmp/parity-p0/inventory.md
-python3 scripts/inventory-parity.py --action-report tmp/parity-p0/action-reconciliation.md
-python3 scripts/reconcile-parity-content.py --report tmp/parity-p0/content-reconciliation.md
-python3 scripts/parity-rail-gallery.py --gallery tmp/parity-p0/rail-gallery
-```
+These tools are [retired](parity/README.md#retired-audit-tools). The records they wrote are kept as evidence.
 
 The generator reads pinned Git objects, including archived original plugin
 paths. It does not load .NET assemblies or reinterpret the current runtime catalog.

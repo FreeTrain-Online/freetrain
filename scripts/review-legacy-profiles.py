@@ -23,11 +23,11 @@ Outputs: the runtime table src/FreeTrain.Online.Persistence/Legacy/legacy-profil
 (embedded in the Persistence assembly) and the review record
 doc/parity/legacy-import-profiles.json. The untracked 0.4 and 0.6.2 samples are re-measured
 when present; otherwise their layouts are taken from the committed table and the check says
-so. Source pins are verified with --source-root (the ExAV archive).
+so. The enum declarations and source pins are frozen in the review record; the reader that took
+them from the ExAV archive is retired (see doc/parity/README.md).
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import re
@@ -40,7 +40,6 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'src/FreeTrain.Online.Persistence/Legacy/legacy-profiles.json'
 RECORD = ROOT / 'doc/parity/legacy-import-profiles.json'
 REVISION = '883cf7d81cf49db25ff38cd3a25d0f140afe31a0'
-SUBTREE = 'trunk'
 
 STABLE = 'exav-2.1.1.12'
 # Profile → (FreeTrain.Core version rule, sample labels that measure it). D6 scope.
@@ -123,7 +122,6 @@ ENUMS = {
     'freetrain.world.structs.ConstructionSite+VoxelImpl+Ground': ('core/world/structs/ConstructionSite.cs', 'Ground'),
     'freetrain.world.structs.ConstructionSite+VoxelImpl+State': ('core/world/structs/ConstructionSite.cs', 'State'),
 }
-UNDERLYING = {None: 8, 'int': 8, 'byte': 2, 'sbyte': 10, 'short': 7, 'ushort': 14, 'uint': 15, 'long': 9, 'ulong': 16}
 
 # Every value ExAV stores in World.otherObjects, by the source file that stores it. The set of
 # files with a live otherObjects mention is proved equal to these plus World.cs (the field).
@@ -338,65 +336,6 @@ def review_variants(layouts):
     return reviewed
 
 
-# ---------------------------------------------------------------- source
-
-
-def strip_comments(text):
-    text = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), text, flags=re.S)
-    return '\n'.join(line.split('//', 1)[0] for line in text.split('\n'))
-
-
-def parse_enum(text, simple):
-    code = strip_comments(text)
-    found = list(re.finditer(r'\benum\s+' + re.escape(simple) + r'\s*(?::\s*(\w+))?\s*\{([^}]*)\}', code))
-    require(len(found) == 1, f'enum {simple}: {len(found)} live declarations')
-    match = found[0]
-    prefix = code[:match.start()].rstrip()
-    flags = bool(re.search(r'\[\s*(System\.)?Flags(Attribute)?\s*\]\s*(?:\w+\s*)*$', prefix))
-    members, value = [], -1
-    for part in match.group(2).split(','):
-        part = part.strip()
-        if not part:
-            continue
-        m = re.fullmatch(r'(\w+)\s*(?:=\s*(-?\d+))?', part)
-        require(m is not None, f'enum {simple}: unparsed member {part!r}')
-        value = int(m.group(2)) if m.group(2) is not None else value + 1
-        members.append([m.group(1), value])
-    require(match.group(1) in UNDERLYING, f'enum {simple}: underlying {match.group(1)}')
-    # Comment stripping keeps every newline, so line numbers in code are those of the text.
-    start = code[:match.start()].count('\n') + 1
-    end = code[:match.end()].count('\n') + 1
-    return dict(underlying=UNDERLYING[match.group(1)], flags=flags, members=members, lines=[start, end])
-
-
-def load_tree(source_root):
-    spec = importlib.util.spec_from_file_location('inventory_parity', Path(__file__).with_name('inventory-parity.py'))
-    inventory = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(inventory)
-    tree = inventory.Tree(source_root, REVISION, SUBTREE)
-    require(tree.revision == REVISION, 'Archive revision mismatch')
-    return tree
-
-
-def source_pins(tree):
-    enums = {}
-    for name, (path, simple) in sorted(ENUMS.items()):
-        text = tree.text(path)[0]
-        parsed = parse_enum(text, simple)
-        start, end = parsed.pop('lines')
-        excerpt = '\n'.join(text.split('\n')[start - 1:end]).encode('utf-8')
-        enums[name] = dict(path=path, lines=[start, end], sha256=sha(tree.read(path)), excerptSha256=sha(excerpt), **parsed)
-    live = {p for p in tree.entries if p.endswith('.cs') and re.search(r'\botherObjects\b', strip_comments(tree.text(p)[0]))}
-    require(live == set(OTHER_OBJECTS) | {'core/world/World.cs'}, f'otherObjects writer set drift: {sorted(live)}')
-    others = [dict(path=p, sha256=sha(tree.read(p)), types=t) for p, t in sorted(OTHER_OBJECTS.items())]
-    derived = {}
-    for name, rule in sorted(SOURCE_DERIVED.items()):
-        text = tree.text(rule['source'])[0]
-        require(rule['anchor'] in text, 'source-derived anchor missing: ' + name)
-        derived[name] = dict(path=rule['source'], sha256=sha(tree.read(rule['source'])), anchor=rule['anchor'])
-    return dict(enums=enums, otherObjects=others, sourceDerived=derived)
-
-
 # ---------------------------------------------------------------- tables
 
 
@@ -449,12 +388,8 @@ def build(args):
     allowed_values = sorted(t for types in OTHER_OBJECTS.values() for t in types)
     require(values <= set(allowed_values), f'otherObjects value outside the source set: {sorted(values - set(allowed_values))}')
     require(keys <= set(OTHER_OBJECT_KEYS), f'otherObjects key type: {sorted(keys)}')
-    if args.source_root:
-        pins = source_pins(load_tree(args.source_root))
-    else:
-        require(record_old is not None, 'no committed source pins; run with --source-root')
-        pins = record_old['sourcePins']
-        notes.append('skipped: source pins not re-read (no --source-root)')
+    require(record_old is not None, 'no committed source pins')
+    pins = record_old['sourcePins']
     enum_types = sorted(n for n, e in layouts.items() if any(v['members'] and [m[0] for m in v['members']] == ['value__'] for v in e['variants']))
     referenced = {m[2] for e in layouts.values() for v in e['variants'] for m in v['members'] if m[1] == 'class'} & set(ENUMS)
     require(set(enum_types) | referenced == set(ENUMS), f'enum table drift: {sorted(set(enum_types) ^ set(ENUMS))}')
@@ -493,7 +428,6 @@ def version_matches(rule, version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--check', action='store_true', help='verify only; write nothing')
-    parser.add_argument('--source-root', help='ExAV archive Git repository, to re-read the source pins')
     args = parser.parse_args()
     runtime_text, record, notes = build(args)
     for note in notes:

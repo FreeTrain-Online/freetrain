@@ -217,9 +217,10 @@ effects. The existing MIDI music may be rendered, rearranged or reimagined into
 waveform recordings. A direct MIDI rendition or exact synthesizer timbre is not
 a fidelity requirement for that project.
 
-Choose the music assets and playback format in that project. The existing
-POST-ASSETS plan for FLAC masters and Opus playback is a candidate shared audio
-pipeline, not a requirement to implement or convert BGM now. Recheck browser and
+The bundled WAV bells and effects stay as WAV (owner decision, 26 December 2026): there are nine
+small files, so converting them to FLAC and Opus would save very little.
+
+Choose the music assets and playback format in that project. Recheck browser and
 OS support, licensing and delivery cost when choosing formats; preserve the
 composition's attribution and document any new arrangement, performance,
 rendering tools/sound-bank rights and derivative notices.
