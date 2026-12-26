@@ -180,6 +180,12 @@ const covers = (area: Bounds | undefined, b: Bounds, x = 0, y = 0) => !area ||
  * It keeps no image of the map: each frame paints the visible rows from one
  * instance buffer. The camera can move within the packed area without any
  * rebuilding, and at any zoom. */
+/** Without a GPU, WebGL2 runs on the CPU and paints moving trains slower than Canvas 2D does.
+ * Chrome grants SwiftShader contexts in spite of failIfMajorPerformanceCaveat. */
+function softwareRenderer(gl: WebGL2RenderingContext) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)));
+}
 export class WebGLMapView {
   private painter: SpritePainter;
   private front?: PackedMap;
@@ -194,8 +200,9 @@ export class WebGLMapView {
   private painted = '';
   private version = 0;
   constructor(private canvas: HTMLCanvasElement, private scene: TerrainScene, private map: { width: number; height: number }) {
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
     if (!gl) throw new Error('WebGL2 unavailable');
+    if (softwareRenderer(gl)) throw new Error('WebGL2 without a GPU');
     this.painter = new SpritePainter(gl);
     this.atlas = new SpriteAtlas(gl);
     this.streams = [new InstanceBuffer(gl), new InstanceBuffer(gl)];

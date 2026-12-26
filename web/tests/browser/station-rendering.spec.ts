@@ -13,7 +13,7 @@ async function harness(page:Page) {
   const code=renderingHarness('station');
   await page.route('**/__tests/station-rendering.js',r=>r.fulfill({contentType:'text/javascript',body:code}));
 }
-async function point(page:Page,x:number,y:number) {return page.locator('canvas').evaluate((el,p)=>{
+async function point(page:Page,x:number,y:number) {return page.locator('canvas.world-canvas').evaluate((el,p)=>{
   const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);
   return {x:r.x+r.width/2+(p.x-cx)*z,y:r.y+r.height/2+(p.y-cy)*z};
 },{x,y});}
@@ -57,7 +57,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     const s=await state(page),r=await page.request.post('/api/worlds/empty/preview',{data:{name:'Station art',dimensions:{h:48,v:40,z:8},waterLevel:2,epoch:s.worldEpoch,revision:s.revision}}),c=await r.json();
     expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(page);
     await peer.goto('/');await ready(peer,'ja');
-    const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='station-preserved');const camera=await canvas.getAttribute('data-camera');
+    const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='station-preserved');const camera=await canvas.getAttribute('data-camera');
     await edit('place');await expect(canvas).toHaveAttribute('data-presentation','ready');
     const built=await state(page),b=built.mixed.stationGraph.buildings[0];await waitForExact(async()=>(await state(peer)).mixed.stationGraph,built.mixed.stationGraph,"async()=>(await state(peer)).mixed.stationGraph");
     // The HTTP snapshot can arrive before the socket delta and its new raster.

@@ -10,7 +10,7 @@ async function replace(page:Page,bytes:Buffer){const s=await state(page);expect(
 async function empty(page:Page,locale='en'){
  const s=await state(page);const response=await page.request.post('/api/worlds/empty/preview',{data:{name:'Terraces',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(response.ok()).toBe(true);
  const c=await response.json();expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
 }
 async function tool(page:Page,locale='en'){
  await page.getByRole('button',{name:locale==='ja'?'地形操作':'Modify terrain',exact:true}).click();
@@ -23,7 +23,7 @@ async function target(page:Page,locale='en',action='raise',start=[20,20,1],end=[
  await page.getByRole('button',{name:locale==='ja'?'矩形をプレビュー':'Preview rectangle',exact:true}).click();
 }
 const confirm=(page:Page,locale='en')=>page.getByRole('button',{name:locale==='ja'?'地形の変更を確定':'Confirm terrain change',exact:true});
-async function pixel(page:Page,x:number,y:number){return page.locator('canvas').evaluate((canvas,args)=>{
+async function pixel(page:Page,x:number,y:number){return page.locator('canvas.world-canvas').evaluate((canvas,args)=>{
  const [cx,cy]=(canvas as HTMLCanvasElement).dataset.camera!.split(',').map(Number),zoom=Number((canvas as HTMLCanvasElement).dataset.zoom),r=canvas.getBoundingClientRect();
  return {x:r.x+r.width/2+(16*(args.x+args.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-args.x+args.y+20)-16+3-cy)*zoom};
 },{x,y});}
@@ -44,7 +44,7 @@ async function terraceTarget(page:Page,action='placeTerrace',locale='en'){
 test('terrace preview is read-only; fresh identity, saved corners, exact reopen, cut and restoration',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await slope(page);const before=await save(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace'));
+  await empty(page);await slope(page);const before=await save(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace'));
   await terraceTarget(page);await expect(page.getByTestId('corner-status')).toContainText('change is legal');
   await expect(page.locator('.corner-changes')).toContainText('1 [0,4,0,0] → 2 [0,4,0,0]');await assertExact(await save(page),before,"await save(page)");
   await confirm(page).click();await expect.poll(async()=>Buffer.from(JSON.parse((await save(page)).toString()).packedTerrain.cells,'base64')[610]).toBe(130);
@@ -59,7 +59,7 @@ test('terrace preview is read-only; fresh identity, saved corners, exact reopen,
 test('terrace map ray selects backed-up voxel; Escape and panels clear review, peer conflicts reject on confirmation',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page);const peer=await browser.newPage();
  try{
-  await empty(page);await slope(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace'));
+  await empty(page);await slope(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace'));
   // TerraceController.onClick: a mouse click places the terrace at once; a tap reviews it.
   const p=await pixel(page,20,20);await page.mouse.click(p.x,p.y);
   await expect.poll(async()=>Buffer.from(JSON.parse((await save(page)).toString()).packedTerrain.cells,'base64')[610]).toBe(130);
@@ -103,7 +103,7 @@ test('terrace rectangle normalizes reversed coordinates, previews all cells read
 test('two map corners select terrace batch; Escape clears review and peer conflicts reject on confirmation with fresh recovery',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  try{
-  await empty(page);await slope(page);await page.getByRole('checkbox',{name:'Place terraces in a rectangle',exact:true}).check();const before=await save(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace-batch'));
+  await empty(page);await slope(page);await page.getByRole('checkbox',{name:'Place terraces in a rectangle',exact:true}).check();const before=await save(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace-batch'));
   // Taps review the rectangle; with a mouse the second click would place it.
   const a=await pixel(page,20,20),b=await pixel(page,21,21);await page.touchscreen.tap(a.x,a.y);await expect(confirm(page)).toBeDisabled();await page.touchscreen.tap(b.x,b.y);
   await expect(page.getByTestId('terrace-batch-count')).toHaveText('Terraces to place: 4');await assertExact(await save(page),before,"await save(page)");

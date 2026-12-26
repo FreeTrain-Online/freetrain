@@ -11,11 +11,11 @@ test('schemes persist across refresh and gates without changing camera, canvas o
   await page.goto('/'); await ready(page);
   if (await page.getByTestId('clock-state').textContent() === 'Running') await page.getByRole('button', { name: 'Pause', exact: false }).click();
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await page.locator('canvas').evaluate(el => el.setAttribute('data-instance', 'same'));
-  const oldZoom = await page.locator('canvas').getAttribute('data-zoom');
+  await page.locator('canvas.world-canvas').evaluate(el => el.setAttribute('data-instance', 'same'));
+  const oldZoom = await page.locator('canvas.world-canvas').getAttribute('data-zoom');
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-  await expect(page.locator('canvas')).not.toHaveAttribute('data-zoom', oldZoom!);
-  const canvas = page.locator('canvas'), camera = await canvas.getAttribute('data-camera'), zoom = await canvas.getAttribute('data-zoom');
+  await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-zoom', oldZoom!);
+  const canvas = page.locator('canvas.world-canvas'), camera = await canvas.getAttribute('data-camera'), zoom = await canvas.getAttribute('data-zoom');
   const before = await canonicalState(page);
   await page.getByRole('button', { name: 'Track', exact: true }).click();
   await openPanel(page, 'settings');
@@ -50,7 +50,7 @@ test('invalid or obsolete stored scheme falls back before gameplay', async ({ pa
 test('every preset has readable text/states in English and narrow Japanese without canvas lifecycle work', async ({ page }) => {
   const evidence = await evidenceDirectory('ui-preferences');
   await page.addInitScript(() => {const original=HTMLImageElement.prototype.decode; (window as any).decodes=0; HTMLImageElement.prototype.decode=function(){(window as any).decodes++;return original.call(this);};});
-  await page.goto('/'); await ready(page); const canvas=page.locator('canvas'); await canvas.evaluate(el=>el.setAttribute('data-instance','preserved'));
+  await page.goto('/'); await ready(page); const canvas=page.locator('canvas.world-canvas'); await canvas.evaluate(el=>el.setAttribute('data-instance','preserved'));
   await page.getByRole('button',{name:'Track',exact:true}).click(); await openPanel(page,'settings');
   // Finish initial/demo asset requests before measuring theme-only work.
   await page.waitForLoadState('networkidle');

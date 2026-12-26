@@ -28,7 +28,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} reversal recovery prese
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   await peer.goto('/');await ready(peer);await owned(page,text);
-  const before=await state(page),train=before.mixed.fleet.trains[0],saved=await save(page),canvas=page.locator('canvas');
+  const before=await state(page),train=before.mixed.fleet.trains[0],saved=await save(page),canvas=page.locator('canvas.world-canvas');
   await canvas.evaluate(el=>el.dataset.instance='recovery-preserved');const camera=await canvas.getAttribute('data-camera');
   const reverse=page.getByRole('button',{name:text.fleetReverse,exact:true});await reverse.click();
   await expect(page.getByTestId('deployment-car')).toHaveCount(3);await assertExact(await save(page),saved,"await save(page)");
@@ -82,11 +82,11 @@ for(const locale of ['en','ja'] as const)test(`${locale} reversal recovery prese
 async function clickCell(page:Page,x:number,y:number,z:number){
  await settled(page);
  const centerX=Math.trunc(((await state(page)).map.height-1)/2);
- const p=await page.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-a.centerX)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+a.centerX)-16*a.z+8-cy)*zoom};},{x,y,z,centerX});
+ const p=await page.locator('canvas.world-canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-a.centerX)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+a.centerX)-16*a.z+8-cy)*zoom};},{x,y,z,centerX});
  await page.mouse.click(p.x,p.y);
 }
 async function pickRecoveryCar(page:Page,s:any){
- const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-render-revision',s.revision);
+ const canvas=page.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-render-revision',s.revision);
  const car=s.mixed.fleet.trains[0].cars[0],p=car.state.location,center=Math.trunc((s.map.height-1)/2);
  const catalog=bundledCatalog();
  // Straight symmetric stock: pick an actual roof-mask pixel at origin +(0,-9).
@@ -136,7 +136,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deplo
   await peer.goto('/');await ready(peer);await openPanel(page,'fleet',locale);
   await chooseTrainLength(page,2);await page.getByRole('button',{name:text.stockQuote,exact:true}).click();
   await page.getByRole('button',{name:text.stockConfirmBuy,exact:true}).click();await page.getByRole('button',{name:new RegExp(`^${text.ownedStock}`)}).click();await page.locator('.catalog-item-main').first().click();
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='deployment-preserved');const camera=await canvas.getAttribute('data-camera');const bought=await save(page);
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='deployment-preserved');const camera=await canvas.getAttribute('data-camera');const bought=await save(page);
   await coords(page,text,31,27,1);await expect(page.getByText(text.deploymentMissingRail,{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:text.deploymentConfirm,exact:true})).toBeDisabled();await assertExact(await save(page),bought,"await save(page)");
   await coords(page,text);await expect(page.getByTestId('deployment-car')).toHaveCount(2);await expect(canvas).toHaveAttribute('data-fleet-ghost-cars','2');
   const first=await page.getByTestId('deployment-car').allTextContents();expect(first.every(t=>t.includes(text.headingEast))).toBe(true);
@@ -199,7 +199,7 @@ test('Japanese narrow deployment keeps drafts and focus, discards late previews 
   await expect(page.getByRole('button',{name:ja.deploymentPick,exact:true})).toBeEnabled();
   await expect(z).toBeFocused();
  }finally{release();}
- await expect(page.getByTestId('deployment-car')).toHaveCount(0);await expect(page.locator('canvas')).toHaveAttribute('data-fleet-ghost-cars','0');await assertExact(await save(page),before,"await save(page)");
+ await expect(page.getByTestId('deployment-car')).toHaveCount(0);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-fleet-ghost-cars','0');await assertExact(await save(page),before,"await save(page)");
  const context=await browser.newContext({baseURL}),observer=await context.newPage();
  try{
   expect((await observer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await observer.goto('/');await ready(observer);await owned(observer,en);
@@ -222,7 +222,7 @@ for(const locale of ['en','ja'] as const)test(`P5-15 ${locale} equal-minute traf
  try{
   await page.goto('/');await ready(page);await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption(locale);await closePanel(page);
   await peer.goto('/');await ready(peer,locale==='en'?'ja':'en');await owned(page,text);
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='operations-preserved');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='operations-preserved');
   async function step(){return test.step("Advance one simulation minute",async()=>{const tick=BigInt((await state(page)).tick)+1n;await stepClock(peer);for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(tick));});}
   await step();await step();let s=await state(page);
   await assertExact(s.mixed.fleet.trains.map((t:any)=>t.moveCount),[0,1],"s.mixed.fleet.trains.map((t:any)=>t.moveCount)");

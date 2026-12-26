@@ -78,7 +78,13 @@ const muteEffects = `(() => { try { if (localStorage.getItem('freetrain-online.s
 // unless a spec opts in with test.use({ music: true }).
 const muteMusic = `(() => { try { if (localStorage.getItem('freetrain-online.music.v1') === null) localStorage.setItem('freetrain-online.music.v1', '{"mode":"none"}'); } catch { /* opaque origin */ } })()`;
 
-export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean; soundEffects: boolean; music: boolean; coordinateFields: boolean }, { worldServer: WorldServer }>({
+// Test browsers have no GPU, and the map does not use WebGL2 on the CPU, which is slow. Contexts go without it and
+// show the map on Canvas 2D, whose pixels specs can also read. For test.use({ renderer: 'webgl2' }) the name of the
+// software renderer is hidden, so that the map uses it.
+const withoutWebGL2 = `(() => { const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === 'webgl2' ? null : original.call(this, type, ...rest); }; })()`;
+const withSoftwareWebGL2 = `(() => { const original = WebGL2RenderingContext.prototype.getExtension; WebGL2RenderingContext.prototype.getExtension = function (name) { return name === 'WEBGL_debug_renderer_info' ? null : original.call(this, name); }; })()`;
+
+export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean; soundEffects: boolean; music: boolean; coordinateFields: boolean; renderer: 'webgl2' | 'canvas2d' }, { worldServer: WorldServer }>({
   sessions: async ({}, use, testInfo) => { await use(new SessionFixture(testInfo)); },
   diagnostics: [async ({ browser }, use, testInfo) => {
     clearCompletedTraceScratch(browser, testInfo);
@@ -91,10 +97,10 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
   soundEffects: [false, { option: true }],
   music: [false, { option: true }],
   coordinateFields: [true, { option: true }],
-  minimapDefault: [async ({ browser, minimap, newsTicker, soundEffects, music, coordinateFields, diagnostics: _diagnostics }, use) => {
-    if (minimap && newsTicker && soundEffects && music && !coordinateFields) { await use(); return; }
+  renderer: ['canvas2d', { option: true }],
+  minimapDefault: [async ({ browser, minimap, newsTicker, soundEffects, music, coordinateFields, renderer, diagnostics: _diagnostics }, use) => {
     const original = browser.newContext;
-    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); if (!soundEffects) await context.addInitScript(muteEffects); if (!music) await context.addInitScript(muteMusic); if (coordinateFields) await context.addInitScript(showCoordinateFields); return context; };
+    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); if (!soundEffects) await context.addInitScript(muteEffects); if (!music) await context.addInitScript(muteMusic); if (coordinateFields) await context.addInitScript(showCoordinateFields); await context.addInitScript(renderer === 'webgl2' ? withSoftwareWebGL2 : withoutWebGL2); return context; };
     try { await use(); } finally { browser.newContext = original; }
   }, { auto: true }],
   processEvidence: [async ({}, use, testInfo) => {

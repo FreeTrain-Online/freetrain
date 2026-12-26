@@ -5,7 +5,7 @@ import { openPanel, ready } from './browser-helpers.ts';
 test('fresh service renders generated hills and trees and reopens the saved terrain', { tag: '@smoke' }, async({page})=>{
   const errors:string[]=[];page.on('pageerror',error=>errors.push(String(error)));
   await page.goto('/');await ready(page);
-  const canvas=page.locator('canvas');
+  const canvas=page.locator('canvas.world-canvas');
   await expect(canvas).toHaveAttribute('data-ruleset','terrain-state-1');
   await expect(canvas).toHaveAttribute('data-assets','ready');
   await expect(page.getByTestId('reference-world')).toHaveText('Terrain world');

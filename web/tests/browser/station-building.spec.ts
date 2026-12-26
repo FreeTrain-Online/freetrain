@@ -182,7 +182,7 @@ test('station quotes and name drafts fence peer edits, Observer, late previews, 
   await page.getByLabel('Station X',{exact:true}).fill('31');await page.locator('.station-task form').getByRole('button',{name:'Check placement',exact:true}).click();await expect.poll(()=>seen).toBe(true);
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();release();await expect(page.getByRole('button',{name:'Confirm station building',exact:true})).toBeDisabled();await assertExact(await bytes(page),saved,"await bytes(page)");
   await page.unroute('**/api/station/building/preview?*');
-  await page.locator('canvas').focus();await page.keyboard.press('i');await pick(page,b);await input.fill('Offline draft');
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('i');await pick(page,b);await input.fill('Offline draft');
   offline=true;socket!.close();await expect(page.getByRole('heading',{name:'Connection lost',exact:true})).toBeVisible();
   offline=false;await ready(page);await pick(page,b);await expect(input).toHaveValue('Peer station');await assertExact(await bytes(page),saved,"await bytes(page)");
  }finally{await context.close();await observerContext.close();}
@@ -208,7 +208,7 @@ test('Remove tool retains station quotes across clock steps and cancels late rem
  await expect(confirm).toBeDisabled();await assertExact(await bytes(page),saved,"await bytes(page)");
  await page.unroute('**/api/station/building/preview?*');
  await check.click();await expect(confirm).toBeEnabled();
- await page.locator('canvas').focus();await page.keyboard.press('Enter');
+ await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Enter');
  await expect.poll(async()=>(await state(page)).mixed.stationGraph.buildings.length).toBe(0);
 });
 

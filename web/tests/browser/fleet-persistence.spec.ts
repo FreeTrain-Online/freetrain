@@ -32,7 +32,7 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
   await test.step('Connect EN and JA peers',async()=>{
    await page.goto('/');await peer.goto('/');await ready(page);await ready(peer,'ja');
   });
-  await page.locator('canvas').evaluate(el=>el.setAttribute('data-instance','outside-preserved'));
+  await page.locator('canvas.world-canvas').evaluate(el=>el.setAttribute('data-instance','outside-preserved'));
   const ids=save.mixed.fleet.trains[0].cars.map((c:any)=>c.id);
   // Captured inputs come from the continuously verified real trip. Outputs
   // here are literal source-derived boundaries, independent of those captures.
@@ -85,7 +85,7 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
   await test.step('Reload JA peer from the saved world',async()=>{
    const rejoined=await observed[1].rejoin(()=>peer.reload());await ready(peer,'ja');
    await assertExact(rejoined.mixed,liveMixed(saved.mixed),"rejoined.mixed");
-   await expect(page.locator('canvas')).toHaveAttribute('data-instance','outside-preserved');expect(errors).toEqual([]);
+   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','outside-preserved');expect(errors).toEqual([]);
   });
   await test.step('Restart backend and rejoin both peers',async()=>{
    // These assertions cover persistence through reload, so release live sessions
@@ -120,7 +120,7 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
  const latest=(i:number)=>observed[i].latest();
  try{
   await page.goto('/');await peer.goto('/');await ready(page);await ready(peer,'ja');
-  for(const p of [page,peer])await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','timing-preserved'));
+  for(const p of [page,peer])await p.locator('canvas.world-canvas').evaluate(el=>el.setAttribute('data-instance','timing-preserved'));
   const ids=save.mixed.fleet.trains[0].cars.map((c:any)=>c.id),times=[102,106,109,111,113,115,117,119,121,123,125,127,129,131,133,135,137];
   let now=100;const charges:number[]=[];
   for(const [index,due] of times.entries()){
@@ -150,7 +150,7 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
   const saved=await(await page.request.get('/api/saves/download')).json();
   const rejoined=await observed[1].rejoin(()=>peer.reload());await ready(peer,'ja');
   await assertExact(rejoined.mixed,liveMixed(saved.mixed),"rejoined.mixed");
-  await expect(page.locator('canvas')).toHaveAttribute('data-instance','timing-preserved');expect(errors).toEqual([]);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','timing-preserved');expect(errors).toEqual([]);
  }finally{await context.close();}
 });
 
@@ -173,7 +173,7 @@ test('fleet Save10 two-peer load, scalar delta, rejected upload and reconnect re
  for(const [i,p] of [page,peer].entries())observed[i]=await sessions.observe(p,i===0?'owner':'peer');
  try{
   await page.goto('/');await ready(page);await peer.goto('/');await ready(peer);
-  for(const p of [page,peer])await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','fleet-preserved'));
+  for(const p of [page,peer])await p.locator('canvas.world-canvas').evaluate(el=>el.setAttribute('data-instance','fleet-preserved'));
   const joined=await Promise.all(observed.map(session=>session.ready()));
   await assertExact(joined[0],joined[1],'peer join checkpoint');await assertExact(requireMixedState(joined[0],'fleet').mixed.fleet,save.mixed.fleet,"requireMixedState(joined[0],'fleet').mixed.fleet");
   expect(joined[0].cash).toBe('7050000000');expect(required((await savedMixed(page)).accounts.transactions.at(-1),'sale transaction').revenue).toBe('50000000');
@@ -192,7 +192,7 @@ test('fleet Save10 two-peer load, scalar delta, rejected upload and reconnect re
   expect((await page.request.get('/api/bootstrap?protocolVersion=11&contentVersion=mixed-railway-content-1')).status()).toBe(426);
   await peer.reload();await ready(peer);
   await assertExact((await observed[1].ready()).mixed,liveMixed(saved.mixed),"(await observed[1].ready()).mixed");
-  await expect(page.locator('canvas')).toHaveAttribute('data-instance','fleet-preserved');expect(errors).toEqual([]);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','fleet-preserved');expect(errors).toEqual([]);
  }finally{await peerContext.close();}
 });
 
@@ -207,8 +207,8 @@ test('production fleet transport moves one coherent consist for two browser peer
  }
  try{
   await page.goto('/');await peer.goto('/');
-  for(const p of [page,peer]){await ready(p,p===peer?'ja':'en');await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','moving-preserved'));
+  for(const p of [page,peer]){await ready(p,p===peer?'ja':'en');await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');}
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','moving-preserved'));
   let sheets=0;page.on('request',r=>{if(r.url().includes('/content/')&&r.url().endsWith('.png'))sheets++;});
   for(const session of observed)await session.ready();
   const joined=await Promise.all(observed.map(session=>session.ready()));await assertExact(joined[0],joined[1],'peer join checkpoint');
@@ -219,7 +219,7 @@ test('production fleet transport moves one coherent consist for two browser peer
   const poses=JSON.parse(readFileSync('../doc/parity/train-fixtures.json','utf8')).groups.rendering.cases;
   const ports=JSON.parse(readFileSync('../src/FreeTrain.Online.Content/reference-spatial.json','utf8')).normalRailPorts;
   async function pickCar(state:any,target=page,index=0){
-   const canvas=target.locator('canvas');
+   const canvas=target.locator('canvas.world-canvas');
    await expect(canvas).toHaveAttribute('data-render-revision',state.revision);
    await expect(canvas).toHaveAttribute('data-presentation','ready');
    const c=state.mixed.fleet.trains[0].cars[index],p=c.state.location,center=Math.trunc((state.map.height-1)/2);

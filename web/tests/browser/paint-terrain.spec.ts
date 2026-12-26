@@ -8,14 +8,14 @@ async function empty(page:Page,locale="en"){
  expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(page,locale);
 }
 async function tool(page:Page,ja=false){await page.getByRole('button',{name:ja?'地形操作':'Modify terrain',exact:true}).click();await expect(page.getByLabel(ja?'地形の選択方法':'Terrain selection',{exact:true})).toHaveValue('paint');}
-async function pixel(page:Page,x=20,y=20,z=1){return page.locator('canvas').evaluate((canvas,p)=>{
+async function pixel(page:Page,x=20,y=20,z=1){return page.locator('canvas.world-canvas').evaluate((canvas,p)=>{
  const [cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom),r=canvas.getBoundingClientRect();
  return{x:r.x+r.width/2+(16*(p.x+p.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-p.x+p.y+20)-16*p.z+2-cy)*zoom};
 },{x,y,z});}
 async function revision(page:Page){return Number((await state(page)).terrain.geometryRevision);}
 async function monitorFrames(page:Page){
- await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
- await page.locator('canvas').evaluate(canvas=>{
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');
+ await page.locator('canvas.world-canvas').evaluate(canvas=>{
   const sample=document.createElement('canvas');sample.width=32;sample.height=32;const ctx=sample.getContext('2d')!;
   canvas.dataset.paintMonitor='active';canvas.dataset.paintFrames='0';canvas.dataset.blankFrames='0';
   const frame=()=>{
@@ -32,7 +32,7 @@ async function restore(page:Page,bytes:Buffer){await page.mouse.up();const s=awa
 test('held painting and Shift reversal keep terrain visible across every revision, dragging and Lower work, and release stops',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await tool(page);await page.locator('canvas').evaluate(c=>c.dataset.instance='paint-kept');const p=await pixel(page);await monitorFrames(page);
+  await empty(page);await tool(page);await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='paint-kept');const p=await pixel(page);await monitorFrames(page);
   await page.mouse.move(p.x,p.y);await page.mouse.down();await expect.poll(()=>revision(page)).toBeGreaterThanOrEqual(2);
   const other=await pixel(page,24,20);await page.mouse.move(other.x,other.y);const before=await revision(page);await expect.poll(()=>revision(page)).toBeGreaterThan(before);
   await page.mouse.up();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');
@@ -46,9 +46,9 @@ test('held painting and Shift reversal keep terrain visible across every revisio
   await page.getByLabel('Terrain action',{exact:true}).selectOption('lower');await page.mouse.move(other.x,other.y);await page.mouse.down();
   await expect.poll(async()=>sum(await state(page))).toBeLessThan(sum(reversed));
   await expect.poll(()=>revision(page)).toBeGreaterThan(stopped);await page.mouse.up();
-  const frames=await page.locator('canvas').evaluate(c=>{c.dataset.paintMonitor='stopped';return {count:Number(c.dataset.paintFrames),blank:Number(c.dataset.blankFrames)};});
+  const frames=await page.locator('canvas.world-canvas').evaluate(c=>{c.dataset.paintMonitor='stopped';return {count:Number(c.dataset.paintFrames),blank:Number(c.dataset.blankFrames)};});
   expect(frames.count).toBeGreaterThan(3);expect(frames.blank).toBe(0);
-  await expect(page.locator('canvas')).toHaveAttribute('data-instance','paint-kept');const bytes=await save(page);await page.reload();await ready(page);await assertExact(await save(page),bytes,"await save(page)");
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','paint-kept');const bytes=await save(page);await page.reload();await ready(page);await assertExact(await save(page),bytes,"await save(page)");
  }finally{await restore(page,original);}
 });
 test('release cancels a delayed preview, Escape and focus loss stop held painting, and middle drag only pans',async({page})=>{

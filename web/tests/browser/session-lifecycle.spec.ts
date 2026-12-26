@@ -10,18 +10,18 @@ test('offline demo gate is local, inert, bounded and traps focus without a servi
   await expect(page.getByRole('dialog', { name: appName, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cannot reach game', exact: true })).toHaveCount(0);
   await expect(page.getByTestId('connection')).toHaveCount(0);
-  await expect(page.locator('canvas')).toHaveAttribute('data-scene', 'demo');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'demo');
   await expect(page.locator('.command-bar')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled();
   const dialog = page.getByRole('dialog');
   await page.keyboard.press('Escape'); await page.mouse.click(4, 4); await expect(dialog).toBeVisible();
-  await page.locator('canvas').evaluate(el => (el as HTMLElement).focus());
+  await page.locator('canvas.world-canvas').evaluate(el => (el as HTMLElement).focus());
   expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Shift+Tab'); expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Tab'); expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
-  const demo = await page.locator('canvas').getAttribute('data-camera');
+  const demo = await page.locator('canvas.world-canvas').getAttribute('data-camera');
   await page.mouse.move(40, 40); await page.mouse.wheel(0, -300); await page.keyboard.press('ArrowUp');
-  await expect(page.locator('canvas')).toHaveAttribute('data-camera', demo!);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-camera', demo!);
 
   expect(requests.length).toBeGreaterThan(0); expect(requests.every(url => url.includes('/api/bootstrap?'))).toBe(true);
 });
@@ -47,17 +47,17 @@ test('disconnect clears targeting, blocks shortcuts and restores same-world came
     route.onMessage(message => { if (JSON.parse(String(message)).type === 'command') commandCount++; server.send(message); });
   });
   await page.goto('/'); await ready(page);
-  const initialZoom = await page.locator('canvas').getAttribute('data-zoom');
+  const initialZoom = await page.locator('canvas.world-canvas').getAttribute('data-zoom');
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-  await expect(page.locator('canvas')).not.toHaveAttribute('data-zoom', initialZoom!);
-  const camera = await page.locator('canvas').getAttribute('data-camera'), zoom = await page.locator('canvas').getAttribute('data-zoom');
+  await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-zoom', initialZoom!);
+  const camera = await page.locator('canvas.world-canvas').getAttribute('data-camera'), zoom = await page.locator('canvas.world-canvas').getAttribute('data-zoom');
   await page.getByRole('button', { name: 'Track', exact: true }).click();
-  drop(); await expect(page.getByRole('dialog')).toBeVisible(); await expect(page.locator('canvas')).toHaveAttribute('data-scene', 'demo');
+  drop(); await expect(page.getByRole('dialog')).toBeVisible(); await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'demo');
   await page.keyboard.press('Escape'); await page.keyboard.press('ArrowUp');
   await expect(page.locator('.tool-card')).toHaveCount(0); await expect(page.locator('.tool-strip')).toHaveCount(0);
 
   offline = false; await ready(page);
-  await expect(page.locator('canvas')).toHaveAttribute('data-camera', camera!); await expect(page.locator('canvas')).toHaveAttribute('data-zoom', zoom!);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-camera', camera!); await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-zoom', zoom!);
   await expect(page.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true'); expect(commandCount).toBe(0);
 });
 
@@ -70,7 +70,7 @@ test('failed leave latches until revocation, then requires explicit empty-key re
   await expect(page.getByRole('heading', { name: 'Leave not confirmed', exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Leaving could not be confirmed. Retry Leave game to sign out.');
   await expect(page.getByRole('button', { name: 'Retry now', exact: true })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Connect', exact: true })).toHaveCount(0);
-  await expect(page.locator('canvas')).toHaveAttribute('data-scene', 'demo');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'demo');
   // Intentional bounded absence window: verify no delayed writes/repeats after the observed cancellation or stop.
   const count = bootstraps; await page.waitForTimeout(600); expect(bootstraps).toBe(count);
   await page.getByRole('button', { name: 'Retry leave', exact: true }).click();
@@ -92,7 +92,7 @@ test('rejected sign-in stays inline and version mismatch offers reload', async (
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Access failed. Check the key and try again.');
   await expect(page.getByLabel('Enter access key to join game', { exact: true })).toHaveValue(''); expect(attempts).toBe(1);
-  await expect(page.locator('canvas')).toHaveAttribute('data-scene', 'demo');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'demo');
   incompatible = true; await page.reload();
   await expect(page.getByRole('heading', { name: 'Update required', exact: true })).toBeVisible();
   await expect(page.getByText('Client and server versions differ. Reload after updating.', { exact: true })).toHaveCount(1);
@@ -110,7 +110,7 @@ test('lost authentication clears live identity and requires sign-in again', asyn
   drop();
   await expect(page.getByRole('heading', { name: 'Sign in again', exact: true })).toBeVisible();
   await expect(page.getByTestId('participant-role')).toHaveCount(0); await expect(page.getByTestId('selected-object')).toHaveCount(0);
-  await expect(page.locator('canvas')).toHaveAttribute('data-scene', 'demo');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'demo');
   await expect(page.getByLabel('Enter access key to join game', { exact: true })).toBeEditable();
   await page.getByLabel('Language', { exact: true }).selectOption('ja');
   await page.setViewportSize({ width: 360, height: 800 });

@@ -89,7 +89,7 @@ test('P9-07 minimap and tracking: plan, viewport, click/drag/keys to centre, Vie
  await expect(mini(page).locator('img')).toHaveJSProperty('complete',true);
  // The minimap is an image (the map stays the page's only canvas); read its pixels back through one.
  const colours=await mini(page).locator('img').evaluate((img,cells)=>{const i=img as HTMLImageElement,c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d')!;x.drawImage(i,0,0);return cells.map(p=>Array.from(x.getImageData(Math.floor(p.fx*c.width),Math.floor(p.fy*c.height),1,1).data.slice(0,3)).join(','));},rails);
- expect(await page.locator('canvas').count()).toBe(1);
+ expect(await page.locator('canvas.world-canvas').count()).toBe(1);
  expect(colours.filter(c=>c==='40,40,40').length,colours.join(' ')).toBeGreaterThanOrEqual(Math.ceil(rails.length/2));
  await consistent(page,plan);
 

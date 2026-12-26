@@ -14,18 +14,18 @@ async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Girder viaduct workflow',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);
  const c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
 }
 async function target(p:Page,from=[30,27],to=[34,27],z=3,ja=false){
  for(const [name,value] of [[ja?'始点 X':'Start X',from[0]],[ja?'始点 Y':'Start Y',from[1]],[ja?'終点 X':'End X',to[0]],[ja?'終点 Y':'End Y',to[1]],[ja?'線路の高さ':'Track level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
 async function confirm(p:Page,ja=false,normal=false){await p.getByRole('button',{name:normal?'Confirm track change':ja?'ガード高架の変更を確定':'Confirm girder change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
-async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
+async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut',String(z));}
 // Touch keeps tap, review and Confirm; with a mouse the B click builds at once.
 test.use({hasTouch:true});
 async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){
- const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
+ const q=await p.locator('canvas.world-canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
  if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
 const pixels=(p:Page,voxels:any[])=>sourcePixelCounts(p,catalog,voxels,'rail');
@@ -86,7 +86,7 @@ test('map picks, ground rejection, snapped diagonal, cancellation and two-peer p
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  try{
   await empty(page);await peer.goto('/');await ready(peer);await openTask(page,'girder');
-  const canvas=page.locator('canvas'),before=await save(page);
+  const canvas=page.locator('canvas.world-canvas'),before=await save(page);
   await page.getByLabel('Track level',{exact:true}).fill('1');
   await click(page,30,27,1);await click(page,31,27,1);await expect(page.getByTestId('rail-status')).toContainText('above its local ground');
   await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();await assertExact(await save(page),before,"await save(page)");
@@ -94,7 +94,7 @@ test('map picks, ground rejection, snapped diagonal, cancellation and two-peer p
   await expect(page.getByTestId('rail-route')).toContainText('30, 27, 3 → 34, 31, 3');
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
   await canvas.evaluate(el=>(el as any).__girderIdentity=true);await target(page,[30,27],[34,29]);await confirm(page);
-  await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await assertExact(await state(peer),await state(page),"await state(peer)");expect(await canvas.evaluate(el=>(el as any).__girderIdentity)).toBe(true);
+  await expect(peer.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await assertExact(await state(peer),await state(page),"await state(peer)");expect(await canvas.evaluate(el=>(el as any).__girderIdentity)).toBe(true);
   const captured=await save(page);await target(page,[30,27],[34,29]);await expect(page.getByTestId('rail-cost')).toContainText('90,000,000');await confirm(page);
   expect((await state(page)).mixed.journalCursor).toBe('2');
   await replace(page,captured);await openTask(page,'girder');await target(page,[30,27],[31,27],2);
@@ -134,7 +134,7 @@ test('Japanese narrow DPR2 girder task retains costs, keyboard shortcut, cancel 
  const ctx=await browser.newContext({viewport:{width:430,height:920},deviceScaleFactor:2}),page=await ctx.newPage();await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);
-  await page.locator('canvas').focus();await page.keyboard.press('v');await expect(page.getByRole('heading',{name:'ガード高架',exact:true})).toBeVisible();
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('v');await expect(page.getByRole('heading',{name:'ガード高架',exact:true})).toBeVisible();
   await target(page,[30,27],[34,29],3,true);await expect(page.getByTestId('rail-cost')).toContainText('90,000,000');await expect(page.getByRole('button',{name:'ガード高架の変更を確定',exact:true})).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await expect(page.locator('.tool-card button.primary')).toHaveCount(1);

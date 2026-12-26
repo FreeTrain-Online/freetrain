@@ -55,7 +55,7 @@ async function desktopColumns(page:Page){
   const boxes=await page.locator('.fleet-controls').evaluate(el=>{
     const sidebar=el.querySelector<HTMLElement>('.fleet-sidebar')!,details=el.querySelector<HTMLElement>('.fleet-details')!,body=el.closest('.panel-body')!;
     const a=sidebar.getBoundingClientRect(),b=details.getBoundingClientRect(),panel=body.getBoundingClientRect();
-    const canvas=document.querySelector('canvas')!.getBoundingClientRect(),stage=document.querySelector('.map-stage')!.getBoundingClientRect();
+    const canvas=document.querySelector('canvas.world-canvas')!.getBoundingClientRect(),stage=document.querySelector('.map-stage')!.getBoundingClientRect();
     return {panelLeft:el.closest('.primary-panel')!.getBoundingClientRect().left,toolbarRight:document.querySelector('.tool-strip')!.getBoundingClientRect().right,canvasRight:canvas.right,stageRight:stage.right,left:a.right,right:b.left,top:a.top,detailsTop:b.top,bodyOverflow:body.scrollHeight-body.clientHeight,
       detailsOverflow:details.scrollHeight-details.clientHeight,sidebarOverflow:sidebar.scrollHeight-sidebar.clientHeight,
       panelRight:panel.right,viewport:innerWidth,rows:[...sidebar.querySelectorAll('li')].map(row=>row.getBoundingClientRect().height)};
@@ -100,7 +100,7 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     route.onMessage(message=>{const m=JSON.parse(String(message));if(m.payload?.kind==='tradeFleet')lastTrade=m;server.send(message);});
     server.onMessage(message=>{const m=JSON.parse(String(message));if(['accepted','rejected'].includes(m.type))receipts.push(m);route.send(message);});
   });
-  await page.goto('/');await ready(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','trade-preserved'));
+  await page.goto('/');await ready(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','trade-preserved'));
   const context=await browser.newContext({baseURL}),peer=await context.newPage();
   try{
     await peer.goto('/');await ready(peer);await openPanel(page,'fleet');await expect(page.locator('.primary-panel').getByRole('combobox',{name:'Language',exact:true})).toHaveCount(0);await openPanel(peer,'fleet');

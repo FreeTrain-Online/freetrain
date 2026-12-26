@@ -6,7 +6,7 @@ import { canonicalState,closePanel,openPanel,ready,setHeightCut,stepClock } from
 const save=readFileSync('../protocol/saves/mixed-v16.json');
 const catalog=bundledCatalog();
 async function replace(page:Page,data:Buffer) {const before=await canonicalState(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);}
-async function point(page:Page,x:number,y:number) {return page.locator('canvas').evaluate((el,p)=>{
+async function point(page:Page,x:number,y:number) {return page.locator('canvas.world-canvas').evaluate((el,p)=>{
  const canvas=el as HTMLCanvasElement,r=canvas.getBoundingClientRect(),[cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom);
  return {x:r.x+r.width/2+(p.x-cx)*zoom,y:r.y+r.height/2+(p.y-cy)*zoom};
 },{x,y});}
@@ -15,9 +15,9 @@ test('mixed railway art matches prepared pixels, picks rail/pier IDs, cuts exact
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const peerContext=await browser.newContext(),peer=await peerContext.newPage();await peer.goto('/');await ready(peer);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));let sheets=0;page.on('request',r=>{if(r.url().endsWith('.png')&&r.url().includes('/api/content/'))sheets++;});
- const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='railway-preserved');
+ const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='railway-preserved');
  try {
-  await replace(page,save);for(const p of [page,peer]){await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(p);}
+  await replace(page,save);for(const p of [page,peer]){await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(p);}
   const before=await canonicalState(page);await assertExact(await canonicalState(peer),before,"await canonicalState(peer)");const captured=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(captured.toString())).toEqual(JSON.parse(save.toString()));
   await expect(canvas).toHaveAttribute('data-assets','ready');await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeEnabled();
   const p=await point(page,16.5,-55.5);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).toHaveText('Railway · 7 · 1, 0, 4');
@@ -52,11 +52,11 @@ test('Japanese DPR2 railway inspector stays localized and failed railway media b
  const context=await browser.newContext({viewport:{width:640,height:900},deviceScaleFactor:2,locale:'ja-JP'}),page=await context.newPage();
  await page.goto('/');await ready(page,'ja');const original=await(await page.request.get('/api/saves/download')).body();
  try {
-  await replace(page,save);await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(page,'ja');
+  await replace(page,save);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(page,'ja');
   const p=await point(page,16.5,-55.5);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).toHaveText('鉄道 · 7 · 1, 0, 4');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const frame=catalog.renderRecipes.find((r:any)=>r.id==='system:pattern/1').frames[0],url=catalog.surfaceSets[frame.surfaceSet]['spring/day'].image.url;
-  await page.route('**'+url,route=>route.abort());await page.reload();await expect(page.locator('.command-bar')).toHaveCount(0);await expect(page.locator('canvas')).not.toHaveAttribute('data-assets','ready');
+  await page.route('**'+url,route=>route.abort());await page.reload();await expect(page.locator('.command-bar')).toHaveCount(0);await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-assets','ready');
  }finally {await replace(page,original);await context.close();}
 });
 
@@ -83,7 +83,7 @@ test('a real clock publication carrying a validated mixed removal invalidates ra
     }else route.send(message);
    });route.onMessage(message=>server.send(message));
   });
-  await page.reload();await ready(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='delta-preserved');
+  await page.reload();await ready(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='delta-preserved');
   const p=await point(page,16.5,-55.5);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).toContainText('Railway · 7');await closePanel(page);
   const before=await canvas.evaluate(el=>el.toDataURL());await stepClock(page);
   await expect.poll(()=>canvas.evaluate(el=>el.toDataURL())).not.toBe(before);await expect(canvas).toHaveAttribute('data-instance','delta-preserved');

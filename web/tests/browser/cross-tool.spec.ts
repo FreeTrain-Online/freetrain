@@ -5,7 +5,7 @@ async function save(p:Page){return(await p.request.get('/api/saves/download')).b
 async function replace(p:Page,b:Buffer){const s=await state(p);expect((await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:b})).ok()).toBe(true);}
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Cross-tool matrix',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);const c=await r.json();
- expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
+ expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
 }
 for(const ja of [false,true])test(`cross-tool terrain protection, unrelated peer edits, authoring and exact reopen ${ja?'JA narrow':'EN'}`,async({page,browser})=>{
  test.setTimeout(120_000);await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -17,7 +17,7 @@ for(const ja of [false,true])test(`cross-tool terrain protection, unrelated peer
   if(ja){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);await ready(page,'ja');await page.setViewportSize({width:430,height:850});}
   const terrain=ja?'地形操作':'Modify terrain',check=ja?'隅をプレビュー':'Preview corner',confirm=ja?'地形の変更を確定':'Confirm terrain change';
   await page.getByRole('button',{name:terrain,exact:true}).click();
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='cross-tool');const before=await save(page),built=await state(page),camera=await canvas.getAttribute('data-camera');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='cross-tool');const before=await save(page),built=await state(page),camera=await canvas.getAttribute('data-camera');
   async function corner(x:number,y:number){
    for(const [name,n] of [[ja?'隅のセル X':'Corner cell X',x],[ja?'隅のセル Y':'Corner cell Y',y],[ja?'隅のセル Z':'Corner cell Z',1]] as const)await page.getByLabel(name,{exact:true}).fill(String(n));
    await page.getByRole('button',{name:check,exact:true}).click();

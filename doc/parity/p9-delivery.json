@@ -752,6 +752,7 @@
         "sections": [
           "problems",
           "media",
+          "graphics",
           "report",
           "terms"
         ]
@@ -937,7 +938,7 @@
     "sounds": 3,
     "icons": 2,
     "chapters": 8,
-    "sections": 31,
+    "sections": 32,
     "openItems": 7
   }
 }

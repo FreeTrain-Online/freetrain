@@ -11,7 +11,7 @@ async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Signal workflow',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);
  const c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
 }
 
 const catalog=bundledCatalog();
@@ -34,7 +34,7 @@ for(const ja of [false,true])test(`signal types, directions, replacement, restor
    await expect(page.getByTestId('rail-route')).toHaveCount(0);
    const built=await state(page),v=built.mixed.voxels[0];expect(v.traffic.rail.definition.contributionId).toBe(type);expect(v.traffic.rail.direction).toBe(d);expect(v.traffic.rail.pattern).toBe(d%4===0?10:4);await assertExact(built.mixed.journalCursor,'0',"built.mixed.accounts.transactions");
    await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
-   await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');expect((await pixels(page,[v]))[0]).toBeGreaterThan(3);
+   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');expect((await pixels(page,[v]))[0]).toBeGreaterThan(3);
    if(extended()||!ja&&type===types[0]&&d===0){
     const bytes=await save(page);await replace(page,bytes);await assertExact(await save(page),bytes,"await save(page)");await openTask(page,'signal');
    }
@@ -49,7 +49,7 @@ for(const ja of [false,true])test(`signal types, directions, replacement, restor
 test('signal point pick, F/Escape, observer and narrow controls',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page);const viewer=await browser.newPage();
  try{
-  await empty(page);const canvas=page.locator('canvas');await canvas.focus();await page.keyboard.press('f');await expectTask(page,'signal');
+  await empty(page);const canvas=page.locator('canvas.world-canvas');await canvas.focus();await page.keyboard.press('f');await expectTask(page,'signal');
   const q=await canvas.evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-30+27+20)-16+8-cy)*z};});
   // A mouse hover quotes the point under the pointer (a click would place it).
   await page.mouse.move(q.x,q.y);await expect(page.getByRole('button',{name:'Confirm signal change',exact:true})).toBeEnabled();const before=await save(page);

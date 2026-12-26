@@ -7,7 +7,7 @@ async function replace(page:Page,bytes:Buffer){const s=await state(page);expect(
 async function empty(page:Page,locale='en'){
  const s=await state(page),r=await page.request.post('/api/worlds/empty/preview',{data:{name:'Map authoring',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);const c=await r.json();
  expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
 }
 async function tool(page:Page,locale='en'){await page.getByRole('button',{name:locale==='ja'?'地形操作':'Modify terrain',exact:true}).click();}
 async function toggle(page:Page,enable=true,locale='en'){
@@ -25,7 +25,7 @@ const confirm=(page:Page,locale='en')=>page.getByRole('button',{name:locale==='j
 test('Owner mode confirmation, exact forest preview, save/reload, creek route and exit preserve scenery and canvas',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await tool(page);const before=await save(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','authoring'));
+  await empty(page);await tool(page);const before=await save(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','authoring'));
   await page.getByRole('button',{name:'Enter map authoring',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
   await page.getByRole('region',{name:'Map authoring mode',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
   await toggle(page);await author(page);await target(page);await expect(confirm(page)).toBeEnabled();const preview=page.waitForResponse(r=>r.url().includes('/api/terrain/corner/preview'));

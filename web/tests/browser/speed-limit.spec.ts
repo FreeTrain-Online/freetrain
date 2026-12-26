@@ -11,29 +11,29 @@ async function save(p:Page){return(await p.request.get('/api/saves/download')).b
 async function replace(p:Page,b:Buffer,ja=false){const s=await state(p);expect((await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:b})).ok()).toBe(true);await ready(p,ja?'ja':'en');}
 async function empty(p:Page,ja=false){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Speed-limit workflow',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);const c=await r.json();
- expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(p,ja?'ja':'en');await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
+ expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(p,ja?'ja':'en');await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
 }
 async function range(p:Page,ja=false,from=[30,27,1],to=[33,27]){
  const t=text(ja);for(const [name,n] of [[t.fromX,from[0]],[t.fromY,from[1]],[t.level,from[2]],[t.toX,to[0]],[t.toY,to[1]]] as const)if(await p.getByLabel(name,{exact:true}).count())await p.getByLabel(name,{exact:true}).fill(String(n));
  await p.getByRole('button',{name:t.check,exact:true}).click();
 }
-async function confirm(p:Page,ja=false){await p.getByRole('button',{name:text(ja).confirm,exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
+async function confirm(p:Page,ja=false){await p.getByRole('button',{name:text(ja).confirm,exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');}
 async function track(p:Page){
  await p.getByRole('button',{name:'Track',exact:true}).click();await range(p);await p.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
 }
 async function locale(p:Page,ja:boolean){await openPanel(p,'settings',ja?'en':'ja');await p.getByLabel(ja?'Language':'言語',{exact:true}).selectOption(ja?'ja':'en');await closePanel(p);await ready(p,ja?'ja':'en');}
 // Touch keeps tap, review and Confirm; with a mouse the B click builds at once.
 test.use({hasTouch:true});
-async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);}
+async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){const q=await p.locator('canvas.world-canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);}
 async function canvasHash(p:Page){
  await waitForMapDraw(p);
- return p.locator('canvas').evaluate(async el=>{
+ return p.locator('canvas.world-canvas').evaluate(async el=>{
   const blob=await new Promise<Blob>(resolve=>(el as HTMLCanvasElement).toBlob(b=>resolve(b!)));
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
  });
 }
 async function sourcePixels(p:Page,speed:'low'|'medium'|'fast',position:{x:number;y:number;z:number}){
- return p.locator('canvas').evaluate(async(el,{icon,position})=>{
+ return p.locator('canvas.world-canvas').evaluate(async(el,{icon,position})=>{
   const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom),image=new Image();image.src=icon.image.url;await image.decode();
   const sheet=document.createElement('canvas');sheet.width=icon.width;sheet.height=icon.height;const ctx=sheet.getContext('2d')!;ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,icon.width,icon.height).data;
   const actual=c.getContext('2d')!.getImageData(0,0,c.width,c.height).data;
@@ -49,7 +49,7 @@ for(const ja of [false,true])test(`speed-limit level sections, three speeds, ove
  try{
   await empty(page);await track(page);await peer.goto('/');await ready(peer);if(ja)await locale(page,true);
   if(ja&&!extended())await page.setViewportSize({width:430,height:850});
-  const t=text(ja),canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='speed-canvas');const camera=await canvas.getAttribute('data-camera'),bare=await state(page);
+  const t=text(ja),canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='speed-canvas');const camera=await canvas.getAttribute('data-camera'),bare=await state(page);
   await openTask(page,'speed');
   for(const speed of ['low','medium','fast'] as const){
    await page.getByLabel(t.speed,{exact:true}).selectOption(icons[speed].id);const before=await save(page);await range(page,ja);await expect(page.getByRole('button',{name:t.confirm,exact:true})).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
@@ -90,7 +90,7 @@ test('speed-limit four-position slopes in all cardinal directions, wrong-directi
 test('speed-limit L/Escape, map selection, stale quote, Observer and narrow controls',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),viewer=await browser.newPage();
  try{
-  await empty(page);const untouched=await save(page);await openTask(page,'speed');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await range(page);await confirm(page);expect((await state(page)).mixed).toBeUndefined();await assertExact(await save(page),untouched,"await save(page)");await track(page);const canvas=page.locator('canvas'),before=await save(page),camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('l');await expectTask(page,'speed');
+  await empty(page);const untouched=await save(page);await openTask(page,'speed');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await range(page);await confirm(page);expect((await state(page)).mixed).toBeUndefined();await assertExact(await save(page),untouched,"await save(page)");await track(page);const canvas=page.locator('canvas.world-canvas'),before=await save(page),camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('l');await expectTask(page,'speed');
   await click(page,30,27,1,'tap');await click(page,33,27,1,'tap');await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");await expect(canvas).toHaveAttribute('data-camera',camera!);
   await range(page);const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:before})).ok()).toBe(true);await ready(page);await expect(page.getByTestId('rail-route')).toHaveCount(0);
   await openTask(page,'speed');await page.setViewportSize({width:430,height:850});await range(page);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();
@@ -106,8 +106,8 @@ test('Japanese slope controls, source-icon inspection and narrow confirmation',a
   await page.getByLabel('Uphill direction',{exact:true}).selectOption('2');await page.getByRole('button',{name:'Preview slope',exact:true}).click();await page.getByRole('button',{name:'Confirm slope change',exact:true}).click();await expect(page.getByTestId('slope-base')).toHaveCount(0);
   await locale(page,true);await openTask(page,'speed');await page.getByLabel('区間の形状',{exact:true}).selectOption({label:'速度制限区間（勾配）'});await page.getByLabel('上り方向',{exact:true}).selectOption('2');await page.getByLabel('速度',{exact:true}).selectOption(icons.fast.id);
   await page.setViewportSize({width:430,height:850});await range(page,true);await expect(page.getByRole('button',{name:'速度制限の変更を確定',exact:true})).toBeEnabled();await confirm(page,true);
-  await page.setViewportSize({width:1280,height:900});await page.locator('canvas').focus();await page.keyboard.press('i');await canvasHash(page);
-  const q=await page.locator('canvas').evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16.5-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+5.5-cy)*zoom};});
+  await page.setViewportSize({width:1280,height:900});await page.locator('canvas.world-canvas').focus();await page.keyboard.press('i');await canvasHash(page);
+  const q=await page.locator('canvas.world-canvas').evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16.5-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+5.5-cy)*zoom};});
   await page.mouse.click(q.x,q.y);await expect(page.getByTestId('railway-component')).toHaveText('速度制限');await expect(page.getByTestId('railway-definition')).toContainText(icons.fast.id);
  }finally{await replace(page,original,true);}
 });

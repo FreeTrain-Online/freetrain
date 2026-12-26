@@ -50,15 +50,15 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   const baseline=await bytes(page);await quote(page,t);await assertExact(await bytes(page),baseline,"await bytes(page)");
-  await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','1');await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-city-ghost-cells','1');await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();
   const ground=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
   // A mouse hover quotes the footprint under the pointer and a click builds it
   // (ExAV MultiSelectorController); touch taps, reviews and confirms.
   if(ja)await page.touchscreen.tap(ground.x,ground.y);else await page.mouse.move(ground.x,ground.y);
   const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});await expect(confirm).toBeEnabled();
-  await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','1');await expect(page.getByTestId('city-cost')).toBeInViewport();
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-city-ghost-cells','1');await expect(page.getByTestId('city-cost')).toBeInViewport();
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-building-${locale}-preview.png`});
-  if(ja){await page.locator('canvas').focus();await page.keyboard.press('Enter');}else await page.mouse.click(ground.x,ground.y);
+  if(ja){await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Enter');}else await page.mouse.click(ground.x,ground.y);
   await expect.poll(async()=>(await state(peer)).mixed.city?.structures.length).toBe(1);
   expect((await state(page)).mixed.city.producers).toHaveLength(0);
   // Clock advancement and unrelated construction retain the reviewed quote.
@@ -136,9 +136,9 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),apartment);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   const height=page.getByLabel(t.cityHeight,{exact:true}),confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
   await expect(height).toHaveAttribute('min','8');await expect(height).toHaveAttribute('max','20');await expect(height).toHaveAttribute('step','4');await expect(height).toHaveValue('8');
-  const original=await bytes(page);await quote(page,t);await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','2');
+  const original=await bytes(page);await quote(page,t);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-city-ghost-cells','2');
   await height.fill('20');await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");
-  await quote(page,t);await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','5');await expect(page.getByTestId('city-cost')).toContainText((BigInt(apartmentDefinition.unitPrice)*5n).toLocaleString(locale));
+  await quote(page,t);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-city-ghost-cells','5');await expect(page.getByTestId('city-cost')).toContainText((BigInt(apartmentDefinition.unitPrice)*5n).toLocaleString(locale));
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-${locale}-preview.png`});await confirm.click();
   await expect.poll(async()=>(await state(peer)).mixed.city?.structures[0]?.height).toBe(5);await assertExact((await state(page)).mixed.city.producers,[],"(await state(page)).mixed.city.producers");
   const siteSave=await bytes(page),before=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:siteSave})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),siteSave,"await bytes(page)");
@@ -151,7 +151,7 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
   const saved=await bytes(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+completed.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");
   await closePanel(page);await setHeightCut(page,2);
   const pixel=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
-  const rgba=await page.locator('canvas').evaluate((el,p)=>{const r=el.getBoundingClientRect();return [...(el as HTMLCanvasElement).getContext('2d')!.getImageData(Math.floor((p.x-r.x)*(el as HTMLCanvasElement).width/r.width),Math.floor((p.y-r.y)*(el as HTMLCanvasElement).height/r.height),1,1).data];},pixel);expect(rgba).toEqual([128,128,128,255]);
+  const rgba=await page.locator('canvas.world-canvas').evaluate((el,p)=>{const r=el.getBoundingClientRect();return [...(el as HTMLCanvasElement).getContext('2d')!.getImageData(Math.floor((p.x-r.x)*(el as HTMLCanvasElement).width/r.width),Math.floor((p.y-r.y)*(el as HTMLCanvasElement).height/r.height),1,1).data];},pixel);expect(rgba).toEqual([128,128,128,255]);
   if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);await expectCompletedCity(page,t);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-${locale}-cut-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();await page.getByRole('button',{name:t.confirmRemoval,exact:true}).click();await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
@@ -175,7 +175,7 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
    if(i)await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),d.id);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
    await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await half(page,t,'back',i%2?2:0);
    const baseline=await bytes(page);await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText(ja?'2,500,000':'2,500,000');await assertExact(await bytes(page),baseline,"await bytes(page)");
-   const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});if(ja)await confirm.tap();else{await page.locator('canvas').focus();await page.keyboard.press('Enter');}
+   const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});if(ja)await confirm.tap();else{await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Enter');}
    await expect.poll(async()=>(await state(peer)).mixed.city?.structures.length).toBe(1);const first=await state(page),owner=first.mixed.city.structures[0],listener=first.mixed.stationGraph.listeners[0];
    expect(owner.construction).toEqual([]);expect(listener.provider.input).toBe('city-half');
    await page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await expect(confirm).toBeDisabled();
@@ -193,10 +193,10 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
   // Real cut picking and whole-owner demolition use the same shared identity.
   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await half(page,t,'back');await quote(page,t);await page.getByRole('button',{name:t.cityConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(1);
-  await page.locator('canvas').focus();await page.keyboard.press('Escape');
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Escape');
   await closePanel(page);await setHeightCut(page,2);
   const pixel=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
-  const rgba=await page.locator('canvas').evaluate((el,p)=>{const r=el.getBoundingClientRect();return [...(el as HTMLCanvasElement).getContext('2d')!.getImageData(Math.floor((p.x-r.x)*(el as HTMLCanvasElement).width/r.width),Math.floor((p.y-r.y)*(el as HTMLCanvasElement).height/r.height),1,1).data];},pixel);expect(rgba).toEqual([146,94,42,255]);
+  const rgba=await page.locator('canvas.world-canvas').evaluate((el,p)=>{const r=el.getBoundingClientRect();return [...(el as HTMLCanvasElement).getContext('2d')!.getImageData(Math.floor((p.x-r.x)*(el as HTMLCanvasElement).width/r.width),Math.floor((p.y-r.y)*(el as HTMLCanvasElement).height/r.height),1,1).data];},pixel);expect(rgba).toEqual([146,94,42,255]);
   if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);
   await expect(page.getByTestId('city-halves')).toContainText(t.cityHalfBack);await expectCompletedCity(page,t);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/half-city-${locale}-cut-inspector.png`});

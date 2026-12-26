@@ -33,7 +33,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   // A mouse clicks the anchor and hovers the far corner; touch taps both.
   for(const [i,[x,y]] of [[14,12],[15,13]].entries()){const at=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(at.x,at.y);else if(i)await page.mouse.move(at.x,at.y);else await page.mouse.click(at.x,at.y);}
   await expect(confirm).toBeEnabled();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ricefield-${locale}-review.png`});
-  await page.locator('canvas').focus();expect((await owner.actionReceipt(()=>page.keyboard.press('Enter'))).type).toBe('accepted');
+  await page.locator('canvas.world-canvas').focus();expect((await owner.actionReceipt(()=>page.keyboard.press('Enter'))).type).toBe('accepted');
   let after=requireMixedState(await sessions.checkpoint(owner,'ricefield placed'),'city','stationGraph');expect(after.mixed.city.ground).toHaveLength(4);
   await assertCanonicalState(after.mixed.city.ground.map(g=>g.variant),[0,2,6,8],{phase:'rectangle variants',peer:'owner'});await assertCanonicalState((await savedMixed(page)).accounts.transactions.slice(1).map(r=>r.expenditure),['1500000','1500000','1500000','1500000','6000000'],{phase:'ordered source charges',peer:'owner'});expect(after.mixed.city.properties).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(4);expect(after.mixed.stationGraph.listeners).toHaveLength(4);
   expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(4);expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('6000000');

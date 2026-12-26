@@ -9,7 +9,7 @@ const state=canonicalState;
 const savedGround=(s:any)=>[...Buffer.from(s.packedTerrain.cells,'base64')].map(n=>n&63);
 const save=readFileSync('../protocol/saves/terrain-v16.json');
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
-async function point(page:Page,x:number,y:number){return page.locator('canvas').evaluate((canvas,args)=>{
+async function point(page:Page,x:number,y:number){return page.locator('canvas.world-canvas').evaluate((canvas,args)=>{
  const r=canvas.getBoundingClientRect(),[cx,cy]=(canvas as HTMLCanvasElement).dataset.camera!.split(',').map(Number),z=Number((canvas as HTMLCanvasElement).dataset.zoom);
  return {x:r.x+r.width/2+(args.x-cx)*z,y:r.y+r.height/2+(args.y-cy)*z};
 },{x,y});}
@@ -18,7 +18,7 @@ test('real terrain save replacement renders sea/cut/forest, picks independently,
  let sheets=0;page.on('request',r=>{if(r.url().includes('/api/content/')&&r.url().endsWith('.png'))sheets++;});
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
- const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrain-preserved'));
+ const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrain-preserved'));
  try {
   await replace(page,save);await expect(canvas).toHaveAttribute('data-ruleset','terrain-state-1');await expect(canvas).toHaveAttribute('data-assets','ready');await ready(page);
   await expect(canvas).toHaveAttribute('data-instance','terrain-preserved');await expect(page.getByTestId('reference-world')).toHaveText('Terrain world');
@@ -50,12 +50,12 @@ test('terrain Japanese narrow DPR2 view and failed recipe decoding gate the live
  const context=await browser.newContext({viewport:{width:640,height:900},deviceScaleFactor:2,locale:'ja-JP'}),page=await context.newPage();
  await page.goto('/');await ready(page,'ja');const original=await(await page.request.get('/api/saves/download')).body();
  try{
-  await replace(page,save);await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,'ja');
-  await setHeightCut(page,4);await openPanel(page,'view','ja');await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
+  await replace(page,save);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,'ja');
+  await setHeightCut(page,4);await openPanel(page,'view','ja');await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
   await page.route('**/api/content/**/*.png',route=>route.abort());
-  await page.reload();await expect(page.locator('.command-bar')).toHaveCount(0);await expect(page.locator('canvas')).not.toHaveAttribute('data-assets','ready');
+  await page.reload();await expect(page.locator('.command-bar')).toHaveCount(0);await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-assets','ready');
  }finally{await replace(page,original);await context.close();}
 });
 
@@ -63,8 +63,8 @@ test('late night-sheet decoding cannot replace a newer day view or its hit targe
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  let release=()=>{},waiting=0;const held=new Promise<void>(r=>{release=r;});
  try{
-  await replace(page,save);await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
-  const canvas=page.locator('canvas');await setHeightCut(page,4);await openPanel(page,'view');await expect.poll(()=>canvas.evaluate(el=>el.dataset.terrainCut)).toBe('4');await expect(canvas).toHaveAttribute('data-presentation','ready');
+  await replace(page,save);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
+  const canvas=page.locator('canvas.world-canvas');await setHeightCut(page,4);await openPanel(page,'view');await expect.poll(()=>canvas.evaluate(el=>el.dataset.terrainCut)).toBe('4');await expect(canvas).toHaveAttribute('data-presentation','ready');
   const before=await canvas.evaluate(el=>el.toDataURL());
   await page.route('**/api/content/**/*.png',async route=>{const response=await route.fetch();waiting++;await held;await route.fulfill({response});});
   // Sprite changes retain the completed scene and its hit targets while the
@@ -84,7 +84,7 @@ test('synthetic full-terrain landscape renders behind the connection gate and gi
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  let images=0;page.on('request',r=>{if(r.url().includes('/api/content/')&&r.url().endsWith('.png'))images++;});
  try{
-  await page.goto('/');const canvas=page.locator('canvas');
+  await page.goto('/');const canvas=page.locator('canvas.world-canvas');
   await expect(canvas).toHaveAttribute('data-scene','demo');await expect(canvas).toHaveAttribute('data-ruleset','terrain-state-1');await expect(canvas).toHaveAttribute('data-assets','ready');
   expect(Number(await canvas.getAttribute('data-demo-loop'))).toBeGreaterThan(100);
   await expect(page.locator('.command-bar')).toHaveCount(0);await expect(page.getByRole('dialog')).toBeVisible();
@@ -141,7 +141,7 @@ test('empty-world preview cancellation, exact owner confirmation, zero rails, se
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const other=await browser.newContext(),watcher=await other.newPage();await watcher.goto('/');await ready(watcher);
  try{
-  const before=await state(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','empty-preserved'));
+  const before=await state(page),canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','empty-preserved'));
   await openPanel(page,'newWorld');await page.getByLabel('World name',{exact:true}).fill('Empty railway');
   await expect(page.getByLabel('Stored width (H)',{exact:true})).toHaveValue('30');await expect(page.getByLabel('Stored length (V)',{exact:true})).toHaveValue('42');
   await page.getByRole('button',{name:'Preview world',exact:true}).click();await expect(page.getByTestId('empty-world-preview')).toContainText('30 × 42 × 6');
@@ -193,9 +193,9 @@ test('maximum admitted empty world renders and reopens',async({page})=>{
  async function commit(c:any){return page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:c.epoch,revision:c.revision}});}
  try{
   const candidate=await preview(64,64,64,63);expect(candidate.saveBytes).toBeLessThan(16*1024*1024);expect((await commit(candidate)).ok()).toBe(true);
-  await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');
   // Independent source H/V projection of stored centre H32,V32 at Z63: (1040,-744).
-  expect(await page.locator('canvas').evaluate(el=>(el as HTMLCanvasElement).dataset.camera!.split(',').slice(0,2).map(Number))).toEqual([1040,-744]);
+  expect(await page.locator('canvas.world-canvas').evaluate(el=>(el as HTMLCanvasElement).dataset.camera!.split(',').slice(0,2).map(Number))).toEqual([1040,-744]);
   const captured=await(await page.request.get('/api/saves/download')).body();const data=JSON.parse(captured.toString());expect(savedGround(data)).toHaveLength(4096);expect(data.rails).toEqual([]);
   await page.reload();await ready(page);await assertExact(await(await page.request.get('/api/saves/download')).body(),captured,"await(await page.request.get('/api/saves/download')).body()");
  }finally{await replace(page,original);}
@@ -210,7 +210,7 @@ test('heightmap browser preview is detached, confirms exact terrain to both clie
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const other=await browser.newContext(),peer=await other.newPage();await peer.goto('/');await ready(peer);
  try{
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='heightmap-preserved');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='heightmap-preserved');
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('heightmap');
   await page.getByLabel('Terrain image',{exact:true}).setInputFiles({name:'ramp.bmp',mimeType:'image/bmp',buffer:heightmapBmp()});
   await page.getByLabel('World name',{exact:true}).fill('Image terrain');
@@ -230,7 +230,7 @@ await expect(page.getByRole('img',{name:'North-up terrain overview of the retain
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Cancel',exact:true}).click();
 
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
-  await expect(canvas).toHaveAttribute('data-ruleset','terrain-state-1');await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);await ready(peer);
+  await expect(canvas).toHaveAttribute('data-ruleset','terrain-state-1');await expect(peer.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);await ready(peer);
   await expect(canvas).toHaveAttribute('data-instance','heightmap-preserved');
   const captured=await(await page.request.get('/api/saves/download')).body(),saved=JSON.parse(captured.toString());
   expect(savedGround(saved)).toEqual([0,1,2,3,1,2,3,4,0,1,2,3,1,2,3,4]);expect(saved.rails).toEqual([]);
@@ -263,7 +263,7 @@ test('seeded relief controls preview reproducibly, commit exact mountains to bot
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body(),before=await state(page);
  const context=await browser.newContext(),watcher=await context.newPage();await watcher.goto('/');await ready(watcher);
  try{
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='relief-preserved');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='relief-preserved');
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('generated');
   await page.getByLabel('Terrain style',{exact:true}).selectOption('mountains');
   await expect(page.getByLabel('Relief (0–100)',{exact:true})).toHaveValue('85');
@@ -336,10 +336,10 @@ test('coast directions, realized preview, impossible diagnostics and exact islan
   await page.getByLabel('Generation seed',{exact:true}).fill('42');await expect(page.getByTestId('empty-world-preview')).toHaveCount(0);
   await page.getByLabel('Generation seed',{exact:true}).fill('0');expect((await preview()).candidateHash).toBe(final.candidateHash);
   await page.getByTestId('geography-metrics').scrollIntoViewIfNeeded();
-  const before=(await state(page)).worldEpoch;await page.locator('canvas').evaluate(c=>c.dataset.instance='coast-preserved');
+  const before=(await state(page)).worldEpoch;await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='coast-preserved');
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
   await ready(page);await ready(watcher);await expect.poll(async()=>(await state(watcher)).worldEpoch).not.toBe(before);
-  await expect(page.locator('canvas')).toHaveAttribute('data-instance','coast-preserved');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','coast-preserved');
   await assertExact((await state(page)).terrain.cells.map((c:any)=>c.ground),final.ground,"(await state(page)).terrain.cells.map((c:any)=>c.ground)");
   const saved=await(await page.request.get('/api/saves/download')).body();await closePanel(page);await ready(page);
   await page.reload();await ready(page);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
@@ -365,7 +365,7 @@ test('lakes and rivers preview exact geometry, preserve drafts and publish to bo
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const context=await browser.newContext(),watcher=await context.newPage();await watcher.goto('/');await ready(watcher);
  try{
-  await page.locator('canvas').evaluate(c=>c.dataset.instance='water-preserved');
+  await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='water-preserved');
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('generated');
   await page.getByLabel('Stored width (H)',{exact:true}).fill('64');await page.getByLabel('Stored length (V)',{exact:true}).fill('64');await page.getByLabel('Levels (Z)',{exact:true}).fill('32');
   await page.getByLabel('World name',{exact:true}).fill('Lake railway');await page.getByLabel('Lake count (0–8)',{exact:true}).fill('1');await page.getByLabel('River direction',{exact:true}).selectOption('none');
@@ -390,7 +390,7 @@ test('lakes and rivers preview exact geometry, preserve drafts and publish to bo
   await expect(page.getByTestId('empty-world-preview')).toBeVisible();expect((await state(page)).worldEpoch).toBe(before);
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
   await ready(page);await ready(watcher);await expect.poll(async()=>(await state(watcher)).worldEpoch).not.toBe(before);
-  await expect(page.locator('canvas')).toHaveAttribute('data-instance','water-preserved');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','water-preserved');
   await assertExact((await state(page)).terrain.cells.map((c:any)=>c.ground),final.ground,"(await state(page)).terrain.cells.map((c:any)=>c.ground)");
   const saved=await(await page.request.get('/api/saves/download')).body();expect(saved.length).toBe(final.saveBytes);const document=JSON.parse(saved.toString());expect(document.saveVersion).toBe(saveFormatVersion);
   const provenance=JSON.parse(document.packedTerrain.provenance.requestJson);expect(provenance.Options.Lakes.Count).toBe(0);expect(provenance.Options.Rivers.Width).toBe(8);expect(provenance.Options.Rivers.Direction).toBe(1);expect(provenance.Options.Rivers).not.toHaveProperty('Count');expect(provenance.Options.Rivers).not.toHaveProperty('Outlet');
@@ -427,7 +427,7 @@ test('forest controls reserve connected level land, show realized cover and conf
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const context=await browser.newContext(),watcher=await context.newPage();await watcher.goto('/');await ready(watcher);
  try{
-  await page.locator('canvas').evaluate(c=>c.dataset.instance='forest-preserved');
+  await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='forest-preserved');
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('generated');
   await page.getByLabel('Stored length (V)',{exact:true}).fill('27');await page.getByLabel('Levels (Z)',{exact:true}).fill('32');
   await page.getByLabel('Connected flat starting area (cells)',{exact:true}).fill('64');
@@ -445,14 +445,14 @@ test('forest controls reserve connected level land, show realized cover and conf
   const before=(await state(page)).worldEpoch;await assertExact(await(await page.request.get('/api/saves/download')).body(),original,"await(await page.request.get('/api/saves/download')).body()");
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.getByTestId('empty-world-preview')).toBeVisible();
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
-  await ready(page);await ready(watcher);await expect.poll(async()=>(await state(watcher)).worldEpoch).not.toBe(before);await expect(page.locator('canvas')).toHaveAttribute('data-instance','forest-preserved');
+  await ready(page);await ready(watcher);await expect.poll(async()=>(await state(watcher)).worldEpoch).not.toBe(before);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','forest-preserved');
   const actual=(await state(page)).terrain;expect(actual.occupants.filter((o:any)=>o.forest).length).toBe(final.geography.forests.forestCells);
   await assertExact((await state(watcher)).terrain.occupants,actual.occupants,"(await state(watcher)).terrain.occupants");
   expect(actual.occupants.filter((o:any)=>o.forest).every((o:any)=>o.forest.definition.contributionId==='{FBD0CD06-016A-4037-AB15-02040218CBAA}-g')).toBe(true);
   const saved=await(await page.request.get('/api/saves/download')).body();expect(saved.length).toBe(final.saveBytes);
   await closePanel(page);await ready(page);
-  const pixels=await page.locator('canvas').evaluate(c=>c.toDataURL());await openPanel(page,'view');await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(page.locator('canvas')).toHaveAttribute('data-terrain-variant','winter/day');await closePanel(page);
-  await expect.poll(()=>page.locator('canvas').evaluate(c=>c.toDataURL())).not.toBe(pixels);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
+  const pixels=await page.locator('canvas.world-canvas').evaluate(c=>c.toDataURL());await openPanel(page,'view');await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-variant','winter/day');await closePanel(page);
+  await expect.poll(()=>page.locator('canvas.world-canvas').evaluate(c=>c.toDataURL())).not.toBe(pixels);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
   await page.reload();await ready(page);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
   await replace(page,original);await replace(page,saved);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
  }finally{await replace(page,original);await context.close();}
@@ -483,7 +483,7 @@ test('Japanese narrow forests validate species and starting-area failure, invali
 test('generation UX previews both compass projections, regenerates deterministically and commits the reviewed candidate',async({page})=>{
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  try{
-  const canvas=page.locator('canvas');await canvas.evaluate(c=>c.dataset.instance='generation-ux');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(c=>c.dataset.instance='generation-ux');
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('generated');
   await page.getByRole('button',{name:'64 × 64',exact:true}).click();await expect(page.getByLabel('Levels (Z)',{exact:true})).toHaveValue('16');
   await page.getByLabel('Stored length (V)',{exact:true}).fill('45');

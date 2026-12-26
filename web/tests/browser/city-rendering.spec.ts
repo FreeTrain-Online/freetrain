@@ -43,7 +43,7 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
    const center=(before.map.height-2)/2;let pixel;
    if(b.construction.length){const f=catalog.renderRecipes.find((r:any)=>r.id==='system:construction/bones/2/0000').frames[0],mask=catalog.masks[f.masks['winter/day']],y=mask.findIndex((r:string)=>r.includes('1')),x=mask[y].indexOf('1');pixel={x:16*(b.location.x-center+b.location.y)-f.anchor[0]+x+.5,y:8*(b.location.y-b.location.x+center)-16*b.location.z-f.anchor[1]+y+.5};}
    else{const r=catalog.renderRecipes.find((r:any)=>r.id===b.definition.recipeId),f=r.frames.find((f:any)=>f.status==='ready'),mask=catalog.masks[f.masks['spring/day']],y=mask.findIndex((r:string)=>r.includes('1')),x=mask[y].indexOf('1');pixel={x:16*(b.location.x-center+f.cell[0]+b.location.y+f.cell[1])-f.anchor[0]+x+.5,y:8*(b.location.y+f.cell[1]-b.location.x+center-f.cell[0])-16*(b.location.z+f.cell[2])-f.anchor[1]+y+.5};}
-   const c=p.locator('canvas');await expect(c).toHaveAttribute('data-presentation','ready');
+   const c=p.locator('canvas.world-canvas');await expect(c).toHaveAttribute('data-presentation','ready');
    const point=await c.evaluate((el:any,p:any)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(p.x-cx)*z,y:r.y+r.height/2+(p.y-cy)*z};},pixel);
    await p.mouse.click(point.x,point.y);await expect(p.getByTestId('selected-object')).toContainText((locale==='ja'?'建物':'Building')+' · '+b.id);
    // P7-28: Structure.name (ConstructionSite's 建設現場 or the definition name) and isOwned.
@@ -56,7 +56,7 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
   // The naturally constructed source fixture sits near the west map edge.
   // Pan through the real map gesture before inspecting its alpha pixels.
   for(const p of [page,peer]){
-   const c=p.locator('canvas'),r=await c.boundingBox(),[cx,cy]=(await c.getAttribute('data-camera'))!.split(',').map(Number),zoom=Number(await c.getAttribute('data-zoom'));
+   const c=p.locator('canvas.world-canvas'),r=await c.boundingBox(),[cx,cy]=(await c.getAttribute('data-camera'))!.split(',').map(Number),zoom=Number(await c.getAttribute('data-zoom'));
    const center=Math.trunc((before.map.height-1)/2),dx=(cx-(16*(site.location.x-center+site.location.y)+16))*zoom,dy=(cy-(8*(site.location.y-site.location.x+center)-16*site.location.z+8))*zoom;
    // Several drags stay inside the narrow viewport and preserve the map's pointer capture.
    const count=Math.ceil(Math.max(Math.abs(dx)/(r!.width*.6),Math.abs(dy)/(r!.height*.6),1));
@@ -69,9 +69,9 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
   await expect.poll(async()=>(await canonicalState(page)).mixed.city.structures[0].construction.length).toBe(0);
   const after=await canonicalState(page),b=after.mixed.city.structures[0];expect(b.id).not.toBe(site.id);
   for(const p of [page,peer]){await expect(p.getByTestId('selected-object')).toContainText(' · '+b.id);await expectCompletedCity(p,texts[p===page?0:1]);await closePanel(p);}
-  for(const p of [page,peer]){await expect(p.locator('canvas')).toHaveAttribute('data-render-revision',after.revision);await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
+  for(const p of [page,peer]){await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-render-revision',after.revision);await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');}
   const bytes=await(await page.request.get('/api/saves/download')).body();await pick(page,b);await pick(peer,b,'ja');
-  const canvas=page.locator('canvas'),camera=await canvas.getAttribute('data-camera');
+  const canvas=page.locator('canvas.world-canvas'),camera=await canvas.getAttribute('data-camera');
   await setHeightCut(page,2);await openPanel(page,'view');await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});
   await expect(canvas).toHaveAttribute('data-terrain-cut','2');await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');await expect(canvas).toHaveAttribute('data-presentation','ready');await closePanel(page);
   const center=Math.trunc((before.map.height-1)/2),pixel={x:16*(b.location.x-center+b.location.y)+16,y:8*(b.location.y-b.location.x+center)-16*b.location.z+8};

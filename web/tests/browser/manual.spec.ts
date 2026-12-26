@@ -12,7 +12,7 @@ const chapters = {
   trains: ['buy', 'rules', 'turning', 'groups'],
   city: ['buildings', 'development', 'reports', 'stadium'],
   saves: ['save', 'import', 'recovery', 'roles', 'reconnect'],
-  troubleshooting: ['problems', 'media', 'report', 'terms'],
+  troubleshooting: ['problems', 'media', 'graphics', 'report', 'terms'],
 };
 const locales = ['en', 'ja'] as const;
 const widths = [1280, 360];

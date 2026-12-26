@@ -17,7 +17,7 @@ for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, repla
  try{
   await replace(network);await page.reload();await ready(page);
   if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);await ready(page,'ja');await page.setViewportSize({width:430,height:850});}
-  await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
   await peer.goto('/');await ready(peer);
   await openPanel(page,'saves',locale);await page.getByLabel(text.saveSlot,{exact:true}).selectOption('slot2');
   await page.getByRole('button',{name:text.saveGame,exact:true}).click();await expect(page.getByTestId('save-feedback')).toHaveText(text.saved);

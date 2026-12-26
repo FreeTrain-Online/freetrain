@@ -222,7 +222,7 @@ test('hard bankruptcy: the Owner turns continuing off, and every peer sees Game 
   await page.getByRole('button',{name:en.previewWorld,exact:true}).click();
   await page.getByRole('button',{name:en.createWorld,exact:true}).click();
   await page.locator('dialog.decision-dialog').getByRole('button',{name:en.createWorld,exact:true}).click();
-  await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');
   await ready(page);await closePanel(page);await expect(dialog(page,en)).toHaveCount(0);await expect(dialog(peer,ja)).toHaveCount(0);
   // An untouched new world reports no funds until it has accounts; the rule must not end it.
   await openPanel(page,'settings');await expect(continues(page)).toBeChecked();

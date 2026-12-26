@@ -39,7 +39,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
   await page.goto('/');await peer.goto('/');await ready(page);await ready(peer,'ja');
   for(const [i,p] of [page,peer].entries()){
    const join=observed[i].messages.find(m=>m.type==='join');if(join?.type!=='join')throw new Error('Missing initial join');expect(join.protocolVersion).toBe(protocolVersion);await sessions.assertCheckpoint(observed[0],state=>state.mixed,liveMixed(save.mixed),'station provider join');
-   await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','station-transport'));
+   await p.locator('canvas.world-canvas').evaluate(el=>el.setAttribute('data-instance','station-transport'));
   }
   await stepClock(page);
   for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe('518');
@@ -54,7 +54,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
   const downloaded=await(await page.request.get('/api/saves/download')).json();expect(downloaded.saveVersion).toBe(saveFormatVersion);
   await sessions.replaceSave(observed[0],Buffer.from(JSON.stringify(downloaded)),'station provider save replacement');
   for(const i of [0,1])await expect.poll(()=>latest(i)?.worldEpoch).toBe(String(BigInt(before.worldEpoch)+1n));
-  for(const p of [page,peer]){await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");await expect(p.locator('canvas')).toHaveAttribute('data-instance','station-transport');}
+  for(const p of [page,peer]){await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-instance','station-transport');}
   await sessions.restartCheckpoint(worldServer,[{session:observed[0]},{session:observed[1]}],'station provider checkpoint restart');await ready(peer,'ja');
   for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");
   await stepClock(page);

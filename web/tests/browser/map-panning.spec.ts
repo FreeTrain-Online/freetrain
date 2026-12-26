@@ -12,7 +12,7 @@ test('owner and observer inspect drags survive running world updates', async ({ 
     await watcher.goto('/'); await ready(watcher);
     await expect(watcher.getByTestId('participant-role')).toHaveText('Observer');
     for (const [role, target] of [['owner', page], ['observer', watcher]] as const) {
-      const canvas = target.locator('canvas'), box = (await canvas.boundingBox())!;
+      const canvas = target.locator('canvas.world-canvas'), box = (await canvas.boundingBox())!;
       for (const button of ['left', 'middle'] as const) {
         await test.step(`${role}: ${button} drag`, async () => {
           const initial = await canvas.getAttribute('data-camera');
@@ -40,7 +40,7 @@ test('owner and observer inspect drags survive running world updates', async ({ 
 
 test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without toggling', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const canvas = page.locator('canvas');
+  const canvas = page.locator('canvas.world-canvas');
   await canvas.focus();
   const initialCamera = await canvas.getAttribute('data-camera');
   const initialZoom = await canvas.getAttribute('data-zoom');
@@ -84,7 +84,7 @@ test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without 
 test('middle and Space pan never pick or target, including Space released before pointer-up', async ({ page }) => {
   await page.goto('/'); await ready(page);
   if (await page.getByTestId('clock-state').textContent() === 'Running') await page.getByRole('button', { name: 'Pause', exact: false }).click();
-  const canvas = page.locator('canvas'), box = (await canvas.boundingBox())!;
+  const canvas = page.locator('canvas.world-canvas'), box = (await canvas.boundingBox())!;
   const p = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.getByRole('button', { name: 'Track', exact: true }).click();
   const camera = await canvas.getAttribute('data-camera');

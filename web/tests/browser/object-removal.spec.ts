@@ -6,16 +6,16 @@ import { closePanel,confirmRemoval,openPanel,openTask,previewRemovalLine,ready,s
 const mixed=readFileSync('../protocol/saves/mixed-v16.json');
 const terrain=readFileSync('../protocol/saves/terrain-v16.json');
 const save=async(page:Page)=>(await page.request.get('/api/saves/download')).body();
-async function replace(page:Page,data:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data})).ok()).toBe(true);await ready(page);await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');}
+async function replace(page:Page,data:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data})).ok()).toBe(true);await ready(page);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');}
 // Touch keeps tap, review and Confirm; a mouse quotes what it hovers and a
 // click removes it at once (ExAV RailRoadController.onClick).
 test.use({hasTouch:true});
 async function click(page:Page,x:number,y:number,how:'click'|'move'|'tap'='click'){
  // Cut and narrow tool layout changes settle on the animation frame; pick
  // against the completed raster and its camera, rather than an earlier frame.
- await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
  await waitForMapDraw(page);
- const p=await page.locator('canvas').evaluate((el,p)=>{
+ const p=await page.locator('canvas.world-canvas').evaluate((el,p)=>{
   const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);
   return {x:r.x+r.width/2+(p.x-cx)*zoom,y:r.y+r.height/2+(p.y-cy)*zoom};
  },{x,y});if(how==='tap')await page.touchscreen.tap(p.x,p.y);else if(how==='move')await page.mouse.move(p.x,p.y);else await page.mouse.click(p.x,p.y);
@@ -24,14 +24,14 @@ const confirm=(page:Page,ja=false)=>page.getByRole('button',{name:ja?'撤去を�
 const remove=(page:Page,ja=false)=>page.getByRole('button',{name:ja?'撤去':'Remove',exact:true});
 async function revealForest(page:Page,ja=false){
  await setHeightCut(page,4);
- await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','4');
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut','4');
 }
 
 async function empty(page:Page){
  const s=await state(page),response=await page.request.post('/api/worlds/empty/preview',{data:{name:'Removal lines',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});
  expect(response.ok()).toBe(true);const c=await response.json();
  expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
 }
 async function build(page:Page,tool:'Track'|'Bridge',from:number[],to:number[],level=1){
  // Bridge sits in the Special rails strip group (06330134); openTask opens it in place.
@@ -49,9 +49,9 @@ test('Track defaults to Lay and one Remove line previews, cancels and removes tr
  try{
   await empty(page);await build(page,'Track',[30,27],[32,27]);await build(page,'Bridge',[34,27],[36,27]);await build(page,'Track',[30,29],[32,29]);
   await peer.goto('/');await ready(peer);const before=await save(page),read=await state(page);
-  await previewRemovalLine(page,[30,27],[36,27]);await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','7');
+  await previewRemovalLine(page,[30,27],[36,27]);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','7');
   await expect(page.locator('.remove-task .rail-losses li')).toHaveCount(6);await assertExact(await save(page),before,"await save(page)");
-  await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await expect(confirm(page)).toBeDisabled();await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','0');await assertExact(await save(page),before,"await save(page)");
+  await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await expect(confirm(page)).toBeDisabled();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','0');await assertExact(await save(page),before,"await save(page)");
   await previewRemovalLine(page,[30,27],[36,27]);await confirmRemoval(page);
   await expect.poll(async()=>(await state(peer)).mixed.voxels.length).toBe(3);
   const after=await state(page);expect(after.mixed.voxels.every((v:any)=>v.position.y===29)).toBe(true);expect(after.tick).toBe(read.tick);expect(after.cash).toBe(read.cash);
@@ -67,16 +67,16 @@ test('two map picks keep one level and a mode change discards an in-flight line 
   await click(page,16*(30+27-20)+16,8*(-30+27+20)-16+8);await expect(page.getByLabel('Start X',{exact:true})).toHaveValue('30');
   await expect(page.getByLabel('Removal level',{exact:true})).toHaveValue('1');
   // The line follows the pointer from A; leaving the map drops it, and the B click removes it at once.
-  await click(page,16*(34+27-20)+16,8*(-34+27+20)-16+8,'move');await expect(confirm(page)).toBeEnabled();await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','5');
-  await page.mouse.move(0,0);await expect(confirm(page)).toBeDisabled();await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','0');
+  await click(page,16*(34+27-20)+16,8*(-34+27+20)-16+8,'move');await expect(confirm(page)).toBeEnabled();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','5');
+  await page.mouse.move(0,0);await expect(confirm(page)).toBeDisabled();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','0');
   await click(page,16*(34+27-20)+16,8*(-34+27+20)-16+8);await expect.poll(async()=>(await state(page)).mixed.voxels.length).toBe(0);
-  await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','0');const before=await save(page);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','0');const before=await save(page);
   let intercepted!:()=>void;const received=new Promise<void>(r=>intercepted=r),waiting=new Promise<void>(r=>release=r);
   await page.route('**/api/removal/preview?**',async route=>{const response=await route.fetch();intercepted();await waiting;await route.fulfill({response});});
   await page.getByLabel('Removal selection',{exact:true}).selectOption('line');
   for(const [label,value] of [['Start X',30],['Start Y',27],['End X',34],['End Y',27],['Removal level',1]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
   await page.getByRole('button',{name:'Preview removal',exact:true}).click();await received;await page.getByLabel('Removal selection',{exact:true}).selectOption('single');release();
-  await expect(confirm(page)).toBeDisabled();await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','0');await assertExact(await save(page),before,"await save(page)");
+  await expect(confirm(page)).toBeDisabled();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','0');await assertExact(await save(page),before,"await save(page)");
  }finally{release();await replace(page,original);}
 });
 
@@ -85,10 +85,10 @@ test('Japanese narrow two-point removal accepts keyboard coordinates and confirm
  await page.goto('/');await ready(page,'ja');const original=await save(page);
  try{
   const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:mixed})).ok()).toBe(true);await ready(page,'ja');
-  await previewRemovalLine(page,[1,0],[1,2],4,true);await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','3');
+  await previewRemovalLine(page,[1,0],[1,2],4,true);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-removal-path-cells','3');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
-  await page.locator('canvas').focus();await page.keyboard.press('Enter');await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Enter');await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   await expect.poll(async()=>(await state(page)).mixed.voxels.length).toBe(1);
  }finally{const s=await state(page);await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:original});await context.close();}
 });
@@ -160,7 +160,7 @@ test('Japanese narrow Remove keeps selection reachable and confirms a forest wit
  const context=await browser.newContext({viewport:{width:390,height:844},locale:'ja-JP',deviceScaleFactor:2,hasTouch:true}),page=await context.newPage();
  await page.goto('/');await ready(page,'ja');const original=await save(page);
  try{
-  const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:terrain})).ok()).toBe(true);await ready(page,'ja');await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
+  const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:terrain})).ok()).toBe(true);await ready(page,'ja');await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');
   await revealForest(page,true);await remove(page,true).click();expect(await page.evaluate(()=>scrollX)).toBe(0);await click(page,0,-58,'tap');await expect(confirm(page,true)).toBeEnabled();await expect(page.getByTestId('remove-target')).toContainText('森林');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 

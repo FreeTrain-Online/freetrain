@@ -10,7 +10,7 @@ async function replace(page:Page,bytes:Buffer){const s=await state(page);expect(
 async function empty(page:Page,locale='en'){
  const s=await state(page);const response=await page.request.post('/api/worlds/empty/preview',{data:{name:'Playable railway',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(response.ok()).toBe(true);
  const c=await response.json();expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
 }
 async function target(page:Page,from=[30,27],to=[34,27],level=1,ja=false){
  for(const [name,value] of [[ja?'始点 X':'Start X',from[0]],[ja?'始点 Y':'Start Y',from[1]],[ja?'終点 X':'End X',to[0]],[ja?'終点 Y':'End Y',to[1]],[ja?'線路の高さ':'Track level',level]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
@@ -19,8 +19,8 @@ async function target(page:Page,from=[30,27],to=[34,27],level=1,ja=false){
 }
 async function confirm(page:Page,ja=false){await page.getByRole('button',{name:ja?'線路の変更を確定':'Confirm track change',exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(page.getByRole('button',{name:ja?'線路の変更を確定':'Confirm track change',exact:true})).toBeDisabled();}
 async function click(page:Page,x:number,y:number,z=1,mode:'click'|'hover'|'shift'|'preview'='click'){
- const p=await page.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return {x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
- if(mode==='preview'){await page.mouse.move(p.x,p.y);await page.getByRole('button',{name:'Preview route',exact:true}).click();await page.locator('canvas').focus();}
+ const p=await page.locator('canvas.world-canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return {x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
+ if(mode==='preview'){await page.mouse.move(p.x,p.y);await page.getByRole('button',{name:'Preview route',exact:true}).click();await page.locator('canvas.world-canvas').focus();}
  else if(mode==='hover')await page.mouse.move(p.x,p.y);
  else{if(mode==='shift')await page.keyboard.down('Shift');await page.mouse.click(p.x,p.y);if(mode==='shift')await page.keyboard.up('Shift');}
 }
@@ -113,7 +113,7 @@ test(`a final ${closeMode==='shift'?'Shift':'plain'} click on the initial node b
 
 test('illegal topology draws red nodes and segments even without server route cells, then recovers',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
- const colors=async(samples:{x:number;y:number;offset?:number;color:number[]}[])=>page.locator('canvas').evaluate((el,samples)=>{
+ const colors=async(samples:{x:number;y:number;offset?:number;color:number[]}[])=>page.locator('canvas.world-canvas').evaluate((el,samples)=>{
   const canvas=el as HTMLCanvasElement,r=canvas.getBoundingClientRect(),[cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom),dpr=canvas.width/r.width;
   return samples.map(p=>{
    const x=(r.width/2+(16*(p.x+p.y-20)+16-cx)*zoom+(p.offset??0))*dpr;
@@ -186,7 +186,7 @@ for (const focus of ['map', 'preview button', 'preview form']) {
   await page.goto('/');await ready(page);const original=await save(page);
   try {
    await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();
-   const canvas=page.locator('canvas'),primary=page.getByRole('button',{name:'Confirm track change',exact:true});
+   const canvas=page.locator('canvas.world-canvas'),primary=page.getByRole('button',{name:'Confirm track change',exact:true});
    if(focus==='map') {
     await click(page,30,27);await click(page,34,27,1,'preview');await expect(canvas).toBeFocused();
    } else {
@@ -269,7 +269,7 @@ test('first track confirmation keeps the live world visible during a delayed rai
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);
-  const canvas=page.locator('canvas'),epoch=await canvas.getAttribute('data-world-epoch'),camera=await canvas.getAttribute('data-camera');
+  const canvas=page.locator('canvas.world-canvas'),epoch=await canvas.getAttribute('data-world-epoch'),camera=await canvas.getAttribute('data-camera');
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page);
   delay=true;await page.getByRole('button',{name:'Confirm track change',exact:true}).click();
   await expect(page.getByTestId('connection')).toHaveText('Connecting…');
@@ -292,14 +292,14 @@ test('two map points preview/cancel/build, attach, branch and remove in two peer
  await page.goto('/');await ready(page);const original=await save(page);const context=await browser.newContext(),peer=await context.newPage();
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  try{
-  await empty(page);await peer.goto('/');await ready(peer);const before=await state(page),bytes=await save(page),canvas=page.locator('canvas');
+  await empty(page);await peer.goto('/');await ready(peer);const before=await state(page),bytes=await save(page),canvas=page.locator('canvas.world-canvas');
   await canvas.evaluate(el=>el.dataset.instance='track-canvas');const camera=await canvas.getAttribute('data-camera'),zoom=await canvas.getAttribute('data-zoom');
   let bootstrap=0;page.on('request',r=>{if(r.url().includes('/api/bootstrap'))bootstrap++;});
   await page.getByRole('button',{name:'Track',exact:true}).click();await click(page,30,27);await expect(page.getByLabel('Start X',{exact:true})).toHaveValue('30');
   await click(page,34,27,1,'preview');await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('30,000,000');
   await assertExact(await save(page),bytes,"await save(page)");
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),bytes,"await save(page)");
-  await target(page);await confirm(page);await expect(canvas).toHaveAttribute('data-ruleset','mixed-railway-1');await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(peer);
+  await target(page);await confirm(page);await expect(canvas).toHaveAttribute('data-ruleset','mixed-railway-1');await expect(peer.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(peer);
   const built=await state(page);expect(built.mixed.voxels).toHaveLength(5);await assertExact(await state(peer),built,"await state(peer)");expect(built.tick).toBe(before.tick);expect(built.worldEpoch).toBe(before.worldEpoch);await assertExact(built.terrain,before.terrain,"built.terrain");
   await expect(canvas).toHaveAttribute('data-instance','track-canvas');await expect(canvas).toHaveAttribute('data-camera',camera!);await expect(canvas).toHaveAttribute('data-zoom',zoom!);expect(bootstrap).toBe(0);
   await target(page,[34,27],[36,27]);await confirm(page);await target(page,[32,27],[34,29]);await confirm(page);
@@ -354,7 +354,7 @@ test('automatic coordinate levels, cut-aware picking and explicit manual overrid
   await expect(page.getByTestId('rail-route')).toContainText('30, 28, 1 → 32, 28, 1');await expect(page.getByTestId('rail-level-state')).toContainText('Manual level: 1');
   await page.getByLabel('Auto-detect start level',{exact:true}).check();await page.getByRole('button',{name:'Preview route',exact:true}).click();await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('4');
   // Escape discards the previewed draft so the next click picks a new start (opening the Display panel used to do this).
-  await page.locator('canvas').focus();await page.keyboard.press('Escape');await setHeightCut(page,2);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','2');
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Escape');await setHeightCut(page,2);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut','2');
   await click(page,30,27,2);await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('2');await click(page,32,27,2,'preview');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 2 → 32, 27, 2');
  }finally{await replace(page,original);}
@@ -390,7 +390,7 @@ test('elevated and buried normal routes build, preview exact support losses, sav
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[32,27],3);await expect(page.getByTestId('rail-cost')).toContainText('42,000,000');await expect(page.getByTestId('rail-cost')).toContainText('New piers: 4');await confirm(page);
   const elevated=await save(page);await replace(page,elevated);await ready(page);await previewRemovalLine(page,[30,27],[32,27],3);await expect(page.locator('.remove-task .rail-losses li')).toHaveCount(7);await confirmRemoval(page);
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,29],[32,29],0);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
-  const buried=await save(page);await replace(page,buried);await ready(page);await setHeightCut(page,0);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','0');
+  const buried=await save(page);await replace(page,buried);await ready(page);await setHeightCut(page,0);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut','0');
   await previewRemovalLine(page,[30,29],[32,29],0);await confirmRemoval(page);expect((await state(page)).mixed.voxels).toHaveLength(0);
  }finally{await replace(page,original);}
 });
@@ -399,7 +399,7 @@ test('Japanese narrow DPR2 keyboard controls keep the canvas and shared clock, c
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'ja-JP'}),page=await context.newPage();await page.goto('/');await ready(page,'ja');const original=await save(page);
  try{
   await empty(page,'ja');const before=await state(page);await page.getByRole('button',{name:'線路',exact:true}).focus();await page.keyboard.press('Enter');await waitForMapDraw(page);
-  const camera=await page.locator('canvas').getAttribute('data-camera');await page.getByRole('button',{name:'線路',exact:true}).click();await page.getByRole('button',{name:'線路',exact:true}).click();await expect(page.locator('canvas')).toHaveAttribute('data-camera',camera!);
+  const camera=await page.locator('canvas.world-canvas').getAttribute('data-camera');await page.getByRole('button',{name:'線路',exact:true}).click();await page.getByRole('button',{name:'線路',exact:true}).click();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-camera',camera!);
   await target(page,[30,27],[34,27],1,true);await page.getByLabel('始点の高さを自動検出',{exact:true}).check();await page.getByRole('button',{name:'経路をプレビュー',exact:true}).click();await expect(page.getByTestId('rail-level-state')).toContainText('検出した高さ: 1');await expect(page.getByTestId('rail-cost')).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'線路の変更を確定',exact:true})).toBeDisabled();
@@ -420,7 +420,7 @@ test('a lost construction acknowledgement recovers the committed route without r
  try{
   await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();await target(page);
   await page.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(page.locator('.command-feedback')).toContainText('unresolved');await ready(page);
-  await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
   expect((await state(page)).mixed.journalCursor).toBe('1');expect(commands).toBe(1);
   // A fresh task still requires recovery from the unresolved outcome.
   if(!await page.getByRole('button',{name:'Preview route',exact:true}).count())await page.getByRole('button',{name:'Track',exact:true}).click();

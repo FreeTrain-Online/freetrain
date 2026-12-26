@@ -33,16 +33,16 @@ async function target(p:Page,from=[30,27],to=[34,27],z=2,ja=false){
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
 async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'トンネルの変更を確定':'Confirm tunnel change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
-async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
+async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut',String(z));}
 // Touch keeps tap, review and Confirm; with a mouse the B click builds at once.
 test.use({hasTouch:true});
 async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){
- const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
+ const q=await p.locator('canvas.world-canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
 
 async function pixels(p:Page,voxels:any[]){
- await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');
- return p.locator('canvas').evaluate(async(el,args)=>{
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
+ return p.locator('canvas.world-canvas').evaluate(async(el,args)=>{
   const canvas=el as HTMLCanvasElement,r=canvas.getBoundingClientRect(),[cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom),variant=canvas.dataset.terrainVariant!;
   const actual=canvas.getContext('2d')!,counts:number[]=[];
   for(const v of args.voxels){
@@ -97,7 +97,7 @@ test('cut map picks, keyboard shortcut, illegal and cancelled work, stale quote 
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  try{
   const before=await mountains(page,[[30,27],[34,27]]);await peer.goto('/');await ready(peer);
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>(el as any).__tunnelIdentity=true);await canvas.focus();await page.keyboard.press('u');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>(el as any).__tunnelIdentity=true);await canvas.focus();await page.keyboard.press('u');
   await expect(page.getByRole('heading',{name:'Tunnel',exact:true})).toBeVisible();
   await target(page,[30,27],[34,27],0);await expect(page.getByTestId('rail-status')).toContainText('crosses water');await expect(page.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeDisabled();await assertExact(await save(page),before,"await save(page)");
   await target(page,[30,29],[34,29]);await expect(page.getByTestId('rail-status')).toContainText('Mountain cell');await assertExact(await save(page),before,"await save(page)");
@@ -137,7 +137,7 @@ async function slopedRidge(p:Page,dimensions={h:30,v:42,z:12},portalX=30){
  t.cells=grid.toString('base64');t.occupants=Buffer.concat(rows).toString('base64');t.occupantCount=rows.length;t.nextEntityId=String(id);
  t.definitions=[{packId:'fto-bundled',contributionId:'system:terrain/mountain',recipeId:'geometry:quarter-mountain-1'}];doc.spatial.nextEntityId=String(id);
  await replace(p,Buffer.from(JSON.stringify(doc)));
- const loaded=await state(p);await expect(p.locator('canvas')).toHaveAttribute('data-world-epoch',loaded.worldEpoch);await ready(p);
+ const loaded=await state(p);await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',loaded.worldEpoch);await ready(p);
 }
 
 test('outside and inside sloped-hill clicks resolve portals, automatic height and actual quoted cost before exact reopen removal',async({page})=>{
@@ -194,7 +194,7 @@ test('large-world tunnel placement and restoration retain the socket, canvas and
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await slopedRidge(page,{h:400,v:600,z:24},450);await ready(page);bootstraps=0;closes=0;resyncs=0;chunks=0;
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>(el as any).__largeTunnelCanvas=true);const camera=await canvas.getAttribute('data-camera');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>(el as any).__largeTunnelCanvas=true);const camera=await canvas.getAttribute('data-camera');
   await page.locator('.app-shell').evaluate(el=>{
    (window as any).__tunnelGates=0;new MutationObserver(()=>{if(el.classList.contains('gated'))(window as any).__tunnelGates++;}).observe(el,{attributes:true,attributeFilter:['class']});
   });

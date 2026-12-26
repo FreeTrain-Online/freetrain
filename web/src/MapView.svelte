@@ -61,8 +61,8 @@
   const text = $derived(messages[view.locale]);
   const liveScene = $derived((view.connection === 'ready' || view.connection === 'loading' && view.connectionStage === 'synchronizing') && !!view.read && !view.leaving && !view.signedOut);
   let canvas: HTMLCanvasElement;
-  // Prototype: ?renderer=webgl2 paints the map with WebGL2 on a canvas of its own.
-  const webgl = new URLSearchParams(location.search).get('renderer') === 'webgl2';
+  // WebGL2 paints the map on a canvas of its own. ?renderer=canvas2d asks for the Canvas 2D fallback.
+  const webgl = new URLSearchParams(location.search).get('renderer') !== 'canvas2d';
   let glCanvas = $state<HTMLCanvasElement>();
   let renderer: MapRenderer | undefined;
   const space = $derived(mapSpace(view.read?.map ?? demoScene.map));

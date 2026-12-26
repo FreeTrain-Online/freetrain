@@ -12,7 +12,7 @@ async function restore(p:Page,bytes:Buffer){const s=await state(p);expect((await
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Construction regression',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);
  const c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
 }
 async function target(p:Page,y=27,z=1,text=en){
  for(const [key,value] of [['railFromX',30],['railFromY',y],['railToX',34],['railToY',y],['buildLevel',z]] as const)
@@ -35,7 +35,7 @@ for(const locale of ['en','ja'] as const)test(`all construction tasks: roles, to
   for(const category of ['signal','stationary']){await chooseCatalogNode(warm,category);await expect.poll(()=>warm.locator('img').evaluateAll(images=>images.length>0&&images.every(i=>(i as HTMLImageElement).complete))).toBe(true);}
   await warm.getByRole('button',{name:text.closeCatalog,exact:true}).click();
   await p.addStyleTag({content:'button,select,input,p,h2,label {font-size:200% !important}'});
-  const canvas=p.locator('canvas');await expect(canvas).toHaveAttribute('data-refinement','ready');
+  const canvas=p.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-refinement','ready');
   await canvas.evaluate(el=>(el as any).regressionIdentity=true);
   const camera=await canvas.getAttribute('data-camera'),bounds=await canvas.boundingBox(),before=await save(p),decodes=await p.evaluate(()=>(window as any).decodes);
   for(const task of tasks){
@@ -80,7 +80,7 @@ test('concurrent support edit invalidates a route; delayed receipt cannot clear 
   await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();delay=true;await button(p,en.confirmTrack).click();
   await expect.poll(()=>held.length).toBe(1);
   // Cancel while the receipt is delayed, then enter a different task.
-  await p.locator('canvas').focus();await p.keyboard.press('Escape');
+  await p.locator('canvas.world-canvas').focus();await p.keyboard.press('Escape');
   release();await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   await openTask(p,'bridge');await target(p,32,3);await expect(button(p,en.confirmBridge)).toBeEnabled();
   expect(commands).toBe(1);expect((await state(p)).mixed.journalCursor).toBe('2');
@@ -94,7 +94,7 @@ test('late preview after epoch replacement cannot restore a cancelled route or c
   await empty(p);const bytes=await save(p);await openTask(p,'bridge');
   await p.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();if(!held){held=true;await gate;}await route.fulfill({response});});
   await target(p,27,3);await expect.poll(()=>held).toBe(true);
-  const epoch=(await state(p)).worldEpoch;await restore(p,bytes);await expect(p.locator('canvas')).not.toHaveAttribute('data-world-epoch',epoch);await ready(p);
+  const epoch=(await state(p)).worldEpoch;await restore(p,bytes);await expect(p.locator('canvas.world-canvas')).not.toHaveAttribute('data-world-epoch',epoch);await ready(p);
   await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();release();
   await expect(p.getByTestId('rail-route')).toContainText('30, 30, 1');await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
   expect((await state(p)).mixed.journalCursor).toBe('1');
@@ -107,13 +107,13 @@ test('running shared time survives every construction task, held-input reset and
  try{
   await empty(p);await button(p,en.trackTask).click();await target(p,25);await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
   await p.getByRole('button',{name:'Run',exact:false}).click();
-  const canvas=p.locator('canvas');const tick=(await state(p)).tick;
+  const canvas=p.locator('canvas.world-canvas');const tick=(await state(p)).tick;
   for(const task of tasks){await openTask(p,task);await expect(p.getByTestId('clock-state')).toHaveText('Running');}
   await expect.poll(async()=>(await state(p)).tick).not.toBe(tick);
   // Lost pointer capture, blur and hidden-tab transitions must end a held pan.
   for(const event of ['blur','visibilitychange','pointercancel']){
    const b=(await canvas.boundingBox())!;await p.mouse.move(b.x+b.width*.6,b.y+b.height*.3);await p.mouse.down({button:'middle'});await p.mouse.move(b.x+b.width*.6+20,b.y+b.height*.3+10);
-   await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas')!:window).dispatchEvent(new Event(event));},event);
+   await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas.world-canvas')!:window).dispatchEvent(new Event(event));},event);
    const camera=await canvas.getAttribute('data-camera');await p.mouse.move(b.x+b.width*.6+70,b.y+b.height*.3+30);await p.mouse.up({button:'middle'});await expect(canvas).toHaveAttribute('data-camera',camera!);
   }
   await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();

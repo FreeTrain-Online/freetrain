@@ -102,37 +102,10 @@ masks conservatively map affected buckets back into ground columns over the full
 height range, then compare their mask signatures. Existing source depth order,
 old/new damage bounds, overlap replay and alpha picking are preserved.
 
-## WebGL2 map (prototype, opt-in)
+## Map rendering
 
-`/?renderer=webgl2` paints the terrain, structures and trains with WebGL2 on a
-canvas below the existing one. Previews, names and selection stay on the 2D
-canvas, and picking, scenes and draw order are the same code for both. Canvas 2D
-remains the default; the start page demo and the PNG export always use it.
-
-- `webgl-sprites.ts` holds the shaders, the texture atlas and the buffers.
-  `webgl-map-view.ts` packs each terrain operation as one 32-byte instance in the
-  existing paint order, for the view and a margin around it. Panning and zooming
-  within the margin rebuild nothing; a local edit replaces only its columns.
-- No picture of the map is kept. Each frame paints the visible rows again, so a
-  moving train needs no damage replay. `TrainCompositor.layers` names, for each
-  moving car, the operations that hide it; those are cut out of the car.
-- A lost context, a missing WebGL2 or art that does not fit falls back to Canvas
-  2D. `data-renderer` on the map canvas names the painter in use.
-
-Measured on 26 December 2026 on one Mac, headless, with the medium city and its
-moving trains, in frames per second (standing still / panning / zoomed out):
-
-| Browser | Canvas 2D | WebGL2 |
-| --- | --- | --- |
-| WebKit 27.2, 1600x1000 at 2x | 42 / 29 / 15 | 60 / 60 / 60 |
-| Firefox, 1560x875 at 1x | 57 / 33 / 12 | 117 / 119 / 119 |
-
-Against Canvas 2D at whole-number scales, no pixel differs by more than 48 of 255
-and most are equal; the rest are antialiased polygon edges. At fractional zoom
-about 0.1% of the pixels pick the neighboring texel, but some 16% at 0.5x in
-WebKit, whose canvas rounds such ties the other way than Chrome's. `webgl-map-view.test.ts`
-compares patched maps with fresh ones, and `webgl-renderer.spec.ts` compares both
-painters in the live app and loses the context.
+[Map rendering](web-map-rendering.md) describes the WebGL2 map and its Canvas 2D
+fallback, with measurements of both.
 
 ## Verification
 

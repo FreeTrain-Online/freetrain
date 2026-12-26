@@ -12,7 +12,7 @@ test('keyboard toolbars, native editing, Escape layers and deliberate map focus'
   const inspect = page.getByRole('button',{name:'Inspect',exact:true}); await inspect.focus();
   for(const name of ['Train placement','Train trading','Diagram settings']){await page.keyboard.press('ArrowDown'); await expect(page.getByRole('button',{name,exact:true})).toBeFocused();}
   await page.keyboard.press('ArrowDown'); await expect(page.getByRole('button',{name:'Track',exact:true})).toBeFocused();
-  await page.keyboard.press('Enter'); await expect(page.locator('canvas')).toBeFocused();
+  await page.keyboard.press('Enter'); await expect(page.locator('canvas.world-canvas')).toBeFocused();
   await expect(page.getByTestId('map-selection')).toContainText('Build track');
   await page.keyboard.press('Escape'); await expect(inspect).toHaveAttribute('aria-pressed','true');
   await openPanel(page,'settings');

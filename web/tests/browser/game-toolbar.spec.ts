@@ -69,9 +69,9 @@ test('the tool strip groups special rails and the stadium, and letters still ope
   await special.click(); await expectTask(page, 'inspect');
   // A menu item or letter opens one kind; the button then reopens the last kind chosen.
   await openTask(page, 'tunnel'); await expect(pressed).toHaveCount(1); await expect(special).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
+  await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
   await special.click(); await expectTask(page, 'tunnel');
-  await page.locator('canvas').focus(); await page.keyboard.press('h'); await expectTask(page, 'garage');
+  await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('h'); await expectTask(page, 'garage');
   await expect(page.locator('.tool-card h2')).toHaveText('Train garage');
   // The stadium presses Buildings (City buildings), which then toggles it off.
   await openTask(page, 'stadium'); const buildings = stripButton(page, 'stadium');
@@ -80,10 +80,10 @@ test('the tool strip groups special rails and the stadium, and letters still ope
   // Signals, poles and speed limits have no button: their letters open them with nothing pressed.
   for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed']] as const) {
     await expect(stripButton(page, tool)).toHaveCount(0);
-    await page.locator('canvas').focus(); await page.keyboard.press(letter);
+    await page.locator('canvas.world-canvas').focus(); await page.keyboard.press(letter);
     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-tool', tool); await expect(pressed).toHaveCount(0);
   }
-  await page.locator('canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
+  await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
 });
 
 test('shared speed confirms across peers, survives reconnect, and keeps pause and step authoritative', { tag: '@smoke' }, async ({ page, browser, baseURL }) => {

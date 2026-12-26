@@ -13,7 +13,7 @@ async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Garage workflow',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);
  const c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
 }
 async function target(p:Page,from=[30,27],to=[34,27],z=1,ja=false){
  for(const [name,value] of [[ja?'始点 X':'Start X',from[0]],[ja?'始点 Y':'Start Y',from[1]],[ja?'終点 X':'End X',to[0]],[ja?'終点 Y':'End Y',to[1]],[ja?'線路の高さ':'Track level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
@@ -64,7 +64,7 @@ test('garage map picks, keyboard cancellation, mixed track replacement and obser
  test.setTimeout(90_000);page.setDefaultTimeout(10_000);
  await page.goto('/');await ready(page);const original=await save(page);const viewer=await browser.newPage();
  try{
-  await empty(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>(window as any).garageCanvas=el);
+  await empty(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>(window as any).garageCanvas=el);
   await canvas.focus();await page.keyboard.press('h');await expectTask(page,'garage');
   for(const x of [30,34]){
    const q=await canvas.evaluate((el,x)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(x+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-x+27+20)-16+8-cy)*z};},x);

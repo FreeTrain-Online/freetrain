@@ -202,3 +202,14 @@ Deno.test('a full atlas grows without losing a sheet, and asks for a fresh start
   assert.equal(atlas.place(sheets[3], 1500, 1001, () => { throw new Error('placed twice'); }), places[3]);
   assert.throws(() => atlas.place({}, 2049, 1, () => new Uint8Array()), /too large/);
 });
+
+Deno.test('WebGL2 that runs on the CPU is refused, so that the map stays on Canvas 2D', () => {
+  const open = (renderer: string) => {
+    const { canvas } = recorder(), gl = canvas.getContext('webgl2')!;
+    const named = new Proxy(gl, { get: (t, k) => k === 'getParameter' ? (name: string) => name === 'RENDERER' ? renderer : undefined : t[k as keyof typeof t] });
+    return () => new WebGLMapView({ width: 0, height: 0, getContext: () => named } as unknown as HTMLCanvasElement, {} as TerrainScene, { width: 1, height: 1 });
+  };
+  for (const name of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0)), SwiftShader driver)', 'llvmpipe, or similar', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)', 'Apple Software Renderer'])
+    assert.throws(open(name), /without a GPU/);
+  for (const name of ['Apple GPU', 'WebKit WebGL', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max)', 'Mesa Intel(R) UHD Graphics 620']) open(name)();
+});

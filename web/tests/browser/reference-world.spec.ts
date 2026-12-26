@@ -22,7 +22,7 @@ test.afterEach(async({request})=>{
   expect((await request.post('/api/saves/upload?expectedWorldEpoch='+current.worldEpoch,{data:previousWorld})).ok()).toBe(true);
 });
 async function at(page:Page,p:{x:number;y:number;z:number}) {
-  return page.locator('canvas').evaluate((el,p)=>{
+  return page.locator('canvas.world-canvas').evaluate((el,p)=>{
     const canvas=el as HTMLCanvasElement,r=canvas.getBoundingClientRect(),[cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom);
     return{x:r.x+r.width/2+(16*(p.x+p.y-31)+16-cx)*zoom,y:r.y+r.height/2+(8*(p.y-p.x+31)-16*p.z+8-cy)*zoom};
   },p);
@@ -31,7 +31,7 @@ async function target(page:Page,p:{x:number;y:number;z:number}){const q=await at
 async function checker(page:Page){await page.getByRole('button',{name:'Check a location',exact:true}).click();await page.getByLabel('Track level',{exact:true}).selectOption('0');}
 
 test('prepared bundled catalog and decoded source sheets ship separately from the selected reference world',async({page})=>{
-  await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas');
+  await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas.world-canvas');
   await canvas.evaluate(el=>el.setAttribute('data-instance','prepared-preserved'));
   const contentIdx=await(await page.request.get('/api/content')).json();
   const response=await page.request.get(contentIdx.bundled.catalogUrl);expect(response.ok()).toBeTruthy();
@@ -53,7 +53,7 @@ test('prepared bundled catalog and decoded source sheets ship separately from th
 test('default live H/V map renders, picks source rails and keeps unsupported operations unavailable',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto('/');await ready(page);
-  const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-coordinate-system','hv');await expect(canvas).toHaveAttribute('data-ruleset','reference-spatial-4');
+  const canvas=page.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-coordinate-system','hv');await expect(canvas).toHaveAttribute('data-ruleset','reference-spatial-4');
   await expect(page.getByTestId('reference-world')).toHaveText('Spatial reference world');
   await expect(page.getByRole('button',{name:'Run',exact:false})).toBeEnabled();await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeDisabled();
   const before=await bootstrap(page);expect(before.tracks).toHaveLength(32);expect(before.trains).toHaveLength(0);
@@ -75,7 +75,7 @@ test('source H/V targeting checks eight-direction snapping without changing the 
 });
 
 test('canonical save download, upload confirmation and socket epoch replacement preserve the canvas', { tag: '@smoke' }, async({page})=>{
-  await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
+  await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
   const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(saveFormatVersion);
   await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save slot',exact:true})).toBeEnabled();
   await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
@@ -118,13 +118,13 @@ test('new epoch clears a pending H/V preview and discards its delayed response',
     await page.goto('/');await ready(page);await checker(page);await target(page,{x:27,y:24,z:0});await expect.poll(()=>waiting).toBe(true);
     const before=await bootstrap(page),save=await(await page.request.get('/api/saves/download')).body();
     expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:save})).ok()).toBe(true);
-    await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',String(BigInt(before.worldEpoch)+1n));release();await expect(page.getByTestId('preview-position')).toHaveCount(0);
+    await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',String(BigInt(before.worldEpoch)+1n));release();await expect(page.getByTestId('preview-position')).toHaveCount(0);
   }finally{release();}
 });
 
 test('unknown canonical content pack blocks reveal before the live canvas',async({page})=>{
   await page.route('**/api/bootstrap?*',async route=>{const response=await route.fetch(),body=await response.json();body.requiredPacks[0].version='999';if(body.snapshot)body.snapshot.requiredPacks[0].version='999';await route.fulfill({response,json:body});});
-  await page.goto('/');await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();await expect(page.locator('canvas')).toHaveAttribute('data-scene','demo');
+  await page.goto('/');await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene','demo');
 });
 
 test('canonical Japanese presentation fits narrow DPR 2 and retains canvas through panels',async({browser})=>{
@@ -200,7 +200,7 @@ test('canonical clock step, shared run/pause, panel navigation and save continua
     expect(captured.paused).toBe(true);expect(captured.clock.absoluteMinute).toBe((await bootstrap(page)).tick);
     const paused=await bootstrap(page);
     expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+paused.worldEpoch,{data:captured})).ok()).toBe(true);
-    await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',String(BigInt(paused.worldEpoch)+1n));
+    await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',String(BigInt(paused.worldEpoch)+1n));
     expect((await bootstrap(page)).tick).toBe(captured.clock.absoluteMinute);
   }finally{
     const pause=page.getByRole('button',{name:'Pause',exact:false});if(await pause.count())await pause.click();
@@ -216,7 +216,7 @@ test('dangling entity ownership blocks reveal before the live canvas',async({pag
     route.onMessage(message=>server.send(message));
   });
   await page.goto('/');await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();
-  await expect(page.locator('canvas')).toHaveAttribute('data-scene','demo');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene','demo');
 });
 
 test('invalid entity graphs report localized save errors before confirmation and preserve current state',async({page})=>{
@@ -313,7 +313,7 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   const seed=await bootstrap(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+seed.worldEpoch,{data:readFileSync('../protocol/saves/mixed-v16.json')})).ok()).toBe(true);
   await page.goto('/');await ready(page);const before=await bootstrap(page);
-  await page.locator('canvas').evaluate(el=>{el.dataset.identity='audio-preserved';});
+  await page.locator('canvas.world-canvas').evaluate(el=>{el.dataset.identity='audio-preserved';});
   // Owner direction 15 December 2026: the bell preview sits in Music & sound effects with the sound-effect switch.
   await openPanel(page,'sound');
   await expect(page.getByRole('button',{name:'Play music',exact:true})).toHaveCount(0);
@@ -346,7 +346,7 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   await expect.poll(()=>page.evaluate(()=>(window as any).__audioContexts.at(-1)?.state)).toBe('closed');
 
   await closePanel(page);
-  await expect(page.locator('canvas')).toHaveAttribute('data-identity','audio-preserved');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-identity','audio-preserved');
   await openPanel(page,'sound','ja');
   await expect(japaneseBells.locator('option')).toHaveCount(6);
   expect(musicRequests).toEqual([]);
@@ -424,5 +424,5 @@ test('mixed Save10 loads into the playable railway shell, steps and saves exactl
     route.onMessage(message=>server.send(message));
   });
   await page.reload();await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();
-  await expect(page.locator('canvas')).toHaveAttribute('data-scene','demo');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene','demo');
 });

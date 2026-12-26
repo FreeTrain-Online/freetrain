@@ -44,7 +44,7 @@ test('P6-19 constructed yard Simple wait and packed departure publish atomically
   const upload=await page.request.post('/api/saves/upload?expectedWorldEpoch='+epoch,{data:Buffer.from(JSON.stringify(seed))});
   expect(upload.ok(),await upload.text()).toBe(true);
   await sessions.assertCheckpoint(observed[0],state=>state?.mixed,liveMixed(seed.mixed),'station-yard.spec: independent fixture checkpoint');
-  for(const p of [page,peer])await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','yard-service'));
+  for(const p of [page,peer])await p.locator('canvas.world-canvas').evaluate(el=>el.setAttribute('data-instance','yard-service'));
   await ready(page);await ready(peer,'ja');
   while(BigInt((await snapshot(page)).tick)<BigInt(arrived.clock.absoluteMinute))await step();
   for(const i of [0,1])await assertExact(requireMixedState(latest(i)).mixed,liveMixed(arrived.mixed),"requireMixedState(latest(i)).mixed");
@@ -59,7 +59,7 @@ test('P6-19 constructed yard Simple wait and packed departure publish atomically
   for(const [i,p] of [page,peer].entries())expect((await p.request.post('/api/access',{data:{secret:i===0?'':'observer-test'}})).ok()).toBe(true);
   await page.reload();await peer.reload();await ready(page);await ready(peer,'ja');
   for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(arrived.mixed),"(await snapshot(p)).mixed");
-  for(const p of [page,peer])await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','yard-service'));
+  for(const p of [page,peer])await p.locator('canvas.world-canvas').evaluate(el=>el.setAttribute('data-instance','yard-service'));
   let command:any;
   while(BigInt((await snapshot(page)).tick)<BigInt(departed.clock.absoluteMinute))command=await step();
   for(const i of [0,1])await assertExact(requireMixedState(latest(i)).mixed,liveMixed(departed.mixed),"requireMixedState(latest(i)).mixed");
@@ -72,7 +72,7 @@ test('P6-19 constructed yard Simple wait and packed departure publish atomically
   if(response.type==='accepted')await sessions.checkpoint(observed[0],'accepted command applied');
   await assertExact(await(await page.request.get('/api/saves/download')).json(),saved,"await(await page.request.get('/api/saves/download')).json()");
   for(const i of [0,1])expect(observed[i].bells).toHaveLength(1);
-  for(const p of [page,peer])await expect(p.locator('canvas')).toHaveAttribute('data-instance','yard-service');
+  for(const p of [page,peer])await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-instance','yard-service');
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

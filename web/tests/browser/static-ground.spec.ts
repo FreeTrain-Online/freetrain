@@ -31,7 +31,7 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   // A mouse clicks the anchor and hovers the far corner; touch taps both.
   for(const [i,[x,y]] of [[14,12],[15,13]].entries()){const at=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(at.x,at.y);else if(i)await page.mouse.move(at.x,at.y);else await page.mouse.click(at.x,at.y);}
   await expect(confirm).toBeEnabled();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ground-${locale}-review.png`});
-  await page.locator('canvas').focus();await page.keyboard.press('Enter');
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Enter');
   await expect.poll(async()=>(await state(peer)).mixed.city.ground.length).toBe(4);let after=await state(page);
   expect(after.mixed.city.properties).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(4);expect(after.mixed.stationGraph.listeners).toHaveLength(4);
   expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(4);expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('1200000');

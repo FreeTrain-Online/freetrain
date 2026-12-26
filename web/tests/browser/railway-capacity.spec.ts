@@ -22,7 +22,7 @@ async function startServer(){server=log(spawn('dotnet',[dll,'--urls',serverURL],
   await expect.poll(async()=>{try{return(await fetch(serverURL+'/health')).ok;}catch{return false;}},{timeout:60000}).toBe(true);
 }
 async function stop(child:ChildProcess){if(child.exitCode!==null)return;child.kill('SIGTERM');await new Promise<void>((resolve,reject)=>{const t=setTimeout(()=>{child.kill('SIGKILL');reject(new Error('Shutdown deadline'));},30000);child.once('exit',()=>{clearTimeout(t);resolve();});});}
-async function ready(page:Page){await expect(page.getByTestId('connection')).toHaveText(/^(Connected to game|ゲームに接続済み)$/,{timeout:60000});await expect(page.locator('canvas')).toHaveAttribute('data-scene','live',{timeout:60000});if(['terrain-state-1','mixed-railway-1'].includes((await page.locator('canvas').getAttribute('data-ruleset'))??''))await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready',{timeout:60000});await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready',{timeout:60000});}
+async function ready(page:Page){await expect(page.getByTestId('connection')).toHaveText(/^(Connected to game|ゲームに接続済み)$/,{timeout:60000});await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene','live',{timeout:60000});if(['terrain-state-1','mixed-railway-1'].includes((await page.locator('canvas.world-canvas').getAttribute('data-ruleset'))??''))await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready',{timeout:60000});await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready',{timeout:60000});}
 const epoch=async(page:Page)=>(await(await page.request.get(boot)).json()).worldEpoch;
 async function resident(page:Page){
   const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
@@ -80,12 +80,12 @@ for(const mode of ['small','medium','large','limit','route','empty','heavy'])for
  try{
   await page.goto('/');await ready(page);const start=Date.now();
   const response=await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:bytes,timeout:60000});expect(response.ok(),await response.text()).toBe(true);
-  const uploadMs=Date.now()-start;await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+  const uploadMs=Date.now()-start;await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
   expect(digest(await(await page.request.get('/api/saves/download',{timeout:60000})).body())).toBe(digest(bytes));
   console.log(mode,locale,'uploaded');
-  for(let i=0;i<3;i++){const began=Date.now();await page.reload();await ready(page);await expect(page.locator('canvas')).toHaveAttribute('data-refinement','ready');cold.push(Date.now()-began);}
+  for(let i=0;i<3;i++){const began=Date.now();await page.reload();await ready(page);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-refinement','ready');cold.push(Date.now()-began);}
   if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption(locale);await closePanel(page);}
-  const canvas=page.locator('canvas');await canvas.evaluate(c=>c.dataset.instance='rail-capacity');
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(c=>c.dataset.instance='rail-capacity');
   console.log(mode,locale,'cold reloads complete');
   // Pan through the actual pointer path to the ring/network, using projection.
   const target=measurement.networkOrigin??JSON.parse(bytes.toString()).mixed.voxels[mode==='route'?1024:0].position;
@@ -156,7 +156,7 @@ test('P4-23 heavy resource field and exact railway picking while shared time run
   const bytes=readFileSync(join(fixtureRoot,'heavy','world.json')),saved=JSON.parse(bytes.toString());
   await page.goto('/');await ready(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:bytes,timeout:60000})).ok()).toBe(true);
-  const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+  const canvas=page.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
   async function panTo(target:{x:number,y:number,z:number}){
    const box=(await canvas.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down({button:'middle'});
    await canvas.evaluate((c,p)=>{const r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);
@@ -212,7 +212,7 @@ for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper 
  const text=JSON.parse(readFileSync(`src/locales/${locale}/app.json`,'utf8'));
  await page.goto('/');await ready(page);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:bytes,timeout:60000})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
  if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);}
  const snapshot=async()=>await(await page.request.get('/api/saves/download',{timeout:60000})).body();
  expect(digest(await snapshot())).toBe(digest(bytes));
@@ -275,7 +275,7 @@ for(const locale of ['en','ja'])test(`journal window ${locale}: a full journal k
  const text=JSON.parse(readFileSync(`src/locales/${locale}/app.json`,'utf8'));
  await page.goto('/');await ready(page);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:bytes,timeout:60000})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
  if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);}
  const snapshot=async()=>await(await page.request.get('/api/saves/download',{timeout:60000})).body();
  const entries=initial.mixed.accounts.transactions.length;expect(entries).toBe(8191);expect(initial.mixed.accounts.baseline).toBeUndefined();

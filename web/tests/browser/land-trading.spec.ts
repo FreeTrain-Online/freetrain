@@ -38,7 +38,7 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   await expect(confirm).toBeEnabled();await expect(page.getByTestId('land-amount')).toBeInViewport();
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/land-${locale}-preview.png`});
   const reviewed=await(await page.request.post('/api/land/preview?'+compatibility,{data:observedQuery})).json();expect(reviewed.cells.filter((c:any)=>c.status==='buyable')).toHaveLength(2);
-  const before=await state(page);if(ja){await page.locator('canvas').focus();await page.keyboard.press('Enter');}else await page.mouse.click(corner.x,corner.y);
+  const before=await state(page);if(ja){await page.locator('canvas.world-canvas').focus();await page.keyboard.press('Enter');}else await page.mouse.click(corner.x,corner.y);
   await expect.poll(async()=>(await state(peer)).mixed.city.properties.length).toBe(3);
   const after=await state(page);expect(BigInt(before.cash)-BigInt(after.cash)).toBe(BigInt(reviewed.amount));
   expect(after.mixed.city.ground).toHaveLength(1);expect(after.mixed.city.producers).toHaveLength(1);

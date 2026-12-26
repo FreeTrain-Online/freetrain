@@ -21,7 +21,7 @@ async function startServer(){server=log(spawn('dotnet',[dll,'--urls',serverURL],
   await expect.poll(async()=>{try{return(await fetch(serverURL+'/health')).ok;}catch{return false;}},{timeout:60000}).toBe(true);
 }
 async function stop(child:ChildProcess){if(child.exitCode!==null)return;child.kill('SIGTERM');await new Promise<void>((resolve,reject)=>{const t=setTimeout(()=>{child.kill('SIGKILL');reject(new Error('Shutdown deadline'));},30000);child.once('exit',()=>{clearTimeout(t);resolve();});});}
-async function ready(page:Page){await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:60000});await expect(page.locator('canvas')).toHaveAttribute('data-scene','live',{timeout:60000});if(await page.locator('canvas').getAttribute('data-ruleset')==='terrain-state-1')await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready',{timeout:60000});}
+async function ready(page:Page){await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:60000});await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene','live',{timeout:60000});if(await page.locator('canvas.world-canvas').getAttribute('data-ruleset')==='terrain-state-1')await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready',{timeout:60000});}
 const epoch=async(page:Page)=>(await(await page.request.get(boot)).json()).worldEpoch;
 async function resident(page:Page){
   const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
@@ -68,30 +68,30 @@ test(`${h}×${v}×${z} ${mode}: atomic transfer, viewport picking, reconnect, ex
   execFileSync('dotnet',[probe,'--capacity',String(h),String(v),String(z),mode,fixture],{stdio:'pipe',timeout:60000});
   const bytes=readFileSync(join(fixture,'world.json')),before=Date.now(),errors:string[]=[];
   page.on('pageerror',e=>errors.push(String(e)));await page.goto('/');await ready(page);
-  await page.locator('canvas').evaluate(c=>c.dataset.instance='capacity-preserved');
+  await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='capacity-preserved');
   const e=await epoch(page),uploadStart=Date.now();
   const uploaded=await page.request.post('/api/saves/upload?expectedWorldEpoch='+e,{data:bytes,timeout:60000});expect(uploaded.ok()).toBe(true);
-  const applyMs=Date.now()-uploadStart;await expect.poll(()=>epoch(page)).not.toBe(e);await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
-  await expect(page.locator('canvas')).toHaveAttribute('data-instance','capacity-preserved');
+  const applyMs=Date.now()-uploadStart;await expect.poll(()=>epoch(page)).not.toBe(e);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','capacity-preserved');
   expect(digest(await(await page.request.get('/api/saves/download',{timeout:60000})).body())).toBe(digest(bytes));
-  const box=(await page.locator('canvas').boundingBox())!,samples:number[]=[];
+  const box=(await page.locator('canvas.world-canvas').boundingBox())!,samples:number[]=[];
   await page.evaluate(()=>{const w=window as any;w.capacityFrames=[];w.capacityLast=undefined;w.capacityRecording=true;const record=(t:number)=>{if(!w.capacityRecording)return;if(w.capacityLast!==undefined)w.capacityFrames.push(t-w.capacityLast);w.capacityLast=t;requestAnimationFrame(record);};requestAnimationFrame(record);});
   for(let n=0;n<20;n++){
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down({button:'middle'});
     await page.mouse.move(box.x+box.width/2+32,box.y+box.height/2+8);await page.mouse.up({button:'middle'});
-    await page.evaluate(()=>new Promise(requestAnimationFrame));samples.push(Number(await page.locator('canvas').getAttribute('data-paint-ms')));
+    await page.evaluate(()=>new Promise(requestAnimationFrame));samples.push(Number(await page.locator('canvas.world-canvas').getAttribute('data-paint-ms')));
   }
   const intervals=await page.evaluate(()=>{const w=window as any;w.capacityRecording=false;return w.capacityFrames as number[];});intervals.sort((a,b)=>a-b);
   writeFileSync(join(directory,`${h}-${mode}-pan.json`),JSON.stringify({samples},null,2)+'\n');
-  await expect(page.locator('canvas')).toHaveAttribute('data-refinement','ready');
-  const image=await page.locator('canvas').evaluate(c=>c.toDataURL()),size=page.viewportSize()!;
-  const cachedCamera=await page.locator('canvas').getAttribute('data-camera');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-refinement','ready');
+  const image=await page.locator('canvas.world-canvas').evaluate(c=>c.toDataURL()),size=page.viewportSize()!;
+  const cachedCamera=await page.locator('canvas.world-canvas').getAttribute('data-camera');
   await page.setViewportSize({...size,width:size.width+2});await waitForMapDraw(page,60000);
-  await page.setViewportSize(size);await waitForMapDraw(page,60000);await expect(page.locator('canvas')).toHaveAttribute('data-refinement','ready');
-  const fresh=await page.locator('canvas').evaluate(c=>c.toDataURL());
+  await page.setViewportSize(size);await waitForMapDraw(page,60000);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-refinement','ready');
+  const fresh=await page.locator('canvas.world-canvas').evaluate(c=>c.toDataURL());
   writeFileSync(join(directory,`${h}-${mode}-cached.png`),Buffer.from(image.split(',')[1],'base64'));
   writeFileSync(join(directory,`${h}-${mode}-fresh.png`),Buffer.from(fresh.split(',')[1],'base64'));
-  expect(await page.locator('canvas').getAttribute('data-camera')).toBe(cachedCamera);
+  expect(await page.locator('canvas.world-canvas').getAttribute('data-camera')).toBe(cachedCamera);
   expect(digest(Buffer.from(fresh))).toBe(digest(Buffer.from(image)));
   const pickStart=Date.now();await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await expect(page.getByTestId('selected-object')).toContainText('Terrain');const pickMs=Date.now()-pickStart;
   const rejoinStart=Date.now();await page.reload();await ready(page);const rejoinMs=Date.now()-rejoinStart;
@@ -142,7 +142,7 @@ test(`${mode} DPR${dpr}: responsive zoom refinement, latest camera, picking and 
     await page.goto('/');await ready(page);
     const response=await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:readFileSync(join(fixture,'world.json')),timeout:60000});
     expect(response.ok()).toBe(true);
-    const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+    const canvas=page.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
     await expect(canvas).toHaveAttribute('data-refinement','ready');
     await canvas.evaluate(canvas=>{
       const w=window as any;
@@ -228,9 +228,9 @@ test('minimum parity extent is admitted through empty, heightmap and generated p
     const before=await epoch(page),start=Date.now(),response=page.waitForResponse(r=>r.url().includes(`/worlds/${mode}/preview`));await page.getByRole('button',{name:'Preview world',exact:true}).click();
     const result=await response;expect(result.ok(),result.ok()?'':await result.text()).toBe(true);
     await expect(page.getByTestId('empty-world-preview')).toBeVisible({timeout:60000});
-    expect(await page.locator('canvas').count()).toBe(1);expect(await page.locator('svg rect').count()).toBe(0);
+    expect(await page.locator('canvas.world-canvas').count()).toBe(1);expect(await page.locator('svg rect').count()).toBe(0);
     await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
-    await expect(page.locator('canvas')).not.toHaveAttribute('data-world-epoch',before);await closePanel(page);await ready(page);
+    await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-world-epoch',before);await closePanel(page);await ready(page);
     const saved=await(await page.request.get('/api/saves/download',{timeout:60000})).body();expect(digest(saved)).toBe(digest(expected));
     writeFileSync(join(directory,`creation-${mode}.json`),JSON.stringify({mode,h:1500,v:1090,z:45,elapsedMs:Date.now()-start,saveBytes:saved.length},null,2)+'\n');
   }
@@ -242,7 +242,7 @@ for(const mode of ['coast-island','water-coast','forest-dense','forest-coast'] a
  try{
   execFileSync('dotnet',[probe,'--capacity','1500','1090','45',mode,fixture],{stdio:'pipe',timeout:60000});
   const expected=digest(readFileSync(join(fixture,'world.json')));await page.goto('/');await ready(page);
-  await page.locator('canvas').evaluate(c=>c.dataset.instance='coast-large');
+  await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='coast-large');
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('generated');
   await page.getByLabel('Terrain style',{exact:true}).selectOption('mountains');await page.getByLabel('Generation seed',{exact:true}).fill('-2147483648');
   await page.getByLabel('Relief (0–100)',{exact:true}).fill('100');await page.getByLabel('Feature scale (cells)',{exact:true}).fill('4');await page.getByLabel('Smoothness (0–100)',{exact:true}).fill('0');
@@ -278,10 +278,10 @@ for(const mode of ['coast-island','water-coast','forest-dense','forest-coast'] a
   await expect(page.getByTestId('world-overview')).toHaveAttribute('data-mode','isometric');
   await page.getByTestId('world-overview').scrollIntoViewIfNeeded();await page.screenshot({path:join(directory,`${mode}-overview.png`),fullPage:true});
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
-  await expect(page.locator('canvas')).not.toHaveAttribute('data-world-epoch',before);await closePanel(page);await ready(page);
-  const readyMs=Date.now()-start;expect(readyMs).toBeLessThan(60000);await expect(page.locator('canvas')).toHaveAttribute('data-instance','coast-large');
+  await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-world-epoch',before);await closePanel(page);await ready(page);
+  const readyMs=Date.now()-start;expect(readyMs).toBeLessThan(60000);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','coast-large');
   expect(digest(await(await page.request.get('/api/saves/download',{timeout:60000})).body())).toBe(expected);
-  const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-refinement','ready');
+  const canvas=page.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-refinement','ready');
   const panBox=(await canvas.boundingBox())!,paints:number[]=[];
   for(let i=0;i<20;i++){
    await page.mouse.move(panBox.x+panBox.width/2,panBox.y+panBox.height/2);await page.mouse.down({button:'middle'});
@@ -318,8 +318,8 @@ for(const mode of ['empty','heavy'] as const)test(`P3-17 ${mode}: full-size edit
   });
   await page.goto('/');await ready(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:readFileSync(join(fixture,'world.json')),timeout:60000})).ok()).toBe(true);
-  await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
-  await page.locator('canvas').evaluate(c=>c.dataset.instance='edited-capacity');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+  await page.locator('canvas.world-canvas').evaluate(c=>c.dataset.instance='edited-capacity');
   await page.getByRole('button',{name:'Modify terrain',exact:true}).click();
   await page.getByRole('button',{name:'Enter map authoring',exact:true}).click();await page.getByRole('button',{name:'Confirm mode change',exact:true}).click();
   await expect(page.getByTestId('authoring-mode')).toContainText('is on');
@@ -362,9 +362,9 @@ test('P3-17 continuous paint at minimum parity extent: immediate held feedback, 
   execFileSync('dotnet',[probe,'--capacity','1500','1090','45','empty',fixture],{stdio:'pipe',timeout:60000});
   await page.goto('/');await ready(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:readFileSync(join(fixture,'world.json')),timeout:60000})).ok()).toBe(true);
-  await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
   await page.getByRole('button',{name:'Modify terrain',exact:true}).click();await page.getByLabel('Terrain selection',{exact:true}).selectOption('paint');
-  const canvas=page.locator('canvas'),box=(await canvas.boundingBox())!;
+  const canvas=page.locator('canvas.world-canvas'),box=(await canvas.boundingBox())!;
   await canvas.evaluate(c=>{
    const w=window as any,status=document.querySelector('[data-testid="paint-status"]')!;
    c.addEventListener('pointerdown',()=>{w.paintDown=performance.now();},{once:true});

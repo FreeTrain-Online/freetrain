@@ -87,7 +87,7 @@ test('reviewed fixed map uses exact prepared source bytes and metadata and reope
   await expect(page.getByRole('dialog',{name:'New world',exact:true})).toContainText('Fixture author');
   await page.getByRole('button',{name:'Preview world',exact:true}).click();await expect(page.getByTestId('empty-world-preview')).toContainText('3 × 2 × 6');
   await page.getByRole('button',{name:'Create world',exact:true}).click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
-  await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await expect(page.getByTestId('connection')).toHaveText('Connected to game');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await expect(page.getByTestId('connection')).toHaveText('Connected to game');
   const captured=await(await page.request.get('/api/saves/download')).body(),data=JSON.parse(captured.toString());
   // The resulting terrain uses bundled geometry. The exact source pack/resource
   // remains provenance; reopening cannot require or decode its image again.

@@ -8,7 +8,7 @@ async function replace(page:Page,bytes:Buffer){const s=await state(page);expect(
 async function empty(page:Page,locale='en'){
  const s=await state(page);const response=await page.request.post('/api/worlds/empty/preview',{data:{name:'Rectangles',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(response.ok()).toBe(true);
  const c=await response.json();expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
 }
 async function tool(page:Page,locale='en'){
  await page.getByRole('button',{name:locale==='ja'?'地形操作':'Modify terrain',exact:true}).click();
@@ -21,7 +21,7 @@ async function target(page:Page,locale='en',action='raise',start=[20,20,1],end=[
  await page.getByRole('button',{name:locale==='ja'?'矩形をプレビュー':'Preview rectangle',exact:true}).click();
 }
 const confirm=(page:Page,locale='en')=>page.getByRole('button',{name:locale==='ja'?'地形の変更を確定':'Confirm terrain change',exact:true});
-async function pixel(page:Page,x:number,y:number){return page.locator('canvas').evaluate((canvas,args)=>{
+async function pixel(page:Page,x:number,y:number){return page.locator('canvas.world-canvas').evaluate((canvas,args)=>{
  const [cx,cy]=(canvas as HTMLCanvasElement).dataset.camera!.split(',').map(Number),zoom=Number((canvas as HTMLCanvasElement).dataset.zoom),r=canvas.getBoundingClientRect();
  return {x:r.x+r.width/2+(16*(args.x+args.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-args.x+args.y+20)-16+3-cy)*zoom};
 },{x,y});}
@@ -30,7 +30,7 @@ test('rectangle reversed coordinates preview exact fours, preserve canvas and ca
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);const before=await save(page);const cash=(await state(page)).cash;
-  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','rectangle'));
+  const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','rectangle'));
   await tool(page);await target(page,'en','raise',[21,21,1],[20,20]);
   await expect(page.getByTestId('rectangle-status')).toContainText('change is legal');await expect(page.locator('.corner-changes li')).toHaveCount(4);
   await expect(page.locator('.corner-changes')).toContainText('[0,4,0,0]');await assertExact(await save(page),before,"await save(page)");

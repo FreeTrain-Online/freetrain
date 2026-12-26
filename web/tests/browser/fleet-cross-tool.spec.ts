@@ -99,7 +99,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  await button(p,text.referenceInspect).click();
  for(const event of ['blur','visibilitychange','pointercancel']){
   const box=(await canvas.boundingBox())!;await p.mouse.move(box.x+box.width*.6,box.y+box.height*.3);await p.mouse.down({button:'middle'});await p.mouse.move(box.x+box.width*.6+20,box.y+box.height*.3+10);
-  await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas')!:window).dispatchEvent(new Event(event));},event);
+  await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas.world-canvas')!:window).dispatchEvent(new Event(event));},event);
   const camera=await canvas.getAttribute('data-camera');await p.mouse.move(box.x+box.width*.6+70,box.y+box.height*.3+30);await p.mouse.up({button:'middle'});await expect(canvas).toHaveAttribute('data-camera',camera!);
  }
  await p.locator('.transport button').first().click();await expect.poll(async()=>(await state(p)).paused).toBe(true);

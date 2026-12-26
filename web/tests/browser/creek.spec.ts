@@ -63,7 +63,7 @@ for(const locale of ['en','ja'])test(`P7-19 decorative creek ${locale} generated
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/creek-${locale}-review.png`});
   const confirm=async()=>{
     if(locale==='ja')return owner.actionReceipt(()=>button(t.groundConfirm).tap());
-    await page.locator('canvas').focus();
+    await page.locator('canvas.world-canvas').focus();
     return owner.actionReceipt(()=>page.keyboard.press('Enter'));
   };
   expect((await confirm()).type).toBe('accepted');

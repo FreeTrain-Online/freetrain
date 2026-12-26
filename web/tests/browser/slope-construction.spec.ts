@@ -10,7 +10,7 @@ async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await
 async function empty(p:Page,ja=false){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Slope workflow',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);
  const c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p,ja?'ja':'en');
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p,ja?'ja':'en');
 }
 async function target(p:Page,x=30,y=27,z=1,d=2,ja=false){
  for(const [name,value] of [[ja?'勾配 X':'Slope X',x],[ja?'勾配 Y':'Slope Y',y],[ja?'下端・選択位置の高さ':'Base / selected level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
@@ -19,10 +19,10 @@ async function target(p:Page,x=30,y=27,z=1,d=2,ja=false){
 }
 async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'勾配の変更を確定':'Confirm slope change',exact:true}).click();await expect(p.getByTestId('slope-base')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
 async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){
- const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
+ const q=await p.locator('canvas.world-canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
  if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
-async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
+async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut',String(z));}
 async function track(p:Page,from:number[],to:number[],z:number){
  if(await p.getByRole('button',{name:'Preview route',exact:true}).count()===0)await p.getByRole('button',{name:'Track',exact:true}).click();
  for(const [name,value] of [['Start X',from[0]],['Start Y',from[1]],['End X',to[0]],['End Y',to[1]],['Track level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
@@ -53,8 +53,8 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
 
 // Compare opaque source-sheet pixels at their independently projected positions.
 async function sourcePixels(p:Page,voxels:any[]){
- await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');
- return p.locator('canvas').evaluate(async(el,args)=>{
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
+ return p.locator('canvas.world-canvas').evaluate(async(el,args)=>{
   const canvas=el as HTMLCanvasElement,r=canvas.getBoundingClientRect(),[cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom),variant=canvas.dataset.terrainVariant!;
   const actual=canvas.getContext('2d')!,counts:number[]=[];
   for(const v of args.voxels){
@@ -83,8 +83,8 @@ test('map slope preview/cancel and flat-to-slope-to-elevated network synchronize
   for(const [name,key] of [['Inspect','I'],['Track','T'],['Slope','S'],['Modify terrain','G'],['Remove','R']]){
    const button=page.getByRole('button',{name,exact:true});await expect(button).toHaveAttribute('title',`${name} (${key})`);await expect(button).toHaveAttribute('aria-keyshortcuts',key);
   }
-  await page.locator('canvas').focus();await page.keyboard.press('g');await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('i');
-  await peer.goto('/');await ready(peer);const before=await state(page),bytes=await save(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='slope-canvas');
+  await page.locator('canvas.world-canvas').focus();await page.keyboard.press('g');await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('i');
+  await peer.goto('/');await ready(peer);const before=await state(page),bytes=await save(page),canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='slope-canvas');
   const camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('s');
   const slopeButton=page.getByRole('button',{name:'Slope',exact:true});await expect(slopeButton).toHaveAttribute('aria-pressed','true');await expect(slopeButton).toHaveAttribute('aria-keyshortcuts','S');
   await page.keyboard.press('s');await expect(slopeButton).toHaveAttribute('aria-pressed','true');await click(page,30,27,1,'move');
@@ -92,7 +92,7 @@ test('map slope preview/cancel and flat-to-slope-to-elevated network synchronize
   await assertExact(await save(page),bytes,"await save(page)");
   // Leaving the map drops the hover quote.
   await page.mouse.move(0,0);await assertExact(await save(page),bytes,"await save(page)");await expect(canvas).toHaveAttribute('data-slope-ghost-cells','0');
-  await target(page);await confirm(page);await expect(canvas).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(peer);await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
+  await target(page);await confirm(page);await expect(canvas).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(peer);await expect(peer.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
   await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('title','Modify terrain (G)');
   await canvas.focus();await page.keyboard.press('g');await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('s');await expect(slopeButton).toHaveAttribute('aria-pressed','true');
   let built=await state(page);expect(built.mixed.voxels).toHaveLength(8);expect(built.mixed.slopes).toHaveLength(1);expect(built.tick).toBe(before.tick);await assertExact(built.terrain,before.terrain,"built.terrain");await assertExact(await state(peer),built,"await state(peer)");
@@ -125,7 +125,7 @@ test('all cardinal ramps show exact surface, underground and cut paired art with
    for(const v of members.filter((v:any)=>v.kind!=='traffic')){expect(v.drawGroundBelow).toBe(!(v.kind==='slopefiller'&&ground>=v.position.z));expect(v.drawGroundAbove).toBe(!(v.kind!=='slopefiller'&&ground>=v.position.z+1));}
    expect(members.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.pattern).sort((a:number,b:number)=>a-b)).toEqual([0,1,2,3].map(i=>(ground===1?28:44)+d*2+i));
    if(ground===3)await cut(page,2);
-   await page.getByRole('button',{name:'Inspect',exact:true}).click();await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
+   await page.getByRole('button',{name:'Inspect',exact:true}).click();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');
    const counts=await sourcePixels(page,members.filter((v:any)=>v.traffic?.rail));expect(counts.filter(n=>n>8),JSON.stringify(counts)).toHaveLength(2);expect(counts.filter(n=>n===0),JSON.stringify(counts)).toHaveLength(2);
 
    const captured=await save(page);await replace(page,captured);await assertExact(await save(page),captured,"await save(page)");
@@ -142,7 +142,7 @@ test('elevated slope loss preview, mixed column art and invalid drafts preserve 
   const bytes=await save(page);await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,30,29,4,4);await expect(page.getByTestId('slope-cost')).toContainText('32,000,000');await expect(page.getByTestId('slope-losses').locator('li')).toHaveCount(8);
   await page.getByLabel('Uphill direction',{exact:true}).selectOption('2');await page.getByRole('button',{name:'Preview slope',exact:true}).click();await expect(page.getByTestId('slope-status')).toContainText('must match');await assertExact(await save(page),bytes,"await save(page)");
   await target(page,30,29,4,4);await confirm(page);expect((await state(page)).mixed.voxels).toHaveLength(0);
-  await page.getByLabel('Track action',{exact:true}).selectOption('lay');await target(page,30,27,5,2);await expect(page.getByTestId('slope-status')).toContainText('outside');await expect(page.locator('canvas')).toHaveAttribute('data-slope-ghost-cells','8');await expect(page.getByRole('button',{name:'Confirm slope change',exact:true})).toBeDisabled();
+  await page.getByLabel('Track action',{exact:true}).selectOption('lay');await target(page,30,27,5,2);await expect(page.getByTestId('slope-status')).toContainText('outside');await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-slope-ghost-cells','8');await expect(page.getByRole('button',{name:'Confirm slope change',exact:true})).toBeDisabled();
   // Author two different column grounds before construction: exact source selects art per column.
   await empty(page);const authored=JSON.parse((await save(page)).toString()),cells=Buffer.from(authored.packedTerrain.cells,'base64');
   for(let i=0;i<4;i++){const x=30+i,y=27,h=Math.floor((x-20+y)/2),v=y-(x-20);cells[v*30+h]=0x40|([1,3,1,3][i]);}
@@ -168,7 +168,7 @@ test('late/stale slope drafts, Observer rejection and duplicate receipts retain 
 test('Japanese narrow DPR2 slope task supports keyboard, map removal, Escape and exact reopen',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'ja-JP',hasTouch:true}),page=await context.newPage();await page.goto('/');await ready(page,'ja');const original=await save(page);
  try{
-  await empty(page,true);await page.locator('canvas').focus();await page.keyboard.press('s');await expect(page.getByRole('button',{name:'勾配線路',exact:true})).toHaveAttribute('aria-pressed','true');await target(page,30,27,1,6,true);await expect(page.getByTestId('slope-status')).toContainText('施工可能');
+  await empty(page,true);await page.locator('canvas.world-canvas').focus();await page.keyboard.press('s');await expect(page.getByRole('button',{name:'勾配線路',exact:true})).toHaveAttribute('aria-pressed','true');await target(page,30,27,1,6,true);await expect(page.getByTestId('slope-status')).toContainText('施工可能');
   await expect(page.getByTestId('slope-cost')).toBeInViewport();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'勾配の変更を確定',exact:true})).toBeDisabled();
   await target(page,30,27,1,6,true);await confirm(page,true);const bytes=await save(page);await page.reload();await ready(page,'ja');await assertExact(await save(page),bytes,"await save(page)");

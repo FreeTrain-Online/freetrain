@@ -29,7 +29,7 @@ async function choose(p:Page,_t:Record<string,string>,source:string,tap=false){
 const pressed=(p:Page)=>p.locator('.tool-strip button[aria-pressed="true"]');
 async function closeCard(p:Page){
  // Escape from the canvas returns any task to Inspect; then close panels/catalog.
- for(let i=0;i<3;i++){await p.locator('canvas').focus();await p.keyboard.press('Escape');}
+ for(let i=0;i<3;i++){await p.locator('canvas.world-canvas').focus();await p.keyboard.press('Escape');}
  await expect(pressed(p)).toHaveAttribute('aria-label',texts[0].referenceInspect);
 }
 
@@ -239,7 +239,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
 
   // 5. Ctrl+M focuses the one map view from a panel field (modifiers: menu-registry.test.ts).
   await page.getByLabel(en.showPoles,{exact:true}).focus();
-  await page.keyboard.press('Control+m');await expect(page.locator('canvas')).toBeFocused();
+  await page.keyboard.press('Control+m');await expect(page.locator('canvas.world-canvas')).toBeFocused();
   await expect(page.locator('#primary-panel h2')).toHaveText(en.display);
   // Keyboard: Enter opens a launcher's menu; arrows, Home and End move inside it;
   // Left/Right move to the neighbouring menu; Escape returns to its launcher.
@@ -295,7 +295,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   await expect(peer.locator('#primary-panel').getByRole('button',{name:ja.stockPurchase,exact:true})).toHaveAttribute('aria-pressed','true');
 
   // 7. Ctrl+Q leaves the game (File → 終了): the peer is signed out, the Owner stays.
-  await peer.locator('canvas').focus();await peer.keyboard.press('Control+q');
+  await peer.locator('canvas.world-canvas').focus();await peer.keyboard.press('Control+q');
   await expect(peer.getByLabel(ja.operatorSecret,{exact:true})).toBeVisible();
   await expect(peer.locator('.command-bar')).toHaveCount(0);
   await expect(page.getByTestId('connection')).toHaveText(en.ready);

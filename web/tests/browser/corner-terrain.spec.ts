@@ -11,7 +11,7 @@ async function replace(page:Page,bytes:Buffer){const s=await state(page);expect(
 async function empty(page:Page,locale='en'){
  const s=await state(page);const response=await page.request.post('/api/worlds/empty/preview',{data:{name:'Corners',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(response.ok()).toBe(true);
  const c=await response.json();expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
+ await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,locale);
 }
 async function target(page:Page,locale='en'){
  await page.getByLabel(locale==='ja'?'隅のセル X':'Corner cell X',{exact:true}).fill('20');
@@ -20,7 +20,7 @@ async function target(page:Page,locale='en'){
  await page.getByRole('button',{name:locale==='ja'?'隅をプレビュー':'Preview corner',exact:true}).click();
  await expect(page.getByTestId('corner-status')).toContainText(locale==='ja'?'変更できます':'change is legal');
 }
-async function pixel(page:Page,x:number,y:number,z:number,dx:number,dy:number){return page.locator('canvas').evaluate((canvas,args)=>{
+async function pixel(page:Page,x:number,y:number,z:number,dx:number,dy:number){return page.locator('canvas.world-canvas').evaluate((canvas,args)=>{
  const [cx,cy]=(canvas as HTMLCanvasElement).dataset.camera!.split(',').map(Number),zoom=Number((canvas as HTMLCanvasElement).dataset.zoom),r=canvas.getBoundingClientRect();
  return {x:r.x+r.width/2+(16*(args.x+args.y-20)+args.dx-cx)*zoom,y:r.y+r.height/2+(8*(-args.x+args.y+20)-16*args.z+args.dy-cy)*zoom};
 },{x,y,z,dx,dy});}
@@ -29,7 +29,7 @@ test('corner EN coordinate preview is read-only, confirms exactly once, preserve
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const errors:string[]=[];page.on('pageerror',error=>errors.push(String(error)));
  try{
-  await empty(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','corner-canvas'));
+  await empty(page);const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','corner-canvas'));
   const before=await(await page.request.get('/api/saves/download')).body();
   await page.getByRole('button',{name:'Modify terrain',exact:true}).click();await target(page);
   await assertExact(await(await page.request.get('/api/saves/download')).body(),before,"await(await page.request.get('/api/saves/download')).body()");
@@ -58,7 +58,7 @@ test('intersection selection stays fixed while held buttons raise and lower all 
   await expect(page.getByLabel('Terrain selection',{exact:true}).locator('option[value=corner]')).toHaveCount(0);
   const before=await(await page.request.get('/api/saves/download')).body();
   const p=await pixel(page,20,20,1,16,3);await page.touchscreen.tap(p.x,p.y);
-  await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','20,20');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-corner','20,20');
   await expect(page.locator('.corner-changes li')).toHaveCount(4);
   await assertExact(await(await page.request.get('/api/saves/download')).body(),before,"await(await page.request.get('/api/saves/download')).body()");
   const raise=page.getByRole('button',{name:'Raise corner',exact:true}),lower=page.getByRole('button',{name:'Lower corner',exact:true});
@@ -74,7 +74,7 @@ test('intersection selection stays fixed while held buttons raise and lower all 
   const raised=await state(page);await page.waitForTimeout(350);expect((await state(page)).terrain.geometryRevision).toBe(raised.terrain.geometryRevision);
   expect(raised.terrain.occupants).toHaveLength(4);
   expect(raised.terrain.occupants.every((o:any)=>o.ne+o.se+o.sw+o.nw>=2)).toBe(true);
-  await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','20,20');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-corner','20,20');
 
   await lower.focus();await page.keyboard.down(' ');
   await expect.poll(async()=>Number((await state(page)).terrain.geometryRevision)).toBeGreaterThan(Number(raised.terrain.geometryRevision));
@@ -84,12 +84,12 @@ test('intersection selection stays fixed while held buttons raise and lower all 
   const stopped=await state(page);await page.waitForTimeout(350);expect((await state(page)).terrain.geometryRevision).toBe(stopped.terrain.geometryRevision);
   await raise.hover();await page.mouse.down();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','true');
   await page.keyboard.press('Escape');await page.mouse.up();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');
-  await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','20,20');
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-corner','20,20');
   // MountainController.onClick: a mouse click changes the intersection at once and keeps it selected.
   // Click a flat intersection: the raised ground at 20,20 no longer projects to p.
   await expect.poll(()=>pending.size).toBe(0);const clicked=Number((await state(page)).terrain.geometryRevision),q=await pixel(page,24,24,1,16,3);await page.mouse.click(q.x,q.y);
-  await expect.poll(async()=>Number((await state(page)).terrain.geometryRevision)).toBe(clicked+1);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','24,24');await expect(raise).toBeEnabled();
-  await openPanel(page,'help');await closePanel(page);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','');
+  await expect.poll(async()=>Number((await state(page)).terrain.geometryRevision)).toBe(clicked+1);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-corner','24,24');await expect(raise).toBeEnabled();
+  await openPanel(page,'help');await closePanel(page);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-corner','');
  }finally{await page.mouse.up();await replace(page,original);}
 });
 
@@ -146,7 +146,7 @@ test('large terrain edits redraw locally and match a full render with overlappin
    const row=data.subarray(i*49,(i+1)*49);row.writeBigInt64LE(BigInt(i+1));row.writeInt32LE(x,18);row.writeInt32LE(y,22);row[26]=4;row[27]=5;row.writeBigInt64LE(BigInt(forest.price),28);row.writeUInt16LE(1,40);row[42]=2;
    row.set([0,0,0,30,15,forest.treeSpriteCount-1],43);
   }t.occupants=data.toString('base64');await replace(page,Buffer.from(JSON.stringify(doc)));
-  const loaded=await state(page),canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-world-epoch',loaded.worldEpoch);await ready(page);await expect(canvas).toHaveAttribute('data-presentation','ready');
+  const loaded=await state(page),canvas=page.locator('canvas.world-canvas');await expect(canvas).toHaveAttribute('data-world-epoch',loaded.worldEpoch);await ready(page);await expect(canvas).toHaveAttribute('data-presentation','ready');
   await canvas.evaluate(el=>el.setAttribute('data-instance','local-terrain'));const camera=await canvas.getAttribute('data-camera');
   await page.getByRole('button',{name:'Modify terrain',exact:true}).click();
   const hash=()=>canvas.evaluate(async el=>{const c=el as HTMLCanvasElement,data=c.getContext('2d')!.getImageData(0,0,c.width,c.height).data;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');});

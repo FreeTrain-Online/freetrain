@@ -11,7 +11,7 @@ async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Pole workflow',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);
  const c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
- await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
+ await expect(p.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
 }
 
 const catalog=bundledCatalog();
@@ -42,7 +42,7 @@ for(const ja of [false,true])test(`pole types, inferred axes, replacement, remov
     const before=await save(page);await target(page,ja);await expect(confirm).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
     if(ja&&!extended()){await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');}else await confirm.click();
     await expect(page.getByTestId('rail-route')).toHaveCount(0);
-    await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');
+    await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
     const built=await state(page),v=built.mixed.voxels.find((v:any)=>v.ownerId===owner);
     expect(v.traffic.accessory.definition.contributionId).toBe(type);expect(v.traffic.accessory.direction).toBe(axis);await assertExact(v.traffic.rail,bare.mixed.voxels.find((v:any)=>v.ownerId===owner).traffic.rail,"v.traffic.rail");await assertExact(built.mixed.journalCursor,bare.mixed.journalCursor,"built.mixed.journalCursor");
     await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
@@ -53,21 +53,21 @@ for(const ja of [false,true])test(`pole types, inferred axes, replacement, remov
      // a narrow tool sheet can reframe the map independently of pole rendering.
      await openPanel(page,'view',ja?'ja':'en');
      await waitForMapDraw(page);
-     await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');
-     await expect(page.locator('canvas')).toHaveAttribute('data-refinement','ready');
+     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
+     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-refinement','ready');
      // Both snapshots should start from a full presentation at this camera.
      await page.getByLabel(ja?'架線柱を表示':'Show electric poles',{exact:true}).uncheck();
-     await expect(page.locator('canvas')).toHaveAttribute('data-terrain-variant','spring/day');
+     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-variant','spring/day');
      await waitForMapDraw(page);
-     await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');
+     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
      await page.getByLabel(ja?'架線柱を表示':'Show electric poles',{exact:true}).check();
      await waitForMapDraw(page);
-     await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');
-     const shown=await page.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL());
+     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
+     const shown=await page.locator('canvas.world-canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL());
      await page.getByLabel(ja?'架線柱を表示':'Show electric poles',{exact:true}).uncheck();
-     await expect.poll(()=>page.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL())).not.toBe(shown);await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');await assertExact(await save(page),saved,"await save(page)");
+     await expect.poll(()=>page.locator('canvas.world-canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL())).not.toBe(shown);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');await assertExact(await save(page),saved,"await save(page)");
      await page.getByLabel(ja?'架線柱を表示':'Show electric poles',{exact:true}).check();
-     await expect.poll(()=>page.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL())).toBe(shown);
+     await expect.poll(()=>page.locator('canvas.world-canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL())).toBe(shown);
      await closePanel(page);
     }
 
@@ -85,7 +85,7 @@ for(const ja of [false,true])test(`pole types, inferred axes, replacement, remov
 test('pole point pick, E/Escape, obstruction, observer and narrow controls',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page);const viewer=await browser.newPage();
  try{
-  await empty(page);await track(page,3,0);const canvas=page.locator('canvas');await canvas.focus();await page.keyboard.press('e');await expectTask(page,'pole');
+  await empty(page);await track(page,3,0);const canvas=page.locator('canvas.world-canvas');await canvas.focus();await page.keyboard.press('e');await expectTask(page,'pole');
   const q=await canvas.evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-30+27+20)-16+8-cy)*z};});
   // A mouse hover quotes the point under the pointer (a click would place it).
   await page.mouse.move(q.x,q.y);await expect(page.getByRole('button',{name:'Confirm pole change',exact:true})).toBeEnabled();const before=await save(page);
