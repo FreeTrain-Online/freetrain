@@ -135,8 +135,13 @@ public class MultiplayerTests
         var session = ReferenceNetwork(new() { MaximumPeers = 2 });
         var first = session.Connect(Now, new("first"))!;
         var second = session.Connect(Now, new("second"))!;
-        Assert.Null(session.Connect(Now, new("third")));
-        Assert.Null(session.Connect(Now, new("first")));
+        Assert.Null(session.Connect(out var refusal, Now, new("third")));
+        Assert.Equal(ConnectRefusal.SessionFull, refusal);
+        // A full session still tells a connected participant the more useful reason.
+        Assert.Null(session.Connect(out refusal, Now, new("first")));
+        Assert.Equal(ConnectRefusal.ParticipantConnected, refusal);
+        Assert.Null(session.Connect(out refusal, Now, new("first"), new string('A', 64)));
+        Assert.Null(refusal);
         session.Disconnect(first, Now);
         Assert.NotNull(session.Connect(Now, new("third")));
         Assert.False(second.Stop.IsCancellationRequested);

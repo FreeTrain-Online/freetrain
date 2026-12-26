@@ -3,7 +3,7 @@ import { isImmutable } from '../src/lib/immutable-sharing.ts';
 import fixture from '../../protocol/fixtures/snapshot.json' with { type: 'json' };
 import removal from '../../protocol/fixtures/delta-removal.json' with { type: 'json' };
 import type { Delta, Snapshot } from '../src/generated/contracts.ts';
-import {reconnectSchedule, sessionCloseReason} from '../src/lib/session-close.ts';
+import {connectRefusal, reconnectSchedule, sessionCloseReason} from '../src/lib/session-close.ts';
 import { locales } from '../src/lib/localization.ts';
 import { railwayReasons } from '../src/lib/railway-edit.ts';
 function assert(condition: unknown): asserts condition { if (!condition) throw new Error('Assertion failed'); }
@@ -80,6 +80,10 @@ Deno.test('failure backoff grows to its cap and resets only after ten seconds of
   assert(delays.join()==='250,500,1000,2000,4000,5000,5000,5000');
   const reset=reconnectSchedule(attempts,10_000);assert(reset.delay===250&&reset.attempts===1);
   const unready=reconnectSchedule(3,undefined);assert(unready.delay===2000&&unready.attempts===4);
+});
+Deno.test('only the refusal close codes explain why a connection was refused',()=>{
+  assert(connectRefusal(4003)==='participantConnected'&&connectRefusal(4004)==='sessionFull');
+  for(const code of [1000,1006,4001,4002])assert(connectRefusal(code)===undefined);
 });
 Deno.test('planned profile re-bootstraps reconnect promptly and never escalate the failure backoff',()=>{
   // Repeated whole-profile save loads, each ready for well under ten seconds.

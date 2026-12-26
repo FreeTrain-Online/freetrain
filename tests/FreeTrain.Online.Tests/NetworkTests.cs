@@ -284,6 +284,14 @@ public class NetworkTests
         using var socket = await server.Connect(); Assert.IsType<JoinMessage>(await Read(socket));
         using var competitor = new ClientWebSocket(); competitor.Options.Cookies = server.Cookies;
         await Assert.ThrowsAsync<WebSocketException>(() => competitor.ConnectAsync(server.SocketUri, CancellationToken.None));
+        // A client that asks learns why it was refused, and the connected one is not disturbed.
+        using var refused = new ClientWebSocket(); refused.Options.Cookies = server.Cookies;
+        await refused.ConnectAsync(new Uri(server.SocketUri + "&refusalReason=true"), CancellationToken.None);
+        var closed = await refused.ReceiveAsync(new ArraySegment<byte>(new byte[256]), CancellationToken.None);
+        Assert.Equal(WebSocketMessageType.Close, closed.MessageType);
+        Assert.Equal(4003, (int?)closed.CloseStatus); Assert.Equal("participantConnected", closed.CloseStatusDescription);
+        await refused.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
+        Assert.Equal(WebSocketState.Open, socket.State);
         using var unauthenticated = new ClientWebSocket();
         await Assert.ThrowsAsync<WebSocketException>(() => unauthenticated.ConnectAsync(server.SocketUri, CancellationToken.None));
         using var evil = new ClientWebSocket(); evil.Options.Cookies = server.Cookies; evil.Options.SetRequestHeader("Origin", "https://untrusted.invalid");

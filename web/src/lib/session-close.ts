@@ -9,6 +9,12 @@ export function sessionCloseReason(reason:string):string {
   return result;
 }
 
+/** Why the server refused the connection (protocol README, Refused connections). */
+export type ConnectRefusal='participantConnected'|'sessionFull';
+export function connectRefusal(code:number):ConnectRefusal|undefined {
+  return code===4003?'participantConnected':code===4004?'sessionFull':undefined;
+}
+
 // Failure backoff: 250 ms doubling to 5 s, reset after 10 s of readiness.
 // A planned re-bootstrap after a validated whole-profile world replacement is
 // not a transport failure: it reconnects at the first step and leaves the

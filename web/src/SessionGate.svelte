@@ -15,10 +15,17 @@
   let aboutOpen = $state(false);
   let dialog: HTMLElement;
   let active = true;
+  const refusal = $derived(!signingIn && !view.leaving && view.feedback !== 'leaveFailed' && !renderFailed
+    && (view.connection === 'disconnected' || view.connection === 'loading') ? view.refusal : undefined);
+  // These failures offer a way back to the sign-in form, also before the first join.
+  // An incompatible client would only meet the same refusal again; it has to reload.
+  const failed = $derived(!!refusal || renderFailed || view.connection === 'disconnected');
   const title = $derived(view.leaving ? text.leavingGame : view.feedback === 'leaveFailed' ? text.leaveFailedTitle
     : signingIn ? (view.authRequiredAgain ? text.signInAgain : '')
     : view.connection === 'incompatible' ? text.incompatibleTitle
     : renderFailed ? text.renderFailedTitle
+    : refusal === 'participantConnected' ? text.alreadyConnectedTitle
+    : refusal === 'sessionFull' ? text.gameFullTitle
     : view.connection === 'disconnected' ? (view.read ? text.connectionLost : '')
     : view.connectionStage === 'bootstrap' && view.connection !== 'ready' ? text.connectingGame : text.loadingGame);
   onMount(() => {
@@ -59,6 +66,7 @@
       <img class="session-logo" src="/ui/freetrain-online-logo.svg" width="200" height="101" alt={appName}/>
       {#if title}<h1 id="session-title">{title}</h1>{/if}
       {#if !signingIn && view.connection !== 'disconnected'}<p data-testid="connection">{text[view.connection]}</p>{/if}
+      {#if refusal}<p role="alert">{refusal === 'participantConnected' ? text.alreadyConnected : text.gameFull}</p>{/if}
       {#if signingIn}
         {#if view.authRequiredAgain}<p>{text.authenticationRequired}</p>{/if}
         <form onsubmit={connect}>
@@ -72,17 +80,17 @@
       {:else if view.connection === 'incompatible'}
         <button class:primary={!renderFailed} onclick={() => location.reload()}>{text.reload}</button>
       {:else if view.connection === 'disconnected'}
-        <p>{text.recoveryHint}</p>
+        {#if !refusal}<p>{text.recoveryHint}</p>{/if}
         {#if view.retryAt}<p>{text.retryScheduled} {new Date(view.retryAt).toLocaleTimeString(view.locale)}</p>{/if}
         <button class="session-connect" disabled>{text.connect}</button>
         <button class:primary={!renderFailed} onclick={model.reconnect}>{text.retryNow}</button>
       {:else if !view.leaving && !renderFailed}
-        <p>{text.waitForSync}</p>
+        {#if !refusal}<p>{text.waitForSync}</p>{/if}
         <button class="primary session-connect" disabled>{text.connect}</button>
       {/if}
       {#if renderFailed}<p role="alert">{text.assetsFailed}</p><button class:primary={!signingIn} onclick={() => location.reload()}>{text.reload}</button>{/if}
       <p role="status" aria-live="polite" aria-atomic="true" hidden={view.feedback === 'unavailable' || (view.feedback === 'idle' && view.connection !== 'loading')}>{text[view.feedback === 'idle' && view.connection === 'loading' ? 'loading' : view.feedback]}</p>
-      {#if !view.leaving && view.feedback !== 'leaveFailed' && (view.role || view.authRequiredAgain)}<button disabled={authorizing} onclick={onleave}>{text.leaveGame}</button>{/if}
+      {#if !view.leaving && view.feedback !== 'leaveFailed' && (failed || view.role || view.authRequiredAgain)}<button disabled={authorizing} onclick={onleave}>{signingIn ? text.leaveGame : text.logOut}</button>{/if}
       <fieldset class="session-options">
         <legend>{text.options}</legend>
         <label class="session-switch">{text.soundEffects}<input type="checkbox" role="switch" checked={soundOn} disabled={!soundAvailable} onchange={event => onsound(event.currentTarget.checked)}/></label>

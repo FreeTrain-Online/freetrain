@@ -856,10 +856,16 @@ public static class NetworkEndpoints
             if (!Authorized(context)) { context.Response.StatusCode = 401; return; }
             if (!Compatible(context)) { context.Response.StatusCode = 426; return; }
             if (!context.WebSockets.IsWebSocketRequest) { context.Response.StatusCode = 400; return; }
-            var peer = session.Connect(DateTimeOffset.UtcNow, Identity(context), context.Request.Cookies[CookieName],
+            var peer = session.Connect(out var refusal, DateTimeOffset.UtcNow, Identity(context), context.Request.Cookies[CookieName],
                 appliedRevisions: context.Request.Query["appliedRevisions"] == "true", presence: context.Request.Query["presence"] == "true",
                 checkpointStatus: context.Request.Query["checkpointStatus"] == "true");
-            if (peer == null) { context.Response.StatusCode = 409; return; }
+            if (peer == null)
+            {
+                // Browsers hide the HTTP status of a failed WebSocket, so one that asks gets the reason as a close code.
+                if (refusal is { } reason && context.Request.Query["refusalReason"] == "true") await Refuse(context, reason);
+                else context.Response.StatusCode = 409;
+                return;
+            }
             try
             {
                 using var socket = await context.WebSockets.AcceptWebSocketAsync();
@@ -873,6 +879,14 @@ public static class NetworkEndpoints
             }
             finally { session.Disconnect(peer, DateTimeOffset.UtcNow); }
         });
+    }
+    private static async Task Refuse(HttpContext context, ConnectRefusal refusal)
+    {
+        using var socket = await context.WebSockets.AcceptWebSocketAsync();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+        try { await socket.CloseAsync((WebSocketCloseStatus)refusal, JsonNamingPolicy.CamelCase.ConvertName(refusal.ToString()), timeout.Token); }
+        catch (Exception ex) when (ex is OperationCanceledException or WebSocketException) { }
     }
     // One IPv6 subscriber holds a whole /64, so it counts as one client.
     internal static string AccessClient(IPAddress? address)

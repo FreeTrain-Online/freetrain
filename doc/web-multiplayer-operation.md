@@ -91,8 +91,9 @@ returns to the sign-in form. Other participants remain connected. Labels are
 localized when the UI language is Japanese.
 
 Each participant supports one active socket. Signing in with the same key in two
-clients gives them the same identity; the second client waits until the first
-disconnects. Use separate configured identities for simultaneous clients. Private
+clients gives them the same identity; the second client shows **Already connected
+elsewhere** and joins by itself when the first one disconnects. **Log out** there
+returns to the sign-in form to enter another key. Use separate configured identities for simultaneous clients. Private
 windows may share cookies with other private windows in the same browser, so use
 separate browsers or profiles when more independent identities are needed.
 

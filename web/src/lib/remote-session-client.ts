@@ -10,7 +10,7 @@ import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewReque
 import {snapshotRead} from './live-mixed-state.ts';
 import { IncompatibleWorldError, sameIdentity, isMixedWorld } from './world-identity.ts';
 import { StateAssembler } from './state-transfer.ts';
-import {reconnectSchedule, sessionCloseReason} from './session-close.ts';
+import {connectRefusal, reconnectSchedule, sessionCloseReason, type ConnectRefusal} from './session-close.ts';
 
 const transferDeadlineMs = 32_000;
 /** The session protocol this client speaks (also named in `compatibility`); error reports quote it. */
@@ -48,6 +48,8 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
   let anonymousAccess = false;
   let connectionStage: 'bootstrap' | 'joining' | 'synchronizing' = 'bootstrap';
   let retryAt: number | undefined;
+  // Kept while retrying, so the explanation stays until a retry has another outcome.
+  let refusal: ConnectRefusal | undefined;
   let authorizedBefore = false;
   let authRequiredAgain = false;
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -64,7 +66,8 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
     for (const item of pending.values()) { clearTimeout(item.timer); item.reject(new Error('unresolved')); }
     pending.clear();
   };
-  const fail = (reason = 'transportLost', planned = false) => {
+  const fail = (reason = 'transportLost', planned = false, refused?: ConnectRefusal) => {
+    refusal = refused;
     if (!disposed) console.warn('[FreeTrain] Session reconnecting', { reason });
     clearInterval(heartbeat); clearTimeout(connectionTimer); clearPending();
     if (socket) { socket.onclose = null; socket.close(4001,sessionCloseReason(reason)); socket = undefined; }
@@ -100,7 +103,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
         const access = await response.json().catch(() => ({}));
         if (disposed) return;
         anonymousAccess = access.anonymousAccess === true;
-        authRequiredAgain = authorizedBefore; read = undefined;
+        authRequiredAgain = authorizedBefore; read = undefined; refusal = undefined;
         return setStatus('accessRequired');
       }
       if (response.status === 426) return setStatus('incompatible');
@@ -119,6 +122,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       url.searchParams.set('appliedRevisions', 'true');
       url.searchParams.set('presence', 'true');
       url.searchParams.set('checkpointStatus', 'true');
+      url.searchParams.set('refusalReason', 'true');
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const current = socket = new WebSocket(url);
       const acknowledge = ({worldEpoch, revision}: {worldEpoch: string; revision: string}) => {
@@ -150,7 +154,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
             case 'join':
               if (message.protocolVersion !== protocolVersion || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
               if(isMixedWorld(message.snapshot)&&!message.snapshot.liveMixed)throw new IncompatibleWorldError('Missing live projection');
-              clearTimeout(connectionTimer); join = message; resyncing = false; readySince = performance.now(); authorizedBefore = true; authRequiredAgain = false;
+              clearTimeout(connectionTimer); join = message; refusal = undefined; resyncing = false; readySince = performance.now(); authorizedBefore = true; authRequiredAgain = false;
               departures.reset(message.snapshot.effectsBaseline);
               publish(snapshotRead(message.snapshot)); acknowledge(message.snapshot); setStatus('ready');
               if (document.hidden) suspend();
@@ -211,7 +215,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
         });
       };
       current.onopen = () => { heartbeat = setInterval(() => { if (current.readyState === WebSocket.OPEN) current.send('{"type":"heartbeat"}'); }, 5000); };
-      current.onclose = event => fail(`socketClosed/${event.code}${event.reason?'/'+event.reason:''}`);
+      current.onclose = event => fail(`socketClosed/${event.code}${event.reason?'/'+event.reason:''}`, false, connectRefusal(event.code));
       current.onerror = () => { /* onclose handles reconnect and ambiguous results. */ };
     } catch (error) { if (!disposed) {if(error instanceof IncompatibleWorldError)incompatible();else fail(error instanceof Error?error.message:'bootstrapFailed');} }
   };
@@ -220,6 +224,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
     mode: 'remote',
     get connectionStage() { return connectionStage; },
     get retryAt() { return retryAt; },
+    get refusal() { return refusal; },
     get authRequiredAgain() { return authRequiredAgain; },
     get anonymousAccess() { return anonymousAccess; },
     get participantId() { return join?.participantId; },

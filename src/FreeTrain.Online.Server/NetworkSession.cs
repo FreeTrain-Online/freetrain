@@ -314,8 +314,13 @@ public sealed partial class NetworkSession
     public RemovalPreviewRead PreviewRemoval(RemovalQuery query) { lock (gate) return host.PreviewRemoval(query); }
     public SpatialPreviewRead PreviewSpatial(SpatialQuery query) { lock (gate) return host.PreviewSpatial(query); }
     public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null, bool appliedRevisions = false,
-        bool presence = false, bool checkpointStatus = false)
+        bool presence = false, bool checkpointStatus = false) =>
+        Connect(out _, now, participant, accessCredential, appliedRevisions, presence, checkpointStatus);
+    /// <summary>Refusal says why no peer was admitted; it stays null when the credential is no longer valid.</summary>
+    public Peer? Connect(out ConnectRefusal? refusal, DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null,
+        bool appliedRevisions = false, bool presence = false, bool checkpointStatus = false)
     {
+        refusal = null;
         lock (gate)
         {
             if (accessCredential != null)
@@ -324,7 +329,8 @@ public sealed partial class NetworkSession
                 if (authenticated == null || authenticated != participant) return null;
             }
             participant ??= new("operator-1");
-            if (peers.ContainsKey(participant.ParticipantId) || peers.Count >= options.MaximumPeers) return null;
+            if (peers.ContainsKey(participant.ParticipantId)) { refusal = ConnectRefusal.ParticipantConnected; return null; }
+            if (peers.Count >= options.MaximumPeers) { refusal = ConnectRefusal.SessionFull; return null; }
             participant = participant with { ConnectionId = Guid.NewGuid().ToString("N") };
             var peer = new Peer(now, participant, accessCredential, appliedRevisions, presence, checkpointStatus);
             peers.Add(participant.ParticipantId, peer);
@@ -483,6 +489,9 @@ public sealed class CheckpointOptions
     public string Directory { get; init; } = "data/saves";
     public TimeSpan Interval { get; init; } = TimeSpan.FromSeconds(30);
 }
+
+/// <summary>Why a session socket was refused. The values are WebSocket close codes (protocol README, Refused connections).</summary>
+public enum ConnectRefusal { ParticipantConnected = 4003, SessionFull = 4004 }
 
 public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver> logger, CheckpointOptions? options = null) : BackgroundService
 {

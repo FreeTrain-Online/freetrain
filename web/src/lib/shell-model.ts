@@ -4,6 +4,7 @@ import type { CornerTerrainQuery } from '../generated/contracts.ts';
 import { railwayRevision } from './railway-edit.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
 import type { CheckpointError, ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
+import type { ConnectRefusal } from './session-close.ts';
 import type { Locale } from './localization.ts';
 import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, emptyCatalogFilters, catalogCategories, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter } from './building-catalog.ts';
 import { stocks } from './stock-catalog.ts';
@@ -18,6 +19,8 @@ export interface ShellState {
   leaving: boolean;
   signedOut: boolean;
   retryAt?: number;
+  // Why the server refuses this connection, kept while the client retries.
+  refusal?: ConnectRefusal;
   connectionStage?: 'bootstrap' | 'joining' | 'synchronizing';
   authRequiredAgain?: boolean;
   anonymousAccess: boolean;
@@ -125,7 +128,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
             const interrupted = dirty; dirty = false; draftRevision = undefined; stationId = undefined;
             update({ draft: '', composing: false, draftInterrupted: state.draftInterrupted || interrupted });
           }
-          update({ connection, retryAt: activeClient.retryAt, connectionStage: activeClient.connectionStage, authRequiredAgain: activeClient.authRequiredAgain || (connection === 'accessRequired' && authorizedBefore && !state.signedOut), anonymousAccess: client?.anonymousAccess ?? false,
+          update({ connection, retryAt: activeClient.retryAt, refusal: activeClient.refusal, connectionStage: activeClient.connectionStage, authRequiredAgain: activeClient.authRequiredAgain || (connection === 'accessRequired' && authorizedBefore && !state.signedOut), anonymousAccess: client?.anonymousAccess ?? false,
             ...(connection !== 'ready' && !(connection === 'loading' && activeClient.connectionStage === 'synchronizing') ? { pending: false } : {}),
             ...(connection === 'accessRequired' ? { read: undefined, role: undefined, participantId: undefined, participants: undefined, draft: '', composing: false } : {}),
             ...(client?.unresolved ? { feedback: 'unresolved' } : connection === 'disconnected' ? { feedback: 'unavailable' }
@@ -381,7 +384,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       const unresolved = state.feedback === 'unresolved' || state.pending;
       dirty = false; stationId = undefined; draftRevision = undefined;
       update({ leaving: true, read: undefined, participantId: undefined, role: undefined, participants: undefined, anonymousAccess: false,
-        draft: '', composing: false, pending: false, connection: 'loading', retryAt: undefined, feedback: unresolved ? 'unresolved' : 'idle' });
+        draft: '', composing: false, pending: false, connection: 'loading', retryAt: undefined, refusal: undefined, feedback: unresolved ? 'unresolved' : 'idle' });
       try {
         await revoke();
         if (disposed || current !== generation) return;

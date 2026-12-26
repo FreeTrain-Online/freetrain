@@ -406,6 +406,21 @@ remain associated with their request IDs. A stalled peer or an exhausted
 ordered queue closes that connection. The browser reconnects with backoff and
 applies a fresh join.
 
+## Refused connections
+
+A participant holds one session socket at a time. Another connection for the same
+participant, or one beyond the peer limit, is refused with HTTP 409. Browsers do
+not show scripts that status, so the browser opts in with `refusalReason=true` on
+the WebSocket URL: the socket is then accepted and closed at once, without a
+message, with one of these codes:
+
+| Close code | Reason | Meaning |
+| --- | --- | --- |
+| 4003 | `participantConnected` | This participant is already connected |
+| 4004 | `sessionFull` | The session has reached its peer limit |
+
+The client shows the reason and keeps retrying. The existing connection is not affected.
+
 ## Presence
 
 The browser opts in with `presence=true` on the WebSocket URL. Such a peer

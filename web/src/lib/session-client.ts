@@ -1,5 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview, PresenceParticipant, CheckpointStatus } from '../generated/contracts.ts';
+import type { ConnectRefusal } from './session-close.ts';
 
 export type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
 export type ReadState = DeepReadonly<Snapshot>;
@@ -14,6 +15,7 @@ export interface SessionClient {
   readonly anonymousAccess?: boolean;
   readonly connectionStage?: 'bootstrap' | 'joining' | 'synchronizing';
   readonly retryAt?: number;
+  readonly refusal?: ConnectRefusal;
   readonly authRequiredAgain?: boolean;
   readonly participantId?: string;
   readonly role?: 'owner' | 'operator' | 'observer';

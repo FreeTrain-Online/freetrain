@@ -97,6 +97,7 @@ test('rejected sign-in stays inline and version mismatch offers reload', async (
   await expect(page.getByRole('heading', { name: 'Update required', exact: true })).toBeVisible();
   await expect(page.getByText('Client and server versions differ. Reload after updating.', { exact: true })).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Reload', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Log out', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Retry now', exact: true })).toHaveCount(0);
 });
 
@@ -113,4 +114,42 @@ test('lost authentication clears live identity and requires sign-in again', asyn
   await expect(page.getByLabel('Enter access key to join game', { exact: true })).toBeEditable();
   await page.getByLabel('Language', { exact: true }).selectOption('ja');
   await page.setViewportSize({ width: 360, height: 800 });
+});
+
+test('a second tab of a connected player says so and joins once the first one leaves', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const second = await page.context().newPage(); await second.goto('/');
+  await expect(second.getByRole('heading', { name: 'Already connected elsewhere', exact: true })).toBeVisible();
+  await expect(second.getByRole('alert')).toContainText('Each access key allows one connection at a time.');
+  await expect(second.getByRole('button', { name: 'Retry now', exact: true })).toBeVisible();
+  await second.getByLabel('Language', { exact: true }).selectOption('ja');
+  await expect(second.getByRole('alert')).toContainText('同じアクセスキーで同時に接続できるのは1か所のみ。');
+  await second.getByLabel('言語', { exact: true }).selectOption('en');
+  await ready(page); await page.close();
+  await ready(second); await expect(second.getByRole('dialog')).toHaveCount(0);
+});
+
+test('a refused player can log out and join as someone else', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const second = await page.context().newPage(); await second.goto('/');
+  await expect(second.getByRole('heading', { name: 'Already connected elsewhere', exact: true })).toBeVisible();
+  await expect(second.getByRole('button', { name: 'Leave game', exact: true })).toHaveCount(0);
+  await second.getByRole('button', { name: 'Log out', exact: true }).click();
+  await expect(second.getByLabel('Enter access key to join game', { exact: true })).toBeEditable();
+  await expect(second.getByRole('alert')).toHaveCount(0);
+  await expect(second.getByRole('button', { name: 'Log out', exact: true })).toHaveCount(0);
+  await second.getByRole('button', { name: 'Connect', exact: true }).click();
+  await ready(second); await expect(second.getByRole('dialog')).toHaveCount(0);
+});
+
+test('an unreachable game offers log out before the first join', async ({ page }) => {
+  let down = true;
+  await page.route('**/api/bootstrap?*', route => down ? route.fulfill({ status: 503 }) : route.continue());
+  await page.route('**/api/leave', route => { down = false; return route.continue(); });
+  await page.goto('/');
+  await expect(page.getByText('Could not connect to the game server. Retrying automatically.', { exact: true })).toBeVisible({ timeout: 15_000 });
+  const logOut = page.getByRole('button', { name: 'Log out', exact: true });
+  await logOut.click();
+  await expect(page.getByLabel('Enter access key to join game', { exact: true })).toBeEditable();
+  await expect(logOut).toHaveCount(0);
 });
