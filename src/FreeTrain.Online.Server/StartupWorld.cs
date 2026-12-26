@@ -60,9 +60,23 @@ public sealed class StartupWorldOptions
         return request;
     }
 
+    // About one random seed in a thousand (coasts at the default size) has no valid map.
+    public const int MaximumRandomSeeds = 10;
+
+    // A configured seed is never replaced: its failure stops startup.
     public TerrainSessionState Create()
+        => Seed is { } seed ? Create(seed) : CreateRandom(() => RandomNumberGenerator.GetInt32(int.MaxValue));
+
+    public TerrainSessionState CreateRandom(Func<int> nextSeed)
     {
-        var request = Request(Seed ?? RandomNumberGenerator.GetInt32(int.MaxValue));
+        for (int tried = 1; ; tried++)
+            try { return Create(nextSeed()); }
+            catch (GeographyException) when (tried < MaximumRandomSeeds) { }
+    }
+
+    private TerrainSessionState Create(int seed)
+    {
+        var request = Request(seed);
         return new(ReliefTerrain.Create(request, TerrainProfiles.Active), TerrainProvenance.From(request));
     }
 }

@@ -674,7 +674,8 @@ localStorage.setItem('freetrain-online.dev.v1', '{"coordinateFields":true}')
 Fresh-world defaults can be configured with `FreeTrainOnline__StartupWorld__…`:
 `Width` (H: 400), `Height` (V: 600), `Hills` (35, range 0–100), `TreesPercent` (15, range
 0–90), and `Water` (`Random`, `Dry`, `Lake`, `River`, or `Coast`). Set `Seed` to an
-integer for reproducible terrain; omit it for a fresh random seed. These settings
+integer for reproducible terrain; omit it for a fresh random seed. A few seeds have no
+valid map: a random one is replaced, a configured one stops startup. These settings
 only apply when there is no usable checkpoint. The chosen seed and generation
 parameters are retained in Save 10 along with the actual map. The old rail-loop
 map remains an explicit regression fixture; it is no longer a startup world.

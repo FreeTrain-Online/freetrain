@@ -53,6 +53,23 @@ public class StartupWorldTests
     }
 
     [Fact]
+    public void Random_seed_without_a_valid_map_is_replaced_but_a_configured_one_is_not()
+    {
+        const int impossible = 1699564210, usable = 123;
+        static StartupWorldOptions Small(int? seed = null) => new() { Width = 64, Height = 64, Seed = seed };
+        Assert.Equal("coast-land-connectivity", Assert.Throws<GeographyException>(() => Small(impossible).Create()).Constraint);
+
+        var seeds = new Queue<int>([impossible, usable]);
+        var world = Small().CreateRandom(seeds.Dequeue);
+        Assert.Empty(seeds);
+        Assert.Equal(SaveCodec.Write(Small(usable).Create()), SaveCodec.Write(world));
+
+        int tried = 0;
+        Assert.Throws<GeographyException>(() => Small().CreateRandom(() => { tried++; return impossible; }));
+        Assert.Equal(StartupWorldOptions.MaximumRandomSeeds, tried);
+    }
+
+    [Fact]
     public async Task Checkpoint_restores_exact_generated_world_without_using_new_world_settings()
     {
         var directory = Path.Combine(Path.GetTempPath(), "freetrain-startup-" + Guid.NewGuid());

@@ -31,7 +31,11 @@ function mountain(cs=[4,0,0,0],forest=false) {
   s.entities=[e];s.terrain!.occupants=[o];return s;
 }
 const view={x:0,y:0,zoom:1};
-async function withViewport(run:(scene:TerrainScene,viewport:TerrainViewport,ctx:CanvasRenderingContext2D,canvases:{width:number;height:number}[])=>void|Promise<void>) {
+/** Runs with a clock that advances 4 ms at each reading. The viewport slices its work and
+ * measures camera speed by time; on the real clock, a slow machine turns a jump into a fast
+ * pan, which holds back the panning buffer for longer than a test's frame limit.
+ * rest() lets a second pass, so that the next jump starts from a camera at rest. */
+async function withViewport(run:(scene:TerrainScene,viewport:TerrainViewport,ctx:CanvasRenderingContext2D,canvases:{width:number;height:number}[],rest:()=>void)=>void|Promise<void>) {
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'OffscreenCanvas'),canvases:{width:number;height:number}[]=[];
   const context=()=>{
     let scale=1;
@@ -43,21 +47,24 @@ async function withViewport(run:(scene:TerrainScene,viewport:TerrainViewport,ctx
     getContext(){return this.ctx;}
   }
   Object.defineProperty(globalThis,'OffscreenCanvas',{configurable:true,writable:true,value:Canvas});
+  const now=Object.getOwnPropertyDescriptor(performance,'now');let time=0;
+  Object.defineProperty(performance,'now',{configurable:true,writable:true,value:()=>time+=4});
   try {
     const scene=await TerrainScene.prepare(flat(200,100),catalog,cache(),day,5);
-    await run(scene,new TerrainViewport(scene),context(),canvases);
+    await run(scene,new TerrainViewport(scene),context(),canvases,()=>{time+=1000;});
   }finally{
+    if(now)Object.defineProperty(performance,'now',now);else Reflect.deleteProperty(performance,'now');
     if(descriptor)Object.defineProperty(globalThis,'OffscreenCanvas',descriptor);else Reflect.deleteProperty(globalThis,'OffscreenCanvas');
   }
 }
 Deno.test('progressive terrain publishes matching picks atomically and cancels a newer camera when returning to the completed view',async()=>{
-  await withViewport((scene,viewport,ctx)=>{
+  await withViewport((scene,viewport,ctx,_canvases,rest)=>{
     const a={x:0,y:32,zoom:1},b={x:-128,y:32,zoom:1};
     const settle=(v:typeof a)=>{for(let n=0;n<1000;n++)if(!viewport.draw(ctx,v,128,96,1).pending)return;throw new Error('Viewport never settled');};
     assert(!viewport.draw(ctx,a,128,96,1).ready);assert(!viewport.pick({x:16,y:24},a));
     settle(a);const operations=scene.operations;
     equal(viewport.pick({x:16,y:24},a)?.position,{x:49,y:0,z:1});
-    assert(viewport.draw(ctx,b,128,96,1).pending);
+    rest();assert(viewport.draw(ctx,b,128,96,1).pending);
     assert(scene.operations===operations,'Unfinished work must not replace pick operations');
     // x120 in the shifted camera is newly exposed beyond the old image.
     assert(!viewport.pick({x:120,y:24},b));
@@ -81,9 +88,9 @@ Deno.test('small gameplay maps retain terrain pixels between animation frames',a
   });
 });
 Deno.test('cold views and uncovered pans publish visible terrain and picks before completing the panning buffer',async()=>{
- await withViewport((_scene,viewport,ctx)=>{
+ await withViewport((_scene,viewport,ctx,_canvases,rest)=>{
   for(const camera of [{x:0,y:32,zoom:1},{x:-2000,y:32,zoom:1}]) {
-   assert(!viewport.draw(ctx,camera,128,96,1).settled);
+   rest();assert(!viewport.draw(ctx,camera,128,96,1).settled);
    let revealed=false;
    for(let n=0;n<1000;n++) {
     const state=viewport.draw(ctx,camera,128,96,1);
@@ -131,7 +138,7 @@ Deno.test('distant local edits repaint separate damage regions instead of their 
  });
 });
 Deno.test('offscreen edits on small maps retain complete source operations for a later pan',async()=>{
- await withViewport(async(_scene,_viewport,ctx)=>{
+ await withViewport(async(_scene,_viewport,ctx,_canvases,rest)=>{
   const before=flat(64,64),scene=await TerrainScene.prepare(before,catalog,cache(),day,5),viewport=new TerrainViewport(scene);
   const settle=(v:{x:number;y:number;zoom:number})=>{for(let n=0;n<10000;n++)if(!viewport.draw(ctx,v,128,96,1).pending)return;throw new Error('Viewport never settled');};
   const first={x:0,y:32,zoom:1};settle(first);
@@ -139,7 +146,7 @@ Deno.test('offscreen edits on small maps retain complete source operations for a
   const next=await TerrainScene.prepare(after,catalog,cache(),day,5,scene),complete=next.operations;
   viewport.setScene(next);settle(first);
   assert(next.operations===complete,'A clipped local patch must not replace the complete small-map scene');
-  const far={x:-1280,y:-432,zoom:1};settle(far);
+  const far={x:-1280,y:-432,zoom:1};rest();settle(far);
   equal(viewport.pick({x:16,y:24},far)?.position,{x:41,y:70,z:2});
  });
 });
@@ -407,8 +414,8 @@ Deno.test('discard a pan buffer when an offscreen patch to the front is too larg
     edited.changedColumns=()=>columns;
     viewport.setScene(edited);
     assert(viewport.presentation?.scene===edited);
-    // The jump may be sampled as a fast pan. That holds the refill back until the next speed sample, 0.1 s
-    // later, and frames cost nothing here: wait by the clock.
+    // The jump may be sampled as a fast pan, which holds the refill back until the next speed sample,
+    // 0.1 s later: wait by the clock.
     for(const end=performance.now()+2000;performance.now()<end;){
       const state=draw(-1280);
       assert(viewport.presentation?.scene===edited,'Stale pixels or picks during the pan');

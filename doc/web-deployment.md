@@ -643,6 +643,8 @@ FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED=true       # or false for bundled plugi
 FREETRAIN_ONLINE_BACKUP_BUCKET=gs://my-freetrain-backups
 ```
 
+No `stable` image has been published yet; use `dev` until then.
+
 Pull and start the stack:
 
 ```sh

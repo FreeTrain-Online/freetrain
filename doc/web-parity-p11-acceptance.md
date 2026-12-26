@@ -1,22 +1,26 @@
 # P11 acceptance: ready for a hosted, invited-only server
 
+**Closed, 26 December 2026.** The owner accepted the known limitations below and has
+deployed the development (`dev`) version to the cloud. A `stable` image and performance
+improvements are goals for after parity.
+
 **Scope, owner decisions of 25 December 2026:** P11 exits when the game is ready to deploy
 to Google Cloud. Only invited people with access keys play. The operator sets the largest
 map, so that 8, 4 and 2 GB servers are possible, and may limit forest to save memory.
-The owner starts the deployment using the [Google Cloud runbook](web-deployment.md#google-cloud-deployment).
+The deployment follows the [Google Cloud runbook](web-deployment.md#google-cloud-deployment).
 Formats: Save 16, protocol 20.
 
 ## Exit criteria
 
 | Criterion | Evidence | State |
 | --- | --- | --- |
-| Release gate | Every step of `check-web-prototype.sh`: 3,332 C# tests, 361 Python tests (one skipped), 783 client tests, both web builds. Browser smoke 16/16, and all 49 terrain, new-world and localization cases | Met locally; CI has not run on these changes |
+| Release gate | Every step of `check-web-prototype.sh`: 3,332 C# tests, 361 Python tests (one skipped), 783 client tests, both web builds. Browser smoke 16/16, and all 49 terrain, new-world and localization cases | Met. CI passes at `247b06ff` (26 December) |
 | Release image | amd64 and arm64 build from pinned bases. The content check compares all 429 served files with the catalog, finds 45 plugins and no optional pack. CI now builds and checks the image | Met |
-| Deployment | `test:deployment` on the amd64 Compose stack: HTTPS/WSS, cookies, origin and version checks, SIGKILL recovery, clean stop, unusable checkpoint replaced, oversized checkpoint kept, strangers refused, `backup.sh` archive restored into an empty volume | Met |
+| Deployment | `test:deployment` on the amd64 Compose stack: HTTPS/WSS, cookies, origin and version checks, SIGKILL recovery, clean stop, unusable checkpoint replaced, oversized checkpoint kept, strangers refused, `backup.sh` archive restored into an empty volume | Met; repeated on 26 December on the image published for `247b06ff` |
 | Server sizes | [Server sizes](web-deployment.md#server-sizes), measured in memory-limited containers | Met |
 | Exposure review | See below | Met |
 | Long play and recovery | See below | Met |
-| Operations | Runbook, invited players, backups, monitoring, upgrade and rollback | Written; Google Cloud commands not yet run |
+| Operations | Runbook, invited players, backups, monitoring, upgrade and rollback | Met: the owner has deployed the `dev` version |
 | Optional packs | The release image starts without packs, and with AdditionalPluginSet mounted as a [compiled pack image](web-deployment.md#optional-packs); all 12,439 served files match their catalogs (with MelodySet also mounted, for local use only). Backup and clean stop work with packs mounted | Met |
 
 ## Long play and recovery
@@ -55,7 +59,7 @@ Silicon laptop running the arm64 image; a shared-core cloud VM will be slower.
 
 | Id | Finding | Result |
 | --- | --- | --- |
-| F001 | CI at `3940e721`: two C# tests failed with "connection reset by peer" | Not reproduced: these tests pass in every local gate run and with a single processor. Cause unknown; watch the next CI run |
+| F001 | CI at `3940e721`: two C# tests failed with "connection reset by peer" | Not reproduced: these tests pass in every local gate run and with a single processor. Cause unknown. Not seen again in the CI runs up to `247b06ff` |
 | F002 | 512 MB container limit | Fixed: 3200 MB default and tested server sizes |
 | F003 | One sign-in counter for everybody | Fixed |
 | F004, F005 | Deployment check outdated; CI never built the image | Fixed |
@@ -66,25 +70,37 @@ Silicon laptop running the arm64 image; a shared-core cloud VM will be slower.
 | F010 | Outdated runtime and packages | Fixed |
 | F011 | No way to configure invited players in the shipped stack | Fixed: `deploy/players.env` |
 | F012 | AdditionalPluginSet cannot be compiled in a 3200 MB container; compiling needs about 3.2 GB | Fixed: `build-pack-image.sh` ships it compiled. It then starts in 8 s with a 0.9 GB peak, also at 1400 MB |
+| F013 | A server without a checkpoint could stop at startup: about one random seed in a thousand (3 of 2,500 at the default size, all coasts) has no valid map. Seen once in CI, at `fd260cdb` | Fixed, with a regression test: another random seed is tried, up to ten. A configured seed is never replaced |
+| F014 | The deployment check failed once the map had a second canvas for WebGL2 | Fixed |
 
 ## Capacity findings carried from earlier phases
 
-None is waived; each needs the owner's acceptance as a known limitation. None stops an
-invited-only server with cities like the ones above.
+The owner accepted all of these as known limitations on 26 December 2026. None stops an
+invited-only server with cities like the ones above. Improving them is future work.
 
 | Finding | Disposition |
 | --- | --- |
 | P4-CAP-001/002, FLEET-CAP-002, STATION-CAP-002 (slow feedback in dense scenes) | Known limitation of the measured extreme scenes, not rerun. Replies in the played cities are given above |
-| FLEET-CAP-001, STATION-CAP-001/004 (128 trains or 128 stations run below nominal speed; a pause can go unanswered for 15 s) | Known limitation from the earlier browser measurements. A fresh browser capacity run is pending |
+| FLEET-CAP-001, STATION-CAP-001/004 (128 trains or 128 stations run below nominal speed; a pause can go unanswered for 15 s) | Known limitation from the earlier browser measurements. No fresh browser capacity run was made |
 | CITY-CAP-002, CITY-CAP-BUDGET, browser city capacity | Known limitation: 8,192 city owners per world |
 | ECON-CAP-001..003 (busy minutes at or over 400 ms) | Known limitation. The longest reply in 66 days of the medium city was 761 ms |
 | ECON-CAP-004 and the unmeasured items | A year of growth is now measured: 377 days of the imported city took the save from 4.9 to 6.6 MB. The 8,192-instrument medium city, bulk subsidiary purchases and crowded game days remain unmeasured |
 | `stocks` resent every three game hours | Kept: normal play used 5–9 kB/s per client |
 | 1500 × 1090 × 45 map limit | Kept. No increase: the largest map already decides the server's memory |
 
+## Changes after the acceptance runs
+
+The long play, server sizes and exposure review were measured on 25 December. WebGL2 map
+drawing, hard bankruptcy, the log out button and `deploy/deploy.sh` came afterwards. They
+were checked on 26 December with CI, the Python checks of the release gate, the
+deployment check and their own browser tests. The long play was not repeated.
+
 ## Handed on
 
-- **Owner, at deployment:** the [go-live checklist](web-deployment.md#7-go-live-checklist).
+- **Owner:** the [go-live checklist](web-deployment.md#7-go-live-checklist) of the running server.
+- **Future, after post-parity improvements:** the first `stable` image. Until then servers
+  use the `dev` channel.
+- **Future:** performance and capacity improvements, starting from the table above.
 - **UX3:** real devices, input methods and browsers other than Chromium.
 - **POST-BRANDS, POST-ASSETS, POST-HASHES, POST-SAVES:** unchanged. Real brand names are
   still in the bundled content; settle POST-BRANDS before opening the server to the public.

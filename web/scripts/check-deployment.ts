@@ -44,7 +44,7 @@ try {
   const context=await browser.newContext({baseURL:url,ignoreHTTPSErrors:true,viewport:{width:1920,height:1080},locale:'en'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   const socketUrls:string[]=[];page.on('websocket',socket=>socketUrls.push(socket.url()));
-  async function login(){await page.goto(url);await page.getByLabel('Enter access key to join game').fill(secret);await page.getByRole('button',{name:'Connect',exact:true}).click();await expect(page.getByTestId('connection')).toHaveText('Connected to game');await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');}
+  async function login(){await page.goto(url);await page.getByLabel('Enter access key to join game').fill(secret);await page.getByRole('button',{name:'Connect',exact:true}).click();await expect(page.getByTestId('connection')).toHaveText('Connected to game');await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');}
   async function bootstrap(){const response=await page.request.get(url+boot);expect(response.ok()).toBe(true);return response.json();}
   // The running world as its save; the map name and terrain tell a restored world from a new one.
   async function world(){const response=await page.request.get(url+'/api/saves/download');expect(response.ok()).toBe(true);return JSON.parse(await response.text());}
