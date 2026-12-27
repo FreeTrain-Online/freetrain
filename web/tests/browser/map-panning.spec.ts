@@ -1,5 +1,6 @@
 import { localManual,openMenu,ready } from './browser-helpers.ts';
 import { expect,test } from './fixtures.ts';
+import { renderedCamera,waitForMapDraw } from './map-picking.ts';
 
 test('owner and observer inspect drags survive running world updates', async ({ page, browser }) => {
   test.setTimeout(60000);
@@ -95,4 +96,57 @@ test('middle and Space pan never pick or target, including Space released before
   await expect(page.getByRole('button', { name: 'Track', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await canvas.focus(); await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('two fingers pinch-zoom the map in any tool without clicking, then one finger pans on', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 430, height: 860 }, isMobile: true, hasTouch: true });
+  try {
+    const page = await context.newPage(); await page.goto('/'); await ready(page);
+    const canvas = page.locator('canvas.world-canvas'), box = (await canvas.boundingBox())!;
+    const state = () => renderedCamera(page);
+    const cdp = await context.newCDPSession(page), x = box.x + box.width / 2, y = box.y + 130;
+    // The narrow Track sheet covers the middle of the map, so pinch above it.
+    const above = box.y + box.height / 2 - y, anchor = (c: { y: number; zoom: number }) => c.y - above / c.zoom;
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: [id: number, x: number, y: number][]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y })) });
+    for (const tool of ['Track', 'Inspect']) {
+      await page.getByRole('button', { name: tool, exact: true }).click();
+      // Opening Track on a narrow screen shifts the map clear of its sheet; start from that drawn camera.
+      await waitForMapDraw(page);
+      const start = await state(), picked = page.locator('.tool-card input[type=number]');
+      const targets = await picked.evaluateAll(all => all.map(e => (e as HTMLInputElement).value));
+      await touch('touchStart', [0, x - 40, y]);
+      await touch('touchStart', [0, x - 40, y], [1, x + 40, y]);
+      await touch('touchMove', [0, x - 60, y], [1, x + 60, y]);
+      await expect.poll(async () => (await state()).zoom).toBeCloseTo(start.zoom * 1.5);
+      const zoomed = await state();
+      expect(zoomed.x).toBeCloseTo(start.x, 1); expect(anchor(zoomed)).toBeCloseTo(anchor(start), 1);
+      // Lift the second finger (CDP ends the listed points): the first still pans, at the same zoom.
+      await touch('touchEnd', [1, x + 60, y]);
+      await touch('touchMove', [0, x - 60, y - 60]);
+      await expect.poll(async () => (await state()).y).toBeCloseTo(zoomed.y + 60 / zoomed.zoom, 1);
+      expect((await state()).zoom).toBe(zoomed.zoom);
+      await touch('touchEnd');
+      // Pinch back without a pan. Neither release may pick or target anything.
+      await touch('touchStart', [0, x - 60, y], [1, x + 60, y]);
+      await touch('touchMove', [0, x - 40, y], [1, x + 40, y]);
+      await expect.poll(async () => (await state()).zoom).toBeCloseTo(start.zoom);
+      await touch('touchEnd');
+      expect(await picked.evaluateAll(all => all.map(e => (e as HTMLInputElement).value))).toEqual(targets);
+      await expect(page.getByRole('button', { name: tool, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
+    }
+  } finally { await context.close(); }
+});
+
+test('Safari trackpad gesture events zoom the map around the pointer', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const canvas = page.locator('canvas.world-canvas'), zoom = async () => Number(await canvas.getAttribute('data-zoom')), before = await zoom();
+  const prevented = await canvas.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return ([['gesturestart', 1], ['gesturechange', 1.2], ['gesturechange', 1.5], ['gestureend', 1.5]] as const).map(([type, scale]) =>
+      !el.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: r.x + 100, clientY: r.y + 100 }), { scale })));
+  });
+  expect(prevented).toEqual([true, true, true, false]);
+  await expect.poll(zoom).toBeCloseTo(before * 1.5);
 });

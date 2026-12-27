@@ -26,7 +26,7 @@
   import { MapRenderer, type Selection } from './lib/map-renderer.ts';
   import { motionInterruptionMs } from './lib/train-motion.ts';
   import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
-  import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
+  import { pinch, same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
   import { formatHeightCut, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut, weatherEffectsChoices, weatherEffectsLabelKeys } from './lib/map-view-options.ts';
   import { snap } from './lib/map-geometry.ts';
@@ -188,7 +188,10 @@
   const overviewExpanded=$derived(overviewOpen??!narrow);
   let epoch: string | undefined;
   // moved: a pan has happened during this press; panned: the pointer is now beyond the pan threshold.
-  let drag: { x: number; y: number; camera: Camera; moved: boolean; panned: boolean; accel: number; panOnly: boolean; paint: boolean; pointerId: number } | undefined;
+  let drag: { x: number; y: number; camera: Camera; moved: boolean; panned: boolean; accel: number; panOnly: boolean; paint: boolean; pointerId: number; touch?: { x: number; y: number } } | undefined;
+  // Two fingers on the map, at their latest points. It replaces the first finger's drag.
+  interface Pinch { ids: [number, number]; at: [{ x: number; y: number }, { x: number; y: number }] }
+  let pinching: Pinch | undefined;
   const terrain = $derived(!!view.read && (isTerrainWorld(view.read) || isMixedWorld(view.read)));
   const railway = $derived(terrain || !!view.read && isMixedWorld(view.read));
   const reference = $derived(isReferenceWorld(view.read) || terrain || !!view.read && isMixedWorld(view.read));
@@ -205,6 +208,14 @@
     if(painter.state.active)painter.stop();
     if (drag && canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
     drag = undefined;
+    for (const id of pinching?.ids ?? []) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    pinching = undefined;
+  }
+  // Losing one pointer ends the gesture it belongs to. A finger lifted from a pinch reports its lost
+  // capture after the other finger has taken over the drag, which must go on.
+  function lostPointer(event: PointerEvent) {
+    if (pinching ? !pinching.ids.includes(event.pointerId) : drag && drag.pointerId !== event.pointerId) return;
+    cancelGesture();
   }
   function clearTarget() { draftVersion++; previewRequest?.abort(); previewRequest=undefined;geometry=undefined;geometryStatus='idle';rawPosition=undefined;targetRevision=undefined;selectedPosition=undefined;preview=undefined;uncertain=false;dirty=true; }
   function cancelDraft() { untrack(()=>{landControls?.cancelDraft();landPicked=undefined;landPreview=undefined;cityControls?.cancelDraft();cityPicked=undefined;cityPreview=undefined;stadiumControls?.cancelDraft();stadiumPicked=undefined;railControls?.cancelDraft();removeControls?.cancelDraft();stationControls?.cancelDraft();});stationPicked=undefined;stationPreview=undefined;platformPreview=undefined;removePicked=undefined;removalPath=[];railPicked=undefined;railPreview=undefined;slopePreview=undefined;railPoints=[];rectangleMode=false;terrainStrategy=undefined;rectangleEnd=undefined;terrainSites=undefined;untrack(()=>cornerGeneration++);cornerPicked=undefined;cornerSelection=undefined;clearTarget();anchor=undefined;snapMode=0; }
@@ -330,6 +341,15 @@
   function move(event: PointerEvent) {
     if (!live || inputSuspended) return;
     const p = point(event);
+    if (pinching) {
+      const finger = pinching.ids.indexOf(event.pointerId);
+      if (finger < 0) return;
+      const from = pinching.at, to: typeof from = finger ? [from[0], p] : [p, from[1]];
+      // Like the wheel, a pinch keeps following a train: the next frame centres it again.
+      camera = pinch(camera, from, to, width, height); pinching.at = to; dirty = true;
+      return;
+    }
+    if (drag?.touch && drag.pointerId === event.pointerId) drag.touch = p;
     if(drag?.paint){
       if(event.pointerId!==drag.pointerId)return;
       if(event.buttons!==1){cancelGesture();return;}
@@ -474,14 +494,30 @@
   function down(event: PointerEvent) {
     if (!live || inputSuspended || event.button > 2) return;
     event.preventDefault(); focusMap();
+    if (pinching) return;
+    if (event.pointerType === 'touch' && drag?.touch && drag.pointerId !== event.pointerId) {
+      // A second finger ends the first one's drag or painting stroke and starts a pinch in every tool.
+      const next: Pinch = { ids: [drag.pointerId, event.pointerId], at: [drag.touch, point(event)] };
+      cancelGesture(); pinching = next;
+      for (const id of next.ids) canvas.setPointerCapture(id);
+      return;
+    }
     // OnMouseDown starts a drag for every button; Ctrl and Shift each double it (P9-06, MAN-W11).
-    drag = { ...point(event), camera: { ...camera }, moved: false, panned: false, accel: panAccel(event), panOnly: event.button !== 0, paint: false, pointerId: event.pointerId };
+    drag = { ...point(event), camera: { ...camera }, moved: false, panned: false, accel: panAccel(event), panOnly: event.button !== 0, paint: false, pointerId: event.pointerId, touch: event.pointerType === 'touch' ? point(event) : undefined };
     canvas.setPointerCapture(event.pointerId);
     if(event.button===0&&tool==='terrain'&&paintingMode()&&!blocked&&!panel){
       drag.paint=true;const target=paintTarget(event);if(target){cornerSelection=target.position;dirty=true;paintDelay=setTimeout(()=>{paintDelay=undefined;selectPaintTarget(target);painter.start(target,terrainStrategy==='paintLower'?'lower':'raise');},200);}return;
     }
   }
   function up(event: PointerEvent) {
+    if (pinching) {
+      const finger = pinching.ids.indexOf(event.pointerId);
+      if (finger < 0) return;
+      // The finger still down pans on from here; its release never clicks.
+      const at = pinching.at[1 - finger], pointerId = pinching.ids[1 - finger]; pinching = undefined;
+      drag = { ...at, camera: { ...camera }, moved: false, panned: false, accel: 1, panOnly: true, paint: false, pointerId, touch: at };
+      return;
+    }
     const was = drag,selectIntersection=was?.paint&&!was.moved&&paintDelay!==undefined;
     // OnMouseUp: a release that still pans moves the view and suppresses the click.
     const panned = !!was && !was.paint && live && !inputSuspended && was.pointerId === event.pointerId && panDrag(was, point(event));
@@ -710,12 +746,28 @@
       }
       dirty = true;
     };
+    // Safari reports a trackpad pinch as gesture events, not Ctrl+wheel. iOS also sends them for two fingers
+    // on the screen; the pointer events above already handle those, so only the page zoom is stopped.
+    let gestureScale: number | undefined;
+    const gesture = (raw: Event) => {
+      const event = raw as MouseEvent & { scale: number };
+      if (event.type === 'gestureend') { gestureScale = undefined; return; }
+      if (!live || inputSuspended) return;
+      event.preventDefault();
+      if (event.type === 'gesturestart') { gestureScale = drag?.touch || pinching ? undefined : event.scale; return; }
+      if (!gestureScale || !(event.scale > 0)) return;
+      cancelGesture();
+      camera = zoomAt(camera, event.scale / gestureScale, point(event), width, height);
+      gestureScale = event.scale; dirty = true;
+    };
+    const gestureEvents = ['gesturestart', 'gesturechange', 'gestureend'];
+    for (const type of gestureEvents) canvas.addEventListener(type, gesture, { passive: false });
     canvas.addEventListener('wheel', wheel, { passive: false }); window.addEventListener('blur', blur); document.addEventListener('visibilitychange', visibility);
     return () => {
       delete observedCanvas.__freetrainWaitForDraw;
       for (const waiter of drawWaiters) waiter.reject(new Error('Map was destroyed before its draw'));
       drawWaiters.clear();
-      compact.removeEventListener('change', density);reduced.removeEventListener('change',motion); active = false; resetInteraction(); cancelAnimationFrame(frame); resize.disconnect(); canvas.removeEventListener('wheel', wheel); window.removeEventListener('blur', blur); document.removeEventListener('visibilitychange', visibility);
+      compact.removeEventListener('change', density);reduced.removeEventListener('change',motion); active = false; resetInteraction(); cancelAnimationFrame(frame); resize.disconnect(); canvas.removeEventListener('wheel', wheel); for (const type of gestureEvents) canvas.removeEventListener(type, gesture); window.removeEventListener('blur', blur); document.removeEventListener('visibilitychange', visibility);
     };
   });
 </script>
@@ -724,7 +776,7 @@
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
   {#if webgl}<canvas bind:this={glCanvas} class="world-canvas-gl" aria-hidden="true"></canvas>{/if}
-  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { ondeploymenthover?.();railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={lostPointer} onlostpointercapture={lostPointer} onpointerleave={() => { ondeploymenthover?.();railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}

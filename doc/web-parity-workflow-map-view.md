@@ -52,6 +52,10 @@ deno test -A --no-check web/tests/map-view-options.test.ts   # fixtures and gall
   - the map's context menu is suppressed. A right click without a pan does nothing, because the
     controllers' right-click actions were delivered by their own slices as explicit controls;
   - terrain painting keeps its left-button drag, while right and middle drags still pan.
+- **Pinch zoom** (port addition). Two fingers on the map zoom around the point between them and pan with it,
+  in every tool. The second finger ends the first one's pan or painting stroke; when one finger lifts, the
+  other pans on, and neither release clicks. A third finger is ignored. Like the wheel, a pinch does not stop
+  train following. Trackpad pinches arrive as Ctrl+wheel, or as `gesture*` events in Safari.
 - **Show trees** (`hide-trees`, source `樹木の描画を省略`, presented inverted and checked by default; the
   stored flag stays `hideTrees`). Unchecked, mountain trees, including planted forests, are not
   drawn. Their ground stays. ExAV's `ForestVoxel` is source-only. Picking
