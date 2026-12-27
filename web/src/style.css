@@ -103,6 +103,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-filters .field { margin: 8px 0 0; }
 .catalog-search { position: relative; }
 .catalog-search input { padding-inline-end: 28px; }
+.catalog-search input:focus::placeholder { color: transparent; }
 .catalog-search svg { position: absolute; inset-inline-end: 8px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .catalog-count { margin: 8px; font-size: 12px; color: var(--muted); }
 .catalog-count:empty { margin: 4px 0; }

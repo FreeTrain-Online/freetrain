@@ -79,7 +79,7 @@
   <div class="catalog-filters">
     <CatalogTree bind:this={catalogTreeView} bind:open={treeOpen} {locale} tree={shownTree} selected={selectedNode} current={currentNode} {pending}
       onselect={node => { browsedNode = node.id; if(node.category) oncategory(node.category); }}/>
-    <label class="field catalog-search"><input type="search" aria-label={text.catalogSearch} title={text.catalogSearch} value={queries[category]} oninput={event=>{ for(const {id} of selectedEntry?.category ? [{id:selectedEntry.category}] : catalogBrowsableCategories) onquery(id,event.currentTarget.value); }}/>
+    <label class="field catalog-search"><input type="search" aria-label={text.catalogSearch} title={text.catalogSearch} placeholder={text.stockSearch} value={queries[category]} oninput={event=>{ for(const {id} of selectedEntry?.category ? [{id:selectedEntry.category}] : catalogBrowsableCategories) onquery(id,event.currentTarget.value); }}/>
       <SearchIcon/></label>
     {#if category==='city'}
     <!-- MultiSelectorController cbRandDesign (ランダム). -->

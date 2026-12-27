@@ -129,7 +129,7 @@
         <div class="fleet-filters">
           <label class="field">{text.stockCompany}<select aria-label={text.stockCompany} value={company} onchange={event=>model.setTrainSearch({company:event.currentTarget.value})}><option value="">{text.stockAll}</option>{#each companies as c (c.value)}<option value={c.value}>{c.label}</option>{/each}</select></label>
           <label class="field">{text.stockType}<select aria-label={text.stockType} disabled={!company} value={type} onchange={event=>model.setTrainSearch({type:event.currentTarget.value})}><option value="">{text.stockAll}</option>{#each types as t (t.value)}<option value={t.value}>{t.label}</option>{/each}</select></label>
-          <label class="field catalog-search fleet-search"><input type="search" aria-label={text.catalogSearch} placeholder={text.stockSearch} value={search} oninput={event=>model.setTrainSearch({query:event.currentTarget.value})}/><SearchIcon/></label>
+          <label class="field catalog-search fleet-search"><input type="search" aria-label={text.catalogSearch} title={text.catalogSearch} placeholder={text.stockSearch} value={search} oninput={event=>model.setTrainSearch({query:event.currentTarget.value})}/><SearchIcon/></label>
         </div>
         <ul class="catalog fleet-catalog" aria-label={text.stockPurchase}>
           {#each visible as item (item.id)}

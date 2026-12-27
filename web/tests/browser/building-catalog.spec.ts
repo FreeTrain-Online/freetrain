@@ -281,6 +281,11 @@ test('a long card list renders in pages while scrolling and restarts for another
   // The search covers cards that are not rendered yet, and a new list starts at its top.
   const search = catalog.getByLabel('Search catalog', { exact: true });
   await expect(search).toHaveAttribute('title', 'Search catalog');
+  // The help text inside the field shows only while the field is empty and not focused.
+  const helpColor = () => search.evaluate(element => getComputedStyle(element, '::placeholder').color);
+  await expect(search).toHaveAttribute('placeholder', 'Search');
+  expect(await helpColor()).not.toBe('rgba(0, 0, 0, 0)');
+  await search.focus(); expect(await helpColor()).toBe('rgba(0, 0, 0, 0)');
   await search.fill('Soccer'); await expect(cards.first()).toContainText('Soccer');
   await expect(catalog.locator('.catalog-count')).toHaveText(new RegExp(`^\\d+ of ${count.toLocaleString('en')} items$`));
   await search.fill(''); await expect(cards).toHaveCount(60);
