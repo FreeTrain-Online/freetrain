@@ -8,9 +8,8 @@ That page holds literal sample values: 資産評価 (Asset Value) 123, 資金 (F
 500,000,000 and 負債 (Liabilities) 111. It also asks for a redesign. Nothing is bound
 to the game, so the source has no balance-sheet behavior to port.
 
-The port replaces the page with a **computed, read-only sheet**. The panel says that
-it is a port adaptation. The sample values and the redesign request are not shown
-(ECON-T004).
+The port replaces the page with a **computed, read-only sheet**. The sample
+values and the redesign request are not shown (ECON-T004).
 
 ## Owner-approved definition
 
@@ -73,9 +72,10 @@ and `DecimalInt128Converter` holds the Int128 rule.
   - **Liabilities** (負債) with its total and Bank loans.
 - **Rows.** Each line shows how many items it values: instruments, companies,
   parcels or trains.
-- **Net position and help.** Net position (純資産) follows the boxes, with the
-  observed game time and EN/JA help that explains every line. Negative amounts are
-  marked. The boxes wrap on a narrow screen.
+- **Net position.** Net position (純資産) follows the boxes, with the observed game
+  time. Negative amounts are marked. The boxes wrap on a narrow screen.
+- **Help.** The panel has no help text. The owner removed it on 27 December 2026; the
+  player's manual explains the valuation under City and economy → Read the accounts.
 - **Refresh.** The panel reads the server once per change of what the sheet reads.
   That covers:
   - the journal cursor, which catches every trade and fare;
@@ -148,6 +148,6 @@ That is ExAV's scale, not a port choice.
 | `ContractTests` | `prototype/protocol/fixtures/balance-sheet.json` (the open report) round-trips. |
 | `scripts/tests/test_economy_balance_sheet.py` (8) | The record check; storage mapping and the CITY-D001 cell; resale by whole years and with no purchase time; running bank totals, including a negative one; exclusion of unowned and unheld items; journal replay. A tampered amount, save hash, decision list, scope or digest fails. |
 | `web/tests/balance-sheet.test.ts` (4) | The contract fixture is the predicted open sheet, row by row. Sheets that do not add up, or are stale or malformed, are refused, and Int128 totals parse exactly. The refresh key moves with every input but not with a minute inside the hour. EN/JA text exists for every row. |
-| Chromium `balance-sheet.spec.ts` | An EN desktop Owner and a JA narrow touch Observer read the predicted open sheet. Both see the adaptation notice, labels, counts, totals and net position, and the panel has no command. A shell Step makes both peers show the stepped sheet. The sales report's Borrowings and Funds equal the sheet's loans and funds. Escape closes the panel, and reopening reads the sheet again. |
+| Chromium `balance-sheet.spec.ts` | An EN desktop Owner and a JA narrow touch Observer read the predicted open sheet. Both see the labels, counts, totals and net position, and the panel has no command. A shell Step makes both peers show the stepped sheet. The sales report's Borrowings and Funds equal the sheet's loans and funds. Escape closes the panel, and reopening reads the sheet again. |
 
 There is no native or optional evidence. The slice gives no P8-exit credit.

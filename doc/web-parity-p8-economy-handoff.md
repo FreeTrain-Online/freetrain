@@ -53,10 +53,11 @@ already bind to these destinations in [the delivery bindings](parity/economy-del
   BGM stays deferred (OWNER-AUDIO-2026-10-27).
 - **Help panel.** The in-game Help panel has no economy section today. Economy
   help lives inside each panel (`accountSummaryHelp`, `accountHistoryHelp`,
-  `balanceSheetHelp`, `marketHelp`, `bankHelp`, `bankbookHelp`, `sharesHelp`,
+  `marketHelp`, `bankHelp`, `bankbookHelp`, `sharesHelp`,
   `sharesHoldingsHelp`, `stadiumHelp`, `stadiumRemoveHelp`, `stadiumNamesHelp`,
   `bankruptcyIncrementHelp`, `bankruptcyMessageHelp`, plus the Observer hints).
-  Keep these in-panel hints. P9-HELP-04 replaces the Help panel with the manual
+  Keep these in-panel hints. (The balance sheet's was moved to the manual on
+  27 December 2026.) P9-HELP-04 replaces the Help panel with the manual
   dialog.
 - **Cosmetic:** the P7 EN inspector "Owner" label still wraps.
 

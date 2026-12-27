@@ -86,7 +86,6 @@
   {#if shown}<p class="hint" data-testid="balance-observed" data-minute={shown.observedMinute}>{text.accountObservedAt}: {formatGameTime(shown.observedMinute,view.locale,true)}</p>{/if}
   {#if !shown}<p role="status" data-testid="balance-status">{failed?text.balanceUnavailable:text.accountLoading}</p>{/if}
   {#if failed}<button type="button" onclick={()=>{failed=false;retry++;}}>{text.retryNow}</button>{/if}
-  <p class="hint">{text.balanceSheetHelp}</p>
  {/if}
 </section>
 <style>

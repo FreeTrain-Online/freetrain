@@ -1500,7 +1500,6 @@
   "balanceCountParcels": "{count} parcels",
   "balanceCountTrains": "{count} trains",
   "balanceUnavailable": "The balance sheet is unavailable.",
-  "balanceSheetHelp": "Asset value is funds plus bank deposits, stocks at the current price times units held, owned subsidiaries at their market price, owned land at what selling it would earn, and trains at what selling them would earn. Liabilities are the bank's outstanding loans. Deposits and loans are the bank's running totals, as on the sales report and bank counter. Track, stations and the stadium cannot be sold and are not counted. Net position is asset value minus liabilities and may be negative. Read-only; it updates as the game runs.",
   "bankruptcySettings": "Bankruptcy",
   "bankruptcyUnavailable": "Bankruptcy settings are available in terrain, railway and city worlds.",
   "bankruptcyIncrement": "Funds added automatically on bankruptcy",

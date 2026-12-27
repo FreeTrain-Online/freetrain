@@ -60,7 +60,6 @@ test('P8-21 balance sheet: EN Owner and JA narrow Observer read the independentl
   await expectSheet(page,en,record.sheets.open);
   await expectSheet(peer,ja,record.sheets.open);
   await expect(page.getByTestId('balance-sheet').getByRole('button')).toHaveCount(0);
-  await expect(page.getByTestId('balance-sheet')).toContainText(en.balanceSheetHelp);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/balance-sheet-en.png`});
 
   // One shell Step reaches 13:00: the stock update reprices the holdings, so the
