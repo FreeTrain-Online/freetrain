@@ -1753,6 +1753,8 @@
   "devScenarioStale": "テスト都市を読み込む前に世界が変わった。もう一度試してほしい。",
   "devScenarioBusy": "テスト都市はすでに作成中。",
   "devScenarioFailed": "テスト都市を作成または読み込みできなかった。",
+  "smoothTrainSettings": "列車の動き",
+  "smoothTrains": "列車をなめらかに動かす",
   "messageSettings": "ゲームメッセージの表示",
   "messageStyle": "エラーメッセージの表示方法",
   "messageStyleBox": "メッセージボックスを表示",

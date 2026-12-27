@@ -67,6 +67,8 @@
   import FleetControllerAssignment from './FleetControllerAssignment.svelte';
   import FleetControls from './FleetControls.svelte';
   import MapView from './MapView.svelte';
+  import SmoothTrainSettings from './SmoothTrainSettings.svelte';
+  import { loadSmoothTrains, saveSmoothTrains } from './lib/smooth-trains.ts';
   import NewsTicker from './NewsTicker.svelte';
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
@@ -210,6 +212,8 @@
   let errorReportOpen = $state<{ message?: string; details?: string }>();
   let errorReportOrigin: HTMLElement | undefined;
   $effect(() => { recordPreferenceWrite('messages', 'settings', saveMessagePreferences($state.snapshot(messagePreferences))); });
+  let smoothTrains = $state(loadSmoothTrains());
+  $effect(() => { recordPreferenceWrite('smooth-trains', 'settings', saveSmoothTrains(smoothTrains)); });
   function post(input: MessageInput<MessageText>) { messageState = postMessage(messageState, input, messagePreferences, Date.now()); }
   function gameMinute() { const current = model.state.read; return current && (isReferenceWorld(current) || isTerrainWorld(current) || isMixedWorld(current)) ? current.tick : undefined; }
   function messageLine(m: Message<MessageText>) { return tickerLine(m.text(text, view.locale), m.gameMinute ? formatStatusClock(m.gameMinute, view.locale) : undefined); }
@@ -756,7 +760,7 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='shares'||panel==='holdings'||panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {smoothTrains} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
@@ -920,6 +924,7 @@
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
           <MessageSettings bind:preferences={messagePreferences} {text}/>
+          <SmoothTrainSettings bind:enabled={smoothTrains} {text}/>
           <BankruptcySettings {model} {view}/>
           <!-- Owner direction 8 December: the color-test train settings come last. -->
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>

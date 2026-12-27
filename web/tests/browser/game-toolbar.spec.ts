@@ -403,8 +403,14 @@ test('confirmed trains animate through Normal across peers, use discrete Fast an
   await page.emulateMedia({reducedMotion:'no-preference'});await expect(canvas).toHaveAttribute('data-train-motion','smooth');
   await page.reload();await ready(page);await frameTrain(page);await expect(canvas).toHaveAttribute('data-train-motion','smooth');
   await page.getByRole('button',{name:'Pause',exact:false}).first().click();await expect(canvas).toHaveAttribute('data-train-motion','discrete');
-  await page.goto('/?smoothTrains=0');await ready(page);await page.getByRole('button',{name:'Run',exact:false}).first().click();
+  // Options → Smooth train movement: applies at once to this browser's map only, and survives a reload.
+  await page.getByRole('button',{name:'Run',exact:false}).first().click();await expect(canvas).toHaveAttribute('data-train-motion','smooth');
+  await openPanel(page,'settings');const smooth=page.getByTestId('smooth-train-settings').getByRole('checkbox');
+  await expect(smooth).toBeChecked();await smooth.uncheck();await expect(canvas).toHaveAttribute('data-train-motion','discrete');
+  await expect(peerCanvas).toHaveAttribute('data-train-motion','smooth');
+  await page.reload();await ready(page);
   await page.evaluate(()=>new Promise(r=>setTimeout(r,1000)));await expect(canvas).toHaveAttribute('data-train-motion','discrete');
+  await openPanel(page,'settings');await expect(smooth).not.toBeChecked();await smooth.check();await expect(canvas).toHaveAttribute('data-train-motion','smooth');
   expect(resyncs).toBe(0);
   await testInfo.attach('smooth-train-frames.json',{body:JSON.stringify({report,resyncs,messages},null,2),contentType:'application/json'});
  } finally {await context.close();}

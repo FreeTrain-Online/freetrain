@@ -188,6 +188,8 @@ export const registry = {
   // The display time went with the status line (OWNER-MESSAGE-TICKER-2026-12-08).
   'message-style': field('messageStyle', 'settings', 'local'),
   'news-ticker': { kind: 'switch', labelKey: 'showNewsTicker', icon: 'switch', destination: 'settings', availability: 'local' },
+  // Local per browser for every role (smooth-trains.ts).
+  'smooth-trains': { kind: 'switch', labelKey: 'smoothTrains', icon: 'switch', destination: 'settings', availability: 'local' },
   language: field('language', 'settings', 'local'), // Same control also belongs in every session gate.
   'color-scheme': field('colorScheme', 'settings', 'local'), // Also available before joining.
   'world-name': field('worldName', 'newWorld', 'owner-save'),

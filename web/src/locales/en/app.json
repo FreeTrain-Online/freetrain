@@ -1753,6 +1753,8 @@
   "devScenarioStale": "The world changed before the test city could load. Try again.",
   "devScenarioBusy": "A test city is already being built.",
   "devScenarioFailed": "The test city could not be built or loaded.",
+  "smoothTrainSettings": "Train movement",
+  "smoothTrains": "Smooth train movement",
   "messageSettings": "Game message display",
   "messageStyle": "Error message presentation",
   "messageStyleBox": "Show a message box",

@@ -334,9 +334,10 @@ P9-04 measurements; the play-session pacing review stays open.
 ## Initial live flat-track animation — 4 November 2026
 
 Gameplay trains now animate at **0.125×, 0.25×, Slow (0.5×) and Normal (1×)**.
-Fast (2×) uses discrete committed poses. Add
-`?smoothTrains=0` to the game URL to disable the
-experiment locally. The browser's reduced-motion preference also disables it.
+Fast (2×) uses discrete committed poses. Any role can turn smoothing off for
+their own browser under **Game → Settings → Options → Smooth train movement**.
+(This replaced the
+`?smoothTrains=0` address parameter on 27 December 2026.) The browser's reduced-motion preference also disables it.
 These are presentation choices; no train timing, callback, controller, occupancy,
 accounting, RNG or durable-save rules change.
 

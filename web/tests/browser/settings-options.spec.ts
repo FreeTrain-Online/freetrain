@@ -34,6 +34,10 @@ test('P9-14 EN desktop Owner: ConfigDialog options in Settings and View with the
   await expect(page.getByTestId('message-settings')).toBeVisible();
   await expect(page.getByTestId('bankruptcy-settings')).toBeVisible();
   await expect(page.getByTestId('bankruptcy-owner-only')).toHaveCount(0);
+  const smooth = page.getByLabel(en.smoothTrains, { exact: true });
+  await expect(smooth).toBeChecked(); await expect(smooth).toBeEnabled();
+  await smooth.uncheck();
+  await expect.poll(() => stored(page, 'freetrain-online.smooth-trains.v1')).toEqual({ enabled: false });
   await expect(page.getByTestId('preferences-save-failed')).toHaveCount(0);
   await closePanel(page);
 
@@ -98,6 +102,7 @@ test('P9-14 JA 430 px touch Observer: options for every role, storage refused ke
   try {
     await peer.addInitScript(() => {
       localStorage.setItem('freetrain-online.locale', 'ja');
+      localStorage.setItem('freetrain-online.smooth-trains.v1', '{"enabled":false}');
       Storage.prototype.setItem = () => { throw new DOMException('refused', 'QuotaExceededError'); };
     });
     expect((await peer.request.post('/api/access', { data: { secret: 'observer-test' } })).ok()).toBe(true);
@@ -123,6 +128,10 @@ test('P9-14 JA 430 px touch Observer: options for every role, storage refused ke
     await expect(peer.getByLabel(ja.messageStyle, { exact: true })).toBeEnabled();
     await peer.getByLabel(ja.messageStyle, { exact: true }).selectOption('box');
     await expect(peer.getByLabel(ja.messageStyle, { exact: true })).toHaveValue('box');
+    // Smooth trains is local, so an Observer's stored choice applies and can be changed.
+    const smooth = peer.getByLabel(ja.smoothTrains, { exact: true });
+    await expect(smooth).toBeEnabled(); await expect(smooth).not.toBeChecked();
+    await smooth.tap(); await expect(smooth).toBeChecked();
     await expect(peer.getByTestId('bankruptcy-owner-only').or(peer.getByTestId('bankruptcy-unavailable'))).toBeVisible();
     expect(await peer.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await peer.screenshot({ path: evidence('settings-options-ja-settings.png') });
