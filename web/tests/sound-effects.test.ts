@@ -2,7 +2,7 @@
 // repeatableEffects, effectTriggers and options fixtures.
 import assert from 'node:assert/strict';
 import {
-  commandEffect, constructionSteps, createEffectTriggers, createWebAudioOutput, defaultSoundPreferences, effectClips, effectGain,
+  commandEffect, constructionSteps, createEffectTriggers, createWebAudioOutput, defaultSoundPreferences, effectClips, effectGain, effectIdleMs,
   loadSoundPreferences, RepeatableEffect, repeatLimits, resolveSoundPreferences, saveSoundPreferences, soundPreferencesKey,
   trainMoves, type EffectId, type EffectOutput, type PlaybackState,
 } from '../src/lib/sound-effects.ts';
@@ -199,6 +199,7 @@ class FakeContext {
   readonly gain = { gain: { value: 1, setTargetAtTime(v: number) { this.value = v; } }, connect() {} };
   createGain() { return this.gain; }
   resume() { this.state = 'running'; return Promise.resolve(); }
+  suspend() { this.state = 'suspended'; return Promise.resolve(); }
   close() { this.closed = true; return Promise.resolve(); }
   decodeAudioData(data: ArrayBuffer) { return Promise.resolve({ bytes: data.byteLength }); }
   createBufferSource() {
@@ -236,6 +237,31 @@ Deno.test('Web Audio output starts in a gesture, verifies the three clips and sc
   const broken = createWebAudioOutput({ context: () => new FakeContext() as unknown as AudioContext, hidden: () => false, load: () => Promise.reject(new Error('hash')) });
   broken.enable(); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(broken.failed, true); assert.equal(broken.active, false);
+});
+
+Deno.test('the effects context runs only around effects, never silently in a hidden or idle session', async () => {
+  const context = new FakeContext(), pending = new Map<number, { run: () => void; ms: number }>();
+  let hidden = false, next = 1;
+  const nodes: { onended: null | (() => void) }[] = [], create = context.createBufferSource.bind(context);
+  context.createBufferSource = () => { const node = create(); nodes.push(node); return node; };
+  const output = createWebAudioOutput({ context: () => context as unknown as AudioContext, hidden: () => hidden, load: async clip => new ArrayBuffer(clip.bytes),
+    timers: { set: (run, ms) => { pending.set(next, { run, ms }); return next++; }, clear: handle => { pending.delete(handle as number); } } });
+  const idle = () => { const [[id, timer]] = [...pending]; assert.equal(timer.ms, effectIdleMs); pending.delete(id); timer.run(); };
+  output.enable(); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(context.state, 'running'); idle(); assert.equal(context.state, 'suspended', 'idle after the gesture');
+  assert.equal(output.active, true, 'a suspended output still takes effects');
+  const first = output.play('train', 0), second = output.play('train', 100);
+  assert.equal(context.state, 'running', 'an effect wakes it'); assert.equal(pending.size, 0);
+  nodes[0].onended!(); assert.equal(first?.playing, false); assert.equal(pending.size, 0, 'the second is still sounding');
+  nodes[1].onended!(); assert.equal(second?.playing, false); idle(); assert.equal(context.state, 'suspended');
+  // Hiding stops the effects and suspends at once; no ended event is needed to free the repeat limit.
+  const third = output.play('construction', 0);
+  hidden = true; output.stop();
+  assert.equal(third?.playing, false); assert.equal(context.state, 'suspended'); assert.equal(pending.size, 0);
+  assert.equal(output.play('train', 0), null); assert.equal(context.state, 'suspended');
+  hidden = false; output.play('train', 0); assert.equal(context.state, 'running');
+  output.disable(); assert.equal(context.state, 'suspended', 'switched off'); assert.equal(pending.size, 0);
+  output.dispose();
 });
 
 Deno.test('the served effect files are the pinned ExAV bytes', async () => {

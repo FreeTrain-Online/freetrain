@@ -167,7 +167,13 @@ Settings item. It carries ExAV's 音楽 and 効果音 items together (owner dire
   preference alert.
 - **Start and pause.** A remembered track starts at the first click or key press.
   Music pauses while the tab is hidden or the game is interrupted (disconnected,
-  leaving), and resumes where it stopped.
+  leaving), and resumes where it stopped. A pause fades out before it suspends.
+- **No silent audio streams.** (27 December 2026.) A running audio context holds the
+  output device even in silence, and background Safari sessions then made other
+  applications' audio crackle on macOS. The music context therefore runs only while a
+  piece loads or plays. The effects context is suspended when the tab is hidden, when
+  effects are stopped or switched off, and after five seconds without an effect; the
+  next effect wakes it.
 - **Connection screen.** (Owner direction 24 December 2026.) Before a game is entered,
   the connection screen loops 開拓 (Pioneers) from the first click or key press, unless
   this browser's stored music choice is None. Entering the game changes to the player's

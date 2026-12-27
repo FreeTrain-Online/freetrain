@@ -191,10 +191,17 @@ export function createEffectTriggers(output: EffectOutput, visible: (p: Position
   };
 }
 
-/** Web Audio output for the three clips. enable() must run inside a click or key handler. */
+/** The context is suspended after this long without an effect. */
+export const effectIdleMs = 5000;
+export interface EffectTimers { set(run: () => void, ms: number): unknown; clear(handle: unknown): void }
+const realTimers: EffectTimers = { set: (run, ms) => setTimeout(run, ms), clear: handle => clearTimeout(handle as number) };
+
+/** Web Audio output for the three clips. enable() must run inside a click or key handler.
+ * The context runs only around effects: a silent running context holds the output device, and background
+ * Safari sessions then made other audio crackle. play() wakes it. */
 export function createWebAudioOutput(options: {
   context?: () => AudioContext; hidden?: () => boolean;
-  load?: (clip: EffectClip) => Promise<ArrayBuffer>;
+  load?: (clip: EffectClip) => Promise<ArrayBuffer>; timers?: EffectTimers;
 } = {}) {
   const available = !!options.context || typeof globalThis.AudioContext === 'function';
   const hidden = options.hidden ?? (() => document.hidden);
@@ -206,13 +213,23 @@ export function createWebAudioOutput(options: {
   });
   let context: AudioContext | undefined, gain: GainNode | undefined, enabled = false, loading: Promise<void> | undefined, failed = false;
   let volume = defaultSoundPreferences.volume;
-  const buffers = new Map<EffectId, AudioBuffer>(), sources = new Set<AudioBufferSourceNode>();
-  const stop = () => { for (const source of [...sources]) { try { source.stop(); } catch { /* not started */ } } sources.clear(); };
+  const timers = options.timers ?? realTimers;
+  // Set once a gesture has started the context; a suspended context may then resume without another.
+  let unlocked = false, idle: unknown;
+  const buffers = new Map<EffectId, AudioBuffer>(), sources = new Map<AudioBufferSourceNode, { playing: boolean }>();
+  const stayAwake = () => { if (idle !== undefined) timers.clear(idle); idle = undefined; };
+  const suspend = () => { stayAwake(); if (context && unlocked) void context.suspend().catch(() => {}); };
+  const suspendWhenIdle = () => { stayAwake(); if (!sources.size) idle = timers.set(suspend, effectIdleMs); };
+  const stop = () => {
+    // A suspended context fires no ended events, so each playback finishes here.
+    for (const [source, state] of sources) { source.onended = null; state.playing = false; try { source.stop(); } catch { /* not started */ } }
+    sources.clear(); suspend();
+  };
   return {
     available,
     get enabled() { return enabled; },
     get failed() { return failed; },
-    get active() { return enabled && !!context && context.state === 'running' && !hidden() && buffers.size > 0; },
+    get active() { return enabled && unlocked && !!context && !hidden() && buffers.size > 0; },
     enable() {
       if (!available) return false;
       enabled = true; failed = false;
@@ -222,8 +239,8 @@ export function createWebAudioOutput(options: {
           gain = context.createGain(); gain.gain.value = effectGain(volume); gain.connect(context.destination);
         }
       } catch { context = undefined; gain = undefined; enabled = false; failed = true; return false; }
-      void context.resume().catch(() => { failed = true; });
       const current = context;
+      void current.resume().then(() => { if (context === current) { unlocked = true; if (hidden() || !enabled) suspend(); else suspendWhenIdle(); } }, () => { failed = true; });
       // P10-10: each clip loads on its own; a failed one plays as silence and Plugin list lists it.
       loading ??= Promise.all((Object.keys(effectClips) as EffectId[]).map(async id => {
         try {
@@ -244,13 +261,16 @@ export function createWebAudioOutput(options: {
     },
     play(effect: EffectId, leadMs: number): PlaybackState | null {
       const buffer = buffers.get(effect);
-      if (!enabled || !context || !gain || context.state !== 'running' || hidden() || !buffer) return null;
+      if (!enabled || !unlocked || !context || !gain || hidden() || !buffer) return null;
       const node = context.createBufferSource(), state = { playing: true };
-      node.buffer = buffer; node.connect(gain); sources.add(node);
-      node.onended = () => { state.playing = false; sources.delete(node); };
+      node.buffer = buffer; node.connect(gain); sources.set(node, state); stayAwake();
+      node.onended = () => { state.playing = false; sources.delete(node); suspendWhenIdle(); };
+      // Always resume: a suspension may still be under way while the state reads running. The clock
+      // stands still while suspended, so the lead time counts from the resumption.
+      void context.resume().catch(() => {});
       node.start(context.currentTime + leadMs / 1000);
       return state;
     },
-    dispose() { enabled = false; stop(); const closing = context; context = undefined; gain = undefined; buffers.clear(); loading = undefined; void closing?.close().catch(() => {}); },
+    dispose() { enabled = false; stop(); const closing = context; context = undefined; unlocked = false; gain = undefined; buffers.clear(); loading = undefined; void closing?.close().catch(() => {}); },
   };
 }

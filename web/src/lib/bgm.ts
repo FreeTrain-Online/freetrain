@@ -8,8 +8,10 @@
 // - The connection screen before a game loops Pioneers (owner direction 24 December 2026) unless this
 //   browser's stored choice is None. Entering the game changes to the player's own choice.
 // - Browsers allow audio only after a click or key press, so a remembered track starts at the first one.
-//   A hidden tab or an interrupted game (disconnected, leaving) suspends the
+//   A hidden tab or an interrupted game (disconnected, leaving) fades out and suspends the
 //   music; it resumes where it stopped. Music is independent of the Sound effects switch.
+// - The audio context runs only while a piece loads or plays, never through a rest, None or a failure: a silent
+//   running context holds the output device, and background Safari sessions then made other audio crackle.
 // - A volume control (local, default 70 %) balances the music against the effects.
 // - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
 //   current loop period before resting. The next piece differs from the last. Choose track loops indefinitely.
@@ -127,6 +129,9 @@ export const ambientPlaybackMinutes = { min: 2, max: 4 };
 export const ambientIntervalMs = { min: 150_000, max: 210_000 };
 export const ambientMinimumRestMs = 30_000;
 export const ambientFadeSeconds = 2;
+// Suspending at full level cuts the waveform mid-swing, which crackles in the speakers. Fade out first
+// (time constant), then suspend once the music is inaudible.
+export const pauseFadeSeconds = 0.015, pauseSuspendMs = 150;
 export interface MusicTimers { set(run: () => void, ms: number): unknown; clear(handle: unknown): void; now(): number }
 const realTimers: MusicTimers = { set: (run, ms) => setTimeout(run, ms), clear: handle => clearTimeout(handle as number), now: () => performance.now() };
 export interface MusicPlayerOptions {
@@ -167,6 +172,12 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     fade?.disconnect(); fade = undefined;
   };
   const audible = () => active && !hidden() && !disposed;
+  /** A piece is loading or playing where it can be heard; otherwise the context is suspended. */
+  const wanted = () => audible() && !!current && state !== 'failed';
+  // Faded out for a pause; `suspending` is the pending context suspension after the fade.
+  let silenced = false, suspending: unknown;
+  const fadeTo = (value: number, seconds: number) => { if (gain && context) gain.gain.setTargetAtTime(value, context.currentTime, seconds); };
+  const cancelSuspend = () => { if (suspending !== undefined) timers.clear(suspending); suspending = undefined; };
   const holdRest = () => {
     if (rest?.handle === undefined) return;
     timers.clear(rest.handle); rest.handle = undefined; rest.remaining = Math.max(0, rest.remaining - (timers.now() - rest.since));
@@ -188,7 +199,15 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
   const apply = () => {
     if (audible()) runRest(); else holdRest();
     if (!context || context.state === 'closed') return;
-    if (audible()) void context.resume().catch(() => {}); else void context.suspend().catch(() => {});
+    if (wanted()) {
+      cancelSuspend();
+      if (silenced) { silenced = false; fadeTo(musicGain(volume), pauseFadeSeconds); }
+      void context.resume().catch(() => {});
+    } else if (!silenced) {
+      silenced = true; fadeTo(0, pauseFadeSeconds);
+      const suspend = () => { suspending = undefined; void context?.suspend().catch(() => {}); };
+      if (source) suspending = timers.set(suspend, pauseSuspendMs); else suspend();
+    }
     if (source) set(audible() ? 'playing' : 'paused');
   };
   /** Ambient: never the piece just heard, when there is another. */
@@ -202,19 +221,19 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     stopSource(); buffer = undefined; current = undefined;
     const interval = ambientIntervalMs.min + random() * (ambientIntervalMs.max - ambientIntervalMs.min);
     rest = { remaining: Math.max(ambientMinimumRestMs, interval - played * 1000), since: 0 };
-    set('resting'); runRest();
+    set('resting'); apply();
   };
   async function start() {
     const generationAtStart = ++generation;
     abort?.abort(); abort = undefined; stopSource(); clearRest();
-    if (mode === 'none' || (mode === 'track' && !chosen)) { buffer = undefined; current = undefined; set('off'); return; }
+    if (mode === 'none' || (mode === 'track' && !chosen)) { buffer = undefined; current = undefined; set('off'); apply(); return; }
     if (!unlocked) { set('waiting'); return; }
     const track = mode === 'track' ? chosen : pick();
-    if (!track) { buffer = undefined; current = undefined; set('off'); return; }
+    if (!track) { buffer = undefined; current = undefined; set('off'); apply(); return; }
     if (!ensureContext()) { set('failed'); return; }
     const ctx = context!, out = gain!;
     current = track;
-    apply(); set('loading');
+    set('loading'); apply();
     try {
       let data = buffer?.track.sha256 === track.sha256 ? buffer.data : undefined;
       if (!data) {
@@ -256,7 +275,7 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
       }
       source = node;
       set('playing'); apply();
-    } catch { if (generationAtStart === generation) set('failed'); }
+    } catch { if (generationAtStart === generation) { set('failed'); apply(); } }
   }
   return {
     available,
@@ -283,14 +302,14 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     retry() { if (mode !== 'none') void start(); },
     setVolume(value: number) {
       volume = Math.min(1, Math.max(0, value));
-      if (gain && context) gain.gain.setTargetAtTime(musicGain(volume), context.currentTime, 0.03);
+      if (!silenced) fadeTo(musicGain(volume), 0.03);
     },
     /** The game view or connection screen is showing (true), or a disconnect or leaving interrupts the game (false). */
     setActive(value: boolean) { active = value; apply(); },
     /** Call on visibilitychange. */
     visibility() { apply(); },
     dispose() {
-      disposed = true; generation++; abort?.abort(); stopSource(); clearRest(); buffer = undefined; current = undefined;
+      disposed = true; generation++; abort?.abort(); stopSource(); clearRest(); cancelSuspend(); buffer = undefined; current = undefined;
       const closing = context; context = undefined; gain = undefined; void closing?.close().catch(() => {}); set('off');
     },
   };

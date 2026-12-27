@@ -5,7 +5,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {
   ambientFadeSeconds, ambientIntervalMs, ambientMinimumRestMs, ambientPlaybackMinutes, bundledMusic, connectionTrack, createMusicPlayer, defaultMusicPreferences,
-  loadMusicPreferences, loopRegion, musicCredit, musicGain, musicPreferencesKey, musicSampleRate, musicTitle,
+  loadMusicPreferences, loopRegion, musicCredit, musicGain, musicPreferencesKey, musicSampleRate, musicTitle, pauseSuspendMs,
   resolveMusicPreferences, saveMusicPreferences, type MusicState, type MusicTimers, type MusicTrack,
 } from '../src/lib/bgm.ts';
 import type { RenderCatalog } from '../src/lib/content-recipes.ts';
@@ -157,6 +157,50 @@ Deno.test('the player waits for a gesture, then loops the chosen track gaplessly
   assert.deepEqual(states.slice(0, 2), ['loading', 'playing']);
 });
 
+Deno.test('a pause fades the music out before suspending, and a quick return cancels the suspension', async () => {
+  const audio = fakeAudio(), clock = fakeTimers();
+  let hidden = false;
+  const suspends = () => audio.log.filter(entry => entry === 'suspend').length;
+  const player = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => hidden, timers: clock.timers, load: async () => new ArrayBuffer(8) });
+  player.setVolume(0.5); player.unlock(); player.choose('track', map.id); await settle();
+  hidden = true; player.visibility();
+  assert.equal(audio.gain.gain.value, 0, 'the fade starts at once');
+  assert.equal(suspends(), 0, 'the context keeps running for the fade'); assert.equal(clock.left(), pauseSuspendMs);
+  // Repeated notifications neither restart the fade nor add a second suspension.
+  clock.advance(100); player.visibility(); assert.equal(clock.left(), pauseSuspendMs - 100);
+  // A volume change while paused stays silent until the music returns.
+  player.setVolume(1); assert.equal(audio.gain.gain.value, 0);
+  clock.advance(pauseSuspendMs - 100); assert.equal(suspends(), 1); assert.equal(audio.context.state, 'suspended');
+  hidden = false; player.visibility();
+  assert.equal(audio.context.state, 'running'); assert.equal(audio.gain.gain.value, 1);
+  // Back before the fade has finished: the context is never suspended.
+  hidden = true; player.visibility(); clock.advance(50);
+  hidden = false; player.visibility(); clock.advance(pauseSuspendMs);
+  assert.equal(suspends(), 1); assert.equal(audio.gain.gain.value, 1); assert.equal(audio.sources.length, 1);
+  // Leaving the page during the fade leaves no timer behind.
+  hidden = true; player.visibility(); player.dispose(); assert.equal(clock.pending.size, 0);
+});
+
+Deno.test('the music context is suspended through a rest, None and a failed load', async () => {
+  const audio = fakeAudio(), clock = fakeTimers();
+  let fail = false;
+  const player = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => false, timers: clock.timers, random: () => 0,
+    load: async () => { if (fail) throw new Error('hash mismatch'); return new ArrayBuffer(8); } });
+  player.unlock(); player.choose('ambient'); await settle();
+  assert.equal(player.state, 'playing'); assert.equal(audio.context.state, 'running');
+  audio.sources[0].onended!();
+  assert.equal(player.state, 'resting'); assert.equal(audio.context.state, 'suspended');
+  player.unlock(); assert.equal(audio.context.state, 'suspended', 'a click during the rest does not wake it');
+  clock.advance(clock.left()!); await settle();
+  assert.equal(player.state, 'playing'); assert.equal(audio.context.state, 'running'); assert.equal(audio.gain.gain.value, musicGain(0.7));
+  player.choose('none'); assert.equal(audio.context.state, 'suspended');
+  fail = true; player.choose('track', map.id); await settle();
+  assert.equal(player.state, 'failed'); assert.equal(audio.context.state, 'suspended');
+  fail = false; player.retry(); await settle();
+  assert.equal(player.state, 'playing'); assert.equal(audio.context.state, 'running');
+  player.dispose(); assert.equal(clock.pending.size, 0);
+});
+
 Deno.test('a newer choice cancels a pending load and a failed load can be retried', async () => {
   const audio = fakeAudio();
   let release!: () => void, fail = false;
@@ -263,12 +307,12 @@ Deno.test('Ambient chooses two minutes at the lower bound, holds rest while hidd
   assert.equal(rest, Math.max(ambientMinimumRestMs, ambientIntervalMs.min - Math.ceil(120 / length) * length * 1000));
   assert.ok(rest >= ambientMinimumRestMs);
   clock.advance(10_000);
-  hidden = true; player.visibility();
+  hidden = true; player.visibility(); clock.advance(pauseSuspendMs);
   assert.equal(clock.pending.size, 0, 'a hidden tab holds the countdown');
   clock.advance(600_000);
   hidden = false; player.visibility();
   assert.equal(clock.left(), rest - 10_000, 'it resumes with the time that was left');
-  player.setActive(false); assert.equal(clock.pending.size, 0, 'so does a game view that is not live');
+  player.setActive(false); clock.advance(pauseSuspendMs); assert.equal(clock.pending.size, 0, 'so does a game view that is not live');
   player.setActive(true);
   player.choose('none'); assert.equal(player.state, 'off'); assert.equal(clock.pending.size, 0, 'None cancels the next piece');
   player.choose('ambient'); await settle();
