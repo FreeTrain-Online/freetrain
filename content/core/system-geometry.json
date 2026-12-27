@@ -3,7 +3,7 @@
   "patterns": [
     {
       "id": 0,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         0,
         0,
@@ -17,7 +17,7 @@
     },
     {
       "id": 1,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         32,
         0,
@@ -31,7 +31,7 @@
     },
     {
       "id": 2,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         64,
         0,
@@ -45,7 +45,7 @@
     },
     {
       "id": 3,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         96,
         0,
@@ -59,7 +59,7 @@
     },
     {
       "id": 4,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         128,
         0,
@@ -73,7 +73,7 @@
     },
     {
       "id": 5,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         160,
         0,
@@ -87,7 +87,7 @@
     },
     {
       "id": 6,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         192,
         0,
@@ -101,7 +101,7 @@
     },
     {
       "id": 7,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         224,
         0,
@@ -115,7 +115,7 @@
     },
     {
       "id": 8,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         256,
         0,
@@ -129,7 +129,7 @@
     },
     {
       "id": 9,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         288,
         0,
@@ -143,7 +143,7 @@
     },
     {
       "id": 10,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         320,
         0,
@@ -157,7 +157,7 @@
     },
     {
       "id": 11,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         352,
         0,
@@ -171,7 +171,7 @@
     },
     {
       "id": 12,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         0,
         16,
@@ -185,7 +185,7 @@
     },
     {
       "id": 13,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         32,
         16,
@@ -199,7 +199,7 @@
     },
     {
       "id": 14,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         64,
         16,
@@ -213,7 +213,7 @@
     },
     {
       "id": 15,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         96,
         16,
@@ -227,7 +227,7 @@
     },
     {
       "id": 16,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         128,
         16,
@@ -241,7 +241,7 @@
     },
     {
       "id": 17,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         160,
         16,
@@ -255,7 +255,7 @@
     },
     {
       "id": 18,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         192,
         16,
@@ -269,7 +269,7 @@
     },
     {
       "id": 19,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         224,
         16,
@@ -283,7 +283,7 @@
     },
     {
       "id": 20,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         256,
         16,
@@ -297,7 +297,7 @@
     },
     {
       "id": 21,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         288,
         16,
@@ -311,7 +311,7 @@
     },
     {
       "id": 22,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         320,
         16,
@@ -325,7 +325,7 @@
     },
     {
       "id": 23,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         352,
         16,
@@ -339,7 +339,7 @@
     },
     {
       "id": 24,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         16,
@@ -353,7 +353,7 @@
     },
     {
       "id": 25,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         416,
         16,
@@ -367,7 +367,7 @@
     },
     {
       "id": 26,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         448,
         16,
@@ -381,7 +381,7 @@
     },
     {
       "id": 27,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         480,
         16,
@@ -395,7 +395,7 @@
     },
     {
       "id": 28,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         0,
         32,
@@ -409,7 +409,7 @@
     },
     {
       "id": 29,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         32,
         32,
@@ -423,7 +423,7 @@
     },
     {
       "id": 30,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -437,7 +437,7 @@
     },
     {
       "id": 31,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -451,7 +451,7 @@
     },
     {
       "id": 32,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         128,
         32,
@@ -465,7 +465,7 @@
     },
     {
       "id": 33,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         160,
         32,
@@ -479,7 +479,7 @@
     },
     {
       "id": 34,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -493,7 +493,7 @@
     },
     {
       "id": 35,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -507,7 +507,7 @@
     },
     {
       "id": 36,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         256,
         32,
@@ -521,7 +521,7 @@
     },
     {
       "id": 37,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         288,
         32,
@@ -535,7 +535,7 @@
     },
     {
       "id": 38,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -549,7 +549,7 @@
     },
     {
       "id": 39,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -563,7 +563,7 @@
     },
     {
       "id": 40,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         32,
@@ -577,7 +577,7 @@
     },
     {
       "id": 41,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         416,
         32,
@@ -591,7 +591,7 @@
     },
     {
       "id": 42,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -605,7 +605,7 @@
     },
     {
       "id": 43,
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         384,
         0,
@@ -619,7 +619,7 @@
     },
     {
       "id": 44,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         0,
         32,
@@ -633,7 +633,7 @@
     },
     {
       "id": 45,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         32,
         32,
@@ -647,7 +647,7 @@
     },
     {
       "id": 46,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -661,7 +661,7 @@
     },
     {
       "id": 47,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -675,7 +675,7 @@
     },
     {
       "id": 48,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         128,
         32,
@@ -689,7 +689,7 @@
     },
     {
       "id": 49,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         160,
         32,
@@ -703,7 +703,7 @@
     },
     {
       "id": 50,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -717,7 +717,7 @@
     },
     {
       "id": 51,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -731,7 +731,7 @@
     },
     {
       "id": 52,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         256,
         32,
@@ -745,7 +745,7 @@
     },
     {
       "id": 53,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         288,
         32,
@@ -759,7 +759,7 @@
     },
     {
       "id": 54,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -773,7 +773,7 @@
     },
     {
       "id": 55,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -787,7 +787,7 @@
     },
     {
       "id": 56,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         32,
@@ -801,7 +801,7 @@
     },
     {
       "id": 57,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         416,
         32,
@@ -815,7 +815,7 @@
     },
     {
       "id": 58,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -829,7 +829,7 @@
     },
     {
       "id": 59,
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         384,
         0,
@@ -843,7 +843,7 @@
     },
     {
       "id": "underground-slope-support-2",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         64,
         32,
@@ -857,7 +857,7 @@
     },
     {
       "id": "underground-slope-support-3",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         96,
         32,
@@ -871,7 +871,7 @@
     },
     {
       "id": "underground-slope-support-6",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         192,
         32,
@@ -885,7 +885,7 @@
     },
     {
       "id": "underground-slope-support-7",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         224,
         32,
@@ -899,7 +899,7 @@
     },
     {
       "id": "underground-slope-support-10",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         320,
         32,
@@ -913,7 +913,7 @@
     },
     {
       "id": "underground-slope-support-11",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         352,
         32,
@@ -927,7 +927,7 @@
     },
     {
       "id": "underground-slope-support-14",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         448,
         32,
@@ -941,7 +941,7 @@
     },
     {
       "id": "underground-slope-support-15",
-      "sheet": "ugslope.bmp",
+      "sheet": "ugslope.png",
       "rectangle": [
         480,
         32,
@@ -955,7 +955,7 @@
     },
     {
       "id": "slope-support-2",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         64,
         32,
@@ -969,7 +969,7 @@
     },
     {
       "id": "slope-support-3",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         96,
         32,
@@ -983,7 +983,7 @@
     },
     {
       "id": "slope-support-6",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         192,
         32,
@@ -997,7 +997,7 @@
     },
     {
       "id": "slope-support-7",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         224,
         32,
@@ -1011,7 +1011,7 @@
     },
     {
       "id": "slope-support-10",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         320,
         32,
@@ -1025,7 +1025,7 @@
     },
     {
       "id": "slope-support-11",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         352,
         32,
@@ -1039,7 +1039,7 @@
     },
     {
       "id": "slope-support-14",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         448,
         32,
@@ -1053,7 +1053,7 @@
     },
     {
       "id": "slope-support-15",
-      "sheet": "RailRoads.bmp",
+      "sheet": "RailRoads.png",
       "rectangle": [
         480,
         32,
@@ -1129,7 +1129,7 @@
     },
     {
       "id": "fat-0",
-      "path": "core/res/FatPlatform.bmp",
+      "path": "core/res/FatPlatform.png",
       "rectangle": [
         0,
         0,
@@ -1144,7 +1144,7 @@
     },
     {
       "id": "fat-1",
-      "path": "core/res/FatPlatform.bmp",
+      "path": "core/res/FatPlatform.png",
       "rectangle": [
         32,
         0,
@@ -1159,7 +1159,7 @@
     },
     {
       "id": "yard",
-      "path": "core/res/YardChip.bmp",
+      "path": "core/res/YardChip.png",
       "rectangle": [
         0,
         0,
@@ -1174,7 +1174,7 @@
     },
     {
       "id": "pier",
-      "path": "core/res/BridgePier.bmp",
+      "path": "core/res/BridgePier.png",
       "rectangle": [
         0,
         0,
@@ -3409,7 +3409,7 @@
     },
     {
       "id": "rail-1",
-      "path": "core/res/RailRoads.bmp",
+      "path": "core/res/RailRoads.png",
       "rectangle": [
         32,
         0,
@@ -3424,7 +3424,7 @@
     },
     {
       "id": "rail-2",
-      "path": "core/res/RailRoads.bmp",
+      "path": "core/res/RailRoads.png",
       "rectangle": [
         128,
         0,
@@ -3439,7 +3439,7 @@
     },
     {
       "id": "rail-3",
-      "path": "core/res/RailRoads.bmp",
+      "path": "core/res/RailRoads.png",
       "rectangle": [
         224,
         0,
@@ -3454,7 +3454,7 @@
     },
     {
       "id": "rail-0",
-      "path": "core/res/RailRoads.bmp",
+      "path": "core/res/RailRoads.png",
       "rectangle": [
         320,
         0,

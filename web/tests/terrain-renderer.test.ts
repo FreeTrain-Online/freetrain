@@ -539,8 +539,8 @@ Deno.test('realized trees use selected sprite, saved order and alpha masks acros
   equal(s.terrain!.occupants[0].forest!.trees,[{x:16,y:8,sprite:0}]);
 });
 Deno.test('terrain is ready with the bundled recipes and rejects missing recipes',async()=>{
-  const c=structuredClone(catalog);c.renderRecipes=c.renderRecipes.filter(r=>r.id!=='system:ground/spring');
-  let rejected=false;try{await TerrainScene.prepare(flat(),c,cache(),day,5);}catch{rejected=true;}assert(rejected);
+  const c=structuredClone(catalog);c.renderRecipes=c.renderRecipes.filter(r=>!original.entities!.some(e=>e.definition.recipeId===r.id));
+  let rejected=false;try{await TerrainScene.prepare(original,c,cache(),day,2);}catch{rejected=true;}assert(rejected);
   await TerrainScene.prepare(original,catalog,cache(),day,5);
 });
 Deno.test('creek connection variants and terrace front pixels retain entity targets and ground occlusion',async()=>{
@@ -617,7 +617,7 @@ Deno.test('terrace rims follow the upper block perimeter without shared edges or
     ['winter',false,'#c0c8d8','#606880'],['winter',true,'#303236','#181a20'],
   ] as const) {
     const variantScene=await TerrainScene.prepare(s,catalog,cache(),{season,night},5);
-    const outlines=variantScene.operations.filter(op=>'points' in op);
+    const outlines=variantScene.operations.filter(op=>'points' in op&&op.edge);
     equal(outlines.map(op=>'points' in op&&op.edge),[groundEdge,...Array(4).fill(terraceEdge)]);
     equal(variantScene.pick({x:16,y:-24},view)?.surface,'ground');
   }

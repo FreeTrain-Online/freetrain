@@ -186,7 +186,6 @@ export class TrainCompositor {
     if(op.target.kind==='railway'&&p.z<=base&&(
       op.target.component==='road'&&op.layer.position[2]+(op.layer.frame.anchor?.[1]??0)/16<=base||
       op.target.component==='platform'&&op.layer.recipeId==='system:yard'))return false;
-    if(op.target.kind==='building'&&p.z<=base&&op.layer.recipeId.startsWith('system:ground/'))return false;
     return true;
   }
   private foregroundCovers(op:TerrainOperation,car:TerrainOperation) {

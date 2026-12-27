@@ -66,6 +66,8 @@ function recorder() {
     } else if (kind === instanceKind.polygon) art = [w[2], w[3], w[4] >> 16, w[6], w[7]].join();
     if (w[5] !== noMask && w[2]) {
       const at = placed((w[5] & 0xffff) >> 11, w[5] & 2047, w[5] >>> 16);
+      // The shader reads a polygon's mask from two pixels outside its corners.
+      if (kind === instanceKind.polygon) assert.deepEqual([at.width, at.height], [box[0] + 4, box[1] + 4]);
       mask = `${at.width},${at.height}:${(at.pixels as Uint8Array).filter((_, n) => n % 4 === 3).join('')}`;
     }
     return { x: f[0], y: f[1], width: box[0], height: box[1], kind, art, mask };

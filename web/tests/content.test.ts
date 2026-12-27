@@ -36,5 +36,5 @@ Deno.test('prepared resources keep their hashes, native dimensions and Opus reco
     }
   }
   assert(catalog.assets.filter((a: { mediaType: string }) => a.mediaType === 'opus').length === 3);
-  assert(catalog.pictures.length >= 158);
+  assert(catalog.pictures.length >= 157);
 });

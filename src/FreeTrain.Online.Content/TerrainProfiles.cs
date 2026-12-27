@@ -23,14 +23,10 @@ public static class TerrainProfiles
     internal static TerrainProfile Compose(PreparedContentCatalog system, IReadOnlyList<PreparedContentCatalog> optional,
         List<ContentDiagnostic>? skipped = null)
     {
+        // Flat ground and MountainVoxel are color geometry, not bitmap contributions. These
+        // explicit runtime identities must never be sent to the prepared recipe lookup.
         var ground = new[] { "spring", "winter", "water", "underground" }.Select(kind =>
-        {
-            var id = $"system:ground/{kind}";
-            RequireReady(system.FindRenderRecipe(system.PackId, id), "source-geometry");
-            return new DefinitionReference(system.PackId, id, id);
-        }).ToArray();
-        // MountainVoxel is source color/quarter geometry, not a bitmap contribution.
-        // This explicit runtime identity must never be sent to the prepared recipe lookup.
+            new DefinitionReference(system.PackId, $"system:ground/{kind}", $"system:ground/{kind}")).ToArray();
         var definitions = new List<TerrainDefinition> { new(new(system.PackId, TerrainProfile.MountainId,
             TerrainProfile.MountainGeometry), TerrainOccupantKind.Mountain) };
         foreach (var catalog in new[] { system }.Concat(optional))

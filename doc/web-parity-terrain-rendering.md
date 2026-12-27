@@ -24,7 +24,9 @@ rules are introduced.
 - Traverse stored columns in source V/H order, then lower-to-higher occupants.
   Include all stored border cells. Project with the canonical H/V origin;
   convert sprite coordinates explicitly to the P2 recipe origin.
-- Ground uses `system:ground/spring`, `winter`, `water` and `underground` recipes.
+- Ground is drawn without art: `web/src/lib/ground-chip.ts` repeats the pixel shape and
+  the day and night colors of ExAV's `EmptyChip.bmp` for `spring`, `winter`, `water` and
+  `underground`. The `system:ground/*` identities remain in the terrain profile.
   Full-height viewing starts at global water level, hiding submerged occupants
   and drawing the opaque water plane in source RGB `(0,114,188)`. A lower height
   cut reveals underwater ground and occupants, omits the sea surface, and draws

@@ -391,27 +391,7 @@ public static class PluginImageCodec
     public static void ApplyBundledAdaptations(string canonicalPath, byte[] rgb, int width, int height)
     {
         // Exact ExAV parity adaptations (see doc/plugin-authoring.md & content/README.md).
-        if (canonicalPath.EndsWith("core/res/EmptyChip.bmp", StringComparison.OrdinalIgnoreCase) ||
-            canonicalPath.EndsWith("core/res/EmptyChip_n.bmp", StringComparison.OrdinalIgnoreCase))
-        {
-            var isDay = canonicalPath.EndsWith("EmptyChip.bmp", StringComparison.OrdinalIgnoreCase);
-            var c0 = isDay ? ((byte)219, (byte)195, (byte)131) : ((byte)55, (byte)49, (byte)33);
-            var c1 = isDay ? ((byte)255, (byte)255, (byte)255) : ((byte)64, (byte)64, (byte)64);
-            byte kr = rgb[0], kg = rgb[1], kb = rgb[2];
-            for (var y = 0; y < Math.Min(16, height); y++)
-            {
-                for (var x = 0; x < Math.Min(64, width); x++)
-                {
-                    var idx = (y * width + x) * 3;
-                    if (rgb[idx] != kr || rgb[idx + 1] != kg || rgb[idx + 2] != kb)
-                    {
-                        var c = x < 32 ? c0 : c1;
-                        rgb[idx] = c.Item1; rgb[idx + 1] = c.Item2; rgb[idx + 2] = c.Item3;
-                    }
-                }
-            }
-        }
-        else if (canonicalPath.EndsWith("org.kohsuke.freetrain.structure.eshi/yosinoya2.png", StringComparison.OrdinalIgnoreCase) ||
+        if (canonicalPath.EndsWith("org.kohsuke.freetrain.structure.eshi/yosinoya2.png", StringComparison.OrdinalIgnoreCase) ||
                  canonicalPath.EndsWith("org.kohsuke.freetrain.structure.eshi/yosinoya2.bmp", StringComparison.OrdinalIgnoreCase))
         {
             byte kr = rgb[0], kg = rgb[1], kb = rgb[2];

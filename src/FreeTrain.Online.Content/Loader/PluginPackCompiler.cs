@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/19";
+    public const string LoaderVersion = "freetrain-plugin-loader/20";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
@@ -51,18 +51,16 @@ public static partial class PluginPackCompiler
     // Core-bound engine resources in content/core/res/
     private static readonly (string Resource, string? NightResource)[] CorePictures =
     [
-        ("ugslope.bmp", null),
-        ("EmptyChip.bmp", "EmptyChip_n.bmp"),
-        ("cursorChip.bmp", "cursorChip.bmp"),
-        ("BridgePier.bmp", null),
-        ("FatPlatform.bmp", null),
-        ("YardChip.bmp", null),
-        ("RailRoads.bmp", "RailRoads_n.bmp"),
-        ("ConstructionFence.bmp", null),
-        ("ConstructionGround.bmp", null),
-        ("ConstructionBones.bmp", null),
-        ("ConstructionWall.bmp", null),
-        ("Cliff.bmp", null),
+        ("ugslope.png", null),
+        ("BridgePier.png", null),
+        ("FatPlatform.png", null),
+        ("YardChip.png", null),
+        ("RailRoads.png", "RailRoads_n.png"),
+        ("ConstructionFence.png", null),
+        ("ConstructionGround.png", null),
+        ("ConstructionBones.png", null),
+        ("ConstructionWall.png", null),
+        ("Cliff.png", null),
     ];
 
     private static readonly (string ContribId, string PluginId, string Resource, string ActualFile)[] SpecialRailPictures =

@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {at,canonicalState as state,closePanel,openPanel,ready,setHeightCut} from './browser-helpers.ts';
-import {renderedCamera} from './map-picking.ts';
+import {canonicalState as state,closePanel,openPanel,ready,setHeightCut} from './browser-helpers.ts';
+import {projectMapPoint,renderedCamera} from './map-picking.ts';
 // P9-06 (P9-D007/D008/D009; MAN-W11, MAN-A14): the height cut as a labelled View slider with the
 // source なし/地表/±n labels, Shift+wheel and Alt/Option - / + / = steps (plain wheel and keys still
 // zoom, Ctrl stays browser zoom); drag pan for every button and tool beyond 5 px with Ctrl/Shift ×2
@@ -15,6 +15,11 @@ const settled=async(p:Page)=>{await expect(canvas(p)).toHaveAttribute('data-pres
 const cut=(p:Page,z:number)=>expect(canvas(p)).toHaveAttribute('data-terrain-cut',String(z));
 const stored=(p:Page)=>p.evaluate(()=>localStorage.getItem('freetrain-online.map-view.v1'));
 const zoom=async(p:Page)=>Number(await canvas(p).getAttribute('data-zoom'));
+// The screen point over the middle of a tile's top face at level z; the tile may lie off the map.
+async function at(p:Page,tile:{x:number;y:number;z:number}){
+ const middle=Math.floor(((await state(p)).map.height-1)/2);
+ return (await projectMapPoint(p,{x:16*(tile.x-middle+tile.y)+16,y:8*(tile.y-tile.x+middle)-16*tile.z+8})).point;
+}
 // Device pixels of a CSS rectangle of the map canvas.
 const pixels=(p:Page,r:{x:number;y:number;w:number;h:number})=>canvas(p).evaluate((el,r)=>{
  const c=el as HTMLCanvasElement,b=c.getBoundingClientRect(),d=c.width/b.width;
@@ -122,7 +127,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   // 5. In Inspect a release within 5 px still clicks, also after panning out and back (scrollByDrag);
   // a release beyond 5 px pans and never picks.
   const selection=page.getByTestId('map-selection'),none=`${en.inspectTool} · ${en.pickObject}`;
-  const ground=await at(page,{x:1,y:1,z:2});
+  const ground=await at(page,{x:1,y:1,z:3});
   await expect(selection).toHaveText(none);
   await drag(page,ground,{x:4,y:3});
   await expect(selection).toContainText(`${en.inspectTool} · ${en.terrain} ·`);
@@ -133,7 +138,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await expect.poll(async()=>Math.round((beforePan.x-(await renderedCamera(page)).x)*beforePan.zoom)).toBe(30);
   await expect(selection).toHaveText(none);
   // Out 30 px and back to 3 px: the view stays where the pan left it and the release clicks.
-  const beforeBack=await renderedCamera(page),back=await at(page,{x:1,y:1,z:2});
+  const beforeBack=await renderedCamera(page),back=await at(page,{x:1,y:1,z:3});
   // Start 27 px right of the cell: after the 30 px pan the release 3 px from the press is over it.
   await drag(page,{x:back.x+27,y:back.y},{x:30,y:0},'left',{x:3,y:0});
   await expect(selection).toContainText(`${en.inspectTool} · ${en.terrain} ·`);

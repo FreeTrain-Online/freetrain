@@ -165,8 +165,10 @@ Deno.test('the inclusive 0..cut boundary and the underground chip replay the P9-
     // Nothing above the cut and nothing below the source's first drawn level.
     assert(terrain.every(op => op.target.position.z >= low && op.target.position.z <= high), c.id);
     const chip = terrain.filter(op => op.target.kind === 'terrain' && op.target.surface === 'underground');
-    assert.deepEqual(chip.map(op => op.target.position.z), c.expected.source.underGroundChipAt === null ? [] : [c.expected.source.underGroundChipAt], c.id);
+    assert.deepEqual([...new Set(chip.map(op => op.target.position.z))], c.expected.source.underGroundChipAt === null ? [] : [c.expected.source.underGroundChipAt], c.id);
     if (chip.length) assert.equal(scene.pick({ x: 16, y: 8 - 16 * c.input.cut }, view)?.kind === 'terrain' && scene.pick({ x: 16, y: 8 - 16 * c.input.cut }, view)?.surface, 'underground', c.id);
+    // The chip is a fill over its outline.
+    if (chip.length) assert.deepEqual(chip.map(op => 'color' in op && op.color), ['#808080', '#878fa3'], c.id);
     // The ground at exactly the cut is drawn (inclusive), never the underground chip.
     if (c.input.cut === c.input.ground) assert(terrain.some(op => op.target.position.z === c.input.ground && op.target.kind === 'terrain' && op.target.surface !== 'underground'), c.id);
   }

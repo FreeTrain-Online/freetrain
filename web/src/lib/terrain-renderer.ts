@@ -9,6 +9,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
 import { RecipeImageCache, RasterCache, rasterKey, rasterName, rasterPair, creekArtConnection, missingArtRecipes, pixelPhase, placeholderBounds, type RenderCatalog, type Layer, type Variant, type ReadyScene, type SpriteImage, type View } from './content-recipes.ts';
+import {chipPixels,diamond,groundChip,type GroundKind,type TerrainMask} from './ground-chip.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -19,7 +20,6 @@ import {landValueShade,type LandValueOverlay} from './land-value-map.ts';
 type Occupant=NonNullable<ReadState['terrain']>['occupants'][number];
 export interface TerrainTarget { kind:'terrain'; id:string; position:Position; surface:'ground'|'mountain'|'water'|'underground'|'terrace'|'forest'|'creek'|'cliff' }
 export type SceneTarget=TerrainTarget|RailwayTarget|TrainTarget|StationTarget|CityTarget|FenceTarget;
-type TerrainMask={left:number;top:number;rows:readonly string[];key:string};
 type GridEntry={mask:TerrainMask;z:number;rail:boolean;right:number;bottom:number};
 /** A structure column's grid masks and the plan columns they came from. */
 type GridColumn={railway?:readonly unknown[];station?:string;city?:string;ground:number;entries:readonly GridEntry[]};
@@ -64,7 +64,6 @@ function sameCell(a:CellSignature,b:CellSignature):boolean {
     a.city===b.city&&a.band===b.band&&sameMasks(a.grid,b.grid);
 }
 type Bounds={left:number;top:number;right:number;bottom:number};
-const diamond=[{x:16,y:0},{x:32,y:8},{x:16,y:16},{x:0,y:8}];
 export function hsv([H,S,V]:readonly number[]):number[] {
   const h=H/40,s=S/240,v=V/240,i=Math.trunc(h),f=i%2?h-i:1-(h-i);
   const m=Math.trunc(256*v*(1-s)),n=Math.trunc(256*v*(1-s*f)),o=Math.trunc(256*v);
@@ -292,6 +291,9 @@ export class TerrainScene {
         for(const op of [...railway.operations(index,cut,t.waterLevel,full,ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full),...city.fenceOperations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
           const entry=gridEntry(op.layer,op.target.position.z,op.target.kind==='railway'&&op.target.component==='rail');
           if(entry)entries.push(entry);
+        }else if(op.target.kind==='building'&&'terrainMasks' in op) { // The chip under a half-tile building.
+          const {z}=op.target.position,mask=chipPixels(space.project(op.target.position));
+          entries.push({mask,z,rail:false,right:mask.left+32,bottom:mask.top+16});
         }
         // Most rebuilt columns only had a car arrive or leave, which adds no mask.
         column={railway:railOps,station,city:built,ground,entries:old&&sameMasks(entries,old.entries)?old.entries:entries};
@@ -345,8 +347,11 @@ export class TerrainScene {
       const layer:Layer={entityId:target.id,recipeId:id,frame:{...frame,anchor:[frame.anchor![0]-offset.x,frame.anchor![1]-offset.y]},position:[p.x-space.centerX,p.y,p.z]};
       layers.push(layer);ops.push({target,layer});
     };
-    const addPolygon=(p:Position,target:TerrainTarget,points:Point[],color:string,edge?:string)=>{
+    const addPolygon=(p:Position,target:TerrainTarget,points:readonly Point[],color:string,edge?:string)=>{
       const q=space.project(p);ops.push({target,points:points.map(a=>({x:q.x+a.x,y:q.y+a.y})),color,edge});
+    };
+    const addChip=(kind:GroundKind,p:Position,target:TerrainTarget,protect?:readonly TerrainMask[])=>{
+      for(const shape of groundChip(kind,variant.night,space.project(p),protect))ops.push({target,...shape});
     };
     // With the same terrain and masks, only columns whose plans changed differ.
     // A small map builds every column for each publication: take the rest as they are.
@@ -405,7 +410,7 @@ export class TerrainScene {
       if(cut<cell.ground) {
         // A nontransparent Terrace at the cut owns this voxel; the source
         // draws its sprite instead of an underground chip over it.
-        if(!(terrace?.kind==='terrace'&&cut===base.z-1)&&(heat||!stations.contains({...base,z:cut})&&!city.contains({...base,z:cut})&&(!railway||railway.drawGround({...base,z:cut},read.map.levels))))addSprite('system:ground/underground',undefined,{...base,z:cut},target({...base,z:cut},'underground'));
+        if(!(terrace?.kind==='terrace'&&cut===base.z-1)&&(heat||!stations.contains({...base,z:cut})&&!city.contains({...base,z:cut})&&(!railway||railway.drawGround({...base,z:cut},read.map.levels))))addChip('underground',{...base,z:cut},target({...base,z:cut},'underground'));
         continue;
       }
       if(full&&cell.ground<t.waterLevel) {
@@ -425,12 +430,11 @@ export class TerrainScene {
         }
       }else if(groundVisible) {
         const ground=target(base,'ground');
-        addSprite('system:ground/'+(base.z<t.waterLevel?'water':variant.season==='winter'?'winter':'spring'),undefined,base,ground);
         // Same-level rails can extend into an otherwise empty neighbor's diamond.
         // Protect those pixels from its filled chip as well as its grid stroke.
         const grid=signature?.grid??terrainMasks(base);
         const railMasks=grid.filter(e=>e.rail&&e.z===base.z).map(e=>e.mask);
-        if(railMasks.length)ops[ops.length-1].terrainMasks=railMasks;
+        addChip(base.z<t.waterLevel?'water':variant.season==='winter'?'winter':'spring',base,ground,railMasks);
         if(base.z>=t.waterLevel){
           addPolygon(base,ground,diamond,'transparent',groundEdge);
           if(grid.length)ops[ops.length-1].terrainMasks=grid.map(e=>e.mask);
@@ -518,7 +522,7 @@ export class TerrainScene {
     // Decode each required frame/surface once. Terrain instances and their
     // operations are materialized only for the current viewport, in source order.
     const templates:Layer[]=[];let marginX=32,marginY=64;
-    for(const recipe of catalog.renderRecipes)if(terrainRecipes.has(recipe.id)||recipe.id.startsWith('system:ground/')||recipe.id.startsWith('system:cliff/')) {
+    for(const recipe of catalog.renderRecipes)if(terrainRecipes.has(recipe.id)||recipe.id.startsWith('system:cliff/')) {
       for(const frame of recipe.frames)if(frame.status==='ready'&&frame.masks?.[`${variant.season}/${variant.night?'night':'day'}`]) {
         templates.push({entityId:'template',recipeId:recipe.id,frame,position:[0,0,0]});
         const [ax,ay]=frame.anchor!,[,,w,h]=frame.rectangle!;

@@ -317,7 +317,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} TURNING actions edit, d
  await page.goto('/');await ready(page,locale);
  const canvas=page.locator('canvas.world-canvas');
  for(let n=0;n<10;n++){
-  await expect(page.getByTestId('clock-state')).toHaveText('Paused');
+  await expect(page.getByTestId('clock-state')).toHaveText(text.paused);
   const before=await state(page);await stepClock(page);
   await expect.poll(async()=>Number((await state(page)).tick)).toBe(Number(before.tick)+1);
  }

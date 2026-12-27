@@ -38,7 +38,7 @@ public static class WorldCreationCapabilities
     }
     public static CreationContent EmptyReady()
     {
-        var profile = TerrainProfiles.Bundled; // Requires all ground recipes to be executable.
+        var profile = TerrainProfiles.Bundled;
         var pack = profile.Packs.Single(p => p.Id == profile.GroundRecipes[0].PackId); // The system pack owns the ground.
         return new(PreparedContentCatalog.Bundled.CatalogHash, [new(new(pack.Id, pack.Version,
             profile.GroundRecipes[0].ContributionId), CreationCapabilityKind.Terrain, true, true)]);

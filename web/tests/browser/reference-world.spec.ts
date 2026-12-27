@@ -40,7 +40,7 @@ test('prepared bundled catalog and decoded source sheets ship separately from th
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
   expect(catalog.plugins.length).toBe(45);
   // The rail sheet has an authored night sheet of its own; the bridge pier's night picture is derived from its day one.
-  for(const [path,mode] of [['core/res/RailRoads.bmp','day'],['core/res/RailRoads_n.bmp','day'],['core/res/BridgePier.bmp','day'],['core/res/BridgePier.bmp','night']] as const){
+  for(const [path,mode] of [['core/res/RailRoads.png','day'],['core/res/RailRoads_n.png','day'],['core/res/BridgePier.png','day'],['core/res/BridgePier.png','night']] as const){
     const sheet=catalog.assets.find((a:any)=>a.path===path),picture=sheet[mode];
     const image=await page.request.get(picture.url);expect(image.ok()).toBeTruthy();
     expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(picture.sha256);

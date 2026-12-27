@@ -9,10 +9,11 @@ import {cityProfile,cityStructure,cityStructureByRecipe} from './city-state.ts';
 import {constructionParts} from './construction-renderer.ts';
 import {fenceLayer} from './fence-edit.ts';
 import {isImmutable} from './immutable-sharing.ts';
+import {diamond,groundChip,type TerrainMask} from './ground-chip.ts';
 export type CityTarget = {kind:'building';id:string;position:Position;definition:Definition} | {kind:'terrain';id:string;position:Position;surface:'ground'};
 export type FenceTarget={kind:'fence';id:string;hostOwnerId:string;position:Position;side:number};
 type FenceOperation={target:FenceTarget;layer:Layer};
-export type CityOperation={target:CityTarget;layer:Layer;halfHeight?:number}|{target:CityTarget;points:Point[];color:string};
+export type CityOperation={target:CityTarget;layer:Layer;halfHeight?:number}|{target:CityTarget;points:Point[];color:string;terrainMasks?:readonly TerrainMask[]};
 const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
 /** Live reads are deeply frozen and keep unchanged rows, so the same frozen row
  * has the same contents. A mutable fixture row is never trusted by identity. */
@@ -48,6 +49,7 @@ export class CityRenderPlan {
   private occupied=new Set<string>();
   private signatures=new Map<number,string>();
   private space:WorldSpace;
+  private night:boolean;
   private catalog:RenderCatalog;
   private inputs:readonly unknown[];
   private structures?:readonly Structure[];
@@ -98,6 +100,7 @@ export class CityRenderPlan {
       }
     };
     catalog=landPropertyArt(catalog);
+    this.night=variant.night;
     const space=this.space=new WorldSpace(read.map.width,read.map.height,read.map.levels),recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
     const placeholderLayer=(id:string,recipeId:string,p:Position):Layer=>({entityId:id,recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[p.x-space.centerX,p.y,p.z]});
     const checked=(id:string,packId?:string)=>{
@@ -122,7 +125,6 @@ export class CityRenderPlan {
         const add=(recipe:NonNullable<ReturnType<typeof checked>>,halfHeight?:number)=>{
           for(const layer of instantiate(recipe,b.id,[p.x-space.centerX,p.y,p.z])){part.layers.push(layer);column.operations.push({target,layer,halfHeight});}
         };
-        add(checked('system:ground/spring')!);
         // Source paints Back before Fore; recipe Side uses Fore=0, Back=1.
         for(const half of [...b.halves].sort((a,b)=>(a.side==='back'?0:1)-(b.side==='back'?0:1))){
           const recipe=checked(half.definition.recipeId,half.definition.packId),height=cityStructureByRecipe(half.definition.recipeId)!.minimumHeight;
@@ -214,11 +216,14 @@ export class CityRenderPlan {
   contains(p:Position):boolean{return this.occupied.has(key(p));}
   signature(index:number):string|undefined{return this.signatures.get(index);}
   changedColumns(previous:CityRenderPlan):number[]{return [...new Set([...this.columnIndices,...previous.columnIndices])].filter(i=>this.signature(i)!==previous.signature(i));}
+  private face(position:Position):Point[]{const q=this.space.project(position);return diamond.map(p=>({x:q.x+p.x,y:q.y+p.y}));}
   operations(index:number,cut:number,water:number,full:boolean):CityOperation[]{
     const column=this.columns.get(index);if(!column)return [];
     const halfOps:CityOperation[]=[];
     for(const target of column.bases)if(this.halves.has(target.id)&&target.position.z<=cut&&(!full||target.position.z>=water)){
-      if(!full){const q=this.space.project(target.position);halfOps.push({target,points:[{x:16,y:0},{x:32,y:8},{x:16,y:16},{x:0,y:8}].map(p=>({x:q.x+p.x,y:q.y+p.y})),color:'#925e2a'});}
+      // Half-tile buildings stand on the spring chip in every season, as in ExAV.
+      if(full)for(const shape of groundChip('spring',this.night,this.space.project(target.position)))halfOps.push({target,...shape});
+      else halfOps.push({target,points:this.face(target.position),color:'#925e2a'});
       halfOps.push(...column.operations.filter(op=>op.target.id===target.id&&'layer' in op&&(full||op.halfHeight!==undefined&&op.halfHeight<cut-target.position.z)));
     }
 
@@ -227,8 +232,7 @@ export class CityRenderPlan {
     const built=new Set(column.bases.map(t=>t.id));
     const result=column.operations.filter(op=>!this.halves.has(op.target.id)&&(!built.has(op.target.id)||normal(op.target.id))&&op.target.position.z<=cut&&(!full||op.target.position.z>=water));
     for(const target of column.bases)if(!this.halves.has(target.id)&&!normal(target.id)&&target.position.z<=cut){
-      const q=this.space.project(target.position);
-      result.push({target,points:[{x:16,y:0},{x:32,y:8},{x:16,y:16},{x:0,y:8}].map(p=>({x:q.x+p.x,y:q.y+p.y})),color:this.colors.get(target.id)!});
+      result.push({target,points:this.face(target.position),color:this.colors.get(target.id)!});
     }
     return [...halfOps,...result].sort((a,b)=>a.target.position.z-b.target.position.z);
   }

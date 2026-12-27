@@ -54,7 +54,7 @@ Deno.test('transparent land voxels keep their ground chip beneath and keyed hole
   for(const g of after.mixed!.city!.ground){
    const at=(o:typeof scene.operations[number])=>JSON.stringify(o.target.position)===JSON.stringify(g.location);
    const land=scene.operations.findIndex(o=>o.target.id===g.id&&'layer' in o);
-   const chip=scene.operations.findIndex(o=>at(o)&&o.target.kind==='terrain'&&o.target.surface==='ground'&&'layer' in o&&o.layer.recipeId==='system:ground/spring');
+   const chip=scene.operations.findIndex(o=>at(o)&&o.target.kind==='terrain'&&o.target.surface==='ground'&&'points' in o&&o.color===(night?'#373121':'#dbc383'));
    assert(land>=0&&chip>=0&&chip<land,g.id);
   }
  }

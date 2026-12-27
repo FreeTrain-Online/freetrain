@@ -22,9 +22,19 @@ class InstancePacker {
   private scratch = new Uint32Array(2);
   private bytes = new Uint8Array(this.scratch.buffer);
   constructor(private atlas: SpriteAtlas) {}
+  /** Ground chips share their pattern of holes: remember where it is, by its rows. */
+  private lone = new Map<readonly string[], { x: number; y: number; width: number; height: number; word: number }>();
   private maskOf(scene: TerrainScene, op: TerrainOperation, b: Bounds): number {
     if (!op.terrainMasks?.length) return noMask;
     const width = b.right - b.left, height = b.bottom - b.top, masks = op.terrainMasks;
+    if (masks.length > 1) return this.place(scene, op, b, width, height, masks);
+    const [{ rows, left, top }] = masks, x = left - b.left, y = top - b.top, known = this.lone.get(rows);
+    if (known && known.x === x && known.y === y && known.width === width && known.height === height) return known.word;
+    const word = this.place(scene, op, b, width, height, masks);
+    this.lone.set(rows, { x, y, width, height, word });
+    return word;
+  }
+  private place(scene: TerrainScene, op: TerrainOperation, b: Bounds, width: number, height: number, masks: NonNullable<TerrainOperation['terrainMasks']>): number {
     return maskWord(this.atlas.place(`${width},${height}/${scene.maskKey(op, b)}`, width, height, () => {
       const pixels = new Uint8Array(width * height * 4);
       for (const mask of masks) mask.rows.forEach((row, y) => {
@@ -43,7 +53,8 @@ class InstancePacker {
     words[at + 5] = noMask;
     const b = scene.boundsFor(op);
     if ('layer' in op) { this.sprite(scene, op, op.layer, b, words, floats, at); return; }
-    const left = Math.min(...op.points.map(p => p.x)), top = Math.min(...op.points.map(p => p.y));
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const { x, y } of op.points) { left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y); }
     floats[at] = left; floats[at + 1] = top;
     const segment = op.points.length === 2;
     if (!segment && op.points.length !== 4) throw new Error('Unsupported map polygon');
@@ -56,7 +67,8 @@ class InstancePacker {
     });
     const flags = (segment ? polygonFlag.segment : 0) | (convex ? polygonFlag.convex : 0);
     words[at + 4] = instanceKind.polygon << 8 | flags << 16;
-    words[at + 5] = this.maskOf(scene, op, b);
+    // The shader reads a polygon's mask from two pixels outside its corners, with or without an edge.
+    if (op.terrainMasks?.length) words[at + 5] = this.maskOf(scene, op, { left: left - 2, top: top - 2, right: right + 2, bottom: bottom + 2 });
     words[at + 6] = colorWord(op.color);
     if (op.edge) words[at + 7] = colorWord(op.edge);
   }

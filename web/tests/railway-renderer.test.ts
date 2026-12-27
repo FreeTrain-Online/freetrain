@@ -139,7 +139,7 @@ Deno.test('all 15 literal legal ramps retain paired holes, invisible occupancy a
    for(const p of row.expected.paired) {
     // A source flag suppresses the ordinary cut/ground chip at its matching plane.
     const z=p.below?p.location[2]+1:p.location[2];
-    if((!p.below||!p.above)&&z===cut&&z<s.map.levels-1)assert(!scene.operations.some(op=>op.target.kind==='terrain'&&op.target.position.x===p.location[0]&&op.target.position.y===p.location[1]&&op.target.position.z===z&&'layer' in op&&op.layer.recipeId.startsWith('system:ground/')),row.id);
+    if((!p.below||!p.above)&&z===cut&&z<s.map.levels-1)assert(!scene.operations.some(op=>op.target.kind==='terrain'&&op.target.position.x===p.location[0]&&op.target.position.y===p.location[1]&&op.target.position.z===z&&'points' in op&&(op.target.surface==='ground'||op.target.surface==='underground')&&op.color!=='transparent'),row.id);
    }
   }
   assert.equal(JSON.stringify(s),saved);count++;
@@ -165,24 +165,26 @@ Deno.test('large mixed viewport publishes matching railway pixels and picks toge
   assert.equal(canvases.filter(c=>c.width===256&&c.height===288).length,1);
  }finally {if(descriptor)Object.defineProperty(globalThis,'OffscreenCanvas',descriptor);else Reflect.deleteProperty(globalThis,'OffscreenCanvas');}
 });
-Deno.test('rail-masked ground sprites build their clip once per phase and reuse it across frames and publications',async()=>{
+/** Masks from neighboring art, apart from the ones that give a ground chip its shape. */
+const neighborMasks=(o:TerrainScene['operations'][number])=>(o.terrainMasks??[]).filter(m=>!m.key.startsWith('chip'));
+Deno.test('rail-masked ground chips build their clip once per phase and reuse it across frames and publications',async()=>{
  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'OffscreenCanvas');let canvases=0,rects=0,copies=0;
  const context=()=>{let scale=1;return new Proxy({setTransform:(a:number)=>{scale=a;},getTransform:()=>({a:scale}),rect:()=>{rects++;},drawImage:()=>{copies++;}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;};
  class Canvas {private ctx=context();constructor(public width:number,public height:number){canvases++;}getContext(){return this.ctx;}}
  Object.defineProperty(globalThis,'OffscreenCanvas',{configurable:true,writable:true,value:Canvas});
  try {
-  // Above 16384 cells, so ground sprites take ReadyScene's pixel-stable path.
+  // Above 16384 cells, so columns are built for the viewport only.
   const s=flat(130,130);for(let v=2;v<20;v+=2)for(let h=1;h<10;h+=2)rail(s,h,v,1,(v*5+h)%28);
   const images=cache(),scene=await TerrainScene.prepare(s,catalog,images,day,5),camera={x:40,y:120,zoom:1},ctx=context();ctx.setTransform(1.5,0,0,1.5,0,0);
-  const masked=(t:TerrainScene)=>[...t.viewportOperations(camera,480,400)].flat().filter(o=>'layer' in o&&o.terrainMasks?.length);
-  const ops=masked(scene);assert(ops.length>10,'Rails must mask neighboring ground sprites');
+  const masked=(t:TerrainScene)=>[...t.viewportOperations(camera,480,400)].flat().filter(o=>'points' in o&&o.color==='#dbc383'&&neighborMasks(o).length);
+  const ops=masked(scene);assert(ops.length>10,'Rails must mask neighboring ground chips');
   scene.paintOperations(ctx,camera,480,400,ops);
   const allocated=canvases;assert(allocated>0&&rects>0);rects=0;copies=0;
   for(let frame=0;frame<3;frame++)scene.paintOperations(ctx,camera,480,400,ops);
   assert.equal(rects,0,'Repaints must not rebuild clip paths');assert.equal(canvases,allocated);assert(copies>0);
   const next=await TerrainScene.prepare(structuredClone(s),catalog,images,day,5,scene);
   next.paintOperations(ctx,camera,480,400,masked(next));
-  assert.equal(rects,0,'A publication of the same world reuses clipped sprites');assert.equal(canvases,allocated);
+  assert.equal(rects,0,'A publication of the same world reuses clipped chips');assert.equal(canvases,allocated);
   scene.paintOperations(ctx,{...camera,x:40.25},480,400,ops);
   assert(rects>0&&canvases>allocated,'Another subpixel phase is rasterized separately');
  }finally {if(descriptor)Object.defineProperty(globalThis,'OffscreenCanvas',descriptor);else Reflect.deleteProperty(globalThis,'OffscreenCanvas');}
@@ -376,30 +378,30 @@ Deno.test('structure grid masks follow opaque pixels and invalidate neighboring 
  const empty=flat(3,5),before=await prepare(empty);
  const built=structuredClone(empty),type=stationaryTypes.find((t:any)=>t.id==='{{98619BD4-46C3-4B90-1703d-kokakyo2}-E')!;
  const id=stationary(built,type),scene=await prepare(built,5,catalog,before);
- const affected=scene.operations.filter(o=>'points' in o&&o.terrainMasks?.length);
+ const affected=scene.operations.filter(o=>'points' in o&&neighborMasks(o).length);
  assert(affected.length>1,'Sprite overhang must protect neighboring grid strokes');
  assert(affected.every(o=>o.target.kind==='terrain'&&o.target.surface==='ground'&&'points' in o&&o.color==='transparent'));
  const changed=scene.changedColumns(before)!;
  for(const op of affected)assert(changed.includes(scene.columnIndex(op)),'Neighbor masks must participate in retained raster damage');
  const mask=affected[0];assert('points' in mask);
- assert(mask.terrainMasks!.some(m=>m.rows.some(r=>r.includes('0')&&r.includes('1'))),'Transparent pixels must remain available to the grid');
+ assert(neighborMasks(mask).some(m=>m.rows.some(r=>r.includes('0')&&r.includes('1'))),'Transparent pixels must remain available to the grid');
  const removed=await prepare(empty,5,catalog,scene);
  for(const op of affected)assert(removed.changedColumns(scene)!.includes(scene.columnIndex(op)));
- assert(!removed.operations.some(o=>'points' in o&&o.terrainMasks?.length));
- const hidden=await prepare(built,0);assert(!hidden.operations.some(o=>'points' in o&&o.terrainMasks?.length));
+ assert(!removed.operations.some(o=>'points' in o&&neighborMasks(o).length));
+ const hidden=await prepare(built,0);assert(!hidden.operations.some(o=>'points' in o&&neighborMasks(o).length));
  assert(railwayOps(scene).some(o=>o.target.id===id));
 });
 
 
 Deno.test('building and removing track updates neighboring grid masks',async()=>{
  const empty=flat(3,5),before=await prepare(empty),built=structuredClone(empty);rail(built,0,0,1,10);
- const scene=await prepare(built,5,catalog,before),affected=scene.operations.filter(o=>'points' in o&&o.terrainMasks?.length);
+ const scene=await prepare(built,5,catalog,before),affected=scene.operations.filter(o=>'points' in o&&neighborMasks(o).length);
  assert(affected.length>1,'Track must mask the grid in neighboring columns');
  const changed=scene.changedColumns(before)!;
  for(const op of affected)assert(changed.includes(scene.columnIndex(op)));
  const removed=await prepare(empty,5,catalog,scene);
  for(const op of affected)assert(removed.changedColumns(scene)!.includes(scene.columnIndex(op)));
- assert(!removed.operations.some(o=>'points' in o&&o.terrainMasks?.length));
+ assert(!removed.operations.some(o=>'points' in o&&neighborMasks(o).length));
 });
 
 Deno.test('a submerged cut has no grid but still tracks same-level rail masks on its ground chips',async()=>{
@@ -410,8 +412,8 @@ Deno.test('a submerged cut has no grid but still tracks same-level rail masks on
  assert.deepEqual(high.changedColumns(before),[7]);
  const level=structuredClone(empty);rail(level,1,2,1,10);
  const low=await prepare(level,4,catalog,high),changed=low.changedColumns(high)!;
- const masked=low.operations.filter(op=>op.terrainMasks?.length);
- assert(masked.length>1&&masked.every(op=>'layer' in op&&changed.includes(low.columnIndex(op))));
+ const masked=low.operations.filter(op=>neighborMasks(op).length);
+ assert(masked.length>1&&masked.every(op=>'points' in op&&['#000080','#606a91'].includes(op.color)&&changed.includes(low.columnIndex(op))));
  assert.deepEqual(low.operations,(await prepare(level,4)).operations);
 });
 

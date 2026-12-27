@@ -5,8 +5,8 @@ compiler (`FreeTrain.Online.Plugins.Cli`) and the web client:
 
 - `core/CategoryTree.xml` — canonical building/structure category hierarchy.
 - `core/system-geometry.json` — system sprite geometry and slice definitions.
-- `core/res/*.bmp` — core system sprite sheets (tracks, cliffs, construction
-  overlays, cursors, platform/yard chips).
+- `core/res/*.png` — core system sprite sheets (tracks, cliffs, construction
+  overlays, platform/yard chips). The client draws the flat ground itself.
 - `core/stockmarket/` — built-in stock market configuration (`stockmarket.xml`,
   `typelist.xml`, `companies.xml`, `events.xml`).
 - `localization/fto-bundled/` — reviewed localization overlays for

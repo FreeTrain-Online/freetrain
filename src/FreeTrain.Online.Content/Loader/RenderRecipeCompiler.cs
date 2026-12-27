@@ -618,16 +618,16 @@ public sealed class RenderRecipeCompiler
         void Sys(string key, string res, int[] rect, int[] anchor, string sym) =>
             rows.Add((key, "core/res/" + res, rect, anchor, sym, null));
 
-        Sys("pier/slopeNE", "BridgePier.bmp", [32, 0, 32, 32], [0, 16], "BridgePierVoxel.slopeNESprite");
+        Sys("pier/slopeNE", "BridgePier.png", [32, 0, 32, 32], [0, 16], "BridgePierVoxel.slopeNESprite");
         for (var side = 0; side < 2; side++)
             for (var left = 0; left < 5; left++)
                 for (var right = 0; right < 5; right++)
-                    Sys($"cliff/{side}/{left}/{right}", "Cliff.bmp", [side * 16 + right * 32, left * 24, 16, 24], [0, 8], "MountainVoxel.initCliffSprites");
+                    Sys($"cliff/{side}/{left}/{right}", "Cliff.png", [side * 16 + right * 32, left * 24, 16, 24], [0, 8], "MountainVoxel.initCliffSprites");
         for (var dir = 0; dir < 4; dir++)
             for (var door = 0; door < 2; door++)
             {
                 var idx = door != 0 && dir >= 2 ? dir + 2 : dir;
-                Sys($"construction/fence/{dir}/{door}", "ConstructionFence.bmp", [idx * 32, 0, 32, 32], [0, 16], "ConstructionSite.VoxelImpl");
+                Sys($"construction/fence/{dir}/{door}", "ConstructionFence.png", [idx * 32, 0, 32, 32], [0, 16], "ConstructionSite.VoxelImpl");
             }
         (int[] R, int[] A)[] ground =
         [
@@ -635,18 +635,14 @@ public sealed class RenderRecipeCompiler
             ([64, 0, 32, 17], [0, 1]), ([0, 0, 32, 47], [0, 31]), ([32, 0, 32, 47], [0, 31]), ([96, 33, 32, 24], [0, 8])
         ];
         for (var i = 0; i < ground.Length; i++)
-            Sys($"construction/ground/{i}", "ConstructionGround.bmp", ground[i].R, ground[i].A, "ConstructionSite.VoxelImpl");
+            Sys($"construction/ground/{i}", "ConstructionGround.png", ground[i].R, ground[i].A, "ConstructionSite.VoxelImpl");
         string[] codes = ["0011", "1011", "1001", "0000", "0111", "1111", "1101", "0101", "0110", "1110", "1100", "1010", "0010", "0100", "1000", "0001"];
         for (var level = 0; level < 3; level++)
             for (var i = 0; i < codes.Length; i++)
-                Sys($"construction/bones/{level}/{codes[i]}", "ConstructionBones.bmp", [level * 128 + (i % 4) * 32, (i / 4) * 32, 32, 32], [0, 16], "ConstructionSite.VoxelImpl");
+                Sys($"construction/bones/{level}/{codes[i]}", "ConstructionBones.png", [level * 128 + (i % 4) * 32, (i / 4) * 32, 32, 32], [0, 16], "ConstructionSite.VoxelImpl");
         (int[] R, int[] A)[] walls = [([0, 0, 16, 32], [0, 16]), ([16, 0, 16, 32], [-16, 16]), ([16, 32, 16, 32], [-16, 16]), ([0, 32, 16, 32], [0, 16])];
         for (var i = 0; i < walls.Length; i++)
-            Sys($"construction/wall/{i}", "ConstructionWall.bmp", walls[i].R, walls[i].A, "ConstructionSite.VoxelImpl");
-        string[] groundNames = ["spring", "winter", "water", "underground"];
-        for (var i = 0; i < groundNames.Length; i++)
-            Sys("ground/" + groundNames[i], "EmptyChip.bmp", [i * 32, 0, 32, 16], [0, 0], "ResourceUtil.groundChips");
-        Sys("cursor", "cursorChip.bmp", [0, 0, 32, 16], [0, 0], "ResourceUtil.removerChip");
+            Sys($"construction/wall/{i}", "ConstructionWall.png", walls[i].R, walls[i].A, "ConstructionSite.VoxelImpl");
 
         var result = new List<CompiledRecipe>(rows.Count);
         foreach (var row in rows)

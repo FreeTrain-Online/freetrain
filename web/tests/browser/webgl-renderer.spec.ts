@@ -27,7 +27,7 @@ test('the WebGL2 map shows the Canvas 2D picture, hands over when its context is
     return await page.screenshot({ animations: 'disabled' });
   };
   await page.goto('/');
-  for (const look of ['{"dayNight":"day","season":"spring"}', '{"dayNight":"night","season":"winter"}']) {
+  for (const look of ['{"dayNight":"alwaysDay","season":"spring"}', '{"dayNight":"alwaysNight","season":"winter"}']) {
     await page.evaluate(value => localStorage.setItem('freetrain-online.appearance.v1', value), look);
     await page.goto('/'); await ready(page);
     const painted = await shot('webgl2');

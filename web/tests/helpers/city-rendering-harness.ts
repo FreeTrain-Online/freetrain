@@ -193,13 +193,13 @@ export async function halfCityGallery(catalog:RenderCatalog,variant:Variant){
  const offsets=[[0,8],[-8,8],[0,8],[-8,8],[-8,12],[0,12],[-8,12],[0,12]],names=['north','east','south','west'];
  let cases=0,pixels=0,picks=0;
  const load=async(id:string)=>{const r=catalog.renderRecipes.find(r=>r.id===id)!,sheet=new Image();sheet.src=catalog.surfaceSets[r.frames[0].surfaceSet!][key].image.url;await sheet.decode();return sheet;};
- const ground=await load('system:ground/spring');
  for(const [di,d] of definitions.entries())for(const direction of [0,2,4,6])for(const mode of ['back','fore','pair'] as const){
   const s=cityScene(),b=addCity(s,d),second=definitions[(di+1)%8];
   b.halves=mode==='pair'?[{definition:second.reference,side:'fore',direction:(direction+4)%8,color:0},{definition:d.reference,side:'back',direction,color:0}]:[{definition:d.reference,side:mode,direction,color:0}];
   const space=new WorldSpace(40,60,32),scene=await TerrainScene.prepare(s,catalog,cache,variant,31),ops=scene.operations.filter(o=>o.target.kind==='building'),q=space.project(b.location),view={x:60-q.x,y:80-q.y,zoom:1};
   ctx.clearRect(0,0,160,120);want.clearRect(0,0,160,120);scene.paintOperations(ctx as unknown as CanvasRenderingContext2D,view,160,120,ops);
-  want.drawImage(ground,0,0,32,16,60,80,32,16);
+  // EmptyChip.bmp: 15 rows that each start and end two pixels further out or in.
+  want.fillStyle=variant.night?'#373121':'#dbc383';for(let y=1;y<16;y++){const start=2*Math.abs(y-8);want.fillRect(60+start,80+y,32-2*start,1);}
   for(const half of [...b.halves].sort((a,b)=>(a.side==='back'?0:1)-(b.side==='back'?0:1))){
    const e=sourceReview.recipes.find(r=>r.contributionId===half.definition.contributionId)!.declaration,sprite=e.children.find(n=>n.tag==='sprite')!;
    const pattern=sprite.children.find(n=>n.tag==='pattern'&&n.attributes.direction===names[half.direction/2]&&(n.attributes.side===half.side||n.attributes.side==='either'))!;
