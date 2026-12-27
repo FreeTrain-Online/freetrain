@@ -86,6 +86,12 @@ test('P8-12 bank counter and bankbook: EN Owner and JA narrow Operator borrow, r
   await page.getByTestId('bankbook-counter').click();
   await expect(page.getByTestId('bank-counter')).toBeVisible();
   await expect(page.getByTestId('bank-status')).toHaveText(en.bankOpen);
+  // The logo stands in the window, and the tabs run along the bottom under a list whose columns all fit.
+  await expect.poll(()=>page.getByTestId('bank-logo').evaluate(i=>(i as HTMLImageElement).naturalWidth)).toBe(32);
+  const list=page.getByTestId('bank-loan-table').locator('..');
+  expect(await list.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+  const listBox=(await list.boundingBox())!,tabsBox=(await page.getByTestId('bank-tab-borrow').boundingBox())!;
+  expect(tabsBox.y).toBeGreaterThanOrEqual(listBox.y+listBox.height);
   await expect(page.getByTestId('bank-total-debt')).toHaveText(money(counter.totalDebt));
   await expect(page.getByTestId('bank-cash')).toHaveText(money(initialCash));
   await expect(page.getByTestId('bank-limit')).toHaveText(money(counter.debtLimit));
@@ -210,6 +216,7 @@ test('P8-12 bank counter and bankbook: EN Owner and JA narrow Operator borrow, r
   await page.getByTestId('bank-cancel-table-pick-1').check();
   await expect(page.getByTestId('bank-interest-now')).toHaveText(money(5_000n));
   await expect(page.getByTestId('bank-interest-due')).toHaveText(money(22_500n));
+  expect(await page.getByTestId('bank-cancel-table').locator('..').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
   await page.getByTestId('bank-action-cancelNow').click();
   await expect(page.getByTestId('bank-review-amount')).toHaveText(money(1_005_000n));
   const beforeCancel=BigInt((await state(page)).cash);

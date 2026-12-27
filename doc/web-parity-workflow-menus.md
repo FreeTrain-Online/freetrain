@@ -107,10 +107,11 @@ information panel. The View panel no longer has a train section.
   - Each source menu is a named `role="group"`, with a visible heading where a launcher holds more than one.
   - On coarse pointers every item is at least 44 px. At 390 px every item scrolls into view inside its menu.
 - **Bank and securities icons (P9-D018).** ExAV embeds `bank_icon.bmp` and
-  `SEC_icon.bmp` but never shows them (P9-F012). They now appear after the labels of
-  Bank (24 px from 32 px) and Stock market (64×16, native) as decorative images.
-  Placing them after the label keeps every label on one start edge. They are kept for now;
-  the owner confirms the look.
+  `SEC_icon.bmp` but never shows them (P9-F012). The stock market
+  one appears after its label (64×16, native) as a decorative image, which keeps every
+  label on one start edge. The bank's was beside Bank until 27 December, when the owner
+  moved it to the [Bank counter window](web-parity-economy-bank-counter.md), where
+  `BankCounterForm` shows the same logo.
 
 ## Adaptations
 
@@ -125,7 +126,7 @@ Each source result is recorded beside its port behaviour in the delivery record.
 | P9-03-A05 | A menu item and its toolbar button run the same `Command`. | Menu items open, the strip toggles; source modes are selected on entry. |
 | P9-03-A06 | Plugin order is unspecified (P9-F011). | Rail uses admissible order 3: 速度制限 before the separator, and 機関庫 before the three special rails. Construction plugin groups follow the fixture listing; View follows the running program (P9-03-A15). |
 | P9-03-A07 | `&` mnemonics with four collisions (P9-F015). | No access keys: browsers reserve Alt+letter, and the menu has roving focus. Labels drop `(&X)` and the `...`. |
-| P9-03-A08 | Icons embedded, never loaded (P9-F012). | Shown after the two labels (P9-D018), owner review requested. |
+| P9-03-A08 | Icons embedded, never loaded (P9-F012). | Shown after the Stock market label and in the Bank counter window (P9-D018; bank moved 27 December). |
 | P9-03-A10 | 発展パラメータ調整 is a View item; the View panel is a port addition. | Both sit in Game → Settings after Settings (owner direction 7 December). View keeps the source order of its other items. |
 | P9-03-A09 | Seven top-level menus. | Four launchers (Game, View, Railway, Construction) from 1,100 px, one Menu list below. Source headings, order and items unchanged (owner direction 7 December). |
 | P9-03-A12 | Three train buttons (車両設置, 車両売買, ダイアグラム設定) share the commands of their Rail items. | Three joined strip buttons after Inspect, named by the source tooltips; each opens its Trains page and is pressed while it is open (owner direction 8 December). |

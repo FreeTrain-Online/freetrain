@@ -15,11 +15,19 @@ use the P8-11 `bank` quote and commands.
 
 ## Counter (BankCounterForm)
 
+Since 27 December 2026 (owner direction) the counter follows the source window's layout in the
+port's own style. Total funds and total debt are at the top left, the bank's status and next
+opening beside them, and the bank's logo at the top right (`pictureBox1`; moved here from the
+View menu). Each page has its form above its list, and the four tabs run along the bottom. The
+window is 880 px wide so every list column fits in English and Japanese. A review takes the
+list's place until it is confirmed or cancelled. On a phone the form stacks, the list scrolls
+sideways and the tabs stay at the lower edge of the panel.
+
 | Source | Browser |
 | --- | --- |
 | `ShowBankCounter`: when closed, 営業開始までお待ちください and the window opens by itself at the opening time | The panel opens at any time. It shows the status (営業/閉店/休日) and, when closed, the next opening (ECON-D014) with the time left, for example “Fri 09:00 (in 16 h 0 min)”. While the counter is closed every transaction button is disabled and the source message is shown. Nothing opens by itself. |
 | Header 資金総額 (`liquidAssets`) and 負債総額 (`totalDebts`) | Total funds (cash) and total debt (the bank's running `totalDebt`, ECON-D005). They update live. |
-| `tab_main`: 借入, 返済, 定期預金, 定期解約 (tabs at the bottom; 借入 selected, focus in its amount box) | A tab list in the same order with Borrow selected. Arrow keys, Home and End move between tabs. A pointer selection moves focus to that tab's amount box. |
+| `tab_main`: 借入, 返済, 定期預金, 定期解約 (tabs at the bottom; 借入 selected, focus in its amount box) | A tab list along the bottom, in the same order, with Borrow selected. Arrow keys, Home and End move between tabs. A pointer selection moves focus to that tab's amount box. |
 | 借入: 期限 radios １年/３年/５年 with 借入利率 labels (`100 × GetDebtInterest`), 限度額, 借入額 + MAX, 決定, `list_loan` | Term radios with the rate labels (5%, 6%, 7%), the borrowing limit (ECON-D012), the amount box with MAX (fills the limit) and **Borrow**, then the loan list. |
 | 返済: `list_repay` (multi-select), 返済額 + MAX (Σ amountToday of the selection), 決定 | The loan list with a check box per row, the amount box with MAX and **Repay**. |
 | 定期預金: 満期 radios with 預金利率 labels, 預入額, 対資金 95%/75%/50%/25% (`liquidAssets × p / 100`), 決定, `list_deposit` | Term radios with the rate labels (0.25%, 0.75%, 1.25%), the amount box, the four fills and **Deposit**, then the deposit list. |
@@ -88,8 +96,7 @@ every transaction button is disabled with a note, and the server refuses their c
 
 ## Not shipped
 
-The counter's bitmap (`pictureBox1`), the bottom tab alignment, the per-radio bold font and
-the column-width arithmetic are native presentation. The source's automatic opening
+The column-width arithmetic is native presentation. The source's automatic opening
 of the counter at the opening time is replaced by the status and time to opening.
 
 ## Verification

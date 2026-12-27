@@ -306,7 +306,7 @@ export interface MenuItem {
   labelKey: keyof typeof messages.en;
   target: MenuTarget;
   shortcut?: MenuShortcut;
-  icon?: 'bank' | 'securities' | 'station-list';
+  icon?: 'securities' | 'station-list';
   separator?: boolean;
 }
 export type MenuGroupId = 'file' | 'view' | 'rail' | 'road' | 'construction' | 'settings' | 'help';
@@ -358,7 +358,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
     panel('port:stations', 'stationList', 'stations', { icon: 'station-list' }),
     panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'holdings'),
-    panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuBank', 'bank', { icon: 'bank' }),
+    panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuBank', 'bank'),
     panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'menuSecurities', 'shares', { icon: 'securities' }),
     panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue'),
   ] },

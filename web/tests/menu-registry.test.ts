@@ -160,7 +160,8 @@ Deno.test('folded source items share one item that opens their task or panel as 
 Deno.test('menu pages and icons match the source dialogs they replace', () => {
   const entry = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'panel' ? t.tab : undefined; };
   same(['menuItem_TrainPlacement', 'menuItem_TrainTrading', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'].map(entry), ['owned', 'purchase', 'controllers'], '車両');
-  same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, 'bank', 'bank icon (P9-D018)');
+  // Owner direction 27 December: the bank's logo is in its window, as in BankCounterForm.
+  same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, undefined, 'no bank icon');
   same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, 'securities', 'securities icon (P9-D018)');
   same(menuItem('port:stations')?.icon, 'station-list', 'Station list icon');
 });

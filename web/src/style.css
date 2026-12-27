@@ -167,7 +167,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .game-menu .menu-rate { font-size: .75rem; opacity: .75; font-variant-numeric: tabular-nums; }
 .game-menu.clock-menu p { margin: 2px 4px; font-size: .75rem; white-space: normal; }
 .game-menu kbd { font: inherit; font-size: .75rem; opacity: .75; }
-/* P9-D018: source bank/securities bitmaps beside their items (pixel art kept sharp). */
+/* P9-D018: source securities bitmap beside its item (pixel art kept sharp); the bank's is in its window. */
 .game-menu .menu-icon { flex: none; image-rendering: pixelated; }
 .game-menu .menu-icon:not(.menu-banner) { image-rendering: auto; }
 .session-scrim { position: absolute; inset: 0; background: #17241e55; display: grid; place-items: center; padding: 8px; z-index: 50; }

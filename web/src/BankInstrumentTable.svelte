@@ -7,23 +7,23 @@
  import {messages,type Locale} from './lib/localization.ts';
  import {formatMoney} from './lib/account-report.ts';
  import {formatBankDate,formatListRate,type DepositRow,type LoanRow} from './lib/bank-counter.ts';
- let {kind,rows,locale,testid,selected,ontoggle}:{kind:'loans'|'deposits';rows:readonly(LoanRow|DepositRow)[];locale:Locale;testid:string;
-  selected?:ReadonlySet<string>;ontoggle?:(id:string,on:boolean)=>void}=$props();
+ let {kind,rows,locale,testid,selected,ontoggle,fill=false}:{kind:'loans'|'deposits';rows:readonly(LoanRow|DepositRow)[];locale:Locale;testid:string;
+  fill?:boolean;selected?:ReadonlySet<string>;ontoggle?:(id:string,on:boolean)=>void}=$props();
  const text=$derived(messages[locale]);
  const loans=$derived(kind==='loans');
  const money=(v:bigint)=>formatMoney(v,locale);
  const isDeposit=(r:LoanRow|DepositRow):r is DepositRow=>'renew' in r;
 </script>
-<div class="table-scroll">
+<div class="table-scroll" class:fill>
  <table data-testid={testid} data-kind={kind}>
   <caption class="visually-hidden">{loans?text.bankLoans:text.bankDeposits}</caption>
   <thead><tr>
    {#if selected}<th scope="col"><span class="visually-hidden">{text.bankSelect}</span></th>{/if}
-   <th scope="col">{loans?text.bankLoanDue:text.bankDepositDue}</th>
+   <th scope="col" class="start">{loans?text.bankLoanDue:text.bankDepositDue}</th>
    <th scope="col">{loans?text.bankLoanPrincipal:text.bankDepositPrincipal}</th>
    <th scope="col">{text.bankRate}</th>
-   {#if loans}<th scope="col">{text.bankInterestAtMaturity}</th><th scope="col">{text.bankLoanStart}</th>
-   {:else}<th scope="col">{text.bankDepositStart}</th><th scope="col">{text.bankRemarks}</th>{/if}
+   {#if loans}<th scope="col">{text.bankInterestAtMaturity}</th><th scope="col" class="start">{text.bankLoanStart}</th>
+   {:else}<th scope="col" class="start">{text.bankDepositStart}</th><th scope="col" class="start">{text.bankRemarks}</th>{/if}
    <th scope="col">{text.bankAmountToday}</th><th scope="col">{text.bankAmountDue}</th>
   </tr></thead>
   <tbody>
@@ -43,14 +43,19 @@
    {/each}
   </tbody>
  </table>
+ {#if !rows.length}<p class="hint" data-testid={`${testid}-empty`}>{loans?text.bankNoLoans:text.bankNoDeposits}</p>{/if}
 </div>
-{#if !rows.length}<p class="hint" data-testid={`${testid}-empty`}>{loans?text.bankNoLoans:text.bankNoDeposits}</p>{/if}
 <style>
- .table-scroll{max-width:100%;overflow-x:auto;margin:.25rem 0}
- table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
- th,td{padding:.35em .25em;text-align:end;white-space:nowrap}
- th:first-child,td:first-child,td[data-column="due"],td[data-column="start"],td[data-column="remarks"]{text-align:start}
- tbody tr.selected{outline:2px solid currentColor;outline-offset:-2px}
+ .table-scroll{max-width:100%;overflow:auto;border:1px solid var(--border);background:#fff}
+ /* The counter's list takes the rest of its page and scrolls under its headings. */
+ .fill{flex:1 1 0;min-height:160px}
+ table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+ th,td{padding:4px 6px;text-align:end;white-space:nowrap;border-block-end:1px solid #d9ddd8}
+ th:not(:last-child),td:not(:last-child){border-inline-end:1px solid #d9ddd8}
+ thead th{position:sticky;inset-block-start:0;z-index:1;background:var(--ui-window-background);border-color:var(--border);font-weight:400}
+ th.start,td:first-child,td[data-column="due"],td[data-column="start"],td[data-column="remarks"]{text-align:start}
+ tbody tr.selected td{background:#dfe9e4}
+ .hint{margin:0;padding:8px}
  .pick{display:inline-flex;align-items:center;min-height:var(--target,32px);min-width:var(--target,24px)}
  .pick input{width:16px;min-height:16px;margin:0}
  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

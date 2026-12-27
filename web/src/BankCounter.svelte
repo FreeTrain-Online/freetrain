@@ -1,6 +1,8 @@
 <script lang="ts">
- // P8-12 bank counter: ExAV BankCounterForm (銀行窓口, menu 銀行). Four tabs in the
- // source order 借入/返済/定期預金/定期解約 with the 資金総額/負債総額 header. The
+ // P8-12 bank counter: ExAV BankCounterForm (銀行窓口, menu 銀行), in its layout: the
+ // 資金総額/負債総額 header with the bank's logo, then a page with its form above its
+ // list, and the four tabs 借入/返済/定期預金/定期解約 along the bottom. A review takes
+ // the list's place, so the tabs stay where they are. The
  // values are the published bank (lib/bank-counter.ts mirrors BankCounter); each
  // transaction reviews the server's `bank` quote, clamps against it with the source
  // message and sends only on Confirm. The source window waits for opening time
@@ -142,81 +144,86 @@
   phase==='select'?text.bankSelectRows:phase==='invalid'?text.bankInvalidAmount:phase==='done'?doneText:
   phase==='rejected'?text[view.feedback as keyof typeof text]??'':'');
  const actionDisabled=$derived(blocked||closed||phase==='checking'||!!review);
+ const helpText=$derived(text[({borrow:'bankHelpBorrow',repay:'bankHelpRepay',deposit:'bankHelpDeposit',cancel:'bankHelpCancel'} as const)[tab]]);
  const actionLabels={borrow:'bankBorrow',deposit:'bankDeposit',repay:'bankRepay',cancelNow:'bankCancelNow',cancelAtMaturity:'bankCancelAtMaturity'} as const;
  const confirmLabels={borrow:'bankConfirmBorrow',deposit:'bankConfirmDeposit',repay:'bankConfirmRepay',cancelNow:'bankConfirmCancelNow',cancelAtMaturity:'bankConfirmCancelAtMaturity'} as const;
 </script>
 {#snippet terms(kind:'loan'|'deposit')}
  <div class="terms" role="radiogroup" aria-label={kind==='loan'?text.bankLoanTerm:text.bankDepositTerm}>
+  <span class="label" aria-hidden="true">{kind==='loan'?text.bankLoanTerm:text.bankDepositTerm}</span>
+  <span class="label" aria-hidden="true">{kind==='loan'?text.bankLoanRate:text.bankDepositRate}</span>
   {#each termYears as y (y)}
    {@const checked=(kind==='loan'?loanYears:depositYears)===y}
-   <label class:checked><input type="radio" name={`bank-${kind}-term`} value={y} data-testid={`bank-${kind}-term-${y}`} {checked}
-    onchange={()=>{if(kind==='loan')loanYears=y;else depositYears=y;clearReview();}}/>
-    {text.bankYears.replace('{years}',String(y))} <span data-testid={`bank-${kind}-rate-${y}`}>{formatCounterRate(kind==='loan'?loanRate(y):depositRate(y),view.locale)}</span></label>
+   <label class="term" class:checked><input type="radio" name={`bank-${kind}-term`} value={y} data-testid={`bank-${kind}-term-${y}`} {checked}
+    aria-describedby={`bank-${kind}-rate-${y}`} onchange={()=>{if(kind==='loan')loanYears=y;else depositYears=y;clearReview();}}/>
+    {text.bankYears.replace('{years}',String(y))}</label>
+   <span class="value" id={`bank-${kind}-rate-${y}`} data-testid={`bank-${kind}-rate-${y}`}>{formatCounterRate(kind==='loan'?loanRate(y):depositRate(y),view.locale)}</span>
   {/each}
  </div>
+{/snippet}
+{#snippet act(kind:Kind,main=true)}
+ <button type="button" class:primary={main&&!review} id={`bank-action-${kind}`} data-testid={`bank-action-${kind}`} disabled={actionDisabled} onclick={()=>check(kind)}>{text[actionLabels[kind]]}</button>
 {/snippet}
 <section class="bank-counter" aria-label={text.bankCounter} data-testid="bank-counter" data-status={status}>
  {#if !mixed}<p role="status">{text.bankNotMixed}</p>
  {:else}
-  <dl class="details bank-summary">
-   <div><dt>{text.bankStatus}</dt><dd data-testid="bank-status" data-status={status}>{statusLabel}</dd></div>
-   {#if closed}<div><dt>{text.bankNextOpening}</dt><dd data-testid="bank-opening" data-minute={opening}>{text.bankOpensIn.replace('{date}',formatGameTime(opening,view.locale,true))
-    .replace('{hours}',String(wait.hours)).replace('{minutes}',String(wait.minutes))}</dd></div>{/if}
-   <div><dt>{text.bankTotalCapital}</dt><dd data-testid="bank-cash">{money(read?.cash??'0')}</dd></div>
-   <div><dt>{text.bankTotalDebt}</dt><dd data-testid="bank-total-debt">{money(bank.totalDebt)}</dd></div>
-  </dl>
-  {#if closed}<p class="hint" data-testid="bank-wait">{text.bankWait}</p>{/if}
-  <div class="bank-tabs" role="tablist" aria-label={text.bankCounter}>
-   {#each counterTabs as t (t)}
-    <button type="button" role="tab" id={`bank-tab-${t}`} data-testid={`bank-tab-${t}`} aria-selected={tab===t} aria-controls="bank-tab-panel"
-     tabindex={tab===t?0:-1} onclick={()=>setTab(t)} onkeydown={tabKey}>{text[tabLabels[t]]}</button>
-   {/each}
+  <div class="bank-head">
+   <dl class="bank-fields">
+    <dt>{text.bankTotalCapital}</dt><dd class="value" data-testid="bank-cash">{money(read?.cash??'0')}</dd>
+    <dt>{text.bankTotalDebt}</dt><dd class="value" data-testid="bank-total-debt">{money(bank.totalDebt)}</dd>
+   </dl>
+   <dl class="bank-fields bank-hours">
+    <dt>{text.bankStatus}</dt><dd class="bank-status" data-testid="bank-status" data-status={status}>{statusLabel}</dd>
+    {#if closed}<dt>{text.bankNextOpening}</dt><dd data-testid="bank-opening" data-minute={opening}>{text.bankOpensIn.replace('{date}',formatGameTime(opening,view.locale,true))
+     .replace('{hours}',String(wait.hours)).replace('{minutes}',String(wait.minutes))}</dd>{/if}
+   </dl>
+   <img class="bank-logo" src="/ui/menu-bank.png" alt="" width="32" height="32" data-testid="bank-logo"/>
   </div>
-  <div id="bank-tab-panel" role="tabpanel" aria-labelledby={`bank-tab-${tab}`} data-tab={tab}>
-   {#if tab==='borrow'}
-    {@render terms('loan')}
-    <dl class="details"><div><dt>{text.bankDebtLimit}</dt><dd data-testid="bank-limit">{money(limit)}</dd></div></dl>
-    <div class="amount">
-     <label for="bank-amount-borrow">{text.bankLoanAmount}</label>
-     <input id="bank-amount-borrow" data-testid="bank-amount-borrow" inputmode="numeric" autocomplete="off" bind:value={loanText} oninput={()=>clearReview()}/>
-     <button type="button" data-testid="bank-loan-max" onclick={()=>{loanText=(limit>0n?limit:0n).toString();clearReview();}}>{text.bankMax}</button>
-    </div>
-    <div class="form-actions"><button type="button" id="bank-action-borrow" data-testid="bank-action-borrow" disabled={actionDisabled} onclick={()=>check('borrow')}>{text.bankBorrow}</button></div>
-    <BankInstrumentTable kind="loans" rows={loans} locale={view.locale} testid="bank-loan-table"/>
-   {:else if tab==='repay'}
-    <BankInstrumentTable kind="loans" rows={loans} locale={view.locale} testid="bank-repay-table" selected={repaySelected} ontoggle={(id,on)=>{repaySelected=toggle(repaySelected,id,on);}}/>
-    <div class="amount">
-     <label for="bank-amount-repay">{text.bankRepayAmount}</label>
-     <input id="bank-amount-repay" data-testid="bank-amount-repay" inputmode="numeric" autocomplete="off" bind:value={repayText} oninput={()=>clearReview()}/>
-     <button type="button" data-testid="bank-repay-max" onclick={()=>{repayText=repayMax.toString();clearReview();}}>{text.bankMax}</button>
-    </div>
-    <div class="form-actions"><button type="button" id="bank-action-repay" data-testid="bank-action-repay" disabled={actionDisabled} onclick={()=>check('repay')}>{text.bankRepay}</button></div>
-   {:else if tab==='deposit'}
-    {@render terms('deposit')}
-    <div class="amount">
-     <label for="bank-amount-deposit">{text.bankDepositAmount}</label>
-     <input id="bank-amount-deposit" data-testid="bank-amount-deposit" inputmode="numeric" autocomplete="off" bind:value={depositText} oninput={()=>clearReview()}/>
-    </div>
-    <div class="fills" role="group" aria-label={text.bankOfFunds}>
-     <span>{text.bankOfFunds}</span>
-     {#each depositPercents as p (p)}<button type="button" data-testid={`bank-deposit-${p}`} onclick={()=>{depositText=depositFill(read?.cash??'0',p).toString();clearReview();}}>{p}%</button>{/each}
-    </div>
-    <div class="form-actions"><button type="button" id="bank-action-deposit" data-testid="bank-action-deposit" disabled={actionDisabled} onclick={()=>check('deposit')}>{text.bankDeposit}</button></div>
-    <BankInstrumentTable kind="deposits" rows={deposits} locale={view.locale} testid="bank-deposit-table"/>
-   {:else}
-    <BankInstrumentTable kind="deposits" rows={deposits} locale={view.locale} testid="bank-cancel-table" selected={cancelSelected} ontoggle={(id,on)=>{cancelSelected=toggle(cancelSelected,id,on);}}/>
-    <dl class="details">
-     <div><dt>{text.bankInterestNow}</dt><dd data-testid="bank-interest-now">{money(selectedDeposits.reduce((t,d)=>t+d.interestToday,0n))}</dd></div>
-     <div><dt>{text.bankCancelInterestDue}</dt><dd data-testid="bank-interest-due">{money(selectedDeposits.reduce((t,d)=>t+d.interestDue,0n))}</dd></div>
-    </dl>
-    <div class="form-actions">
-     <button type="button" id="bank-action-cancelNow" data-testid="bank-action-cancelNow" disabled={actionDisabled} onclick={()=>check('cancelNow')}>{text.bankCancelNow}</button>
-     <button type="button" id="bank-action-cancelAtMaturity" data-testid="bank-action-cancelAtMaturity" disabled={actionDisabled} onclick={()=>check('cancelAtMaturity')}>{text.bankCancelAtMaturity}</button>
-    </div>
-   {/if}
-  </div>
-  {#if view.role==='observer'}<p class="hint" data-testid="bank-observer">{text.bankObserverHint}</p>{/if}
-  {#if review}
+  <div id="bank-tab-panel" class="bank-page" role="tabpanel" aria-labelledby={`bank-tab-${tab}`} data-tab={tab}>
+   <div class="bank-form">
+    {#if tab==='borrow'}
+     {@render terms('loan')}
+     <div class="entry">
+      <span class="label">{text.bankDebtLimit}</span><span class="value" data-testid="bank-limit">{money(limit)}</span>
+      <label for="bank-amount-borrow">{text.bankLoanAmount}</label>
+      <input id="bank-amount-borrow" data-testid="bank-amount-borrow" inputmode="numeric" autocomplete="off" bind:value={loanText} oninput={()=>clearReview()}/>
+      <button type="button" data-testid="bank-loan-max" onclick={()=>{loanText=(limit>0n?limit:0n).toString();clearReview();}}>{text.bankMax}</button>
+     </div>
+     <div class="acts">{@render act('borrow')}</div>
+    {:else if tab==='repay'}
+     <div class="entry">
+      <label for="bank-amount-repay">{text.bankRepayAmount}</label>
+      <input id="bank-amount-repay" data-testid="bank-amount-repay" inputmode="numeric" autocomplete="off" bind:value={repayText} oninput={()=>clearReview()}/>
+      <button type="button" data-testid="bank-repay-max" onclick={()=>{repayText=repayMax.toString();clearReview();}}>{text.bankMax}</button>
+     </div>
+     <div class="acts">{@render act('repay')}</div>
+    {:else if tab==='deposit'}
+     {@render terms('deposit')}
+     <div class="entry">
+      <label for="bank-amount-deposit">{text.bankDepositAmount}</label>
+      <input id="bank-amount-deposit" data-testid="bank-amount-deposit" inputmode="numeric" autocomplete="off" bind:value={depositText} oninput={()=>clearReview()}/>
+      <span class="label fills-label" id="bank-of-funds">{text.bankOfFunds}</span>
+      <div class="fills" role="group" aria-labelledby="bank-of-funds">
+       {#each depositPercents as p (p)}<button type="button" data-testid={`bank-deposit-${p}`} onclick={()=>{depositText=depositFill(read?.cash??'0',p).toString();clearReview();}}>{p}%</button>{/each}
+      </div>
+     </div>
+     <div class="acts">{@render act('deposit')}</div>
+    {:else}
+     <div class="entry">
+      <span class="label">{text.bankInterestNow}</span><span class="value" data-testid="bank-interest-now">{money(selectedDeposits.reduce((t,d)=>t+d.interestToday,0n))}</span>
+      <span class="label">{text.bankCancelInterestDue}</span><span class="value" data-testid="bank-interest-due">{money(selectedDeposits.reduce((t,d)=>t+d.interestDue,0n))}</span>
+     </div>
+     <div class="acts">{@render act('cancelNow')}{@render act('cancelAtMaturity',false)}</div>
+    {/if}
+   </div>
+   <div class="bank-notes">
+    {#if closed}<p class="hint" data-testid="bank-wait">{text.bankWait}</p>{/if}
+    {#if view.role==='observer'}<p class="hint" data-testid="bank-observer">{text.bankObserverHint}</p>{/if}
+    <!-- The closed counter already shows the wait message above; the result is then only announced. -->
+    <p role="status" class:visually-hidden={phase==='closed'&&closed} data-testid="bank-message" data-state={phase}>{stateText}</p>
+    {#if !stateText&&!review}<p class="hint">{helpText}</p>{/if}
+   </div>
+   {#if review}
    {@const r=review}
    {@const rate=r.kind==='borrow'?loanRate(r.years):depositRate(r.years)}
    {@const interest=r.kind==='borrow'||r.kind==='deposit'?interestDue(r.amount,rate,r.years):0n}
@@ -252,21 +259,68 @@
      <button type="button" data-testid="bank-cancel" disabled={submitting} onclick={cancel}>{text.bankCancelReview}</button>
     </div>
    </section>
-  {/if}
-  <p role="status" data-testid="bank-message" data-state={phase}>{stateText}</p>
-  <p class="hint">{text.bankHelp}</p>
+   {:else if tab==='borrow'}<BankInstrumentTable fill kind="loans" rows={loans} locale={view.locale} testid="bank-loan-table"/>
+   {:else if tab==='repay'}<BankInstrumentTable fill kind="loans" rows={loans} locale={view.locale} testid="bank-repay-table" selected={repaySelected} ontoggle={(id,on)=>{repaySelected=toggle(repaySelected,id,on);}}/>
+   {:else if tab==='deposit'}<BankInstrumentTable fill kind="deposits" rows={deposits} locale={view.locale} testid="bank-deposit-table"/>
+   {:else}<BankInstrumentTable fill kind="deposits" rows={deposits} locale={view.locale} testid="bank-cancel-table" selected={cancelSelected} ontoggle={(id,on)=>{cancelSelected=toggle(cancelSelected,id,on);}}/>{/if}
+  </div>
+  <div class="bank-tabs" role="tablist" aria-label={text.bankCounter}>
+   {#each counterTabs as t (t)}
+    <button type="button" role="tab" id={`bank-tab-${t}`} data-testid={`bank-tab-${t}`} aria-selected={tab===t} aria-controls="bank-tab-panel"
+     tabindex={tab===t?0:-1} onclick={()=>setTab(t)} onkeydown={tabKey}>{text[tabLabels[t]]}</button>
+   {/each}
+  </div>
  {/if}
 </section>
 <style>
- .bank-tabs{display:flex;flex-wrap:wrap;gap:.25rem;margin:.5rem 0}
- .bank-tabs [role="tab"]{flex:1 1 auto;min-width:5em}
- .bank-tabs [aria-selected="true"]{font-weight:700;outline:2px solid currentColor;outline-offset:-2px}
- .terms{display:flex;flex-wrap:wrap;gap:.25rem .75rem;margin:.25rem 0}
- /* P9-15: a term and its rate stay on one line; the group wraps whole choices ("1 yr" split per letter at 360 px). */
- .terms label{display:inline-flex;align-items:center;gap:.25em;min-height:var(--target,32px);white-space:nowrap}
- .terms label.checked{font-weight:700}
- .amount,.fills{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:.25rem 0}
- .amount input{flex:1 1 8em;min-width:0;font-variant-numeric:tabular-nums;text-align:end}
- .bank-review{border:1px solid var(--border,currentColor);border-radius:.4rem;padding:.5rem .75rem;margin:.75rem 0}
- .bank-review h3{margin:0 0 .25rem}
+ .bank-counter{container-type:inline-size}
+ .label,dt{color:var(--muted)}
+ .label,.entry label{overflow-wrap:normal}
+ /* Read-only values are sunken fields, as in the source window. */
+ .value{display:block;padding:2px 6px;border:1px solid var(--border);box-shadow:inset 1px 1px #7d877f,inset -1px -1px #fff;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .bank-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 24px;align-items:start;margin-block-end:8px}
+ .bank-fields{display:grid;grid-template-columns:auto minmax(11em,auto);gap:4px 8px;align-items:center;margin:0}
+ .bank-hours{grid-template-columns:auto minmax(0,1fr);justify-self:start}
+ .bank-hours dd{padding:3px 0}
+ .bank-status{font-weight:700}
+ .bank-logo{display:block;grid-row:1;grid-column:-2}
+ .bank-page{display:flex;flex-direction:column;gap:8px;min-height:380px;padding:8px;border:1px solid var(--border)}
+ .bank-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px}
+ .terms{display:grid;grid-template-columns:auto minmax(5em,auto);gap:4px 8px;align-items:center}
+ .term{position:relative;display:grid;place-items:center;min-height:var(--target,32px);min-width:4.5em;padding:2px 8px;border:1px solid var(--border);background:var(--ui-button-alternative);box-shadow:inset 1px 1px #fff,inset -1px -1px #7d877f;white-space:nowrap;cursor:pointer}
+ .term.checked{background:var(--ui-button-primary);color:#fff;font-weight:700;box-shadow:inset 1px 1px #17241e,inset -1px -1px #fff}
+ .term:has(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+ .term input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+ .entry{display:grid;grid-template-columns:auto minmax(0,16em) auto;gap:6px 8px;align-items:center;align-self:flex-start}
+ .entry>.label,.entry>label{grid-column:1}
+ .entry input{font-variant-numeric:tabular-nums;text-align:end}
+ .fills{grid-column:2/-1;display:flex;gap:4px}
+ .fills button{flex:1 1 auto}
+ .acts{display:grid;gap:4px;margin-inline-start:auto}
+ .acts button{min-width:7em;font-weight:700}
+ .acts button:not(:first-child){font-weight:400}
+ .bank-notes{min-height:1.45em}
+ .bank-notes p{margin:0}
+ .bank-review{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--border)}
+ .bank-review h3,.bank-review p{margin:0}
+ .bank-review .details{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 32px;align-content:start;flex:1 1 auto;max-height:200px;margin:0;overflow-y:auto}
+ /* The tabs hang from the page's lower edge and stay in view while the panel scrolls. */
+ .bank-tabs{position:sticky;inset-block-end:-8px;z-index:1;display:flex;gap:2px;margin-block-start:-1px;padding-inline:4px}
+ .bank-tabs [role="tab"]{min-width:7em;padding-inline:10px;box-shadow:none}
+ .bank-tabs [aria-selected="true"]{font-weight:700;background:var(--ui-window-background);border-block-start-color:transparent}
+ .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ @container (max-width:559px){
+  .bank-head{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  .bank-fields{grid-template-columns:auto minmax(0,1fr)}
+  .bank-hours{grid-column:1/-1}
+  .bank-page{min-height:0}
+  .bank-form>*{flex:1 1 100%}
+  .terms{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .term{min-width:0;padding-inline:4px}
+  .terms .value{text-align:center}
+  .entry{grid-template-columns:auto minmax(0,1fr) auto}
+  .acts{grid-auto-flow:column;margin:0}
+  .bank-tabs{padding-inline:0}
+  .bank-tabs [role="tab"]{flex:1 1 auto;min-width:0;padding-inline:4px}
+ }
 </style>
