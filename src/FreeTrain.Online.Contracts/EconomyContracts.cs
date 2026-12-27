@@ -118,7 +118,7 @@ public sealed record AccountReportQuery(long ExpectedWorldEpoch, long ExpectedRe
 // the completed days), last month, year (month plus the completed months), last year.
 public sealed record AccountPeriodsRead(long Today, long Yesterday, long ThisMonth, long LastMonth, long ThisYear, long LastYear);
 public sealed record AccountGenreReportRead(string Genre, AccountPeriodsRead Sales, AccountPeriodsRead Expenditures);
-// Every genre in registration order; the display list is a client preference
+// Every genre in registration order, all of them shown by the client
 // (ECON-D004). Debts is the bank's outstanding-loan total (ECON-D005). The
 // journal cursor names the newest booking included, so peers can tell a
 // booking from a rollover.

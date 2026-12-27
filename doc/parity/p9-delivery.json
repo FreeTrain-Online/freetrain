@@ -16,7 +16,7 @@
     },
     {
       "path": "doc/parity/workflow-delivery.json",
-      "sha256": "5a12aabd095b0f39c3ac41a70c6be6a7ae243d23b30f147ca595750f963244f5"
+      "sha256": "c018483edf8766054302b57675e16e0036f589029513f39220ef4d8da8ca4feb"
     },
     {
       "path": "doc/parity/localization-overlay.json",
@@ -636,7 +636,7 @@
       "retired": 3,
       "world-rule": 2
     },
-    "storageKeys": 20
+    "storageKeys": 17
   },
   "sounds": [
     {

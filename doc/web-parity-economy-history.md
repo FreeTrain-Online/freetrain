@@ -57,26 +57,23 @@ port of the source radio buttons. Opening a view selects Sales, as each source
 window opens with Sales checked. Native radios give arrow-key selection.
 
 **Table.** One row per closed day (`1日前`…`31日前`, "1 day ago"…) or month
-(`1ヶ月前`…`12ヶ月前`) and one column per displayed genre. Amounts are raw signed ¥
+(`1ヶ月前`…`12ヶ月前`) and one column per category. Amounts are raw signed ¥
 values (ECON-D032), with negative balances marked. The source list view has genres
 as rows and 31 or 12 day/month columns. The port transposes it so that a 352-px side
 panel or a narrow sheet scrolls vertically, the usual direction. The period column
-stays fixed while wide amounts scroll sideways. This is a presentation change only:
+stays fixed while wide amounts scroll sideways, and on a wide panel the rows scroll
+under their headings. This is a presentation change only:
 every value is the source cell.
 
 **Refreshing.** P8-06's refresh key (epoch, live journal cursor, game day, bank total)
 drives the view, with one request in flight and one coalesced follow-up. The summary
 fetches the report and a history view fetches the windows.
 
-**Choosing genres (ECON-D004).** Each source window has its own persistent
-`Options` (genres, font). The port therefore keeps one per-browser list per view:
-- `freetrain-online.accounts.summary.v1` (P8-06, unchanged)
-- `freetrain-online.accounts.days.v1`
-- `freetrain-online.accounts.months.v1`
-
-Each list resolves as in P8-06: a missing list gives Rail/Road/Subsidiaries, an
-unknown, duplicate or malformed list gives the default, and an empty list is kept.
-The inline `SubListSelector` editor (表示項目の編集) edits the current view's list.
+**Categories (ECON-D004, changed 27 December 2026).** Every history always shows all
+five categories. Each source window has its own genre list, and the port kept one
+per-browser list per view until the owner removed the editor
+([report](web-parity-economy-report.md)). The histories have no help text either; the
+player's manual describes them.
 
 **Dispositions (ECON-D004, completed here).**
 - **Font menu (フォント選択):** not shipped. Fonts are local presentation settings.
@@ -89,7 +86,7 @@ The inline `SubListSelector` editor (表示項目の編集) edits the current vi
 | --- | --- |
 | `AccountHistoryTests` (4) | Every P8-02 `recorders` snapshot (31/12 windows, the hidden slots withheld even when non-zero) and every `reports` case's windows in its Sales/Expenditures/Balance mode, read through `SessionHost.AccountHistoryReport`. The shared fixture equals the session observation of `report-balance`. **Compaction:** 430 days × 22 ordered calls across all genres (9,460 entries) are compacted to the 8,192-entry window. Before and after a real Step over midnight, every window equals the uncompacted ledger's `HistoryAt`, with every day and month slot populated. Reopen is exact. Fences and read-only save bytes. |
 | Shared contract fixture | `prototype/protocol/fixtures/account-history.json` (P8-02 `report-balance` at Y1-05-01 10:00) is written by the worksheet `tmp/p8-07-author-history-fixture.py`. The worksheet independently transliterates `TransactionHistory.Recorder` and checks each displayed balance window against P8-02 before writing. The fixture round-trips in C# `ContractTests` and validates in `contracts.test.mjs`. |
-| Web unit (`account-history.test.ts`, 6) | P8-02 column counts and source mode order. Both `reports` cases at the shared instant in their display order and mode; balance = sales − expenditures. Parser order/length/fence/negative checks. Currency of a history by journal cursor and game day. Per-view preferences that leave the summary list untouched. Shell-model epoch fence. |
-| Chromium (`account-history.spec.ts`) | A railway world carrying P8-02 `recorder-april-first` as railway sales and mirrored subsidiary expenses at Y2-03-31 23:59, with an EN Owner and a JA narrow touch Observer. Both views equal the 23:00 snapshot. One shell Step crosses midnight, the March month end and April 1, and both peers then equal the Y2-04-01 00:00 snapshot in every mode. Launcher/Back/Escape focus. JA keyboard radios and source labels. A per-view genre list (summary unaffected), narrow width, an Observer reload (reconnect) and a checkpoint restart. EN/JA screenshots. `account-summary.spec.ts` still passes with the shared Escape path. |
+| Web unit (`account-history.test.ts`, 6) | P8-02 column counts and source mode order. Both `reports` cases at the shared instant in their mode, with every genre shown; balance = sales − expenditures. Parser order/length/fence/negative checks. Currency of a history by journal cursor and game day. Shell-model epoch fence. |
+| Chromium (`account-history.spec.ts`) | A railway world carrying P8-02 `recorder-april-first` as railway sales and mirrored subsidiary expenses at Y2-03-31 23:59, with an EN Owner and a JA narrow touch Observer. Both views equal the 23:00 snapshot. One shell Step crosses midnight, the March month end and April 1, and both peers then equal the Y2-04-01 00:00 snapshot in every mode. Launcher/Back/Escape focus. JA keyboard radios and source labels. All five categories, narrow width, an Observer reload (reconnect) and a checkpoint restart. EN/JA screenshots. `account-summary.spec.ts` still passes with the shared Escape path. |
 
 No new save/protocol version, limit, native/optional or P8-exit credit.

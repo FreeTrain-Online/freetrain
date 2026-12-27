@@ -1,7 +1,8 @@
-// P8-06 sales report (ExAV AccountSummaryWindow + GenreSelectorDialog) and
+// P8-06 sales report (ExAV AccountSummaryWindow) and
 // P8-07 daily/monthly histories (HistoryViewDays/HistoryViewMonths).
 // The server observes HistoryAt(now); this module owns only presentation:
-// the per-window genre display lists (ECON-D004), period/mode selection and balance.
+// period/mode selection and balance. Every genre is always shown (owner direction
+// 27 December 2026), so ExAV's GenreSelectorDialog and Options.genres are not ported.
 import type {AccountGenreReport,AccountGenreWindows,AccountHistoryReport,AccountPeriods,AccountReport,AccountReportQuery} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import type {Messages} from './localization.ts';
@@ -17,38 +18,12 @@ export const accountGenreLabels:Record<AccountGenreId,keyof Messages>={
 // Source tab order: 今日, 昨日, 今月, 昨月, 今年, 昨年.
 export const accountPeriods=['today','yesterday','thisMonth','lastMonth','thisYear','lastYear'] as const satisfies readonly (keyof AccountPeriods)[];
 export type AccountPeriod=typeof accountPeriods[number];
-// Options.genres: the source getter falls back to Rail/Road/Subsidiaries.
-export const defaultAccountDisplay:readonly AccountGenreId[]=accountGenres.slice(0,3);
-const isGenre=(id:unknown):id is AccountGenreId=>accountGenres.includes(id as AccountGenreId);
-
-// ECON-D004: a missing list gives the default; an unknown id gives the default
-// instead of the source's null row; an empty list is kept, as in the source.
-export function resolveAccountDisplay(stored:unknown):AccountGenreId[] {
- if(!Array.isArray(stored)||!stored.every(isGenre)||new Set(stored).size!==stored.length)return [...defaultAccountDisplay];
- return [...stored];
-}
-// The sales report and its two history windows. Each source window keeps its
-// own persistent Options (genres, font), so each view has its own list.
-export const accountViews=['summary','days','months'] as const;
-export type AccountView=typeof accountViews[number];
-// Per-browser, per-window local preference (never world state or authority).
-export const accountDisplayKeys:Record<AccountView,string>={summary:'freetrain-online.accounts.summary.v1',
- days:'freetrain-online.accounts.days.v1',months:'freetrain-online.accounts.months.v1'};
-export const accountDisplayKey=accountDisplayKeys.summary;
-export function loadAccountDisplay(storage:Pick<Storage,'getItem'>|undefined=globalThis.localStorage,view:AccountView='summary'):AccountGenreId[] {
- try{const saved=JSON.parse(storage?.getItem(accountDisplayKeys[view])??'null');return resolveAccountDisplay(saved?.version===1?saved.genres:undefined);}
- catch{return [...defaultAccountDisplay];}
-}
-export function saveAccountDisplay(genres:readonly AccountGenreId[],storage:Pick<Storage,'setItem'>|undefined=globalThis.localStorage,view:AccountView='summary'):boolean {
- try{storage?.setItem(accountDisplayKeys[view],JSON.stringify({version:1,genres:resolveAccountDisplay(genres)}));return !!storage;}catch{return false;}
-}
-
 export interface AccountRow {genre:AccountGenreId;sales:bigint;expenditures:bigint;balance:bigint}
 // Source GenreListItem.onUpdate: sales, expenditures and balance = sales -
 // expenditures (possibly negative) for the selected period (ECON-D003).
-export function accountRows(report:AccountReport,display:readonly AccountGenreId[],period:AccountPeriod):AccountRow[] {
+export function accountRows(report:AccountReport,period:AccountPeriod):AccountRow[] {
  const byId=new Map<string,AccountGenreReport>(report.genres.map(g=>[g.genre,g]));
- return display.flatMap(genre=>{
+ return accountGenres.flatMap(genre=>{
   const g=byId.get(genre);if(!g)return [];
   const sales=BigInt(g.sales[period]),expenditures=BigInt(g.expenditures[period]);
   return [{genre,sales,expenditures,balance:sales-expenditures}];
@@ -76,15 +51,15 @@ export function currentAccountReport(report:AccountReport|undefined,read:ReadSta
 // P8-07: HistoryViewDays shows dayAgo[0..30] (1-31 days ago) and
 // HistoryViewMonths monthAgo[0..11] (1-12 months ago); the radio buttons pick
 // sales, expenditures or balance = sales - expenditures (ECON-D003), Sales first.
-export type AccountHistoryWindow=Exclude<AccountView,'summary'>;
+export type AccountHistoryWindow='days'|'months';
 export const accountHistoryLengths={days:31,months:12} as const satisfies Record<AccountHistoryWindow,number>;
 export const accountHistoryModes=['sales','expenditures','balance'] as const;
 export type AccountHistoryMode=typeof accountHistoryModes[number];
 export interface AccountHistoryRow {genre:AccountGenreId;values:bigint[]}
-export function accountHistoryRows(history:AccountHistoryReport,display:readonly AccountGenreId[],window:AccountHistoryWindow,mode:AccountHistoryMode):AccountHistoryRow[] {
+export function accountHistoryRows(history:AccountHistoryReport,window:AccountHistoryWindow,mode:AccountHistoryMode):AccountHistoryRow[] {
  const byId=new Map<string,AccountGenreWindows>(history.genres.map(g=>[g.genre,g]));
  const field=window==='days'?'daysAgo':'monthsAgo';
- return display.flatMap(genre=>{
+ return accountGenres.flatMap(genre=>{
   const g=byId.get(genre);if(!g)return [];
   const sales=g.sales[field].map(v=>BigInt(v)),expenditures=g.expenditures[field].map(v=>BigInt(v));
   return [{genre,values:mode==='sales'?sales:mode==='expenditures'?expenditures:sales.map((v,i)=>v-expenditures[i])}];
@@ -101,19 +76,4 @@ export function currentAccountHistory(history:AccountHistoryReport|undefined,rea
 export function formatMoney(value:bigint|string,locale:string):string {
  const n=BigInt(value);
  return `${n<0n?'-':''}¥${new Intl.NumberFormat(locale).format(n<0n?-n:n)}`;
-}
-
-// GenreSelectorDialog (SubListSelector): every genre stays available in
-// registration order and Add is refused for one already selected; the
-// selected list keeps its order. Moves never duplicate or invent an identity.
-export function addAccountGenre(selected:readonly AccountGenreId[],genre:AccountGenreId):AccountGenreId[] {
- return selected.includes(genre)||!isGenre(genre)?[...selected]:[...selected,genre];
-}
-export function removeAccountGenre(selected:readonly AccountGenreId[],genre:AccountGenreId):AccountGenreId[] {
- return selected.filter(g=>g!==genre);
-}
-export function moveAccountGenre(selected:readonly AccountGenreId[],genre:AccountGenreId,offset:-1|1):AccountGenreId[] {
- const i=selected.indexOf(genre),j=i+offset;
- if(i<0||j<0||j>=selected.length)return [...selected];
- const next=[...selected];[next[i],next[j]]=[next[j],next[i]];return next;
 }

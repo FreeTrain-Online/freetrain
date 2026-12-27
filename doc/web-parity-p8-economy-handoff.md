@@ -52,12 +52,11 @@ already bind to these destinations in [the delivery bindings](parity/economy-del
 - **Bundled audio:** `train.wav`, `construction.wav` and `vehiclePurchase.wav`.
   BGM stays deferred (OWNER-AUDIO-2026-10-27).
 - **Help panel.** The in-game Help panel has no economy section today. Economy
-  help lives inside each panel (`accountSummaryHelp`, `accountHistoryHelp`,
-  `marketHelp`, `bankHelp`, `bankbookHelp`, `sharesHelp`,
+  help lives inside each panel (`marketHelp`, `bankHelp`, `bankbookHelp`, `sharesHelp`,
   `sharesHoldingsHelp`, `stadiumHelp`, `stadiumRemoveHelp`, `stadiumNamesHelp`,
   `bankruptcyIncrementHelp`, `bankruptcyMessageHelp`, plus the Observer hints).
-  Keep these in-panel hints. (The balance sheet's was moved to the manual on
-  27 December 2026.) P9-HELP-04 replaces the Help panel with the manual
+  Keep these in-panel hints. (The balance sheet's and the sales report's were
+  moved to the manual on 27 December 2026.) P9-HELP-04 replaces the Help panel with the manual
   dialog.
 - **Cosmetic:** the P7 EN inspector "Owner" label still wraps.
 
@@ -71,7 +70,7 @@ note the difference.
 | Topic | Facts | Source of truth |
 | --- | --- | --- |
 | Account categories | Five, shown as Railway/鉄道, Bus/バス, Subsidiaries/子会社, Others/その他 and Soccer team/サッカーチーム (source genres RailService, RoadService, Subsidiaries, Others, SoccerTeam). Road construction books under the source RoadService genre, which the source labels バス; the manual should explain that, not rename the category. Every payment books under one of them. Balance = sales − expenditures and can be negative. | [Report](web-parity-economy-report.md), ECON-D001–D003 |
-| Report periods | Today, yesterday, this month, last month, this year, last year. Days and months roll over at midnight. The fiscal year starts on April 1. The histories show 30 closed days and 12 closed months, as Sales, Expenditures or Balance. The category choice and order are a per-browser setting. | [Report](web-parity-economy-report.md), [histories](web-parity-economy-history.md), ECON-D004 |
+| Report periods | Today, yesterday, this month, last month, this year, last year. Days and months roll over at midnight. The fiscal year starts on April 1. The histories show 30 closed days and 12 closed months, as Sales, Expenditures or Balance. Every category is always shown. | [Report](web-parity-economy-report.md), [histories](web-parity-economy-history.md), ECON-D004 |
 | Bankruptcy | If a payment would leave funds below zero, funds are topped up by the world's increment: 10,000,000,000, 100,000,000,000 or 1,000,000,000,000. Only the Owner changes it. Each top-up shows one dismissible notice; whether to show it is a per-browser setting. Money never exceeds the Int64 range (ECON-D033). | [Bankruptcy](web-parity-economy-bankruptcy.md), ECON-D006 |
 | Balance sheet | Assets: funds, bank deposits (running total), stocks at the current price, owned subsidiaries at market price, owned land at its sale value, and trains at resale value. Liabilities: bank loans (running total). Read-only. This replaces ExAV's static sample page. | [Balance sheet](web-parity-economy-balance-sheet.md), ECON-D007/D041/D042 |
 | Subsidiaries | A completed city building is repriced every 14–28 days to its current valuation. Unowned companies may be listed for sale at repricing. Buying one protects the site from automatic development; selling removes that protection. | [Subsidiary market](web-parity-economy-subsidiaries.md), ECON-D008–D010 |

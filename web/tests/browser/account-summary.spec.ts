@@ -55,11 +55,16 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
   await openPanel(page,'accounts');await openPanel(peer,'accounts','ja');
   const panel=page.getByTestId('account-summary'),peerPanel=peer.getByTestId('account-summary');
 
-  // Before midnight: Y1-04-30 23:59. Funds and the source default display.
+  // Before midnight: Y1-04-30 23:59. Funds and every category, with no help text or editor.
   await expect(page.getByTestId('account-cash')).toHaveText(money(Number(cash)));
   await expect(page.getByTestId('account-debts')).toHaveText('¥0');
-  await expect(panel.locator('tbody tr')).toHaveCount(3);
-  await expect(panel.locator('tbody th')).toHaveText([en.accountGenreRail,en.accountGenreRoad,en.accountGenreSubsidiaries]);
+  await expect(panel.locator('tbody th')).toHaveText([en.accountGenreRail,en.accountGenreRoad,en.accountGenreSubsidiaries,en.accountGenreOthers,en.accountGenreSoccerTeam]);
+  await expect(panel.locator('button:not([role="tab"])')).toHaveText([en.accountPast30Days,en.accountPast12Months]);
+  await expect(panel.locator('p')).toHaveCount(1);
+  // The source layout: funds beside borrowings, the list, then the tabs on its lower edge.
+  const [cashBox,debtsBox,listBox,tabsBox]=await Promise.all([page.getByTestId('account-cash'),page.getByTestId('account-debts'),panel.locator('#account-table'),panel.getByRole('tablist')].map(async l=>(await l.boundingBox())!));
+  expect(debtsBox.x).toBeGreaterThan(cashBox.x+cashBox.width);expect(Math.abs(debtsBox.y-cashBox.y)).toBeLessThan(2);
+  expect(listBox.y).toBeGreaterThan(cashBox.y);expect(Math.abs(tabsBox.y-(listBox.y+listBox.height))).toBeLessThan(2);
   const april=(genre:string,today:boolean)=>bookings.filter((b:{genre:string;at:string})=>b.genre===genre&&(!today||b.at.startsWith('Y1-04-30')));
   const sum=(rows:{kind:string;amount:number}[],kind:string)=>rows.filter(r=>r.kind===kind).reduce((a,r)=>a+r.amount,0);
   for(const genre of [rail,road,subsidiaries]){
@@ -69,8 +74,8 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
   for(const genre of [rail,road,subsidiaries])await expectRow(page,genre,totals(sum(april(genre,false),'earn'),sum(april(genre,false),'spend')));
   await expect(row(page,rail).locator('[data-column="balance"]')).toHaveText('-¥250');
 
-  // One Step through the shell: Y1-05-01 00:00. Every period of the default
-  // rows equals P8-02 report-balance (no rail/road/subsidiary booking on May 1).
+  // One Step through the shell: Y1-05-01 00:00. Every period of the
+  // case's rows equals P8-02 report-balance (no rail/road/subsidiary booking on May 1).
   await sessions.minute(owner,()=>stepClock(page),'midnight and April month end');
   await expect(page.getByTestId('account-observed')).toHaveAttribute('data-minute',String(minute('Y1-05-01 00:00')));
   for(const period of periods){
@@ -84,7 +89,7 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
   // The JA observer rolls over with the peer step; keyboard tab navigation.
   await expect(peer.getByTestId('account-observed')).toHaveAttribute('data-minute',String(minute('Y1-05-01 00:00')));
   await expect(peerPanel.locator('thead th')).toHaveText([ja.accountCategory,ja.accountSales,ja.accountExpenditures,ja.accountBalance]);
-  await expect(peerPanel.locator('tbody th')).toHaveText([ja.accountGenreRail,ja.accountGenreRoad,ja.accountGenreSubsidiaries]);
+  await expect(peerPanel.locator('tbody th')).toHaveText([ja.accountGenreRail,ja.accountGenreRoad,ja.accountGenreSubsidiaries,ja.accountGenreOthers,ja.accountGenreSoccerTeam]);
   await peerPanel.getByRole('tab',{name:ja.accountPeriodToday,exact:true}).focus();
   await peer.keyboard.press('ArrowRight');
   await expect(peerPanel.getByRole('tab',{name:ja.accountPeriodYesterday,exact:true})).toBeFocused();
@@ -94,43 +99,18 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
   await peer.keyboard.press('ArrowLeft');
   for(const r of expected)await expectRow(peer,r.genre,r.periods.thisYear);
 
-  // Genre display editor: a per-browser preference, available to Observers.
-  await peerPanel.getByRole('button',{name:ja.accountEditGenres,exact:true}).click();
-  const editor=peer.getByTestId('account-genre-editor');
-  await editor.getByLabel(ja.accountGenresAvailable).selectOption(rail);
-  await expect(editor.getByRole('button',{name:ja.accountGenreAdd,exact:true})).toBeDisabled();
-  for(const g of [others,team]){
-   await editor.getByLabel(ja.accountGenresAvailable).selectOption(g);
-   await editor.getByRole('button',{name:ja.accountGenreAdd,exact:true}).click();
-  }
-  await editor.getByRole('button',{name:ja.accountGenreUp,exact:true}).click();
-  await editor.getByLabel(ja.accountGenresSelected).selectOption(road);
-  await editor.getByRole('button',{name:ja.accountGenreRemove,exact:true}).click();
-  // Cancel (Escape) discards the draft; OK applies it.
-  await editor.getByRole('button',{name:ja.accountGenresOk,exact:true}).focus();
-  await peer.keyboard.press('Escape');
-  await expect(editor).toHaveCount(0);await expect(peerPanel).toBeVisible();
-  await expect(peerPanel.locator('tbody tr')).toHaveCount(3);
-  await peerPanel.getByRole('button',{name:ja.accountEditGenres,exact:true}).click();
-  for(const g of [team,others]){
-   await editor.getByLabel(ja.accountGenresAvailable).selectOption(g);
-   await editor.getByRole('button',{name:ja.accountGenreAdd,exact:true}).click();
-  }
-  await editor.getByRole('button',{name:ja.accountGenresOk,exact:true}).click();
-  await expect(peerPanel.locator('tbody th')).toHaveText([ja.accountGenreRail,ja.accountGenreRoad,ja.accountGenreSubsidiaries,ja.accountGenreSoccerTeam,ja.accountGenreOthers]);
-  await expect(panel.locator('tbody tr')).toHaveCount(3);
+  // Every category fits the narrow sheet.
   const width=await peerPanel.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
   expect(width.scroll).toBeLessThanOrEqual(width.client);
   await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/account-summary-ja-observer.png`});
 
-  // Restart: the shared ledger reopens exactly; each browser keeps its display.
+  // Restart: the shared ledger reopens exactly.
   await restartWorldServer(worldServer);
   for(const p of [page,peer])expect((await p.request.post('/api/access',{data:{secret:p===page?'':'observer-test'}})).ok()).toBe(true);
   await page.reload();await peer.reload();await ready(page);await ready(peer,'ja');
   await openPanel(page,'accounts');await openPanel(peer,'accounts','ja');
   await panel.getByRole('tab',{name:en.accountPeriodLastMonth,exact:true}).click();
   for(const r of expected)await expectRow(page,r.genre,r.periods.lastMonth);
-  await expect(peerPanel.locator('tbody tr')).toHaveCount(5);
   await expectRow(peer,team,totals(0,0));
 
   // A live booking by another participant refreshes both reports, and debts
@@ -143,10 +123,6 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
   await expect(peer.getByTestId('account-debts')).toHaveText('¥1,000,000');
   await expect(page.getByTestId('account-cash')).toHaveText('¥14,670,500,000');
   await panel.getByRole('tab',{name:en.accountPeriodToday,exact:true}).click();
-  await panel.getByRole('button',{name:en.accountEditGenres,exact:true}).click();
-  await page.getByTestId('account-genre-editor').getByLabel(en.accountGenresAvailable).selectOption(team);
-  await page.getByTestId('account-genre-editor').getByRole('button',{name:en.accountGenreAdd,exact:true}).click();
-  await page.getByTestId('account-genre-editor').getByRole('button',{name:en.accountGenresOk,exact:true}).click();
   await expectRow(page,team,totals(0,330_000_000));
   await peerPanel.getByRole('tab',{name:ja.accountPeriodToday,exact:true}).click();
   await expectRow(peer,others,totals(1_000_000,500_000));

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import {accountDisplayKey,accountDisplayKeys,accountGenres,accountHistoryLengths,accountHistoryModes,accountHistoryRows,accountReportQuery,
- currentAccountHistory,defaultAccountDisplay,loadAccountDisplay,saveAccountDisplay,type AccountGenreId} from '../src/lib/account-report.ts';
+import {accountGenres,accountHistoryLengths,accountHistoryModes,accountHistoryRows,accountReportQuery,currentAccountHistory} from '../src/lib/account-report.ts';
 import {parseAccountHistory} from '../src/lib/protocol.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import {type SessionClient,type ReadState} from '../src/lib/session-client.ts';
@@ -20,29 +19,29 @@ Deno.test('P8-02 history columns and modes match the source windows',()=>{
  assert.deepEqual([...accountHistoryModes],['sales','expenditures','balance'],'source radio order, Sales first');
 });
 
-Deno.test('history rows reproduce every P8-02 report case at the shared instant in its mode and order',()=>{
+Deno.test('history rows show every genre and reproduce every P8-02 report case at the shared instant in its mode',()=>{
  let checked=0;
  for(const c of cases('reports')){
   // The shared fixture is the session observation at Y1-05-01 10:00.
   if(c.input.at!=='Y1-05-01 10:00')continue;
-  const display=c.input.display as AccountGenreId[],mode=c.input.mode as 'sales'|'expenditures'|'balance';
+  const mode=c.input.mode as 'sales'|'expenditures'|'balance';
   const rows=(c.expected as {rows:{genre:string;daysAgo:number[];monthsAgo:number[]}[]}).rows;
-  const days=accountHistoryRows(history,display,'days',mode),months=accountHistoryRows(history,display,'months',mode);
-  assert.deepEqual(days.map(r=>r.genre),display,c.id);
-  assert.deepEqual(days.map(r=>r.values),rows.map(r=>r.daysAgo.map(BigInt)),`${c.id}/days`);
-  assert.deepEqual(months.map(r=>r.values),rows.map(r=>r.monthsAgo.map(BigInt)),`${c.id}/months`);
+  const days=accountHistoryRows(history,'days',mode),months=accountHistoryRows(history,'months',mode);
+  assert.deepEqual(days.map(r=>r.genre),[...accountGenres],c.id);
+  // A case lists the genres its source window displayed.
+  const listed=(all:typeof days)=>rows.map(r=>all.find(a=>a.genre===r.genre)!.values);
+  assert.deepEqual(listed(days),rows.map(r=>r.daysAgo.map(BigInt)),`${c.id}/days`);
+  assert.deepEqual(listed(months),rows.map(r=>r.monthsAgo.map(BigInt)),`${c.id}/months`);
   checked++;
  }
  assert.equal(checked,2);
  // Every mode is consistent: balance is sales minus expenditures, possibly negative.
- const all=[...accountGenres];
  for(const window of ['days','months'] as const){
-  const [s,e,b]=accountHistoryModes.map(m=>accountHistoryRows(history,all,window,m));
+  const [s,e,b]=accountHistoryModes.map(m=>accountHistoryRows(history,window,m));
   b.forEach((row,i)=>assert.deepEqual(row.values,s[i].values.map((v,j)=>v-e[i].values[j])));
   assert.ok(b.every(r=>r.values.length===accountHistoryLengths[window]));
  }
- assert.equal(accountHistoryRows(history,all,'days','balance')[0].values[29],-500n);
- assert.deepEqual(accountHistoryRows(history,[],'days','sales'),[]);
+ assert.equal(accountHistoryRows(history,'days','balance')[0].values[29],-500n);
 });
 
 Deno.test('account history parser keeps registration order, exact window lengths and the observation fence',()=>{
@@ -71,23 +70,6 @@ Deno.test('a history is current for the read journal cursor and game day',()=>{
  assert.equal(currentAccountHistory(history,{...read,mixed:{journalCursor:'9'}} as unknown as ReadState),false,'after a booking');
  assert.equal(currentAccountHistory(history,{...read,worldEpoch:'3'} as ReadState),false);
  assert.equal(currentAccountHistory(undefined,read),false);
-});
-
-Deno.test('each history keeps its own browser-local displayed genres',()=>{
- const [rail,,subsidiaries,others,team]=accountGenres;
- const values=new Map<string,string>();
- const storage={getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
- assert.equal(accountDisplayKey,accountDisplayKeys.summary);
- assert.equal(new Set(Object.values(accountDisplayKeys)).size,3);
- assert.equal(saveAccountDisplay([team,rail],storage,'days'),true);
- assert.equal(saveAccountDisplay([],storage,'months'),true);
- assert.deepEqual(loadAccountDisplay(storage,'days'),[team,rail]);
- assert.deepEqual(loadAccountDisplay(storage,'months'),[]);
- assert.deepEqual(loadAccountDisplay(storage),[...defaultAccountDisplay],'the summary list is untouched');
- values.set(accountDisplayKeys.days,JSON.stringify({version:1,genres:[others,others]}));
- assert.deepEqual(loadAccountDisplay(storage,'days'),[...defaultAccountDisplay]);
- assert.equal(saveAccountDisplay([subsidiaries],storage),true);
- assert.deepEqual(loadAccountDisplay(storage,'months'),[]);
 });
 
 Deno.test('shell model refuses an account history from a replaced world epoch',async()=>{

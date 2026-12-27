@@ -21,7 +21,7 @@ const record:{milestones:{name:string;at:string;observed:Observed}[];games:[stri
 const milestone=(name:string)=>record.milestones.find(m=>m.name===name)!;
 const genres={RailService:'{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}',RoadService:'{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}',
  Subsidiaries:'{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}',Others:'{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}',SoccerTeam:'{2669F15B-66F2-4c77-8A48-1A20783EB9F5}'} as const;
-const shown=['RailService','RoadService','Subsidiaries'] as const;   // the source default display
+const shown=Object.keys(genres) as (keyof typeof genres)[];   // every category is always displayed
 const money=(v:string|number|bigint,locale='en')=>{const n=BigInt(v);return `${n<0n?'-':''}¥${new Intl.NumberFormat(locale).format(n<0n?-n:n)}`;};
 const MonthDays=[31,28,31,30,31,30,31,31,30,31,30,31];
 const minute=(at:string)=>{const [y,m,d,h,mm]=at.slice(1).split(/[- :]/).map(Number);return (y-1)*525600+(MonthDays.slice(0,m-1).reduce((a,b)=>a+b,0)+d-1)*1440+h*60+mm;};
@@ -48,17 +48,6 @@ async function expectSheet(p:Page,o:Observed,locale:string){
  await expect(p.getByTestId('balance-total-assets')).toHaveText(money(s.assets,locale));
  await expect(p.getByTestId('balance-liabilities').locator('tr[data-line="loans"] td')).toHaveText(money(s.loans,locale));
  await expect(p.getByTestId('balance-net')).toHaveText(money(s.net,locale));
-}
-async function showAllGenres(p:Page,t:Record<string,string>){
- const panel=p.getByTestId('account-summary');
- await panel.getByRole('button',{name:t.accountEditGenres,exact:true}).click();
- const editor=p.getByTestId('account-genre-editor');
- for(const g of [genres.Others,genres.SoccerTeam]){
-  await editor.getByLabel(t.accountGenresAvailable).selectOption(g);
-  await editor.getByRole('button',{name:t.accountGenreAdd,exact:true}).click();
- }
- await editor.getByRole('button',{name:t.accountGenresOk,exact:true}).click();
- await expect(panel.locator('tbody tr')).toHaveCount(5);
 }
 async function expectBank(p:Page,o:Observed,locale:string){
  await expect(p.getByTestId('bankbook-total-debt')).toHaveText(money(o.bank.totalDebt,locale));
@@ -123,8 +112,8 @@ test('P8-23 integrated economy: EN Owner and JA narrow touch Observer read the i
 
   // Y1-03-31 23:59: the year's bookings per genre, cash and the balance sheet.
   const before=milestone('yearEnd').observed,after=milestone('april').observed,end=milestone('horizon').observed;
-  await openPanel(page,'accounts');await showAllGenres(page,en);
-  await expectReport(page,en,before,'thisYear',Object.keys(genres) as (keyof typeof genres)[],'en');
+  await openPanel(page,'accounts');await expect(page.getByTestId('account-summary').locator('tbody tr')).toHaveCount(5);
+  await expectReport(page,en,before,'thisYear',shown,'en');
   await openPanel(peer,'accounts','ja');
   await expectReport(peer,ja,before,'thisYear',shown,'ja');
   await openPanel(peer,'balance','ja');await expectSheet(peer,before,'ja');
@@ -134,8 +123,8 @@ test('P8-23 integrated economy: EN Owner and JA narrow touch Observer read the i
   await openPanel(page,'accounts');
   await sessions.minute(owner,()=>stepClock(page),'fiscal year end');
   await expect(page.getByTestId('account-observed')).toHaveAttribute('data-minute',String(minute(milestone('april').at)));
-  await expectReport(page,en,after,'lastYear',Object.keys(genres) as (keyof typeof genres)[],'en');
-  await expectReport(page,en,after,'thisYear',Object.keys(genres) as (keyof typeof genres)[],'en');
+  await expectReport(page,en,after,'lastYear',shown,'en');
+  await expectReport(page,en,after,'thisYear',shown,'en');
   await page.screenshot({path:evidence('integrated-economy-april-en')});
   await expectSheet(peer,after,'ja');
   await openPanel(peer,'accounts','ja');await expectReport(peer,ja,after,'lastYear',shown,'ja');

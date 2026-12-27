@@ -6516,27 +6516,6 @@
           "purpose": "Read once for migration; never written"
         },
         {
-          "key": "freetrain-online.accounts.summary.v1",
-          "panel": "own",
-          "id": null,
-          "file": "web/src/AccountSummary.svelte",
-          "purpose": "Report genres (P8); accountGenresSaveFailed"
-        },
-        {
-          "key": "freetrain-online.accounts.days.v1",
-          "panel": "own",
-          "id": null,
-          "file": "web/src/AccountSummary.svelte",
-          "purpose": "Report genres (P8); accountGenresSaveFailed"
-        },
-        {
-          "key": "freetrain-online.accounts.months.v1",
-          "panel": "own",
-          "id": null,
-          "file": "web/src/AccountSummary.svelte",
-          "purpose": "Report genres (P8); accountGenresSaveFailed"
-        },
-        {
           "key": "freetrain.developmentPreset.v1",
           "panel": "own",
           "id": null,
@@ -6650,7 +6629,7 @@
           "id": "P9-14-A04",
           "topic": "Storage failure",
           "source": "No failure path: PersistentOptions.save writes the file.",
-          "port": "When the browser refuses a write (storage blocked or full), the choice still applies until the page is reloaded and the panel holding it shows an alert, as the report genre editor does (accountGenresSaveFailed). A later successful write clears it."
+          "port": "When the browser refuses a write (storage blocked or full), the choice still applies until the page is reloaded and the panel holding it shows an alert (preferencesSaveFailed). A later successful write clears it."
         },
         {
           "id": "P9-14-A05",

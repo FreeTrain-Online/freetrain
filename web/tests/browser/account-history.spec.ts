@@ -4,7 +4,7 @@ import {test,expect,type Page} from './fixtures.ts';
 import {openPanel,ready,stepClock} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const economy=JSON.parse(readFileSync('../doc/parity/economy-fixtures.json','utf8'));
-const [rail,road,subsidiaries]=economy.groups.genres.cases[0].expected.genres.map((g:{id:string})=>g.id) as string[];
+const [rail,road,subsidiaries,others,team]=economy.groups.genres.cases[0].expected.genres.map((g:{id:string})=>g.id) as string[];
 const money=(n:number)=>`${n<0?'-':''}¥${Math.abs(n).toLocaleString('en-US')}`;
 const MonthDays=[31,28,31,30,31,30,31,31,30,31,30,31];
 const minute=(at:string)=>{const [y,m,d,h,mm]=at.slice(1).split(/[- :]/).map(Number);return (y-1)*525600+(MonthDays.slice(0,m-1).reduce((a,b)=>a+b,0)+d-1)*1440+h*60+mm;};
@@ -34,7 +34,7 @@ function seed(){
  return {save,before:snapshots.find(s=>s.at==='Y2-03-31 23:00')!,after:snapshots.find(s=>s.at==='Y2-04-01 00:00')!};
 }
 const table=(p:Page)=>p.getByTestId('account-history-table');
-// One column per displayed genre, one row per closed day/month, newest first.
+// One column per genre, one row per closed day/month, newest first.
 async function expectColumn(p:Page,genre:string,values:number[]){
  await expect(table(p).locator(`tbody td[data-genre="${genre}"]`)).toHaveText(values.map(money));
 }
@@ -43,7 +43,7 @@ async function expectWindow(p:Page,snapshot:Snapshot,window:'days'|'months',mode
  await expect(table(p)).toHaveAttribute('data-mode',mode);
  await expectColumn(p,rail,mode==='expenditures'?zero:values);
  await expectColumn(p,subsidiaries,mode==='sales'?zero:mode==='expenditures'?values:values.map(v=>-v));
- await expectColumn(p,road,zero);
+ for(const g of [road,others,team])await expectColumn(p,g,zero);
 }
 
 test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows across April 1, with reconnect and restart',
@@ -67,7 +67,7 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
   await expect(page.getByTestId('account-history-title')).toHaveText(en.accountDaysTitle);
   await expect(page.getByTestId('account-history-back')).toBeFocused();
   await expect(page.getByRole('radio',{name:en.accountSales,exact:true})).toBeChecked();
-  await expect(table(page).locator('thead th')).toHaveText([en.accountPeriod,en.accountGenreRail,en.accountGenreRoad,en.accountGenreSubsidiaries]);
+  await expect(table(page).locator('thead th')).toHaveText([en.accountPeriod,en.accountGenreRail,en.accountGenreRoad,en.accountGenreSubsidiaries,en.accountGenreOthers,en.accountGenreSoccerTeam]);
   await expect(table(page).locator('tbody th')).toHaveText(Array.from({length:31},(_,i)=>i?en.accountDaysAgo.replace('{count}',String(i+1)):en.accountOneDayAgo));
   // Y2-03-31 23:59 equals the 23:00 snapshot: no midnight in between.
   await expectWindow(page,before,'days','sales');
@@ -99,7 +99,7 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
   await panel.getByRole('button',{name:en.accountPast30Days,exact:true}).click();
   await expectWindow(page,after,'days','sales');
 
-  // JA observer: source labels, keyboard radios and a per-history genre list.
+  // JA observer: source labels and keyboard radios.
   await expectWindow(peer,after,'months','sales');
   await expect(table(peer).locator('tbody th').first()).toHaveText(ja.accountOneMonthAgo);
   await expect(table(peer).locator('tbody th').nth(11)).toHaveText('12ヶ月前');
@@ -109,32 +109,22 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
   await expectWindow(peer,after,'months','expenditures');
   await peer.keyboard.press('ArrowRight');
   await expectWindow(peer,after,'months','balance');
-  await peerPanel.getByRole('button',{name:ja.accountEditGenres,exact:true}).click();
-  const editor=peer.getByTestId('account-genre-editor');
-  await editor.getByLabel(ja.accountGenresSelected).selectOption(road);
-  await editor.getByRole('button',{name:ja.accountGenreRemove,exact:true}).click();
-  await editor.getByLabel(ja.accountGenresSelected).selectOption(subsidiaries);
-  await editor.getByRole('button',{name:ja.accountGenreUp,exact:true}).click();
-  await editor.getByRole('button',{name:ja.accountGenresOk,exact:true}).click();
-  await expect(table(peer).locator('thead th')).toHaveText([ja.accountPeriod,ja.accountGenreSubsidiaries,ja.accountGenreRail]);
   const width=await peerPanel.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
   expect(width.scroll).toBeLessThanOrEqual(width.client);
   await table(peer).scrollIntoViewIfNeeded();
   await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/account-history-ja-observer.png`});
-  // The sales report and the 30-day history keep their own lists.
   await peer.keyboard.press('Escape');
   await expect(peerPanel.getByRole('button',{name:ja.accountPast12Months,exact:true})).toBeFocused();
-  await expect(peerPanel.getByTestId('account-table').locator('tbody th')).toHaveText([ja.accountGenreRail,ja.accountGenreRoad,ja.accountGenreSubsidiaries]);
+  await expect(peerPanel.getByTestId('account-table').locator('tbody th')).toHaveText([ja.accountGenreRail,ja.accountGenreRoad,ja.accountGenreSubsidiaries,ja.accountGenreOthers,ja.accountGenreSoccerTeam]);
   await peerPanel.getByRole('button',{name:ja.accountPast30Days,exact:true}).click();
-  await expect(table(peer).locator('thead th')).toHaveCount(4);
+  await expect(table(peer).locator('thead th')).toHaveCount(6);
   await expectWindow(peer,after,'days','sales');
 
-  // Reconnect: a reloaded observer reads the same windows and keeps its list.
+  // Reconnect: a reloaded observer reads the same windows.
   await peer.reload();await ready(peer,'ja');
   await openPanel(peer,'accounts','ja');
   await peerPanel.getByRole('button',{name:ja.accountPast12Months,exact:true}).click();
-  await expect(table(peer).locator('thead th')).toHaveText([ja.accountPeriod,ja.accountGenreSubsidiaries,ja.accountGenreRail]);
-  await expectColumn(peer,rail,after.monthsAgo);await expectColumn(peer,subsidiaries,after.monthsAgo.map(()=>0));
+  await expectWindow(peer,after,'months','sales');
 
   // Restart: the shared ledger reopens exactly.
   await restartWorldServer(worldServer);

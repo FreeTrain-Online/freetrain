@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import {accountGenres,accountReportKey,accountReportQuery,accountRows,addAccountGenre,currentAccountReport,defaultAccountDisplay,
- formatMoney,loadAccountDisplay,moveAccountGenre,removeAccountGenre,resolveAccountDisplay,saveAccountDisplay,accountDisplayKey,
- accountPeriods,type AccountGenreId} from '../src/lib/account-report.ts';
+import {accountGenres,accountReportKey,accountReportQuery,accountRows,currentAccountReport,formatMoney,accountPeriods} from '../src/lib/account-report.ts';
 import {parseAccountReport} from '../src/lib/protocol.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import {type SessionClient,type ReadState} from '../src/lib/session-client.ts';
@@ -13,32 +11,26 @@ import economy from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 const report=fixture as AccountReport;
 const cases=(group:string)=>(economy.groups as Record<string,{cases:{id:string;input:Record<string,unknown>;expected:Record<string,unknown>}[]}>)[group].cases;
 
-Deno.test('P8-02 genre display cases resolve per ECON-D004 with the source catalog order',()=>{
- const catalog=cases('genres')[0].expected as {genres:{id:string}[];defaultDisplay:string[];summaryTabs:string[]};
+Deno.test('genres and periods keep the P8-02 source catalog order',()=>{
+ const catalog=cases('genres')[0].expected as {genres:{id:string}[];summaryTabs:string[]};
  assert.deepEqual([...accountGenres],catalog.genres.map(g=>g.id));
- assert.deepEqual([...defaultAccountDisplay],catalog.defaultDisplay);
  assert.deepEqual([...accountPeriods],catalog.summaryTabs);
- for(const c of cases('genres').slice(1))
-  assert.deepEqual(resolveAccountDisplay(c.input.stored),(c.expected as {portDisplay:string[]}).portDisplay,c.id);
- // Duplicates and non-lists are not representable source lists.
- assert.deepEqual(resolveAccountDisplay([accountGenres[0],accountGenres[0]]),[...defaultAccountDisplay]);
- assert.deepEqual(resolveAccountDisplay('rail'),[...defaultAccountDisplay]);
 });
 
-Deno.test('report rows reproduce the P8-02 report cases in each displayed order and mode',()=>{
+Deno.test('report rows show every genre in catalog order and reproduce the P8-02 report cases',()=>{
  for(const c of cases('reports')){
-  const at=c.input.at as string,display=c.input.display as AccountGenreId[];
+  const at=c.input.at as string;
   // The shared fixture is the session observation at Y1-05-01 10:00.
   if(at!=='Y1-05-01 10:00')continue;
   const rows=(c.expected as {rows:{genre:string;periods:Record<string,{sales:number;expenditures:number;balance:number}>}[]}).rows;
   for(const period of accountPeriods){
-   const actual=accountRows(report,display,period);
-   assert.deepEqual(actual.map(r=>r.genre),display,c.id);
-   assert.deepEqual(actual.map(r=>[r.sales,r.expenditures,r.balance]),
+   const actual=accountRows(report,period);
+   assert.deepEqual(actual.map(r=>r.genre),[...accountGenres],c.id);
+   // A case lists the genres its source window displayed.
+   assert.deepEqual(rows.map(r=>actual.find(a=>a.genre===r.genre)!).map(r=>[r.sales,r.expenditures,r.balance]),
     rows.map(r=>[BigInt(r.periods[period].sales),BigInt(r.periods[period].expenditures),BigInt(r.periods[period].balance)]),`${c.id}/${period}`);
   }
  }
- assert.deepEqual(accountRows(report,[],'today'),[]);
 });
 
 Deno.test('account report parser keeps registration order, nested totals and the observation fence',()=>{
@@ -75,25 +67,6 @@ Deno.test('refresh key follows bookings, the game day and the bank total; curren
  assert.equal(formatMoney(-250n,'en'),'-¥250');
  assert.equal(formatMoney('9223372036854775807','en'),'¥9,223,372,036,854,775,807');
  assert.equal(formatMoney('-9223372036854775808','ja'),'-¥9,223,372,036,854,775,808');
-});
-
-Deno.test('genre selector moves keep one identity per genre and the display is a browser-local preference',()=>{
- const [rail,road,subsidiaries,others,team]=accountGenres;
- let selected=addAccountGenre([rail,road],team);assert.deepEqual(selected,[rail,road,team]);
- assert.deepEqual(addAccountGenre(selected,team),selected,'Add is refused for a selected genre');
- assert.deepEqual(addAccountGenre(selected,'{00000000-0000-0000-0000-000000000000}' as AccountGenreId),selected);
- selected=moveAccountGenre(selected,team,-1);assert.deepEqual(selected,[rail,team,road]);
- assert.deepEqual(moveAccountGenre(selected,rail,-1),selected);assert.deepEqual(moveAccountGenre(selected,road,1),selected);
- assert.deepEqual(removeAccountGenre(selected,rail),[team,road]);
- const values=new Map<string,string>();
- const storage={getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
- assert.deepEqual(loadAccountDisplay(storage),[...defaultAccountDisplay]);
- assert.equal(saveAccountDisplay([others,subsidiaries],storage),true);
- assert.deepEqual(loadAccountDisplay(storage),[others,subsidiaries]);
- assert.equal(saveAccountDisplay([],storage),true);assert.deepEqual(loadAccountDisplay(storage),[]);
- values.set(accountDisplayKey,'{broken');assert.deepEqual(loadAccountDisplay(storage),[...defaultAccountDisplay]);
- values.set(accountDisplayKey,JSON.stringify({version:2,genres:[team]}));assert.deepEqual(loadAccountDisplay(storage),[...defaultAccountDisplay]);
- assert.equal(saveAccountDisplay([rail],{setItem:()=>{throw new Error('quota');}}),false);
 });
 
 Deno.test('shell model refuses an account report from a replaced world epoch',async()=>{
