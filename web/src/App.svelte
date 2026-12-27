@@ -809,9 +809,6 @@
               aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
               onclick={event => chooseMenu(item, event.currentTarget)}>
               <span class="menu-label">{text[item.labelKey]}</span>
-              {#if item.icon}
-                <img class="menu-icon" src={`/ui/menu-${item.icon}.png`} alt="" width="24" height="24"/>
-              {/if}
               {#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
             </button>
           {/each}

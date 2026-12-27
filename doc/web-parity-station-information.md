@@ -17,7 +17,8 @@ Authority remains stable ExAV `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`:
 `YardRailRoad.cs`, the station controller handlers and the manifest-registered
 `plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs`.
 ExAV opens its window through the registered docking contribution. FreeTrain Online
-opens its built-in Station list panel from View and uses the original PNG as the menu icon.
+opens its built-in Station list panel from View. The menu item has no icon (owner direction,
+27 December 2026).
 See the [source contract](web-parity-station-contract.md),
 [independent fixtures](web-parity-station-fixtures.md),
 [statistics](web-parity-station-statistics.md) and

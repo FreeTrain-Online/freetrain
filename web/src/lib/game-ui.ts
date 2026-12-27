@@ -312,7 +312,6 @@ export interface MenuItem {
   labelKey: keyof typeof messages.en;
   target: MenuTarget;
   shortcut?: MenuShortcut;
-  icon?: 'station-list';
   separator?: boolean;
 }
 export type MenuGroupId = 'file' | 'view' | 'rail' | 'road' | 'construction' | 'settings' | 'help';
@@ -362,7 +361,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel(['{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking'], 'trainInformation', 'trains'),
     panel('{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'buildings', 'catalog'),
     panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
-    panel('port:stations', 'stationList', 'stations', { icon: 'station-list' }),
+    panel('port:stations', 'stationList', 'stations'),
     panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'shares', { tab: 'holdings' }),
     panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuBank', 'bank'),
     panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'menuSecurities', 'shares'),

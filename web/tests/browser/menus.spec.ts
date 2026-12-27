@@ -155,21 +155,8 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   // Ctrl+M has no item since View → Map went (P9-03-A14).
   await openMenu(page,'view');
   await expect(menu(page).locator('button[aria-keyshortcuts]')).toHaveCount(0);
-  // The Station list icon loads after its label.
-  // Trailing, so every label keeps the same start edge.
-  for(const [source,width,height] of [
-   ['port:stations',32,24],
-  ] as const){
-   const icon=item(page,source).locator('img.menu-icon');
-   await expect(icon).toHaveAttribute('alt','');
-   expect(await icon.evaluate(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth)).toBe(width);
-   const box=(await icon.boundingBox())!,label=(await item(page,source).locator('.menu-label').boundingBox())!;
-   expect(box.height).toBe(height);expect(box.x).toBeGreaterThan(label.x);
-   expect(label.x).toBe((await item(page,'menuItem_balanceSheet').locator('.menu-label').boundingBox())!.x);
-  }
-  // The bank's and the securities company's logos are in their windows.
-  for(const source of ['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs','plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs'])
-   await expect(item(page,source).locator('img')).toHaveCount(0);
+  // Menu items are text only; the bank's and the securities company's logos are in their windows.
+  await expect(menu(page).locator('img')).toHaveCount(0);
   await page.screenshot({path:testInfo.outputPath('menu-en-desktop.png'),clip:{x:0,y:0,width:1280,height:720}});
   await closeMenus(page);
   for(const [width,t] of [[1280,en],[1100,en],[1100,ja]] as const){

@@ -158,14 +158,10 @@ Deno.test('folded source items share one item that opens their task or panel as 
   for (const source of ['menuItem_heightCut', 'menuItem_heightCutWnd']) if (menuItem(source)) fail(`${source} is shown`);
 });
 
-Deno.test('menu pages and icons match the source dialogs they replace', () => {
+Deno.test('menu pages match the source dialogs they replace', () => {
   const entry = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'panel' ? t.tab : undefined; };
   same(['menuItem_TrainPlacement', 'menuItem_TrainTrading', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'].map(entry), ['owned', 'purchase', 'controllers'], '車両');
   same(entry('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}'), 'holdings', '保有株式一覧');
-  // Owner direction 27 December: both logos are in their windows, as in BankCounterForm and StockMarketForm.
-  same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, undefined, 'no bank icon');
-  same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, undefined, 'no securities icon');
-  same(menuItem('port:stations')?.icon, 'station-list', 'Station list icon');
 });
 
 Deno.test('Ctrl+Q and Ctrl+M are the only shortcuts, as in ExAV', () => {

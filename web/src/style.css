@@ -167,7 +167,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .game-menu .menu-rate { font-size: .75rem; opacity: .75; font-variant-numeric: tabular-nums; }
 .game-menu.clock-menu p { margin: 2px 4px; font-size: .75rem; white-space: normal; }
 .game-menu kbd { font: inherit; font-size: .75rem; opacity: .75; }
-.game-menu .menu-icon { flex: none; }
 .session-scrim { position: absolute; inset: 0; background: #17241e55; display: grid; place-items: center; padding: 8px; z-index: 50; }
 .session-dialog { display: flex; flex-direction: column; width: min(440px, 100%); max-height: calc(100% - 8px); min-height: 0; }
 .session-logo { display: block; max-width: 100%; height: auto; margin: 0 auto 8px; }
