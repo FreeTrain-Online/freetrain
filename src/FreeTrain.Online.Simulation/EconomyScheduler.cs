@@ -155,7 +155,7 @@ public static class EconomyScheduler
     // Executes one due economy callback on the minute's live clock and random
     // bank, returning one validated successor (one world revision).
     public static MixedConstructionState Dispatch(MixedConstructionState before, Clock clock, RandomStreams random, string handler,
-        EconomyScheduledCallback? other = null)
+        EconomyScheduledCallback? other = null, WeatherKind weather = WeatherKind.Clear)
     {
         ArgumentNullException.ThrowIfNull(before); ArgumentNullException.ThrowIfNull(clock); ArgumentNullException.ThrowIfNull(random);
         var economy = before.World.Economy ?? throw new EconomyConsumerUnavailableException(handler);
@@ -175,7 +175,7 @@ public static class EconomyScheduler
             case { Kind: EconomyHandlerKind.GamePlay } h:
             {
                 ImmutableArray<AccountCall> calls = [];
-                var played = Stadium(state, h.Id, s => { var r = StadiumSeason.PlayGame(s, h.Game, handler, clock, random["stadium"]); calls = r.Receipts; return r.State; });
+                var played = Stadium(state, h.Id, s => { var r = StadiumSeason.PlayGame(s, h.Game, handler, clock, random["stadium"], weather); calls = r.Receipts; return r.State; });
                 result = (played, calls, EconomyOperations.StadiumGame); break;
             }
             case { Kind: EconomyHandlerKind.GameTimeout } h:
@@ -469,7 +469,8 @@ public static class StadiumSeason
     }
 
     // Game.onGameDate with StadiumStructure.playGame (ECON-D028).
-    public static (StadiumState State, ImmutableArray<AccountCall> Receipts) PlayGame(StadiumState s, long gameId, string handler, Clock clock, GameRandom random)
+    public static (StadiumState State, ImmutableArray<AccountCall> Receipts) PlayGame(StadiumState s, long gameId, string handler, Clock clock, GameRandom random,
+        WeatherKind weather = WeatherKind.Clear)
     {
         ArgumentNullException.ThrowIfNull(s); ArgumentNullException.ThrowIfNull(clock); ArgumentNullException.ThrowIfNull(random);
         var game = s.Games.SingleOrDefault(g => g.Id == gameId && g.Result == null && g.PlayCallback?.HandlerId == handler &&
@@ -488,7 +489,7 @@ public static class StadiumSeason
             else
                 audience = random.Next(capacity - 7000) * s.Wins / (s.Matches - s.Draws) + (capacity - 7000) / 3 + s.Popularity * 50 + opponent.Popularity * 20;
         }
-        audience = Math.Min(capacity, audience);
+        audience = WeatherModel.ApplyStadiumAttendanceFactor(Math.Min(capacity, audience), weather);
         var entering = audience / 3;
         var matches = checked(s.Matches + 1);
         // playGame: two scores, larger first; a draw, else a win when

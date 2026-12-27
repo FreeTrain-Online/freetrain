@@ -158,7 +158,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   const hidden=await pixels(page,whole);let changed=0;
   for(let i=0;i<shown.length;i+=4)if(Math.abs(shown[i]-hidden[i])+Math.abs(shown[i+1]-hidden[i+1])+Math.abs(shown[i+2]-hidden[i+2])>90)changed++;
   expect(changed).toBeGreaterThan(20);
-  expect(JSON.parse((await stored(page))!)).toEqual({hideTrees:true,frameRate:false});
+  expect(JSON.parse((await stored(page))!)).toEqual({hideTrees:true,frameRate:false,weatherEffects:true});
   await page.screenshot({path:testInfo.outputPath('map-view-en-hidden-trees.png')});
   await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await closePanel(page);await setHeightCut(page,5);
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);await settled(page);

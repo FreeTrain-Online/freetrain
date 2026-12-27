@@ -130,7 +130,7 @@ public static class SaveCodec
                     data.Clock,data.Paused,data.Random,data.Revision, MixedWire.TunnelBackups(data.Mixed,mixedProfile),MixedWire.ConstructionBindings(data.Mixed));
                 var construction = MixedWire.Restore(data.Mixed,mixedProfile,t.World,data.Spatial.Entities);
                 var state = new MixedSessionState(construction,t.Provenance,t.ConstructionMode,data.Clock,data.Paused,data.Random,data.Revision,trainCallback,stationCallback,cityCallback,cityLandValue,economyCallback,
-                    MixedWire.DefaultBell(data.Mixed));
+                    MixedWire.DefaultBell(data.Mixed),MixedWire.Weather(data.Mixed));
                 MixedWire.ValidateAdmission(state);
                 return new(null,null,state);
             }

@@ -79,7 +79,7 @@ public static class StationPassengerExchange
         var graph = session.World.Stations ?? throw new ArgumentException("Missing stations.");
         var train = session.Fleet!.Train(trainId);
         var stock = session.Fleet.Profile.Resolve(train.Definition);
-        return Publish(session, Board(graph.Building(stationId), train, StationCatchment.Demand(graph, stationId, session.Clock.Time),
+        return Publish(session, Board(graph.Building(stationId), train, StationCatchment.Demand(graph, stationId, session.Clock.Time, session.Weather.Kind),
             stock.Create(train.Cars.Length).PackedCapacity, stock.Amenity));
     }
 

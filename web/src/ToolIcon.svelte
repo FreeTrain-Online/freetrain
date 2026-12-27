@@ -6,7 +6,7 @@
   // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
   // button, or white at half opacity over black. Land, Road and Inspect have no ExAV art
   // and are drawn in the same grid (owner direction 8 December).
-  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap'] as const;
+  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap', 'rain', 'snow'] as const;
   export type ToolIconName = typeof toolIconNames[number];
   export const isToolIconName = (value: string): value is ToolIconName => (toolIconNames as readonly string[]).includes(value);
 </script>
@@ -51,6 +51,10 @@
     <circle cx="5.8" cy="4.2" r="2.8"/><path d="M.4 14.5v-1.7a5.4 5.4 0 0 1 10.8 0v1.7z"/>
   {:else if name === 'minimap'}<!-- Port-drawn: the minimap toggle, a tri-folded paper map with a route; the middle panel is shaded as the fold. -->
     <path fill="#fff" stroke="currentColor" stroke-linejoin="round" d="M.5 2.5 5.5.5l5 2 5-2v12l-5 2-5-2-5 2z"/><path fill-opacity=".3" d="M5.5.5l5 2v12l-5-2z"/><path fill="none" stroke="currentColor" stroke-linejoin="round" d="M5.5.5v12M10.5 2.5v12"/><path fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" d="M2.6 11 4 7.4l4 2.2 5.2-4.4"/>
+  {:else if name === 'rain'}<!-- Port-drawn: gentle cloud with three soft rain streaks. -->
+    <path d="M4.5 9h7.5a2.7 2.7 0 0 0 .3-5.38A4 4 0 0 0 4.6 4.4 2.3 2.3 0 0 0 4.5 9z"/><path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M5 11l-.5 2.8M8.3 11l-.5 2.8M11.6 11l-.5 2.8"/>
+  {:else if name === 'snow'}<!-- Port-drawn: six-point snowflake on the 16x15 grid. -->
+    <path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M8 1.5v12M2.8 4.5l10.4 6M13.2 4.5l-10.4 6M6.5 2.7 8 4.2l1.5-1.5M6.5 12.3 8 10.8l1.5 1.5M3.3 6.5 4.8 6l-.4-1.6M12.7 8.5 11.2 9l.4 1.6M12.7 6.5 11.2 6l.4-1.6M3.3 8.5 4.8 9l-.4 1.6"/>
   {/if}
 </svg>
 

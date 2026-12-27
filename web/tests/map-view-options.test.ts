@@ -110,13 +110,13 @@ Deno.test('the hide-trees option is local, default off and falls back per field;
   assert.equal(options.find(c => c.id === 'opt-draw-bounding-box')!.expected.source.default, false);
   assert(!('boundingBoxes' in defaultMapViewOptions));
   const store = new Map<string, string>(), storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
-  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: false, frameRate: false });
-  assert(saveMapViewOptions({ hideTrees: true, frameRate: true }, storage));
-  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: true, frameRate: true });
-  // A preference stored by an earlier version keeps its fields; the retired boundingBoxes field is dropped
-  // and the frame meter stays off.
+  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: false, frameRate: false, weatherEffects: true });
+  assert(saveMapViewOptions({ hideTrees: true, frameRate: true, weatherEffects: false }, storage));
+  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: true, frameRate: true, weatherEffects: false });
+  // A preference stored by an earlier version keeps its fields; the retired boundingBoxes field is dropped,
+  // the frame meter stays off, and weatherEffects defaults on.
   store.set(mapViewOptionsKey, JSON.stringify({ boundingBoxes: true, hideTrees: true }));
-  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: true, frameRate: false });
+  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: true, frameRate: false, weatherEffects: true });
   store.set(mapViewOptionsKey, '{corrupt');
   assert.deepEqual(loadMapViewOptions(storage), defaultMapViewOptions);
   assert.deepEqual(resolveMapViewOptions(null), defaultMapViewOptions);

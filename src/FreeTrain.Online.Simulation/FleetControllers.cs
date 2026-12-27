@@ -114,12 +114,13 @@ public static class FleetControllers
                 ? TimetableStop(train,call,time ?? throw new ArgumentException("A timetable call requires the game time."),world) : SimpleStop(world,train,call);
     }
 
-    public static FleetStopResult StopTime(MixedWorld world, FleetTrain train, FleetHarborHandler? handler = null, GameTime? time = null)
+    public static FleetStopResult StopTime(MixedWorld world, FleetTrain train, FleetHarborHandler? handler = null, GameTime? time = null,
+        WeatherKind weather = WeatherKind.Clear)
     {
         var head=(FleetCarState.Inside)train.Head.State;
         var voxel=world.At(head.Location)!;var rail=voxel.Traffic!.Rail!;
         if(world.Stations?.Yard(voxel.OwnerId) is {} yard)
-            return StationYardStop.Dispatch(world,train,yard.Platform,yard.Yard,handler,time);
+            return StationYardStop.Dispatch(world,train,yard.Platform,yard.Yard,handler,time,weather);
         if(world.Profile.Resolve(rail.Definition).Handler==RailwayHandler.Signal &&
             SignalRailwayConstruction.DelegatesStopTime(rail.Direction,head.Heading))
         {

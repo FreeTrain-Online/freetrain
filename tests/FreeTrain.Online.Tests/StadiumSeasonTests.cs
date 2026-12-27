@@ -62,9 +62,22 @@ public class StadiumSeasonTests
     // next due callback. Jumped_minutes_change_nothing_but_the_session_counter
     // proves this against a minute-by-minute live run.
     static MixedSessionState Jump(MixedSessionState s, long minute) =>
-        new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture() with { AbsoluteMinute = minute }, s.Paused, s.Random.Capture(), s.Revision);
+        new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture() with { AbsoluteMinute = minute }, s.Paused, s.Random.Capture(), s.Revision, defaultBell: s.DefaultBell);
+    static MixedSessionState JumpWithWeather(MixedSessionState s, long minute)
+    {
+        var weather = s.Weather;
+        var seed = s.Random.Seed;
+        var current = s.Clock.Time.AbsoluteMinute;
+        var interval = WeatherModel.EvaluationInterval;
+        // Advance weather at every 6-hour boundary in [current, minute) matching AdvanceOneMinute()
+        // (which checks weather at `Clock.Time.AbsoluteMinute` before calling `Clock.Advance()`).
+        var check = current % interval == 0 ? current : current + (interval - current % interval);
+        for (; check < minute; check += interval)
+            weather = WeatherModel.Advance(weather, new GameTime(check), seed);
+        return new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture() with { AbsoluteMinute = minute }, s.Paused, s.Random.Capture(), s.Revision, defaultBell: s.DefaultBell, weather: weather);
+    }
     static MixedSessionState WithRevision(MixedSessionState s, long revision) =>
-        new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture(), s.Paused, s.Random.Capture(), revision);
+        new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture(), s.Paused, s.Random.Capture(), revision, defaultBell: s.DefaultBell, weather: s.Weather);
     static byte[] Save(MixedSessionState s) => SaveCodec.Write(s);
     static MixedSessionState Reopen(MixedSessionState s)
     {
@@ -279,8 +292,8 @@ public class StadiumSeasonTests
         var jumped = Reopen(live);
         var until = Season(live).Games.OrderBy(g => g.DateMinute).ElementAt(1).DateMinute + 4 * 60;
         while (live.Clock.Time.AbsoluteMinute < until) live.AdvanceOneMinute();
-        while (NextDue(jumped) <= until) { if (NextDue(jumped) - 1 > jumped.Clock.Time.AbsoluteMinute) jumped = Jump(jumped, NextDue(jumped) - 1); jumped.AdvanceOneMinute(); }
-        jumped = Jump(jumped, until);
+        while (NextDue(jumped) <= until) { if (NextDue(jumped) - 1 > jumped.Clock.Time.AbsoluteMinute) jumped = JumpWithWeather(jumped, NextDue(jumped) - 1); jumped.AdvanceOneMinute(); }
+        jumped = JumpWithWeather(jumped, until);
         Assert.Equal(2, Season(live).Matches);
         Assert.True(live.Revision > jumped.Revision);
         Assert.Equal(Save(live), Save(WithRevision(jumped, live.Revision)));

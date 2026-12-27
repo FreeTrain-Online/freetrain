@@ -162,6 +162,8 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
   if (limits) next.speedLimits = limits;
   const defaultBell = field(before.defaultBell, patch.defaultBell);
   if (defaultBell) next.defaultBell = defaultBell;
+  const weather = field(before.weather, patch.weather);
+  if (weather) next.weather = weather;
   const fleet = section(before.fleet, patch.fleet, (old, d) => {
     const groups = rows(old.groups, d.groups, id);
     const controllers = rows(old.controllers, d.controllers, id);

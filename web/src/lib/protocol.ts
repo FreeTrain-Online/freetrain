@@ -341,7 +341,7 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     // preserved equal subtrees. Comparing identities here never serializes heat.
     // P8-08: the bankruptcy settings are accounts rules; changing them revises the
     // session, never the geometry (MixedSessionState.WithEconomicSettings). So does the default bell.
-    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&k!=='hardBankruptcy'&&k!=='defaultBell'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
+    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&k!=='hardBankruptcy'&&k!=='defaultBell'&&k!=='weather'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
     if((mixedChanged||terrainChanged||delta.entities!.length||delta.removed.entityIds!.length||
         delta.terrain!.constructionMode!==state.terrain!.constructionMode)&&BigInt(after.geometryRevision)<=BigInt(before.geometryRevision))return;
     // Payload changes require a revised owner even when its footprint is unchanged.

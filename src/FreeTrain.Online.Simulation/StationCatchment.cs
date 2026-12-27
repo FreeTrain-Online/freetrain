@@ -104,19 +104,19 @@ public static class StationCatchment
         return world.Replace(world.Revision, world.Terrain, new(world.Spatial.NextEntityId, entities), world.Voxels, world.Slopes, stations: graph,city:world.City?.WithSpatialRevisions(entities));
     }
 
-    public static int Demand(StationGraph graph, long stationId, GameTime time)
+    public static int Demand(StationGraph graph, long stationId, GameTime time, WeatherKind weather = WeatherKind.Clear)
     {
         graph.Building(stationId);
         var total = 0;
         foreach (var id in graph.ListenerMemberships.SingleOrDefault(m => m.StationId == stationId)?.Providers ?? [])
         {
             var listener = graph.Listeners.Single(l => l.ProviderId == id);
-            if (listener.Provider is {} provider) total = checked(total + provider.Share(time, listener.Stations.Length));
+            if (listener.Provider is {} provider) total = checked(total + provider.Share(time, listener.Stations.Length, weather));
         }
         return total;
     }
-    public static int Waiting(StationGraph graph, long stationId, GameTime time) =>
-        Math.Max(0, Demand(graph, stationId, time) - graph.Building(stationId).Passengers.Gone);
+    public static int Waiting(StationGraph graph, long stationId, GameTime time, WeatherKind weather = WeatherKind.Clear) =>
+        Math.Max(0, Demand(graph, stationId, time, weather) - graph.Building(stationId).Passengers.Gone);
 
     public static int Distance(Location a, Location b) => a.DistanceTo(b);
     private static StationGraph Revisions(StationGraph before, StationGraph after, long? created = null) => new(after.Profile,

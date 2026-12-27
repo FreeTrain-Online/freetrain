@@ -3669,6 +3669,9 @@
         "defaultBell": {
           "$ref": "#/$defs/Definition"
         },
+        "weather": {
+          "$ref": "#/$defs/Weather"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -4412,6 +4415,26 @@
         "state",
         "ground",
         "needsDoor"
+      ]
+    },
+    "Weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "clear",
+            "rain",
+            "snow"
+          ]
+        },
+        "changedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "kind",
+        "changedMinute"
       ]
     },
     "SpeedLimits": {
@@ -7845,6 +7868,9 @@
         "defaultBell": {
           "$ref": "#/$defs/Definition"
         },
+        "weather": {
+          "$ref": "#/$defs/Weather"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -8911,6 +8937,25 @@
         "value"
       ]
     },
+    "LiveWeatherField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Weather"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
     "LiveFleetPatchReplacement": {
       "type": "object",
       "additionalProperties": false,
@@ -9195,6 +9240,9 @@
         },
         "defaultBell": {
           "$ref": "#/$defs/LiveDefaultBellField"
+        },
+        "weather": {
+          "$ref": "#/$defs/LiveWeatherField"
         },
         "speedLimits": {
           "$ref": "#/$defs/LiveSpeedLimitsField"

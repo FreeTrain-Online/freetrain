@@ -611,6 +611,7 @@ export interface Mixed {
   slopes: SlopeOwner[];
   accounts: ConstructionAccounts;
   defaultBell?: Definition;
+  weather?: Weather;
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -797,6 +798,10 @@ export interface AccountRecorder {
     Counter,
     Counter
   ];
+}
+export interface Weather {
+  kind: "clear" | "rain" | "snow";
+  changedMinute: Counter;
 }
 export interface SpeedLimits {
   /**
@@ -1845,6 +1850,7 @@ export interface LiveMixed {
    */
   slopes: SlopeOwner[];
   defaultBell?: Definition;
+  weather?: Weather;
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -2492,6 +2498,7 @@ export interface LiveMixedPatch {
   voxels?: LiveVoxelRows;
   slopes?: LiveSlopeRows;
   defaultBell?: LiveDefaultBellField;
+  weather?: LiveWeatherField;
   speedLimits?: LiveSpeedLimitsField;
   fleet?: LiveFleetPatch;
   queue?: LiveQueuePatch;
@@ -2683,6 +2690,9 @@ export interface LiveSlopeRows {
 }
 export interface LiveDefaultBellField {
   value: Definition | null;
+}
+export interface LiveWeatherField {
+  value: Weather | null;
 }
 export interface LiveSpeedLimitsField {
   value: SpeedLimits | null;

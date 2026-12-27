@@ -16,7 +16,9 @@ internal static class CapacitySaveValidation
 
         // The small city's station 156 (ST 5) has a platform-dependent Math.Pow
         // result at the weekly rollover. Only this average uses two decimal places.
-        const double expectedAverage = 1.33;
+        // STRETCH-WEATHER: precipitation reduces discretionary passenger demand by 10%,
+        // moving station 156's weekly average from 1.33 to 1.32 (~1.3179).
+        const double expectedAverage = 1.32;
         Assert.Equal(expectedAverage, imports["lastWeekPerDay"]!.GetValue<double>(), precision: 2);
         imports["lastWeekPerDay"] = expectedAverage;
 

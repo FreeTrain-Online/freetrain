@@ -21,16 +21,17 @@
 // setter, so every successful drag also jumps 16 px left and 8 px up. The port pans by the pointer
 // distance times the modifier factor only.
 
-export interface MapViewOptions { hideTrees: boolean; frameRate: boolean }
+export interface MapViewOptions { hideTrees: boolean; frameRate: boolean; weatherEffects: boolean }
 export const mapViewOptionsKey = 'freetrain-online.map-view.v1';
-export const defaultMapViewOptions: MapViewOptions = { hideTrees: false, frameRate: false };
+export const defaultMapViewOptions: MapViewOptions = { hideTrees: false, frameRate: false, weatherEffects: true };
 
-/** Each field falls back to its source default (off) on its own when missing or invalid. */
+/** Each field falls back to its source default (off; weather effects on) on its own when missing or invalid. */
 export function resolveMapViewOptions(value: unknown): MapViewOptions {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof MapViewOptions, unknown>>;
   return {
     hideTrees: typeof v.hideTrees === 'boolean' ? v.hideTrees : false,
     frameRate: typeof v.frameRate === 'boolean' ? v.frameRate : false,
+    weatherEffects: typeof v.weatherEffects === 'boolean' ? v.weatherEffects : true,
   };
 }
 export function loadMapViewOptions(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): MapViewOptions {

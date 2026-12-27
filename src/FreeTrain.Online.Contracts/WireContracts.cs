@@ -428,7 +428,10 @@ public sealed record MixedRead(long GeometryRevision, long NextEntityId, Railway
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CityRead? City = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomyRead? Economy = null,
     // The default departure bell; absent means the standard bell.
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null,
+    // Shared seasonal weather; absent means initial Clear (changedMinute 0).
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WeatherRead? Weather = null);
+public sealed record WeatherRead(string Kind, long ChangedMinute);
 public sealed record SpeedLimitsRead(PositionRead[] Low, PositionRead[] Medium, PositionRead[] Fast);
 
 // Explicit data-only fleet contract. IDs/counters use the canonical Int64 converter.

@@ -31,6 +31,7 @@ public static class MixedWire
     private sealed record WorldBytes(long MixedWithoutAccounts, long Railway);
     private sealed record QueueSection([property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedQueueRead? Queue);
     private sealed record BellSection(DefinitionRead DefaultBell);
+    private sealed record WeatherSection(WeatherRead Weather);
     private static readonly ConstructionAccountsRead emptyAccounts = new(0, 0, []);
     private static readonly CityHeatRead emptyHeat = new(0, 0, [], [], []);
     private static readonly long emptyAccountBytes = Count(emptyAccounts);
@@ -179,10 +180,14 @@ public static class MixedWire
     {
         var data = Published(state).Mixed;
         var clock = state.Clock.Capture();
-        return data with { Queue = HasQueue(state.World) ? FleetWire.Queue(clock) : null, DefaultBell = Read(state.DefaultBell) };
+        return data with { Queue = HasQueue(state.World) ? FleetWire.Queue(clock) : null, DefaultBell = Read(state.DefaultBell), Weather = Read(state.Weather) };
     }
     // The session constructor checks that the bell is installed.
     internal static DefinitionReference? DefaultBell(MixedRead data) => Restore(data.DefaultBell);
+    internal static WeatherRead? Read(WeatherState weather) =>
+        weather.IsDefault ? null : new(WeatherModel.ToWire(weather.Kind), weather.ChangedMinute);
+    internal static WeatherState Weather(MixedRead data) => data.Weather is not {} w ? WeatherState.Clear :
+        new(WeatherModel.FromWire(w.Kind), w.ChangedMinute);
     // Fleet, station, city and economy callbacks share the one saved queue.
     private static bool HasQueue(MixedWorld w) => w.Fleet != null || w.Stations != null || w.City != null || w.Economy != null;
     private static readonly SharedRows<SpatialEntity, SpatialEntityRead> entities = new(TerrainWire.Entity);
@@ -220,7 +225,7 @@ public static class MixedWire
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
                     city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback),
-                data.Economy, Read(state.DefaultBell), state.Construction.Accounts.Settings.Hard ? true : null)
+                data.Economy, Read(state.DefaultBell), state.Construction.Accounts.Settings.Hard ? true : null, Read(state.Weather))
         };
     }
     // P8-08: the newest retained rescue receipts. Cached per immutable accounts value
@@ -258,7 +263,8 @@ public static class MixedWire
         var queue = HasQueue(state.World) ? FleetWire.Queue(state.Clock.Capture()) : null;
         var queueBytes = queue == null ? 0 : Count(new QueueSection(queue)) - 1; // two braces -> one comma
         var bellBytes = state.DefaultBell == null ? 0 : Count(new BellSection(Read(state.DefaultBell)!)) - 1;
-        var mixedBytes = checked(sizes.MixedWithoutAccounts + accounts + queueBytes + bellBytes);
+        var weatherBytes = state.Weather.IsDefault ? 0 : Count(new WeatherSection(Read(state.Weather)!)) - 1;
+        var mixedBytes = checked(sizes.MixedWithoutAccounts + accounts + queueBytes + bellBytes + weatherBytes);
         CheckMixed(mixedBytes);
         return (mixedBytes, sizes.Railway);
     }

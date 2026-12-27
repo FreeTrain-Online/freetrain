@@ -4,12 +4,13 @@
 
 A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
 
-FreeTrain is a simulation game about building and managing a Japanese railway company. You lay tracks, build stations, purchase trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and buy real estate. Build a soccer stadium and have fans ride the trains to cheer for their hometown team. The game is played in real-time, with a day/night cycle and seasonal changes.
+FreeTrain is a simulation game about building and managing a Japanese railway company. You lay tracks, build stations, purchase trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and buy real estate. Build a soccer stadium and have fans ride the trains to cheer for their hometown team. The game is played in real-time, with a day/night cycle, weather effects, and seasonal changes.
 
-We are forked from [FreeTrain SE](https://github.com/rdmark/FreeTrainSE) while aiming for feature parity with [FreeTrain EX A-version](https://github.com/oscarcs/freetrain-exav-archive).
+We are forked from [FreeTrain SE](https://github.com/rdmark/FreeTrainSE) while borrowing most features and game balance adjustments from [FreeTrain EX A-version](https://github.com/oscarcs/freetrain-exav-archive).
 
-The codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
-FreeTrain Online is cross-platform and runs on Linux, macOS, and Windows. It is optimized for Chrome, runs passably on Firefox and Safari.
+The FreeTrain Online server is built with .NET 10 and the client is a web app that uses Svelte and Vite.
+The server is cross-platform and runs on Linux, macOS, and Windows.
+The client uses WebGL 2.0 and runs on most platforms with an HTML5-compliant browser.
 
 FreeTrain Online is under heavy development with UI and gameplay evolving rapidly.
 
@@ -22,17 +23,18 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 - Create new maps procedurally or with a heightmap image
 - Automatic checkpoint saves
 - Optional hard bankruptcy mode, where running out of funds ends the game
+- Dynamic weather effects that influence traffic
 - BGM recorded with free and open-source sound banks from midi originals
 - External content pack schema to package plugins
 - [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version
 - Import worlds in FreeTrain EX A-version format (v0.4 or later)
 - English and Japanese localizations
 - Smooth train movement
-- Multiple zoom levels with smooth transitions
+- Seamless zooming of the game map
 - Minimap overview of the world
 - Land value overlay
 - News ticker with a scrollable message history
-- UI color schemes as FreeTrain plugins
+- UI color schemes as plugins
 - Numerous bug fixes and quality-of-life improvements over FreeTrain EX A-version
 
 ## Run locally

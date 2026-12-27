@@ -26,7 +26,7 @@ public sealed partial class SessionHost
                 throw new InvalidOperationException("staleRevision");
             var train = query.TrainId == 0 ? null : state.Fleet?.Trains.SingleOrDefault(t => t.Id == query.TrainId)
                 ?? throw new InvalidOperationException("staleRevision");
-            var demand = station == null ? (int?)null : StationCatchment.Demand(graph,station.Id,state.Clock.Time);
+            var demand = station == null ? (int?)null : StationCatchment.Demand(graph,station.Id,state.Clock.Time,state.Weather.Kind);
             int? index = null, yardIndex = null; long? controllerId = null; var wait = 0;
             string Diagnose()
             {

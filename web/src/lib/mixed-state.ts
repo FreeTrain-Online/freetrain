@@ -282,6 +282,7 @@ function validSections(previous:Snapshot,read:Snapshot,changes:EntityChanges):bo
  const m=read.mixed!,prior=previous.mixed!,tick=BigInt(read.tick),{moved}=changes,rebuilt=changes.rebuilt.size>0;
  if(tick>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===prior.accounts?read.cash===previous.cash:validMixedAccounts(read)))return false;
  if(m.defaultBell!==prior.defaultBell&&!validDefaultBell(read))return false;
+ if(m.weather!==prior.weather&&!validWeather(read))return false;
  const membershipChanged=!sameFleetMembership(m.fleet,prior.fleet),unproven=(proof:()=>boolean)=>membershipChanged||!proof();
  if((m.fleet!==prior.fleet||m.voxels!==prior.voxels)&&
    !(!membershipChanged&&sameFleetGraph(prior.fleet,m.fleet)?validTrains(read):validFleet(read)))return false;
@@ -338,8 +339,15 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
   if(!check.voxel(v))return false;
   const car=v.traffic?.car;if(car){if(cars.has(car.carId))return false;cars.add(car.carId);}
  }
- if(!validMixedAccounts(read)||!validFleet(read)||!validDefaultBell(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
+ if(!validMixedAccounts(read)||!validFleet(read)||!validDefaultBell(read)||!validWeather(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
  validatedMixed.add(read);return true;
+}
+function validWeather(read:Snapshot):boolean {
+ const w=read.mixed?.weather;
+ if(!w)return true;
+ if(w.kind!=='clear'&&w.kind!=='rain'&&w.kind!=='snow')return false;
+ const changed=BigInt(w.changedMinute),tick=BigInt(read.tick);
+ return changed>=0n&&changed<=maximumGameMinute&&changed<=tick;
 }
 const accountGenres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}','{2669F15B-66F2-4c77-8A48-1A20783EB9F5}'];
 // P8-08 (ECON-D006): ConfigDialog's three offers, plus the world's current value.

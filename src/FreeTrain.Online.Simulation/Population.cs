@@ -43,23 +43,23 @@ public sealed record Population(string Kind, int Base = 0, int Factor = 1, int E
         "PersistentPopulation" => Children[0].Residents,
         _ => Base
     };
-    public int Outgoing(GameTime time) => Query(time, false);
-    public int Incoming(GameTime time) => Query(time, true);
+    public int Outgoing(GameTime time, WeatherKind weather = WeatherKind.Clear) => Query(time, false, weather);
+    public int Incoming(GameTime time, WeatherKind weather = WeatherKind.Clear) => Query(time, true, weather);
     private int Sum(Func<Population, int> query)
     {
         var sum = 0;
         foreach (var child in Children.IsDefault ? [] : Children) sum = checked(sum + query(child));
         return sum;
     }
-    private int Query(GameTime time, bool entering)
+    private int Query(GameTime time, bool entering, WeatherKind weather)
     {
         switch (Kind)
         {
             case "ConstantPopulation": return Base;
             case "StadiumPopulation": return entering ? Entering : Base;
-            case "CombinationPopulation": return Sum(p => p.Query(time, entering));
-            case "MultiplierPopulation": return checked(Children[0].Query(time, entering) * Factor);
-            case "PersistentPopulation": return Children[0].Query(time, entering);
+            case "CombinationPopulation": return Sum(p => p.Query(time, entering, weather));
+            case "MultiplierPopulation": return checked(Children[0].Query(time, entering, weather) * Factor);
+            case "PersistentPopulation": return Children[0].Query(time, entering, weather);
         }
         var weekend = time.IsWeekend || time.IsHoliday;
         var day = time.IsHoliday ? 0 : time.DayOfWeek;
@@ -74,7 +74,8 @@ public sealed record Population(string Kind, int Base = 0, int Factor = 1, int E
             _ => weekend ? "weekend" : "weekday"
         };
         var divisor = Kind is "LeisureLandPopulation" or "LeisureHotelPopulation" && !weekend && time.IsVacation ? 125 : 100;
-        return Scale(Base, PopulationTables.All[$"{Kind}.{prefix}{(entering ? "Entering" : "Distribution")}"][time.HourOfDay], divisor);
+        var raw = Scale(Base, PopulationTables.All[$"{Kind}.{prefix}{(entering ? "Entering" : "Distribution")}"][time.HourOfDay], divisor);
+        return WeatherModel.ApplyDemandFactor(raw, Kind, weather);
     }
     public static int Scale(int population, int percent, int divisor = 100) => checked(population * percent) / divisor;
 }
@@ -94,7 +95,8 @@ public sealed record StationProvider(Population Population, int LandValue, int X
             throw new ArgumentException("Invalid station provider.");
         Population.Validate();
     }
-    public int Share(GameTime time, int stations) => Contribution(Population.Outgoing(time), stations, LandValue, XYSize, ZSize, Special);
+    public int Share(GameTime time, int stations, WeatherKind weather = WeatherKind.Clear) =>
+        Contribution(Population.Outgoing(time, weather), stations, LandValue, XYSize, ZSize, Special);
     public static int Contribution(int raw, int stations, int land, int xy, int z, bool special = false)
     {
         if (raw < 0 || stations < 1 || land < 0 || xy < 1 || z < 1) throw new ArgumentException("Invalid provider query.");

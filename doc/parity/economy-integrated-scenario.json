@@ -25,7 +25,7 @@
   "doc/parity/economy-stock-traces.json": "fae5af6dab0e7c59ba4da1db666b2508554734d43e81ccd08fcb5f2d0a80dde9",
   "doc/parity/economy-stadium-traces.json": "1bc508ffe5243fdda5d3e477c79933e082c1e211621e74f64a0f5c06ee7fd052",
   "doc/parity/economy-bank-decisions.json": "f3de7986ac6ca9f116291d05dad5cbfb69bd73d42f191b502093f730bdf95326",
-  "doc/parity/registered-contributions.json": "56dfa9926f0024c018d5c0ea0e498cec20503d97172c247c645e054c94d01622",
+  "doc/parity/registered-contributions.json": "74bb94f2bbfa5d2385faa4a5a13f8611f2130380498f025bf18ee95068fa2ac1",
   "doc/parity/economy-review.json": "2c37da39b69e4fea961dee40a842dd6f4ca3da782e72b86c3da4db3b2262dff2",
   "doc/parity/economy-balance-sheet.json": "0a66d83691939086eb53a7fca3b72ac200e9d18b3c85659508df18794afccb79",
   "src/FreeTrain.Online.Content/bundled-v2.json": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63"
@@ -7304,7 +7304,7 @@
   [
    "Y1-03-06 19:00",
    "stadiumGame",
-   67602000,
+   60840000,
    0
   ],
   [
@@ -7540,7 +7540,7 @@
    "Y1-03-06 19:00",
    1,
    10,
-   33801,
+   30420,
    1,
    3
   ],
@@ -7586,11 +7586,11 @@
   [
    "Y1-03-06 19:00",
    10,
-   11267
+   10140
   ],
   [
    "Y1-03-06 20:00",
-   11267,
+   10140,
    10
   ],
   [
@@ -8327,7 +8327,7 @@
    "name": "firstGame",
    "at": "Y1-03-06 22:00",
    "observed": {
-    "cash": "9190113228",
+    "cash": "9183351228",
     "report": {
      "RailService": {
       "sales": {
@@ -8403,11 +8403,11 @@
      },
      "SoccerTeam": {
       "sales": {
-       "today": "67602000",
+       "today": "60840000",
        "yesterday": "0",
-       "thisMonth": "67602000",
+       "thisMonth": "60840000",
        "lastMonth": "0",
-       "thisYear": "67602000",
+       "thisYear": "60840000",
        "lastYear": "0"
       },
       "expenditures": {
@@ -9317,16 +9317,16 @@
      ]
     },
     "balanceSheet": {
-     "cash": "9190113228",
+     "cash": "9183351228",
      "deposits": "2516250000",
      "securities": "1381520",
      "subsidiaries": "145275510",
      "land": "230",
      "trains": "90000000",
      "loans": "0",
-     "assets": "11943020488",
+     "assets": "11936258488",
      "liabilities": "0",
-     "net": "11943020488"
+     "net": "11936258488"
     }
    }
   },
@@ -9334,7 +9334,7 @@
    "name": "yearEnd",
    "at": "Y1-03-31 23:59",
    "observed": {
-    "cash": "10382789628",
+    "cash": "10376027628",
     "report": {
      "RailService": {
       "sales": {
@@ -9412,9 +9412,9 @@
       "sales": {
        "today": "0",
        "yesterday": "0",
-       "thisMonth": "164420000",
+       "thisMonth": "157658000",
        "lastMonth": "0",
-       "thisYear": "164420000",
+       "thisYear": "157658000",
        "lastYear": "0"
       },
       "expenditures": {
@@ -10488,16 +10488,16 @@
      ]
     },
     "balanceSheet": {
-     "cash": "10382789628",
+     "cash": "10376027628",
      "deposits": "511250000",
      "securities": "1364810",
      "subsidiaries": "145275550",
      "land": "290",
      "trains": "90000000",
      "loans": "0",
-     "assets": "11130680278",
+     "assets": "11123918278",
      "liabilities": "0",
-     "net": "11130680278"
+     "net": "11123918278"
     }
    }
   },
@@ -10505,7 +10505,7 @@
    "name": "april",
    "at": "Y1-04-01 00:00",
    "observed": {
-    "cash": "10382771628",
+    "cash": "10376009628",
     "report": {
      "RailService": {
       "sales": {
@@ -10584,9 +10584,9 @@
        "today": "0",
        "yesterday": "0",
        "thisMonth": "0",
-       "lastMonth": "164420000",
+       "lastMonth": "157658000",
        "thisYear": "0",
-       "lastYear": "164420000"
+       "lastYear": "157658000"
       },
       "expenditures": {
        "today": "0",
@@ -11659,16 +11659,16 @@
      ]
     },
     "balanceSheet": {
-     "cash": "10382771628",
+     "cash": "10376009628",
      "deposits": "511250000",
      "securities": "1364810",
      "subsidiaries": "145275550",
      "land": "290",
      "trains": "90000000",
      "loans": "0",
-     "assets": "11130662278",
+     "assets": "11123900278",
      "liabilities": "0",
-     "net": "11130662278"
+     "net": "11123900278"
     }
    }
   },
@@ -11676,7 +11676,7 @@
    "name": "horizon",
    "at": "Y1-04-10 12:00",
    "observed": {
-    "cash": "10381376508",
+    "cash": "10374614508",
     "report": {
      "RailService": {
       "sales": {
@@ -11755,9 +11755,9 @@
        "today": "0",
        "yesterday": "0",
        "thisMonth": "35124000",
-       "lastMonth": "164420000",
+       "lastMonth": "157658000",
        "thisYear": "35124000",
-       "lastYear": "164420000"
+       "lastYear": "157658000"
       },
       "expenditures": {
        "today": "0",
@@ -12901,16 +12901,16 @@
      ]
     },
     "balanceSheet": {
-     "cash": "10381376508",
+     "cash": "10374614508",
      "deposits": "511250000",
      "securities": "1805640",
      "subsidiaries": "141059020",
      "land": "290",
      "trains": "90000000",
      "loans": "300000000",
-     "assets": "11125491458",
+     "assets": "11118729458",
      "liabilities": "300000000",
-     "net": "10825491458"
+     "net": "10818729458"
     }
    }
   }

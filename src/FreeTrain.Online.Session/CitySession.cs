@@ -42,7 +42,7 @@ public sealed partial class SessionHost
     private static CityPopulationRead PopulationInformation(MixedSessionState state,long id)
     {
         var population=state.World.City!.ProducerPopulation(id);
-        return new(population.Residents,population.Outgoing(state.Clock.Time),population.Incoming(state.Clock.Time),
+        return new(population.Residents,population.Outgoing(state.Clock.Time,state.Weather.Kind),population.Incoming(state.Clock.Time,state.Weather.Kind),
             CityHeat.Value(state.World,state.World.City.Structure(id).Location));
     }
     private static MixedSessionState CancelCityCandidate(MixedSessionState state,long ownerId)

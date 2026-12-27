@@ -227,7 +227,7 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
     static MixedSessionState With(MixedSessionState s, TrainCallback? train = null, StationCallback? station = null,
         CityScheduledCallback? city = null, Func<MixedWorld, CityStructure, long>? land = null) =>
         new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture(), s.Paused, s.Random.Capture(), s.Revision,
-            train, station, city, land);
+            train, station, city, land, s.EconomyDispatcher, s.DefaultBell, s.Weather);
     static byte[] Edit(byte[] bytes, Action<JsonNode> edit)
     { var node = JsonNode.Parse(bytes)!; edit(node); return Encoding.UTF8.GetBytes(node.ToJsonString()); }
     static string WithoutRevision(byte[] save) { var n = JsonNode.Parse(save)!.AsObject(); n.Remove("revision"); return n.ToJsonString(); }
@@ -249,7 +249,8 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
                 if (t.Revenue > 0)
                 {
                     var accounts = new ConstructionAccounts(checked(long.MaxValue - t.Revenue + 1 + spent), at.Construction.Accounts.Settings);
-                    return new(new(at.World, accounts), at.Provenance, at.ConstructionMode, at.Clock.Capture(), at.Paused, at.Random.Capture(), at.Revision);
+                    return new(new(at.World, accounts), at.Provenance, at.ConstructionMode, at.Clock.Capture(), at.Paused, at.Random.Capture(), at.Revision,
+                        at.TrainDispatcher, at.StationDispatcher, at.CityDispatcher, at.CityLandValue, at.EconomyDispatcher, at.DefaultBell, at.Weather);
                 }
                 spent = checked(spent + t.Expenditure);
             }
@@ -292,7 +293,7 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
             })), typeof(OverflowException), (before, after) => !Automated(before.World, false) && Automated(after.World, false)),
         // No scheduler order is left for the next registration.
         "queue" => new(false, false, s => new(s.Construction, s.Provenance, s.ConstructionMode, s.Clock.Capture() with { NextOrder = long.MaxValue },
-                s.Paused, s.Random.Capture(), s.Revision), typeof(OverflowException),
+                s.Paused, s.Random.Capture(), s.Revision, s.TrainDispatcher, s.StationDispatcher, s.CityDispatcher, s.CityLandValue, s.EconomyDispatcher, s.DefaultBell, s.Weather), typeof(OverflowException),
             (before, after) => after.Clock.NextOrder > before.Clock.NextOrder),
         // A station timer computes its statistics and then fails.
         "station" => new(false, true, s => With(s, station: (state, handler) =>

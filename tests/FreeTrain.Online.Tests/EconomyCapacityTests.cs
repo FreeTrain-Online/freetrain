@@ -12,10 +12,12 @@ namespace FreeTrain.Online.Tests;
 // instruments and stock holdings, run through the production minute to Y1-01-21 12:00 with a
 // reopened twin, and read through the production SessionHost quotes and commands.
 // The hashes pin the economy load: the filled world and the end of the run.
+// STRETCH-WEATHER re-pinned FilledSha256 and FinalSha256 for the always-active
+// deterministic weather state and 10% discretionary demand dip.
 public class EconomyCapacityTests(ITestOutputHelper output)
 {
-    const string FilledSha256 = "61d03c093dbac5097acf32790532409eb9303e39652aa68d793cd86a8d054f3e";
-    const string FinalSha256 = "33db6b13b90ab80c607f71098171c72e07a95faac81d203b00701a4c5c8941e9";
+    const string FilledSha256 = "6c3dece0dcf63a1265cd7d54bb7f87effbf219508af16e6b906cbdc8c909e6a3";
+    const string FinalSha256 = "ab229d7d15d572edb8cfe883f2d426ea5799ebc9252d5043486b984fc0c282f0";
 
     [Fact]
     public async Task P8_26_small_city_carries_the_economy_load_and_continues_exactly()

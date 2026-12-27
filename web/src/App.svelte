@@ -69,6 +69,7 @@
   import MapView from './MapView.svelte';
   import SmoothTrainSettings from './SmoothTrainSettings.svelte';
   import { loadSmoothTrains, saveSmoothTrains } from './lib/smooth-trains.ts';
+  import { parseWeatherPreview, resolveWeatherKind } from './lib/weather-overlay.ts';
   import NewsTicker from './NewsTicker.svelte';
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
@@ -214,6 +215,9 @@
   $effect(() => { recordPreferenceWrite('messages', 'settings', saveMessagePreferences($state.snapshot(messagePreferences))); });
   let smoothTrains = $state(loadSmoothTrains());
   $effect(() => { recordPreferenceWrite('smooth-trains', 'settings', saveSmoothTrains(smoothTrains)); });
+  const weatherPreview = parseWeatherPreview();
+  const weatherKind = $derived(resolveWeatherKind(view.read?.mixed?.weather, weatherPreview));
+  const weatherLabelKey = $derived(weatherKind === 'rain' ? 'weatherRain' : weatherKind === 'snow' ? 'weatherSnow' : 'weatherClear');
   function post(input: MessageInput<MessageText>) { messageState = postMessage(messageState, input, messagePreferences, Date.now()); }
   function gameMinute() { const current = model.state.read; return current && (isReferenceWorld(current) || isTerrainWorld(current) || isMixedWorld(current)) ? current.tick : undefined; }
   function messageLine(m: Message<MessageText>) { return tickerLine(m.text(text, view.locale), m.gameMinute ? formatStatusClock(m.gameMinute, view.locale) : undefined); }
@@ -749,6 +753,7 @@
         title={`${text.dayNight}: ${text[dayNightLabelKeys[appearanceChoice.dayNight]]}`} onclick={event => toggleMenu('dayNight', event.currentTarget)}><ToolIcon name={appearanceChoice.dayNight} /><span data-testid="game-time">{formatStatusClock(read!.tick,view.locale)}</span><span aria-hidden="true">▾</span></button>{:else}
       <span class="clock-summary">{text.tick} <span data-testid="tick">{new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))}</span></span>
       {/if}
+      {#if weatherKind !== 'clear'}<span class="weather-summary" data-testid="weather-status" data-weather={weatherKind} title={`${text.weatherLabel}: ${text[weatherLabelKey]}`} aria-label={`${text.weatherLabel}: ${text[weatherLabelKey]}`}><ToolIcon name={weatherKind} /><span>{text[weatherLabelKey]}</span></span>{/if}
       <strong class="cash-summary" data-testid="current-funds" aria-label={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`} title={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`}>¥{new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</strong>
       <div class="bar-end">
         <!-- The Session panel's launcher shows how many players are connected to this world. -->

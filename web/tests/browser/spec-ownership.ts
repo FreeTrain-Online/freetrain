@@ -44,6 +44,7 @@ export const browserSpecs = {
     'appearance.spec.ts',
     'workflow-lifecycle.spec.ts',
     'map-view-options.spec.ts',
+    'weather.spec.ts',
     'map-overview.spec.ts',
     'registered-contributions.spec.ts',
     'integrated-economy.spec.ts',

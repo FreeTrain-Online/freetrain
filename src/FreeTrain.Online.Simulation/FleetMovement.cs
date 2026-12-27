@@ -9,7 +9,7 @@ public static class FleetMovement
     // Called on the detached minute successor. Never mutates the caller's world,
     // queue or random bank. MixedSessionState installs the result and one timer.
     public static TrainCallbackResult Tick(MixedSessionState session,long trainId)
-        => Tick(session,trainId,(world,train)=>FleetControllers.StopTime(world,train,time:session.Clock.Time));
+        => Tick(session,trainId,(world,train)=>FleetControllers.StopTime(world,train,time:session.Clock.Time,weather:session.Weather.Kind));
 
     public static TrainCallbackResult Tick(MixedSessionState session,long trainId,FleetStopHandler stopHandler)
     {

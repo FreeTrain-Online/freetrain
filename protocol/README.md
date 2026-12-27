@@ -67,6 +67,18 @@ numbers. Deploy the server and web client together: an older client does not kno
 - The game is over when the rule is on and cash is zero. The clock stays paused, and every
   command is rejected with the new code `gameOver`. Saves and loads still work.
 
+## Weather (additive, STRETCH-WEATHER)
+
+Protocol 20 and Save 16 gain an optional authoritative weather state without new version
+numbers. Deploy the server and web client together: an older client does not know it.
+
+- `mixed.weather` in a save and in `LiveMixed` carries `{ "kind": "clear" | "rain" | "snow", "changedMinute": "<int64>" }`.
+- When absent (including saves from earlier Save 16 worlds or newly created Clear worlds at
+  `changedMinute: 0`), the weather is `clear` since minute `0`.
+- In a `LiveMixedPatch`, `weather` is a field patch (`set` / `clear`) emitted only when
+  weather changes (evaluated deterministically every 6 in-game hours from the world seed and
+  clock minute, without touching the 10 pinned `RandomStreams`).
+
 ## Save 16 (compact city heat)
 
 Save 16 kept Protocol 19 unchanged. A save's `mixed.city.heat` keeps

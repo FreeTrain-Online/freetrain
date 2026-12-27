@@ -16,7 +16,8 @@ public sealed record LiveMixedRead(long GeometryRevision, long NextEntityId, lon
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveCityRead? City = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomyRead? Economy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WeatherRead? Weather = null);
 
 public sealed record LiveCityRead(int Format, CityPropertyRead[] Properties, CityStructureRead[] Structures,
     CityGroundRead[] Ground, CityProducerRead[] Producers, CityFenceRead[] Fences, CitySettingsRead Settings,
@@ -51,7 +52,8 @@ public sealed record LiveMixedPatch(long GeometryRevision, long NextEntityId, lo
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SectionPatch<EconomyRead, LiveEconomyChanges>? Economy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccountRescueRead[]? Rescues = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<DefinitionRead>? DefaultBell = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HardBankruptcy = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<WeatherRead>? Weather = null);
 
 public sealed record LiveFleetChanges(long RootGroupId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<FleetTrainRead>? Trains = null,

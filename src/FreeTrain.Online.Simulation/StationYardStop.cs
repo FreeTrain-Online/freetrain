@@ -8,7 +8,7 @@ public sealed record DepartureBellIntent(long TrainId, long PlatformId, Definiti
 internal static class StationYardStop
 {
     internal static FleetStopResult Dispatch(MixedWorld world, FleetTrain train, StationPlatform platform,
-        PlatformYard yard, FleetHarborHandler? handler, GameTime? time)
+        PlatformYard yard, FleetHarborHandler? handler, GameTime? time, WeatherKind weather = WeatherKind.Clear)
     {
         var head=(FleetCarState.Inside)train.Head.State;
         var position=StationStopGeometry.Index(platform.Length,train.Cars.Length,platform.Direction,head.Heading);
@@ -29,7 +29,7 @@ internal static class StationYardStop
         else if(count!=0 && result.Decision.Action!=FleetStopAction.Wait &&
             result.Decision.Action is not (FleetStopAction.Forwarding or FleetStopAction.ReverseForwarding))
             exchange=StationPassengerExchange.Board(station,result.Train,
-                StationCatchment.Demand(world.Stations,station.Id,time ?? throw new ArgumentException("Boarding requires game time.")),
+                StationCatchment.Demand(world.Stations,station.Id,time ?? throw new ArgumentException("Boarding requires game time."),weather),
                 stock.Create(result.Train.Cars.Length).PackedCapacity,stock.Amenity);
         return result with {Train=exchange?.Train ?? result.Train,Exchange=exchange,
             Bell=count!=0 && result.Decision.Action!=FleetStopAction.Wait && result.Train.Head.State is FleetCarState.Inside current

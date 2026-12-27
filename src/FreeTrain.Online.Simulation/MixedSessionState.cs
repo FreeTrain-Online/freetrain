@@ -34,6 +34,8 @@ public sealed class MixedSessionState
     // Not ExAV (owner request, 25 December 2026): the bell of platforms without one
     // of their own. Null is the standard bell, as in ExAV and in every older save.
     public DefinitionReference? DefaultBell { get; }
+    // STRETCH-WEATHER: shared seasonal weather state, active on every live world.
+    public WeatherState Weather { get; private set; }
     public bool Paused { get; private set; }
     public long Revision { get; private set; }
     // Last successful minute only; absent from saves, snapshots and Freeze.
@@ -122,7 +124,8 @@ public sealed class MixedSessionState
         ClockState? clock = null, bool paused = true, RandomStreamsState? random = null, long revision = 0,
         TrainCallback? trainCallback = null, StationCallback? stationCallback = null,
         CityScheduledCallback? cityCallback = null, Func<MixedWorld,CityStructure,long>? cityLandValue = null,
-        EconomyScheduledCallback? economyCallback = null, DefinitionReference? defaultBell = null)
+        EconomyScheduledCallback? economyCallback = null, DefinitionReference? defaultBell = null,
+        WeatherState? weather = null)
     {
         if (defaultBell != null)
         {
@@ -132,6 +135,7 @@ public sealed class MixedSessionState
         if (revision < construction.World.Revision) throw new ArgumentException("Invalid mixed session revision.");
         provenance.Validate(construction.World.Terrain);
         Construction=construction; Provenance=provenance; ConstructionMode=constructionMode; Paused=paused; Revision=revision;
+        Weather = weather ?? WeatherState.Clear;
         this.trainCallback=trainCallback ?? FleetMovement.Tick;
         this.stationCallback=stationCallback ?? StationStatistics.Tick;
         CityDispatcher=cityCallback; CityLandValue=cityLandValue ?? CityHeat.TotalLandValue; EconomyDispatcher=economyCallback;
@@ -143,6 +147,7 @@ public sealed class MixedSessionState
     private void ValidateBoundary()
     {
         var clock = Clock.Capture(); var pending = clock.Pending;
+        Weather.Validate(clock.AbsoluteMinute);
         StationLifecycle.Validate(World.Stations,clock);
         // P8-05: economy state is live. Its callbacks join the shared detached
         // queue check (DetachedQueue), with or without a city.
@@ -174,7 +179,7 @@ public sealed class MixedSessionState
     }
     private void TickEconomy(string handler)
     {
-        var candidate = EconomyScheduler.Dispatch(Construction, Clock, Random, handler, EconomyDispatcher);
+        var candidate = EconomyScheduler.Dispatch(Construction, Clock, Random, handler, EconomyDispatcher, Weather.Kind);
         ValidateCandidate(candidate);
         Construction=candidate; Revision=checked(Revision+1);
     }
@@ -219,19 +224,21 @@ public sealed class MixedSessionState
     {
         return new(World.Terrain,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,Bindings(World,false));
     }
-    public MixedSessionState Freeze() => new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell);
+    public MixedSessionState Freeze() => new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell,Weather);
     public void SetPaused(bool paused)
     { if (Paused==paused) return; var next=checked(Revision+1); Paused=paused; Revision=next; }
     public void AdvanceOneMinute()
     {
         // Validate and rebind the entire detached successor BEFORE publication.
         // Any bad callback, booking, RNG use or queue overflow discards the batch.
-        var next=Freeze(); next.ActivateDevelopment(); next.ActivateStocks(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
+        var next=Freeze(); next.ActivateDevelopment(); next.ActivateStocks();
+        next.Weather = WeatherModel.Advance(next.Weather, next.Clock.Time.AddMinutes(1), next.Random.Seed);
+        next.Clock.Advance(); next.Revision=checked(next.Revision+1);
         var passengerEffects=next.PassengerEffects; var departureBells=next.DepartureBells;
         var notices=EconomyScheduler.Notices(World.Economy,next.World.Economy);
         next=next.Freeze();
         var clock=Clock.Restore(next.Clock.Capture(),Bindings(next.World),Resolver(next.World));
-        Construction=next.Construction; Random=next.Random; Revision=next.Revision; Clock=clock;
+        Construction=next.Construction; Random=next.Random; Revision=next.Revision; Clock=clock; Weather=next.Weather;
         PassengerEffects=passengerEffects; DepartureBells=departureBells; EconomyNotices=notices;
     }
     // CITY-D024: the source registers DevelopmentAlgorithm hourly at world
@@ -304,7 +311,7 @@ public sealed class MixedSessionState
         var accounts = Construction.Accounts.WithSettings(settings);
         if (ReferenceEquals(accounts, Construction.Accounts)) return this;
         return new(new(World,accounts),Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
-            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell);
+            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell,Weather);
     }
     // Like the bankruptcy increment, the default bell is a shared rule outside the
     // world geometry: only the session revision advances, and later departures ring it.
@@ -314,7 +321,7 @@ public sealed class MixedSessionState
         (World.Profile.Stations ?? throw new InvalidOperationException("operationUnavailable")).Bell(bell);
         if (next == DefaultBell) return this;
         return new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
-            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,next);
+            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,next,Weather);
     }
     public MixedSessionState Successor(long expectedRevision, MixedConstructionState candidate, bool constructionMode,
         RandomStreamsState? random = null, ClockState? clock = null)
@@ -331,6 +338,6 @@ public sealed class MixedSessionState
         // Cancel ONLY callbacks owned by removed trains/sites/stations/platforms. Unknown
         // payloads must reject, rather than disappearing through a broad filter.
         schedule=schedule with {Pending=schedule.Pending.Where(a => !previous.ContainsKey(a.HandlerId) || active.ContainsKey(a.HandlerId)).ToImmutableArray()};
-        return new(candidate,Provenance,constructionMode,schedule,Paused,random ?? Random.Capture(),checked(Revision+1),trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell);
+        return new(candidate,Provenance,constructionMode,schedule,Paused,random ?? Random.Capture(),checked(Revision+1),trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell,Weather);
     }
 }

@@ -1224,6 +1224,9 @@
         "defaultBell": {
           "$ref": "#/$defs/Definition"
         },
+        "weather": {
+          "$ref": "#/$defs/Weather"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -1323,6 +1326,26 @@
         "state",
         "ground",
         "needsDoor"
+      ]
+    },
+    "Weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "clear",
+            "rain",
+            "snow"
+          ]
+        },
+        "changedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "kind",
+        "changedMinute"
       ]
     },
     "SpeedLimits": {
