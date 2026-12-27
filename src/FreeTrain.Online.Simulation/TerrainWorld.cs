@@ -277,11 +277,21 @@ public sealed class TerrainWorld
         return new(p.Z < ground ? GroundRelation.Underground : p.Z == ground ? GroundRelation.Ground : GroundRelation.Elevated,
             p.Z < WaterLevel, Spatial.At(p));
     }
-    public bool IsTrainBorder(Location p)
+    // Where a train leaves the world: the actual edge of the map, at every level.
+    // ExAV discrepancy (owner decision, 27 December 2026): World.isBorderOfWorld also
+    // counts the top 2*z and bottom 2*(size.z-z) rows as outside. ExAV's map window
+    // hides those rows and its New World dialog adds 2*size.z rows for them. This map
+    // shows every stored row and adds none, so trains vanished on visible track.
+    public bool IsTrainBorder(Location p) => !Space.ContainsHorizontal(p);
+    // ExAV's isBorderOfWorld, unchanged. It decides no movement. A train that left by
+    // it (an imported ExAV world, or a save from before the rule above) is still
+    // outside at such a position, and the import report looks for track ending there.
+    public bool IsSourceTrainBorder(Location p) => IsSourceTrainBorder(Space, p);
+    public static bool IsSourceTrainBorder(WorldSpace space, Location p)
     {
-        var s = Space.ToStorage(p);
-        return s.H < 0 || s.H >= Space.HorizontalSize || s.V < checked(2 * p.Z) ||
-            checked(Space.VerticalSize - checked(2 * checked(Space.Levels - p.Z))) <= s.V;
+        var s = space.ToStorage(p);
+        return s.H < 0 || s.H >= space.HorizontalSize || s.V < checked(2 * p.Z) ||
+            checked(space.VerticalSize - checked(2 * checked(space.Levels - p.Z))) <= s.V;
     }
     public TerrainRead Read() => new(TerrainProfile.Ruleset, TerrainProfile.ContentVersion, Profile.Packs, Name,
         new(Space.HorizontalSize, Space.VerticalSize, Space.Levels), Revision, WaterLevel, Cells,

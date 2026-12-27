@@ -16,7 +16,7 @@ namespace FreeTrain.Online.Tests;
 public class MixedCityScenarioTests(ITestOutputHelper output)
 {
     internal const int Seed = 3;
-    const long Start = 480, Horizon = 15840;
+    const long Start = 480, Horizon = 17280;
     static RailwayProfile Rail => RailwayProfiles.Bundled;
     static CityProfile City => Rail.City!;
     static DefinitionRead Read(DefinitionReference d) => new(d.PackId, d.ContributionId, d.RecipeId);
@@ -70,10 +70,10 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
             var q = Q(); var cq = new CornerTerrainQuery(q.e, q.g, P(Corner.X, Corner.Y), "raise", ExpectedMinute: q.m);
             var p = h.PreviewCorner(cq); Assert.True(p.Legal, p.Reason); await Ok(h, new EditCornerCommand(cq), "terrain");
         }
-        // Two parallel tracks and two stations between them.
-        foreach (var y in new[] { 20, 22 })
+        // Two parallel tracks, each to the edge of the map at both ends, and two stations between them.
+        foreach (var (y, west, east) in new[] { (20, 11, 51), (22, 9, 53) })
         {
-            var q = Q(); var rq = new RailwayQuery(q.e, q.g, q.c, P(12, y), P(50, y), "lay", "source", ExpectedMinute: q.m);
+            var q = Q(); var rq = new RailwayQuery(q.e, q.g, q.c, P(west, y), P(east, y), "lay", "source", ExpectedMinute: q.m);
             var p = h.PreviewRailway(rq); Assert.True(p.Legal, p.Reason); await Ok(h, new EditRailwayCommand(rq), "rail");
         }
         foreach (var x in new[] { 20, 40 })
@@ -123,7 +123,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
             var s = h.Snapshot(); var tat = s.Mixed!.Fleet!.Controllers.Single(c => c.Kind == "timetable"); var t = s.Mixed.Fleet.Trains[1];
             await Ok(h, new AssignFleetControllerCommand("train", t.Id, t.Revision, tat.Id, tat.Revision), "assign");
         }
-        foreach (var (i, x, y, reverse) in new[] { (0, 21, 20, false), (1, 44, 22, true) })
+        foreach (var (i, x, y, reverse) in new[] { (0, 19, 20, false), (1, 43, 22, true) })
         {
             var s = h.Snapshot();
             var dq = new FleetDeploymentQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, s.Mixed!.Fleet!.Trains[i].Id, "place", P(x, y), reverse);
@@ -403,7 +403,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
 
     // Pinned results of seed 3 with the accepted settings; every hourly plan,
     // draw and weekly score up to them was checked against the model above.
-    internal const long SiteMinute = 13200, CompletedMinute = 15092, SecondSiteMinute = 14640;
+    internal const long SiteMinute = 14640, CompletedMinute = 16532, SecondSiteMinute = 16080;
     internal static readonly DefinitionReference Developed =
         City.Structures.Single(d => d.Reference.ContributionId == "{95F5EF63-1B4D-4EE3-8BF3-4BD5B7AC5311}-0:2").Reference;
     internal static readonly Location DevelopedAt = new(39, 18, 2);
@@ -428,7 +428,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
         Assert.Contains(events, e => e.Contains(" pick-blocked ", StringComparison.Ordinal));
         Assert.Equal($"{SiteMinute} {east} accepted {Developed.ContributionId} at {DevelopedAt}",
             events.First(e => e.Contains(" accepted ", StringComparison.Ordinal)));
-        Assert.Contains(events, e => e.StartsWith($"{SecondSiteMinute} {west} accepted ", StringComparison.Ordinal));
+        Assert.Contains(events, e => e.StartsWith($"{SecondSiteMinute} {east} accepted ", StringComparison.Ordinal));
 
         var milestones = trace.Milestones.ToDictionary(m => m.Name);
         // Both catalog buildings completed into real providers with station listeners.

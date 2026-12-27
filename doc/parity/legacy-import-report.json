@@ -509,10 +509,10 @@
       },
       "partial": true,
       "valid": true,
-      "digest": "faafdf6f5421a0e626a994ad4e4be40529e154b771aaf7aca4ba707acf23ef8f",
+      "digest": "60d5c8bfa472239ab8cd80ffe780ea993cda8e865f5af68f043795361eea0cdf",
       "textSha256": {
-        "en": "8b0e849f7b22c5cf33ff80edff9c5ef98ce753d3e4930e9d6fd706b59b980379",
-        "ja": "3d754e3f632a77fcdb9627326ea92456f943909d8bc359a2314607e53f4296fe"
+        "en": "952fd4ac710b993023efaea8c378cbdc2e14c2e37179f41f22de7129af002993",
+        "ja": "e64750ed45d8416e29315622707716b2f9d47e7f7b3d7541c68fff8238bc9c9a"
       }
     },
     {

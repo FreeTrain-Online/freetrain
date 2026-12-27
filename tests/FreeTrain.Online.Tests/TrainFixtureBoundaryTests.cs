@@ -51,7 +51,7 @@ public class TrainFixtureBoundaryTests
     }
 
     [Fact]
-    public void Eight_visible_world_exits_match_source_border_before_destination_track_lookup()
+    public void Eight_visible_world_exits_match_the_source_border_but_trains_leave_only_at_the_map_edge()
     {
         using var f=Fixtures();var count=0;
         foreach(var c in Cases(f,"exits")) {
@@ -61,7 +61,9 @@ public class TrainFixtureBoundaryTests
                 Enumerable.Repeat(new TerrainCell(2),dimensions.H*dimensions.V),new(1,[]),[]);
             var car=i.GetProperty("car");var before=Point(car.GetProperty("location"));
             var after=before.Move(new(Int(car,"heading")));
-            Assert.False(world.IsTrainBorder(before));Assert.True(world.IsTrainBorder(after));
+            Assert.False(world.IsSourceTrainBorder(before));Assert.True(world.IsSourceTrainBorder(after));
+            // Owner decision, 27 December 2026: the rows ExAV hides are ordinary map here.
+            Assert.False(world.IsTrainBorder(before));Assert.Equal(!world.Space.ContainsHorizontal(after),world.IsTrainBorder(after));
             Assert.Equal(Point(e.GetProperty("car").GetProperty("location")),after);
             var storage=world.Space.ToStorage(after);var literal=e.GetProperty("storage");
             Assert.Equal(new StoragePosition(literal[0].GetInt32(),literal[1].GetInt32(),literal[2].GetInt32()),storage);count++;

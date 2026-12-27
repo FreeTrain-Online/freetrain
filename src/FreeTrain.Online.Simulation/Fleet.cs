@@ -268,7 +268,7 @@ public sealed class FleetGraph
                         voxel.Traffic.Rail.Pattern, inside.Heading))
                     throw new ArgumentException("Fleet/Traffic occupancy mismatch.");
             }
-            else if (c.State is FleetCarState.Outside outside && !world.Terrain.IsTrainBorder(outside.Location))
+            else if (c.State is FleetCarState.Outside outside && !IsOutside(world.Terrain, outside.Location))
                 throw new ArgumentException("Outside car requires external reference.");
         }
         for (var i = 0; i < before.Cars.Length; i++)
@@ -286,6 +286,10 @@ public sealed class FleetGraph
             if (!stillPresent) throw new ArgumentException("Traffic car has no Inside fleet owner.");
         }
     }
+
+    // Trains now leave only at the map edge, but one that left by ExAV's wider rule
+    // keeps its position until it returns (TerrainWorld.IsSourceTrainBorder).
+    private static bool IsOutside(TerrainWorld terrain, Location p) => terrain.IsTrainBorder(p) || terrain.IsSourceTrainBorder(p);
 
     private static bool IsValidState(FleetCarState s) =>
         s is FleetCarState.Unplaced or FleetCarState.Inside or FleetCarState.Outside { Countdown: >= 0 and <= 100 };
@@ -326,7 +330,7 @@ public sealed class FleetGraph
                             voxel.Traffic.Rail.Pattern, inside.Heading))
                         throw new ArgumentException("Fleet/Traffic occupancy mismatch.");
                 }
-                else if (c.State is FleetCarState.Outside outside && !world.Terrain.IsTrainBorder(outside.Location))
+                else if (c.State is FleetCarState.Outside outside && !IsOutside(world.Terrain, outside.Location))
                     throw new ArgumentException("Outside car requires external reference.");
             }
         if (occupied.Count != 0) throw new ArgumentException("Traffic car has no Inside fleet owner.");

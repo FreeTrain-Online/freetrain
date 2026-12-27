@@ -2396,25 +2396,25 @@
   "p8Owner": "doc/parity/economy-review.json sourceBookings (P8-09..P8-20)",
   "scenario": {
    "save": "web/tests/fixtures/registered-bookings-v16.json",
-   "sha256": "a791f49ff25c0676423224a3e5ce19b6760e1543afa82ee2f3c13d06ca4e59f5",
+   "sha256": "e9462621c579ae7ddc39c948f3cdb4c5d40b3e70a8957f40463a57de8b5cd6a7",
    "minute": 4800,
    "producer": "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs CityWorld (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT)",
    "report": {
     "RailService": {
      "sales": {
-      "today": "2508800",
-      "yesterday": "5396800",
-      "thisMonth": "61865600",
+      "today": "2298400",
+      "yesterday": "10328800",
+      "thisMonth": "71317600",
       "lastMonth": "0",
-      "thisYear": "61865600",
+      "thisYear": "71317600",
       "lastYear": "0"
      },
      "expenditures": {
-      "today": "15898000",
-      "yesterday": "42308000",
-      "thisMonth": "875464000",
+      "today": "16038000",
+      "yesterday": "42018000",
+      "thisMonth": "924614000",
       "lastMonth": "0",
-      "thisYear": "875464000",
+      "thisYear": "924614000",
       "lastYear": "0"
      }
     },

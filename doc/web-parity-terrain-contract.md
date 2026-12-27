@@ -50,7 +50,9 @@ v = y - (x - floor((V-1)/2))
 `isInsideWorld` checks horizontal H/V only; the sparse index checks Z separately.
 `isBorderOfWorld` is a different visible/train-border predicate:
 `h<0 || H<=h || v<2*z || V-2*(Z-z)<=v`. Do not shrink the terrain storage grid
-using this train-border predicate. Carry P1 checked canonical XYZ bounds into
+using this train-border predicate. The port keeps it only as
+`IsSourceTrainBorder`; its trains leave at the
+[actual map edge](web-parity-fleet-movement.md#map-edge). Carry P1 checked canonical XYZ bounds into
 all terrain reads/writes; reject invalid heights before allocating/publishing.
 
 Canonical N/E/S/W are `(0,-1)/(1,0)/(0,1)/(-1,0)`. With unchanged elevation their

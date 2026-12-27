@@ -131,10 +131,12 @@ public class RailwayConstructionTests
     }
 
     [Fact]
-    public void Stored_border_is_not_the_train_border_and_does_not_shrink_construction_space()
+    public void Track_can_be_built_to_the_map_edge_where_trains_leave()
     {
         var w=World();var a=w.Terrain.Space.ToLocation(new(5,0,2));var b=w.Terrain.Space.ToLocation(new(6,0,2));
-        Assert.True(w.Terrain.IsTrainBorder(a));Assert.True(w.Terrain.Space.ContainsVoxel(a));
+        Assert.True(w.Terrain.Space.ContainsVoxel(a));
+        Assert.True(w.Terrain.IsSourceTrainBorder(a));Assert.False(w.Terrain.IsTrainBorder(a));
+        Assert.True(w.Terrain.IsTrainBorder(a.Move(new Heading(1))));
         var plan=NormalRailwayConstruction.PreviewBuild(w,a,b);
         Assert.True(plan.Legal,plan.Reason);Assert.Equal(12_000_000,plan.Booking.Total);
         Assert.Equal(2,Apply(w,plan).World.Voxels.Length);

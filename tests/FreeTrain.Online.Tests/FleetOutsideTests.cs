@@ -67,16 +67,17 @@ public partial class FleetMovementTests
         Assert.Equal(67,count);
     }
 
+    // Track to the actual east edge of the map: x=44 is outside at every level.
     static MixedSessionState BorderRun()
     {
         var state=new MixedConstructionState(Empty());
-        var plan=NormalRailwayConstruction.PreviewBuild(state.World,new(34,20,2),new(39,20,2));Assert.True(plan.Legal,plan.Reason);
+        var plan=NormalRailwayConstruction.PreviewBuild(state.World,new(38,20,2),new(43,20,2));Assert.True(plan.Legal,plan.Reason);
         state=NormalRailwayConstruction.Apply(state,plan,new(100));
         var s=Session(state.World,new(100,0,[]),state.Accounts);
         s=FleetTrading.Commit(s,FleetTrading.QuotePurchase(s,Stock.Binding,3,1));
-        s=FleetDeployment.Commit(s,FleetDeployment.PreviewPlacement(s,s.Fleet!.Trains[0].Id,new(37,20,2)));
-        var t=s.Fleet!.Trains[0];Assert.Equal(new FleetCarState.Inside(new(39,20,2),new(2)),t.Head.State);
-        t=t with {Revision=t.Revision+1,Passengers=39,BoardingOrigin=new FleetCarState.Inside(new(36,16,0),new(2))};
+        s=FleetDeployment.Commit(s,FleetDeployment.PreviewPlacement(s,s.Fleet!.Trains[0].Id,new(41,20,2)));
+        var t=s.Fleet!.Trains[0];Assert.Equal(new FleetCarState.Inside(new(43,20,2),new(2)),t.Head.State);
+        t=t with {Revision=t.Revision+1,Passengers=39,BoardingOrigin=new FleetCarState.Inside(new(40,16,0),new(2))};
         return Session(Install(s.World,t),s.Clock.Capture(),new(10_000_000));
     }
 
@@ -97,11 +98,11 @@ public partial class FleetMovementTests
             if(move%4==1){expectedCash-=(60+(move<51?39:100)/20)*2000;charges++;}
             Assert.Equal(expectedCash,s.Construction.Accounts.Cash);
             Assert.Equal(move<51?39:100,t.Passengers);
-            Assert.Equal(move<51?new FleetCarState.Inside(new(36,16,0),new(2)):new FleetCarState.Outside(new(40,20,2),new(2),51),t.BoardingOrigin);
+            Assert.Equal(move<51?new FleetCarState.Inside(new(40,16,0),new(2)):new FleetCarState.Outside(new(44,20,2),new(2),51),t.BoardingOrigin);
             Assert.Equal(original.Select(c=>(c.Id,c.OriginalIndex,c.Definition)),t.Cars.Select(c=>(c.Id,c.OriginalIndex,c.Definition)));
             for(var n=1;n<3;n++)Assert.Equal(prior.Cars[n-1].State,t.Cars[n].State);
-            if(move<=101)Assert.Equal(new FleetCarState.Outside(new(40,20,2),new(2),101-move),t.Head.State);
-            else Assert.Equal(new FleetCarState.Inside(new(141-move,20,2),new(6)),t.Head.State);
+            if(move<=101)Assert.Equal(new FleetCarState.Outside(new(44,20,2),new(2),101-move),t.Head.State);
+            else Assert.Equal(new FleetCarState.Inside(new(145-move,20,2),new(6)),t.Head.State);
             Assert.Equal(due+2,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
             if(new[]{1,50,51,100,101,102,104}.Contains(move))restored=Restore(SaveCodec.Write(s));
             if(!string.IsNullOrWhiteSpace(output)&&new[]{50,101}.Contains(move))File.WriteAllBytes(output+"."+move,SaveCodec.Write(s));
@@ -113,8 +114,8 @@ public partial class FleetMovementTests
     {
         var s=connected?BorderRun():Purchase(Empty(),3);var t=s.Fleet!.Trains[0];
         t=t with {Revision=t.Revision+1,State=TrainOperationalState.Moving,Passengers=39,Forwarding=forwarding,
-            BoardingOrigin=new FleetCarState.Inside(new(36,16,0),new(2)),StopCallCount=2,
-            Cars=t.Cars.Select(c=>c with {Revision=c.Revision+1,State=new FleetCarState.Outside(new(40,20,2),new(2),countdown)}).ToImmutableArray()};
+            BoardingOrigin=new FleetCarState.Inside(new(40,16,0),new(2)),StopCallCount=2,
+            Cars=t.Cars.Select(c=>c with {Revision=c.Revision+1,State=new FleetCarState.Outside(new(44,20,2),new(2),countdown)}).ToImmutableArray()};
         return Session(Install(s.World,t),new(199,1,[new(0,0,200,MixedSessionState.TrainHandler(t.Id),0)]),new(10_000_000));
     }
 
@@ -138,7 +139,7 @@ public partial class FleetMovementTests
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(Restore(SaveCodec.Write(s))));
         s=Restore(SaveCodec.Write(s)); // resume production handler for the later Inside callback
         AdvanceTo(s,302);Assert.Equal(forwarding,s.Fleet!.Train(t.Id).Forwarding);
-        Assert.Equal(new FleetCarState.Inside(new(39,20,2),new(6)),s.Fleet.Train(t.Id).Head.State);
+        Assert.Equal(new FleetCarState.Inside(new(43,20,2),new(6)),s.Fleet.Train(t.Id).Head.State);
         AdvanceTo(s,304);Assert.False(s.Fleet.Train(t.Id).Forwarding); // ordinary Inside zero resets it
         Assert.Single(s.Construction.Accounts.Transactions.Where(a=>a.Revenue>0));
     }
@@ -151,15 +152,15 @@ public partial class FleetMovementTests
         {
             var due=200+callback*2;AdvanceTo(s,due);AdvanceTo(restored,due);
             Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));var t=s.Fleet!.Trains[0];
-            Assert.Equal(new FleetCarState.Outside(new(40,20,2),new(2),10-callback%11),t.Head.State);
+            Assert.Equal(new FleetCarState.Outside(new(44,20,2),new(2),10-callback%11),t.Head.State);
             Assert.Equal(callback+1,t.MoveCount);Assert.True(t.Forwarding);AssertOccupancy(s);
             if(callback%11==0)restored=Restore(SaveCodec.Write(s));
         }
-        var plan=NormalRailwayConstruction.PreviewBuild(s.World,new(37,20,2),new(39,20,2));Assert.True(plan.Legal,plan.Reason);
+        var plan=NormalRailwayConstruction.PreviewBuild(s.World,new(41,20,2),new(43,20,2));Assert.True(plan.Legal,plan.Reason);
         s=s.Successor(s.Revision,NormalRailwayConstruction.Apply(s.Construction,plan,s.Clock.Time),false);
         restored=Restore(SaveCodec.Write(s));AdvanceTo(s,266);AdvanceTo(restored,266);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-        Assert.Equal(new FleetCarState.Inside(new(39,20,2),new(6)),s.Fleet!.Trains[0].Head.State);
+        Assert.Equal(new FleetCarState.Inside(new(43,20,2),new(6)),s.Fleet!.Trains[0].Head.State);
         Assert.Equal(34,s.Fleet.Trains[0].MoveCount);Assert.True(s.Fleet.Trains[0].Forwarding);
         AdvanceTo(s,268);Assert.False(s.Fleet.Trains[0].Forwarding);AssertOccupancy(s);
         Assert.Empty(s.Construction.Accounts.Transactions.Where(a=>a.Revenue!=0));

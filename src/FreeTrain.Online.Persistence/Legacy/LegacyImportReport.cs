@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Persistence.Legacy;
 
@@ -73,6 +74,9 @@ public sealed record LegacyReportTotals(int References, int ResolvedReferences, 
 
 public sealed record LegacyReportDropped(string? Bgm, string? BgmName, string? BgmFile, int? NightSpriteMode, int VoxelChangeListeners);
 
+/// <summary>Kept track that ends at ExAV's map edge but short of the actual one: how many track voxels, and samples.</summary>
+public sealed record LegacyReportOldEdge(int Tracks, IReadOnlyList<LegacyLocation> Locations);
+
 public sealed class LegacyImportReport
 {
     public const int SchemaVersion = 1;
@@ -96,6 +100,9 @@ public sealed class LegacyImportReport
     public required IReadOnlyList<LegacyReportOtherRemoval> OtherRemovals { get; init; }
     public required IReadOnlyList<LegacyReportCount> Adjustments { get; init; }
     public required IReadOnlyList<LegacyReportPlugin> Plugins { get; init; }
+    /// <summary>Null when no track ends there.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LegacyReportOldEdge? OldEdge { get; init; }
     public required LegacyReportDropped Dropped { get; init; }
     public required LegacyPortDefaults Defaults { get; init; }
     public required IReadOnlyList<string> ContinuationLimits { get; init; }
@@ -253,12 +260,34 @@ public sealed class LegacyImportReport
                 .ToArray(),
             Adjustments = plan.Adjustments.GroupBy(a => a.Kind).OrderBy(g => g.Key).Select(g => new LegacyReportCount(g.Key.ToString(), g.Count())).ToArray(),
             Plugins = plugins,
+            OldEdge = FindOldEdge(model.Size, w.Traffic),
             Dropped = new(bgm, bgm is null ? null : index.Name(bgm), model.Dropped.CurrentBgmFile, model.Dropped.NightSpriteMode, model.Dropped.VoxelChangeListeners),
             Defaults = model.Defaults,
             ContinuationLimits = model.ContinuationLimits.Select(l => l.Id).ToArray(),
             Unreviewed = Count(plan.Unreviewed.Select(e => $"{e.Handler.DeclaringType}.{e.Handler.Method}")),
             Violations = plan.Violations,
         };
+    }
+
+    // ExAV hides the top and bottom rows of the map and sends trains outside there. The port shows them, so
+    // its trains leave only at the actual edge (TerrainWorld.IsTrainBorder). Track laid to ExAV's edge
+    // therefore turns trains back until the player extends it.
+    private static LegacyReportOldEdge? FindOldEdge(LegacyLocation size, IReadOnlyList<LegacyTrafficVoxel> traffic)
+    {
+        var space = new WorldSpace(size.X, size.Y, size.Z);
+        var patterns = traffic.Where(t => t.Rail is not null).ToDictionary(t => new Location(t.Location.X, t.Location.Y, t.Location.Z), t => t.Rail!.Pattern.Id);
+        // The step a train takes (FleetMovement.Next), out of each port of the track.
+        bool EndsAtOldEdge(Location p, int pattern) => RailwayTopology.Ports(pattern).Any(port =>
+        {
+            var go = new Heading(port);
+            var next = p.Move(go);
+            if (pattern >= 28) next = next with { Z = next.Z + SlopeRailwayConstruction.ZDiff(pattern, go) };
+            return space.ContainsHorizontal(next) && TerrainWorld.IsSourceTrainBorder(space, next) &&
+                !(patterns.TryGetValue(next, out var joined) && RailwayTopology.HasPort(joined, go.Opposite));
+        });
+        var ends = traffic.Where(t => t.Rail is { } r && EndsAtOldEdge(new(t.Location.X, t.Location.Y, t.Location.Z), r.Pattern.Id))
+            .OrderBy(t => t.SourceId).Select(t => t.Location).ToArray();
+        return ends.Length == 0 ? null : new(ends.Length, ends.Take(SampleLocations).ToArray());
     }
 
     /// <summary>Where each holder of a contribution reference is: voxels, rails, roads, accessories, land,
@@ -329,6 +358,13 @@ public sealed class LegacyImportReport
         if (Removed.Count > 0) Line("  " + t.L("Removed (missing or incompatible plugin): ", "削除（プラグインがない、または非互換）: ") + t.Counts(Removed.Select(t.Kind)));
         if (Dependants.Count > 0) Line("  " + t.L("Removed with them: ", "あわせて削除: ") + t.Counts(Dependants.Select(t.Kind)));
         if (!Partial) Line("  " + t.L("Every object of the save is imported.", "セーブのすべてのオブジェクトを読み込みます。"));
+        if (OldEdge is { } edge)
+        {
+            var at = string.Join(", ", edge.Locations) + (edge.Tracks > edge.Locations.Count ? ", …" : "");
+            Line("  " + t.L($"Track ending at ExAV's map edge: {t.N(edge.Tracks)}, at {at}", $"ExAV のマップの端で終わる線路: {t.N(edge.Tracks)}（位置: {at}）"));
+            Line("    " + t.L("Here trains leave the map only at its actual edge, and turn back where this track ends. To send trains off the map as in ExAV, extend the track to the actual edge.",
+                "このゲームでは、列車はマップの実際の端からだけ外へ出ます。これらの線路では終端で折り返します。ExAV と同じように列車をマップの外へ出すには、線路を実際の端まで延ばしてください。"));
+        }
 
         if (Plugins.Count > 0)
         {

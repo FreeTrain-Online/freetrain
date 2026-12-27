@@ -107,7 +107,7 @@ public static class DevRailNetwork
 
         // ---- Branch loops: diverge at J1, rejoin downstream at J2 --------------------
         // Each rises from the top track (eastbound, screen up) and turns clockwise:
-        // the map's rows below the main line are past the train border.
+        // the main line runs along the map's lower rows.
         var rises = layout.BranchRises;
         int across = BranchLead + rises.Length * segment + BranchAcross;
         // Each branch's stops, the terminal first: a platform and its station
@@ -140,8 +140,7 @@ public static class DevRailNetwork
         }
         var rails = state.World.Voxels.Count(x => x.Traffic?.Rail != null);
         ValidateGraph(state.World);
-        // Trains leave the map at its train border (low storage rows at each level)
-        // and come back reversed, which a one-way network cannot take.
+        // Trains leave the map at its edge and come back reversed, which a one-way network cannot take.
         if (state.World.Voxels.Any(x => x.Traffic?.Rail != null && state.World.Terrain.IsTrainBorder(x.Position)))
             throw new InvalidOperationException("Developer network reaches the train border.");
 

@@ -147,7 +147,7 @@ content bindings, versioned persistence/transport and legality rules.
 | Surface geometry | `World.FineHeight(p,corner)` and `OccupantAt`: NE/SE/SW/NW quarters, preserved all-four source states and explicit cut/terrace discontinuities. Ground equality alone does not establish rail support. |
 | Existing occupancy | `World.Spatial.At(p)` supplies the whole-voxel owner and transparency. Transparent and silently reclaimable are independent; transparency never grants overlapping construction. `Reusable` is only the spatial predicate. |
 | Terrace support | A Terrace occupies ground−1 with backed-up corners; a Mountain/forest may occupy ground above it. Preserve both identities and obstruction checks when evaluating piers/tunnels/slopes. |
-| Train borders | `World.IsTrainBorder(p)` uses the separate source elevation-dependent predicate. Never shrink terrain storage to this visible/train area. |
+| Train borders | `World.IsTrainBorder(p)` is the [actual map edge](web-parity-fleet-movement.md#map-edge) since 27 December 2026. The separate source elevation-dependent predicate is `IsSourceTrainBorder`. Never shrink terrain storage to that visible/train area. |
 | Browser spatial inspection | `SessionHost.PreviewSpatial` checks epoch, projection, storage, alignment and inside/outside. It is not a railway legality/support/cost quote. |
 
 `TerrainAcceptanceTests.P4_queries_distinguish_ground_water_elevation_terrace_support_and_outside_without_build_legality`

@@ -26,8 +26,9 @@ The first point must contain rail or have `Z <= actual local ground`; a road,
 pole or vacant elevated cell alone is not a usable start. Both endpoints and
 every inclusive sign-vector route cell must be inside stored H/V/Z bounds.
 The second point retains the first Z; noncoplanar input rejects. Z0 and the last
-stored level are legal when their actual occupancy/water permits. The separate
-elevation-dependent train border does not shrink construction storage. Height
+stored level are legal when their actual occupancy/water permits. The source's
+elevation-dependent train border does not shrink construction storage, and trains
+leave only at the [actual map edge](web-parity-fleet-movement.md#map-edge). Height
 cuts and generation provenance never determine legality or prices.
 
 For each build cell, source rejects

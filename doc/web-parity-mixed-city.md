@@ -17,8 +17,8 @@ quoted price:
 | Family | Command | Result |
 | --- | --- | --- |
 | Terrain | `editCorner` raise at (36,30) | One mountain occupant |
-| Rail | `editRailway` (12–50, y 20) and (12–50, y 22) | Two parallel tracks |
-| Stations | `editStationBuilding` at (20,21) and (40,21) | IDs 83 (west) and 84 (east) |
+| Rail | `editRailway` (11–51, y 20) and (9–53, y 22), to the map's edges | Two parallel tracks |
+| Stations | `editStationBuilding` at (20,21) and (40,21) | IDs 91 (west) and 92 (east) |
 | Platforms | `editThinPlatform` ×4, roofed, length 4, heading east | Each hosted by its nearest station |
 | Road | `editRailway` road, (30,8)–(30,34) | Two level crossings |
 | Land | `tradeLand` buy, fence (hedge, north edge), cover (static farmland) | An owned, fenced 3×3 parcel and owned 3×3 farmland |
@@ -38,7 +38,7 @@ would occur in a test-sized run. At 2.5, land value 20 to 30 selects the
 ## Seeded trace
 
 The scenario advances the production minute (`MixedSessionState.AdvanceOneMinute`)
-from 480 to 14,640. Milestones for seed 3:
+from 480 to 17,280. Milestones for seed 3 in the first delivery:
 
 | Minute | Milestone |
 | --- | --- |
@@ -53,6 +53,12 @@ from 480 to 14,640. Milestones for seed 3:
 | 13,200 | FitPlace accepts: one automated, unowned, uncharged site; strength 0 |
 | 13,857 | The site completes; its provider joins the east station's listener and raises its demand |
 | 14,580 / 14,640 | West plan selects a 2×2 across its rail; FitPlace rejects it (integer-indefinite penalty) |
+
+On 27 December 2026 the tracks were extended to the
+[actual map edge](web-parity-fleet-movement.md#map-edge), where trains now
+leave. The site is now built at 14,640 (same building and place) and completes at
+16,532; the next plan's site, also by the east station, follows at 16,080. The
+independent model below predicts that run as well.
 
 Land value at both stations rises from 0 to at least 20 through committed
 passenger feedback. Station-unload revenue is booked. The parcel, its fence,
@@ -107,7 +113,7 @@ desktop Owner and a JA 430×860 touch Observer:
 1. read real service (calls and boarded passengers) in the station list;
 2. step once with the N key on the focused map: the live state equals the site save;
    both pick the site on the map (Construction site / 建設現場, unowned site);
-3. run at double speed, pause short of completion and step to minute 13,857:
+3. run at double speed, pause short of completion and step to the completion minute:
    the live state equals the completion save; EN picks the finished building
    (Completed, unowned, population rows); JA reads the raised demand;
 4. reopen the downloaded save, then restart the backend: cash, bookings,

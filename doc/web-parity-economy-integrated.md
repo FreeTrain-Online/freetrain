@@ -40,12 +40,12 @@ both are open.
 | Y1-01-01 08:00 | `editFixedCity`: the Soccer stadium at (8,28), 13 cells from the west station and 32 from the east |
 | Y1-01-02 10:30 | Deposit 2,000,000,000 for 1 year (id 1) and 500,000,000 for 3 years (id 2); borrow 1,500,000,000 for 1 year (id 3); buy 30 units of 1801 and 10 of 1802 |
 | Y1-01-09 10:30 | Reinforce and PR the stadium |
-| Y1-01-23 10:30 | Buy subsidiary 134 (the P7 half building, listed since Y1-01-17 12:43) |
+| Y1-01-23 10:30 | Buy subsidiary 142 (the P7 half building, listed since Y1-01-17 12:43) |
 | Y1-02-06 10:30 | Repay 500,000,000 of loan 3 |
 | Y1-03-06 10:30 | Repay loan 3 in full (its amount today, 1,004,771,644) |
 | Y1-03-13 10:30 | Cancel deposit 1 now (2,000,000,000; no whole year has passed) |
 | Y1-04-03 10:30 | Sell 15 units of 1801; buy 20 units of 1942 |
-| Y1-04-04 10:30 | Sell subsidiary 134; borrow 300,000,000 for 3 years (id 4) |
+| Y1-04-04 10:30 | Sell subsidiary 142; borrow 300,000,000 for 3 years (id 4) |
 
 What happens:
 
@@ -54,7 +54,7 @@ What happens:
   the west station, where each returning crowd (audience/3, from +1 h to +3 h) joins
   the city's own passengers.
 - 79 city companies complete, most of them from development, and are repriced 123
-  times. There are 11 listings and 8 delistings, including the delisting when 134 is
+  times. There are 11 listings and 7 delistings, including the delisting when 142 is
   bought. (Before the 24 December 2026 plugin prices these were 57, 87, 10 and 5.) The fixed house and apartment were built from the catalog, so they complete
   as owned and never list.
 - The stock market opens at the first minute. Its economic events start firing after
@@ -68,7 +68,7 @@ What happens:
 | `firstGame` | Y1-03-06 22:00 | The first game's crowd has gone home; loan 3 is closed |
 | `yearEnd` | Y1-03-31 23:59 | The fiscal year's totals in `thisYear` |
 | `april` | Y1-04-01 00:00 | Every genre's year has become `lastYear`; only the 00:00 station charges are in the new year |
-| `horizon` | Y1-04-10 12:00 | A new 3-year loan, the third holding, 134 sold and relisted, five games played |
+| `horizon` | Y1-04-10 12:00 | A new 3-year loan, the third holding, 142 sold, five games played |
 
 ## Independent model
 
@@ -108,7 +108,7 @@ each one against the run.
 
 - **Prediction.** The record's scenario (seed, clock, actions, fleet, stadium lot) is
   the test's. Its production inputs equal this run's. Then every economy journal
-  entry in journal order (26), every listing change (19), stock event date (10), game
+  entry in journal order (26), every listing change (18), stock event date (10), game
   (5) and population change (16) equals the record, and so does each milestone's
   observed state:
   - the sales report's six periods for all five genres, and cash;

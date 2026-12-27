@@ -158,27 +158,75 @@ public partial class FleetMovementTests
     }
 
     [Fact]
-    public void Eight_literal_visible_exits_precede_destination_lookup_and_install_Outside100_with_native_delay()
+    public void Trains_leave_at_the_map_edge_in_eight_headings_with_Outside100_and_native_delay()
     {
         using var f=Fixtures();var count=0;
         foreach(var row in Cases(f,"exits"))
         {
             var i=row.GetProperty("input");var e=row.GetProperty("expected");var car=i.GetProperty("car");
-            var p=Point(car.GetProperty("location"));var heading=new Heading(Int(car,"heading"));
+            var heading=new Heading(Int(car,"heading"));
+            // The source literal leaves at ExAV's visible border. From there, go on to the last voxel before the
+            // actual edge (TerrainWorld.IsTrainBorder); the heading, countdown and timing literals still hold.
+            var p=Point(car.GetProperty("location"));var space=Empty().Terrain.Space;
+            Assert.True(TerrainWorld.IsSourceTrainBorder(space,p.Move(heading)));
+            while(space.ContainsHorizontal(p.Move(heading)))p=p.Move(heading);
+            var inside=new FleetCarState.Inside(p,heading);var outside=new FleetCarState.Outside(p.Move(heading),heading,100);
+            Assert.Equal(outside with {Location=Point(e.GetProperty("car").GetProperty("location"))},Pose(e.GetProperty("car")));
             var pattern=NormalRailPatterns.Find(heading.Index,heading.Opposite.Index);
             var s=Purchase(Rail(Empty(),p,pattern),1);var t=s.Fleet!.Trains[0];
-            t=t with{Revision=1,State=TrainOperationalState.Moving,Cars=[t.Head with{Revision=1,State=Pose(car)}]};
+            t=t with{Revision=1,State=TrainOperationalState.Moving,Cars=[t.Head with{Revision=1,State=inside}]};
             var w=Install(s.World,t);w=w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,new([p],[],[]),w.Fleet);
             s=Session(w,new(199,10,[new(8,8,200,MixedSessionState.TrainHandler(t.Id),0)]),new(1_000_000));s.AdvanceOneMinute();
-            Assert.Equal(Pose(e.GetProperty("car")),s.Fleet!.Train(t.Id).Head.State);AssertOccupancy(s);
+            Assert.Equal(outside,s.Fleet!.Train(t.Id).Head.State);AssertOccupancy(s);
             Assert.Equal(Int(e,"due"),Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             var bytes=SaveCodec.Write(s);Assert.Equal(bytes,SaveCodec.Write(Restore(bytes)));
             var restored=Restore(bytes);AdvanceTo(s,202);AdvanceTo(restored,202);
             Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-            Assert.Equal(((FleetCarState.Outside)Pose(e.GetProperty("car"))) with {Countdown=99},s.Fleet!.Train(t.Id).Head.State);
+            Assert.Equal(outside with {Countdown=99},s.Fleet!.Train(t.Id).Head.State);
             Assert.Equal(2,s.Fleet.Train(t.Id).MoveCount);AssertOccupancy(s);count++;
         }
         Assert.Equal(8,count);
+    }
+
+    // The reported bug: on a small map, part of a loop lay in rows that ExAV hides and counts as outside, so
+    // trains vanished there. Every row of this map is on screen: the train goes round and never leaves.
+    [Fact]
+    public void A_loop_through_the_lowest_rows_of_a_small_map_keeps_its_train_on_the_map()
+    {
+        var w=Empty(width:30,height:30);var space=w.Terrain.Space;var state=new MixedConstructionState(w);
+        // Center 14, storage rows 11 to 29: the source border starts at row 18 at this level.
+        Location[] points=[new(16,20,2),new(16,26,2),new(18,28,2),new(20,28,2),new(22,26,2),new(22,20,2),new(20,18,2),new(18,18,2),new(16,20,2)];
+        foreach(var (from,to) in points.Zip(points.Skip(1)))
+        {
+            var plan=NormalRailwayConstruction.PreviewBuild(state.World,from,to);Assert.True(plan.Legal,plan.Reason);
+            state=NormalRailwayConstruction.Apply(state,plan,new(100));
+        }
+        var rails=state.World.Voxels.Where(v=>v.Traffic?.Rail!=null).Select(v=>v.Position).ToHashSet();
+        Assert.Contains(rails,p=>TerrainWorld.IsSourceTrainBorder(space,p));
+        var s=Session(state.World,new(100,0,[]),state.Accounts);
+        s=FleetTrading.Commit(s,FleetTrading.QuotePurchase(s,Stock.Binding,3,1));
+        s=FleetDeployment.Commit(s,FleetDeployment.PreviewPlacement(s,s.Fleet!.Trains[0].Id,new(16,22,2)));
+        var visited=new HashSet<Location>();var reversed=s.Fleet!.Trains[0].IsReversed;
+        for(var minute=0;minute<rails.Count*4;minute++)
+        {
+            s.AdvanceOneMinute();var t=s.Fleet!.Trains[0];Assert.Equal(reversed,t.IsReversed);
+            Assert.All(t.Cars,c=>Assert.IsType<FleetCarState.Inside>(c.State));visited.Add(((FleetCarState.Inside)t.Head.State).Location);
+        }
+        Assert.Equal(rails,visited);
+    }
+
+    // Saves from before the map-edge rule, and imported ExAV worlds, hold trains that left by the source border.
+    [Fact]
+    public void A_train_that_left_by_the_source_border_still_loads_and_returns()
+    {
+        var w=Empty(width:30,height:30);var rail=new Location(16,22,2);var outside=new FleetCarState.Outside(new(16,23,2),new(4),2);
+        Assert.False(w.Terrain.IsTrainBorder(outside.Location));Assert.True(w.Terrain.IsSourceTrainBorder(outside.Location));
+        var s=Purchase(Rail(w,rail,NormalRailPatterns.Find(0,4)),1);var t=s.Fleet!.Trains[0];
+        t=t with{Revision=1,State=TrainOperationalState.Moving,Cars=[t.Head with{Revision=1,State=outside}]};
+        s=Restore(SaveCodec.Write(Session(Install(s.World,t),new(199,10,[new(8,8,200,MixedSessionState.TrainHandler(t.Id),0)]))));
+        AdvanceTo(s,204);Assert.Equal(new FleetCarState.Inside(rail,new(0)),s.Fleet!.Train(t.Id).Head.State);
+        // An outside car anywhere else is still refused.
+        Assert.Throws<ArgumentException>(()=>Install(s.World,t with {Revision=9,Cars=[t.Head with{Revision=9,State=outside with {Location=new(16,21,2)}}]}));
     }
 
     internal static MixedSessionState BuildRing(bool reverse=false,int quantity=1)

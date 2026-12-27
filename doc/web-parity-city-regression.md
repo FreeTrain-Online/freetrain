@@ -11,6 +11,8 @@ Every scene is a real minute of the [P7-29 seeded trace](web-parity-mixed-city.m
 minute 13,199 (one minute before the development build), 13,200 (the
 automated 2×2 site at (39,18)) and the run to its completion at 13,857.
 Nothing is seeded by hand except where a case names its injected fault.
+The minutes below are those of the first delivery; the trace's current site and
+completion minutes (14,640 and 16,532) are in the P7-29 document.
 
 ## Shared growth and open quotes
 

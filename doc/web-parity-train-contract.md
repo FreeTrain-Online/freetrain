@@ -109,7 +109,8 @@ reverses and sets forwarding, other negatives reverse, zero proceeds. Then reset
 the stop counter.
 
 Movement computes guide, XY step and **current rail's zdiff for the incoming
-heading**, then evaluates the source HV/Z visible-border predicate before
+heading**, then evaluates the source HV/Z visible-border predicate
+(the port: the [actual map edge](web-parity-fleet-movement.md#map-edge)) before
 destination track reciprocity. A junction head asks its effective controller;
 followers reuse their predecessor's placed location. Any Inside destination car
 blocks, including the same train's tail. A connected occupied candidate does not

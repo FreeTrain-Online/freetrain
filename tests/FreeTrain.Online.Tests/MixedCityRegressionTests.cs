@@ -16,8 +16,8 @@ namespace FreeTrain.Online.Tests;
 
 // P7-30: cross-tool, multiplayer and rollback regression on the P7-29
 // commands-built mixed city. Every scene is a real minute of that seeded
-// trace: 13,199 (one minute before the development build), 13,200 (the
-// automated site) and the run to its completion at 13,857.
+// trace: 14,639 (one minute before the development build), 14,640 (the
+// automated site) and the run to its completion at 16,532.
 public class MixedCityRegressionTests(ITestOutputHelper output)
 {
     static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
@@ -43,7 +43,7 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
             trace.Milestones.Single(m => m.Name == "completed").Save);
     }
 
-    // Every footprint tool, quoted at 13,199 against the place the computer is
+    // Every footprint tool, quoted at 14,639 against the place the computer is
     // about to build. Each value is the command that would commit the quote.
     static Dictionary<string, CommandPayload> FootprintQuotes(SessionHost h)
     {
@@ -90,7 +90,7 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
         h.RegisterParticipant(First);
         var quotes = FootprintQuotes(h);
         // A disjoint parcel beside the coming site, and the settings draft the
-        // Owner opened at 13,199.
+        // Owner opened at 14,639.
         var s = h.Snapshot();
         var besideQuery = new LandQuery(s.WorldEpoch, s.Mixed!.GeometryRevision, s.Tick, s.ContentVersion, "buy", P(37, 17), P(38, 18));
         var beside = new TradeLandCommand(besideQuery, h.PreviewLand(besideQuery).Amount);

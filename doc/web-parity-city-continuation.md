@@ -11,6 +11,8 @@ journey is `web/tests/browser/city-continuation.spec.ts`.
 
 Every scene is a real minute of the [P7-29 seeded trace](web-parity-mixed-city.md)
 (seed 3, `landPriceScale` 2.5). Nothing is reconstructed or seeded by hand.
+The minutes below are those of the first delivery; the trace's current site and
+completion minutes (14,640 and 16,532) are in the P7-29 document.
 Current-format continuation grants no P10 historical-import credit.
 
 ## What is compared

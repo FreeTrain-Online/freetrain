@@ -58,8 +58,8 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
    expect(train.moveCount).toBe(phase.move);expect(train.passengers).toBe(phase.passengers);expect(train.forwarding).toBe(false);
    expect(train.cars.map((c:any)=>c.id)).toEqual(ids);expect(current.cash).toBe(phase.cash);
    expect(train.cars[0].state).toEqual(phase.countdown===null
-    ?{kind:'inside',location:{x:39,y:20,z:2},heading:6,countdown:null}
-    :{kind:'outside',location:{x:40,y:20,z:2},heading:2,countdown:phase.countdown});
+    ?{kind:'inside',location:{x:43,y:20,z:2},heading:6,countdown:null}
+    :{kind:'outside',location:{x:44,y:20,z:2},heading:2,countdown:phase.countdown});
    expect(withoutStocks(current.mixed.queue.pending)).toHaveLength(1);expect(withoutStocks(current.mixed.queue.pending)[0].dueMinute).toBe(String(phase.due+2));
    const inside=train.cars.filter((c:any)=>c.state.kind==='inside');
    expect(current.mixed.voxels.filter((v:any)=>v.traffic?.car)).toHaveLength(inside.length);
@@ -68,7 +68,7 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
     const {accounts}=await savedMixed(page);
     expect(accounts.transactions.filter((a:any)=>(a.revenue??'0')!=='0')).toHaveLength(1);
     expect(accounts.transactions.find((a:any)=>(a.revenue??'0')!=='0')).toMatchObject({absoluteMinute:phase.suffix==='.charged'?'200':'202',revenue:'187200'});
-    expect(train.boardingOrigin).toEqual({kind:'outside',location:{x:40,y:20,z:2},heading:2,countdown:51});
+    expect(train.boardingOrigin).toEqual({kind:'outside',location:{x:44,y:20,z:2},heading:2,countdown:51});
     if(phase.suffix==='.charged'){
      const [fare,cost]=accounts.transactions;
      expect(current.mixed.journalCursor).toBe('2');expect(cost.expenditure).toBe('130000');

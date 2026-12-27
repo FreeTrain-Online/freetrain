@@ -11,6 +11,8 @@ Summary
   Kept: track voxels 3,017, signals 3, stations 3, platforms 37, land voxels 128, buildings and structures 4
   Removed (missing or incompatible plugin): signals 8, roads 88, track and road accessories 44, land 340, stations 20, buildings and structures 226, trains 31
   Removed with them: voxels 394, population sources 181, subsidiaries 23, development searches 20, scheduled events 95, repeating timers 56
+  Track ending at ExAV's map edge: 2, at (606,84,11), (607,85,11)
+    Here trains leave the map only at its actual edge, and turn back where this track ends. To send trains off the map as in ExAV, extend the track to the actual edge.
 
 Plugins not imported (35)
 Counts include every object of the save that uses the plugin, also those listed under "Other removals".

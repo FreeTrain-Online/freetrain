@@ -53,20 +53,23 @@ public class TerrainWorldTests
     }
 
     [Fact]
-    public void Stored_asymmetric_grid_is_not_shrunk_to_train_border()
+    public void Trains_may_use_the_whole_stored_grid_and_only_the_source_border_shrinks_it()
     {
         var world = TerrainWorld.Empty(new(WorldCreationProfile.Id, "", new(5, 8, 4), 1), Profile);
         var corners = new[] { new Location(3, 0, 1), new(7, 4, 1), new(0, 4, 1), new(4, 8, 1) };
         foreach (var p in corners)
         {
             Assert.Equal(GroundRelation.Ground, world.At(p).Relation);
-            Assert.True(world.IsTrainBorder(p));
+            Assert.True(world.IsSourceTrainBorder(p)); Assert.False(world.IsTrainBorder(p));
         }
         var deeper = TerrainWorld.Empty(new(WorldCreationProfile.Id, "", new(5, 12, 4), 1), Profile);
-        Assert.False(deeper.IsTrainBorder(deeper.Space.ToLocation(new(2, 4, 1))));
+        Assert.False(deeper.IsSourceTrainBorder(deeper.Space.ToLocation(new(2, 4, 1))));
         Assert.Throws<ArgumentOutOfRangeException>(() => world.Cell(5, 0));
-        Assert.Throws<OverflowException>(() => world.IsTrainBorder(new(3, 0, int.MaxValue)));
+        Assert.Throws<OverflowException>(() => world.IsSourceTrainBorder(new(3, 0, int.MaxValue)));
         Assert.Equal(GroundRelation.Outside, world.At(new(3, 0, 4)).Relation);
+        // Just past each side of the grid, at the lowest and highest levels.
+        foreach (var z in new[] { 0, 3 }) foreach (var (h, v) in new[] { (-1, 4), (5, 4), (2, -1), (2, 8) })
+            Assert.True(world.IsTrainBorder(new(h - (v >> 1) + 3, h + ((v + 1) >> 1), z)));
     }
 
     [Fact]

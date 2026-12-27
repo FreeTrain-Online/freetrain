@@ -105,7 +105,9 @@ uses its own same-level selection, while special-rail controllers apply snapping
 `isInsideWorld` tests H/V only. The voxel indexer also enforces z via storage and
 returns an occupied OutOfWorldVoxel on index failure. Train exit uses the distinct
 visible-border predicate: `h<0 || h>=size.x || v<2*z ||
-v>=size.y-2*(size.z-z)`. A rectangular X/Y boundary is not equivalent.
+v>=size.y-2*(size.z-z)`. A rectangular X/Y boundary is not equivalent. The port
+does not use it for exits: trains leave at the
+[actual map edge](web-parity-fleet-movement.md#map-edge).
 
 ## Track topology, construction and supports
 

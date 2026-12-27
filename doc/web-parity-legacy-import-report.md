@@ -51,7 +51,7 @@ The complete report is the OWNER-IMPORT-FALLBACK port addition. D3 fixes its for
 | Section | Source |
 | --- | --- |
 | File, SHA-256, size, format, world | `LegacyReportSource.From(bytes, fileName, LegacyWorld)` and the model. The format is the profile, the FreeTrain.Core version and the encoding. Trailing bytes (IMPORT-F05) and a file name that would make ExAV pick the other formatter (IMPORT-F03) are stated. |
-| Summary | Plugin IDs: imported, omitted, incompatible, substituted. References: total, found, and kept in the world (CASCADE-F06: 0.4 has 191 found, 179 kept). Kept and removed counts by kind, and what was removed with them. |
+| Summary | Plugin IDs: imported, omitted, incompatible, substituted. References: total, found, and kept in the world (CASCADE-F06: 0.4 has 191 found, 179 kept). Kept and removed counts by kind, and what was removed with them. Kept track that ends at ExAV's map edge but short of the actual one (`OldEdge`), with the advice to extend it: trains leave only at the [actual map edge](web-parity-fleet-movement.md#map-edge). |
 | Plugins not imported | One group per plugin, with one entry per outcome and family (below) |
 | Other removals | Removals that no plugin caused: detached objects (MODEL-F05/F08), sites that cannot complete, and P10-04 omissions with their unknown type names |
 | Adjusted | `LegacyImportPlan.Adjustments` by kind: plain track, owned bare ground, fence hosts, default controllers, cleared hosts, … |

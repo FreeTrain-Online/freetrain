@@ -27,13 +27,31 @@ and [independent literals](parity/train-fixtures.json) remain the specification.
 | `core/world/rail/JunctionRailRoad.cs` | head asks its controller only when there is a choice; followers retain their predecessor's actual route |
 | `core/world/rail/SlopeRailRoad.cs` / `SpecialPurposeRailRoad.cs` | straight guidance; surface/underground ramp pattern owns its height transition |
 | `core/world/rail/SimpleTrainControllerImpl.cs` | choose straight; ignore every non-Station harbor, including signals |
-| `core/world/World.cs` | reuse the existing source H/V/Z visible-border predicate before destination lookup |
+| `core/world/World.cs` | test the [map edge](#map-edge) before destination lookup |
 
 The walker computes current-rail guide → XY step → current-rail incoming-heading
 zdiff → visible border → destination reciprocal port. Stored voxel bounds do not
 replace the visible-border test. A visible exit becomes Outside100 without
 requiring destination track. A connected occupied destination blocks, including
 the train's own tail; it does not initiate reversal.
+
+### Map edge
+
+Since 27 December 2026 (owner decision) a train leaves the world at the actual
+edge of the map, at every level: `TerrainWorld.IsTrainBorder` is
+`!ContainsHorizontal(p)`. This differs from the source. ExAV's
+`World.isBorderOfWorld` also counts the top `2*z` and bottom `2*(Z-z)` rows as
+outside. Its map window hides those rows, and its New World dialog adds `2*Z` rows
+to make up for them. The web map shows every stored row and adds none, so trains
+vanished on visible track; on a 30×42×6 map that was 29% of the rows.
+
+- The rule is the same for every world, including imported ExAV worlds. The
+  [import report](web-parity-legacy-import-report.md) names track that ends at ExAV's
+  edge, so that the player can extend it.
+- The source predicate remains as `IsSourceTrainBorder`. It decides no movement.
+  Save validation accepts a train outside by either rule, so trains that left
+  under the source rule still load, count down and return.
+- "Visible border" in the P5 records means this edge.
 
 A successful move shifts the candidate head state and each predecessor's **old**
 state through the complete ordered consist. Stable car IDs, original indices,

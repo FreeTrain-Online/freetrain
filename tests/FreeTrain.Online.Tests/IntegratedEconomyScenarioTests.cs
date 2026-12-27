@@ -53,13 +53,13 @@ public class IntegratedEconomyScenarioTests
         new(At(1, 10, 30), "stockBuy", "1802", 10),
         new(At(8, 10, 30), "reinforce"),
         new(At(8, 10, 30), "publicize"),
-        new(At(22, 10, 30), "subsidiaryBuy", "134"),    // the half, listed since Y1-01-17
+        new(At(22, 10, 30), "subsidiaryBuy", "142"),    // the half, listed since Y1-01-17
         new(At(36, 10, 30), "repay", "3", 500_000_000),
         new(At(64, 10, 30), "repay", "3", -1),          // the whole remaining amount
         new(At(71, 10, 30), "cancelDeposit", "1"),
         new(At(92, 10, 30), "stockSell", "1801", 15),
         new(At(92, 10, 30), "stockBuy", "1942", 20),
-        new(At(93, 10, 30), "subsidiarySell", "134"),
+        new(At(93, 10, 30), "subsidiarySell", "142"),
         new(At(93, 10, 30), "borrow", Amount: 300_000_000, Years: 3),
     ];
 

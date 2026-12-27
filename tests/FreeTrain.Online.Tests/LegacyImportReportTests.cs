@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence.Legacy;
+using FreeTrain.Online.Simulation;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -208,6 +209,46 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     {
         AssertGolden(Analyse(Stable).Report, "exav-2.1.1.12.ftgd");
         AssertGolden(Analyse(StableSoap).Report, "exav-2.1.1.12.ftgt");
+    }
+
+    /// <summary>ExAV sends trains outside where its window hides the map's top and bottom rows; the port only at
+    /// the actual edge (TerrainWorld.IsTrainBorder). The Summary names track that stops in between.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(6)]
+    public void SummaryNamesTrackThatEndsAtExavsMapEdge(int outward)
+    {
+        var model = Analyse(Stable).Model;
+        var space = new WorldSpace(model.Size.X, model.Size.Y, model.Size.Z);
+        var step = new Heading(outward);
+        var straight = model.Traffic.First(t => t.Rail is { Kind: LegacyRailKind.Single } r && r.Pattern.Directions.Order().SequenceEqual([2, 6]));
+        // From the middle of the map to its actual edge, and the last voxel ExAV's trains reach.
+        var z = model.Size.Z / 2;
+        var row = new List<Location>();
+        for (var at = space.ToLocation(new(space.HorizontalSize / 2, space.VerticalSize / 2, z)); space.ContainsHorizontal(at); at = at.Move(step)) row.Add(at);
+        var old = row.FindIndex(p => TerrainWorld.IsSourceTrainBorder(space, p)) - 1;
+        Assert.InRange(old, 1, row.Count - 3);
+        // The inner end is not at an edge, so only the outer end can be reported.
+        LegacyImportReport Track(int length) => Report(Stable, With(model, ("Traffic", row.Take(length)
+            .Select((p, i) => straight with { SourceId = 1_000_000 + i, Location = new(p.X, p.Y, p.Z), Rail = straight.Rail! with { SourceId = 2_000_000 + i } }).ToArray())));
+
+        const string notice = "Track ending at ExAV's map edge: ";
+        foreach (var end in new[] { old, old + 1, row.Count - 2 })
+        {
+            var report = Track(end + 1);
+            var at = new LegacyLocation(row[end].X, row[end].Y, row[end].Z);
+            Assert.Equal(1, report.OldEdge!.Tracks);
+            Assert.Equal([at], report.OldEdge.Locations);
+            Assert.Contains($"{notice}1, at {at}\n", report.ToText());
+            Assert.Contains($"ExAV のマップの端で終わる線路: 1（位置: {at}）", report.ToText(japanese: true));
+        }
+        // Short of ExAV's edge it turned trains back there too; at the actual edge they leave here.
+        foreach (var length in new[] { old, row.Count })
+        {
+            var report = Track(length);
+            Assert.Null(report.OldEdge);
+            Assert.DoesNotContain(notice, report.ToText());
+        }
     }
 
     private static void AssertGolden(LegacyImportReport report, string name)
