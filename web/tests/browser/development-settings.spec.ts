@@ -30,6 +30,14 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(page,'bareConductivity')).toHaveValue('0.8');
   await expect(input(page,'landValuePower')).toHaveValue('0.30000001192092896');
   await expect(page.getByTestId('development-timer')).toContainText('10');
+  // DevelopConfigure's layout: land value and the note left, the other groups right; the tip is a tooltip.
+  const box=async(p:Page,selector:string)=>(await p.locator(`[data-testid="development-settings"] ${selector}`).boundingBox())!;
+  const land=await box(page,'[data-group="landValue"]'),development=await box(page,'[data-group="development"]');
+  const price=await box(page,'[data-group="price"]'),note=await box(page,'[data-testid="development-note"]');
+  expect(development.x).toBeGreaterThanOrEqual(land.x+land.width);expect(development.y).toBe(land.y);
+  expect(price.x).toBe(development.x);expect(price.y).toBeGreaterThanOrEqual(development.y+development.height);
+  expect(note.y).toBeGreaterThanOrEqual(land.y+land.height);expect(note.x+note.width).toBeLessThanOrEqual(development.x);
+  await expect(panel.getByTitle(en.developmentTipBareConductivity,{exact:true})).toContainText(en.developmentEffectBareConductivity);
   const apply=panel.getByRole('button',{name:en.developmentApply,exact:true});
   await expect(apply).toBeDisabled();
   // Static field errors stay local and keep Apply disabled.
@@ -70,6 +78,10 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(peer,'replacementFactor')).toBeInViewport();
   const width=await peerPanel.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
   expect(width.scroll).toBeLessThanOrEqual(width.client);
+  // One column on a phone, where the tooltip text is shown instead.
+  expect((await box(peer,'[data-group="price"]')).x).toBe((await box(peer,'[data-group="landValue"]')).x);
+  const tip=(await peerPanel.getByText(ja.developmentTipReplacementFactor,{exact:true}).boundingBox())!;
+  expect(tip.height).toBeGreaterThan(10);
   await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/development-settings-ja-observer.png`});
 
   // A draft based on values another Owner command replaced is a conflict.

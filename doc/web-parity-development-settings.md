@@ -42,6 +42,22 @@ game hours. The other ten values are dimensionless coefficients or exponents.
 The panel also shows the captured diffusion interval, for example "every 10
 hours".
 
+## Layout
+
+Since 27 December 2026 (owner direction) the panel follows the source window. Land
+value (地価) is on the left with the note under it; Development strength (発展度) and
+Building price (建物価格) are on the right. Each label is right-aligned beside its
+box, with the hint in a bar under the label. The bar was the Windows highlight color; the
+port uses the color scheme's `primaryButton` surface. The source tooltip is a tooltip on
+the row; touch screens show it as text. Save settings and Load settings are at the
+lower left, Apply and Cancel at the lower right. The window is 880 px wide. A narrow
+panel stacks the groups in the same order.
+
+The note has the port's own text, because the values are saved with the world. The
+growth switch, the diffusion interval and the status messages are not in the source;
+they stay above the groups or next to the buttons. The panel's introduction and the
+remark about the suggested ranges are in the manual ("Tune city development").
+
 ## Admission
 
 The source labels' ranges, such as `(0.0～1.0)`, are hints. The port rejects

@@ -66,8 +66,27 @@
  }
  $effect(()=>{if(draft&&view.read&&draft.epoch!==view.read.worldEpoch)draft=undefined;});
 </script>
+{#snippet settingGroup(group:(typeof citySettingGroups)[number])}
+ <fieldset disabled={!editable} data-group={group.id}>
+  <legend>{text[labels[group.id]]}</legend>
+  {#each group.fields as field (field)}
+   {@const issue=validation.issues[field]}
+   {@const serverIssue=rejected?.fields.includes(field)}
+   {@const id=`development-${field}`}
+   <!-- The source shows the tip as a tooltip on the label, the hint bar and the box. -->
+   <div class="setting" title={text[`developmentTip${cap(field)}`]}>
+    <label for={id}>{text[`developmentField${cap(field)}`]}:</label>
+    <span class="effect" id={`${id}-effect`}>{text[`developmentEffect${cap(field)}`]}</span>
+    <input {id} data-field={field} inputmode={field==='updateFrequencyHours'?'numeric':'decimal'} autocomplete="off" spellcheck="false"
+     value={texts[field]} aria-invalid={!!issue||serverIssue} aria-describedby={`${id}-tip ${id}-effect${issue?` ${id}-error`:''}`}
+     oninput={e=>edit(field,e.currentTarget.value)}/>
+    <span class="tip hint" id={`${id}-tip`}>{text[`developmentTip${cap(field)}`]}</span>
+    {#if issue}<p class="field-error" id={`${id}-error`} data-testid={`${id}-error`}>{reasonText(issue)}</p>{/if}
+   </div>
+  {/each}
+ </fieldset>
+{/snippet}
 <section class="development-settings" aria-label={text.developmentSettings} data-testid="development-settings">
- <p class="hint">{text.developmentSettingsHelp}</p>
  {#if !available}<p role="status">{text.developmentUnavailable}</p>
  {:else}
   {#if !owner}<p role="status" data-testid="development-owner-only">{text.developmentOwnerOnly}</p>{/if}
@@ -80,43 +99,57 @@
      aria-describedby="development-growthEnabled-hint" onchange={e=>toggleGrowth(e.currentTarget.checked)}/>{text.developmentGrowthEnabled}</label>
     <p class="hint" id="development-growthEnabled-hint">{text.developmentGrowthEnabledHelp}</p>
    </fieldset>
-   {#each citySettingGroups as group (group.id)}
-    <fieldset disabled={!editable} data-group={group.id}>
-     <legend>{text[labels[group.id]]}</legend>
-     {#each group.fields as field (field)}
-      {@const issue=validation.issues[field]}
-      {@const serverIssue=rejected?.fields.includes(field)}
-      <label class="field">{text[`developmentField${cap(field)}`]}
-       <input data-field={field} inputmode={field==='updateFrequencyHours'?'numeric':'decimal'} autocomplete="off" spellcheck="false"
-        value={texts[field]} aria-invalid={!!issue||serverIssue} aria-describedby={`development-${field}-hint${issue?` development-${field}-error`:''}`}
-        oninput={e=>edit(field,e.currentTarget.value)}/>
-      </label>
-      <p class="hint" id={`development-${field}-hint`}><span>{text[`developmentTip${cap(field)}`]}</span><span>{text[`developmentEffect${cap(field)}`]}</span></p>
-      {#if issue}<p class="field-error" id={`development-${field}-error`} data-testid={`development-${field}-error`}>{reasonText(issue)}</p>{/if}
-     {/each}
-    </fieldset>
-   {/each}
-   <p class="hint">{text.developmentSettingsRanges}</p>
+   <!-- DevelopConfigure's two columns: land value and the note, then development and building price. -->
+   <div class="columns">
+    <div class="column">
+     {@render settingGroup(citySettingGroups[0])}
+     <p class="note" data-testid="development-note">{text.developmentPresetHelp}</p>
+    </div>
+    <div class="column">
+     {@render settingGroup(citySettingGroups[1])}
+     {@render settingGroup(citySettingGroups[2])}
+    </div>
+   </div>
    {#if stale}<p role="alert" data-testid="development-stale">{text.developmentStale}</p>{/if}
    {#if rejected}<p role="alert" data-testid="development-rejected" data-reason={rejected.reason}>{text.developmentRejected} {reasonText(rejected.reason)}</p>{/if}
    {#if status}<p role="status" data-testid="development-status">{text[({applied:'developmentApplied',saved:'developmentPresetSaved',loaded:'developmentPresetLoaded',missing:'developmentPresetMissing',saveFailed:'developmentPresetFailed'} as const)[status]]}</p>{/if}
    <div class="form-actions">
-    <button class="primary" type="submit" disabled={!canApply}>{text.developmentApply}</button>
-    <button type="button" disabled={!draft||view.pending} onclick={cancel}>{text.developmentCancel}</button>
     <button type="button" disabled={!validation.values} onclick={savePreset}>{text.developmentSavePreset}</button>
     <button type="button" disabled={!editable||view.pending} onclick={loadPreset}>{text.developmentLoadPreset}</button>
+    <span class="decide">
+     <button class="primary" type="submit" disabled={!canApply}>{text.developmentApply}</button>
+     <button type="button" disabled={!draft||view.pending} onclick={cancel}>{text.developmentCancel}</button>
+    </span>
    </div>
-   <p class="hint">{text.developmentPresetHelp}</p>
   </form>
  {/if}
 </section>
 <style>
- fieldset{border:1px solid var(--border,currentColor);border-radius:.4rem;margin:0 0 .75rem;padding:.5rem .75rem;min-width:0}
- legend{font-weight:600;padding:0 .25rem}
- input{width:100%;font-variant-numeric:tabular-nums}
- .toggle{display:flex;align-items:center;gap:.5rem;font-weight:600}
+ .development-settings{container-type:inline-size}
+ fieldset{border:1px solid var(--border,currentColor);margin:0 0 8px;padding:4px 8px 8px;min-width:0}
+ legend{padding:0 4px}
+ .toggle{display:flex;align-items:center;gap:8px;font-weight:600}
  .toggle input{width:auto;margin:0}
- .hint span{display:block}
- .field-error{color:var(--danger,#b3261e);margin:.1rem 0 .5rem}
- input[aria-invalid="true"]{outline:2px solid var(--danger,#b3261e)}
+ /* One column in reading order; the note follows the last group. */
+ .columns{display:flex;flex-direction:column}
+ .column{display:contents}
+ .note{order:1;margin:0 0 8px}
+ .setting{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 7.5em;column-gap:8px;align-items:center}
+ .setting+.setting{margin-block-start:10px}
+ .setting label{align-self:end;text-align:end;overflow-wrap:normal}
+ /* SystemColors.Highlight in the source; here the color scheme's primary surface, which always carries white text. */
+ .effect{grid-row:2;align-self:start;padding:1px 4px;background:var(--ui-button-primary);color:#fff;font-size:12px;text-align:center;overflow-wrap:normal}
+ .setting input{grid-column:2;grid-row:1/3;font-variant-numeric:tabular-nums}
+ .setting input[aria-invalid="true"]{outline:2px solid var(--danger,#b3261e)}
+ .tip,.field-error{grid-column:1/-1}
+ .field-error{color:var(--danger,#b3261e);margin:4px 0 0;text-align:end}
+ .decide{display:flex;gap:4px;margin-inline-start:auto}
+ .form-actions button{min-width:7em}
+ /* With a mouse the tip is a tooltip, as in the source; touch screens have none, so they show it. */
+ @media (hover:hover){.tip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+ @container (min-width:600px){
+  .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .column{display:block}
+  .note{margin:0 8px 8px}
+ }
 </style>

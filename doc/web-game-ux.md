@@ -393,7 +393,7 @@ These are distinct conceptual roles even when a preset gives them the same value
 | --- | --- | --- |
 | Menu bar | `--ui-menu-bar` | `#d4d4cc`; permanent command bar and tool strip |
 | Window background | `--ui-window-background` | `#d4d4cc`; panel/dialog bodies, menus and neutral HUD surfaces |
-| Active main button | `--ui-button-primary` | `#184f45`; enabled primary action and selected/pressed tool |
+| Active main button | `--ui-button-primary` | `#184f45`; enabled primary action, selected/pressed tool and the hint bars in City growth parameters |
 | Active alternative buttons | `--ui-button-alternative` | `#eeeee8`; enabled secondary actions such as Close/Cancel |
 | Inactive button | `--ui-button-inactive` | `#d0d2cb`; disabled/unavailable actions |
 | Window title bar | `--ui-title-bar` | Defaults to the active main button color; independent override supported |
