@@ -1,4 +1,6 @@
-import { RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { RecipeImageCache, instantiate, traversal, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { groundChip } from './ground-chip.ts';
+import { groundGridColor } from './terrain-renderer.ts';
 import {cityCatalogChoice,fixedCityDefinition,type CityCatalogChoice} from './fixed-city-edit.ts';
 import { bundledCatalog } from './bundled-catalog.ts';
 import { withRecipes } from './pack-catalogs.ts';
@@ -15,28 +17,46 @@ const previews = new Map<string, Promise<string>>();
 type PreviewLight = Pick<Variant,'season'|'night'>;
 const spring: PreviewLight = { season: 'spring', night: false };
 
-/** Draw a coupled consist rather than isolated catalog tiles. */
-export async function formationPreview(ids: readonly string[], light: PreviewLight = spring): Promise<{src:string;width:number;height:number}> {
+/** The preview's size on screen. It is wider than ExAV's 184×72 picture, so the frame crops it to fit. */
+export const trainPreviewSize = { width: 640, height: 144, zoom: 2 } as const;
+// TrainContribution.createPreview: per car, its voxel, 16-step angle and pixel offset on the curve.
+const previewCarPoses = [
+  { x: -2, y: 0, angle: 12, dx: 0, dy: 0 }, { x: -1, y: 0, angle: 12, dx: 0, dy: 0 }, { x: 0, y: 0, angle: 13, dx: 4, dy: 2 },
+  { x: 1, y: 1, angle: 14, dx: 0, dy: 0 }, { x: 2, y: 2, angle: 14, dx: 0, dy: 0 },
+] as const;
+
+/** TrainContribution.createPreview: the train on a curve of track over the map's ground and grid. */
+export async function trainPreview(ids: readonly string[], light: PreviewLight = spring): Promise<string> {
   const content = await withRecipes(await bundledCatalog(), ids);
-  const layers = traversal(ids.flatMap((id, index) => {
+  const part = (id: string, entity: string, x: number, y: number, angle?: number): Layer => {
     const recipe = content.renderRecipes.find(recipe => recipe.id === id);
-    if (!recipe) throw new Error('Formation preview unavailable');
-    // Side frames have transparent margins; overlap those margins so the
-    // couplings touch instead of leaving a thumbnail gap between vehicles.
-    return instantiate(recipe, `${id}/${index}`, [index*7/8, index*7/8, 0], {angle:recipe.fields.asymmetric===true?14:6});
-  }));
-  if (!layers.length || layers.some(layer => layer.frame.status !== 'ready')) throw new Error('Formation preview unavailable');
-  const bounds = layers.map(({position:[x,y,z],frame}) => ({
-    x:16*(x+y)-frame.anchor![0], y:8*(y-x)-16*z-frame.anchor![1],
-    w:frame.rectangle![2], h:frame.rectangle![3],
-  }));
-  const left=Math.min(...bounds.map(b=>b.x)), top=Math.min(...bounds.map(b=>b.y));
-  const width=2*(Math.max(...bounds.map(b=>b.x+b.w))-left), height=2*(Math.max(...bounds.map(b=>b.y+b.h))-top);
-  const ready=await cache.ready(content,layers,{season:light.season,night:light.night});
-  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext('2d')!;ctx.imageSmoothingEnabled=false;
-  ready.draw(ctx,{x:-left*2,y:-top*2,zoom:2});
-  return {src:canvas.toDataURL(),width,height};
+    const layer = recipe && instantiate(recipe, entity, [x, y, 0], { angle: recipe.fields.asymmetric === true ? angle : (angle ?? 0) & 7 })[0];
+    if (layer?.frame.status !== 'ready') throw new Error('Train preview unavailable');
+    return layer;
+  };
+  // Rail patterns: 4 is west–east, 6 west–southeast and 7 northwest–southeast.
+  const layers = Array.from({ length: 21 }, (_, i) => i - 10).map(x => part(`system:pattern/${x < 0 ? 4 : x === 0 ? 6 : 7}`, `rail/${x}`, x, Math.max(0, x)));
+  // The rear car first, so that each car covers the one behind it.
+  for (let i = Math.min(ids.length, previewCarPoses.length) - 1; i >= 0; i--) {
+    const { x, y, angle, dx, dy } = previewCarPoses[i], layer = part(ids[i], `car/${i}`, x, y, angle), [ax, ay] = layer.frame.anchor!;
+    layers.push({ ...layer, frame: { ...layer.frame, anchor: [ax - dx, ay - dy + 9] } });
+  }
+  const ready = await cache.ready(content, layers, { season: light.season, night: light.night });
+  const { width, height, zoom } = trainPreviewSize, canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+  // PreviewDrawer: the view's origin centers a 1×3 voxel object.
+  const originX = (width / zoom - 64) / 2, originY = (height / zoom - 32) / 2;
+  ctx.fillStyle = groundChip(light.season === 'winter' ? 'winter' : 'spring', light.night, { x: 0, y: 0 })[0].color; ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = groundGridColor(light); ctx.lineWidth = zoom; ctx.beginPath();
+  // Grid lines run two pixels across for each one down, through the origin voxel's left corner.
+  const cornerX = originX * zoom, cornerY = (originY + 8) * zoom, step = 16 * zoom;
+  for (let k = -Math.ceil((width + height) / step); k <= Math.ceil((width + height) / step); k++) for (const slope of [.5, -.5]) {
+    const at = (x: number) => cornerY + k * step + (x - cornerX) * slope;
+    ctx.moveTo(0, at(0)); ctx.lineTo(width, at(width));
+  }
+  ctx.stroke();
+  ready.draw(ctx, { x: originX * zoom, y: originY * zoom, zoom }, { kind: 'normal' }, layers);
+  return canvas.toDataURL();
 }
 
 /** Use the same prepared frames and selected stack/half as the map. */

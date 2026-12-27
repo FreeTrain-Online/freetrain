@@ -291,22 +291,38 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .fleet-filters select, .fleet-filters input { width: 100%; min-width: 0; }
 .fleet-sidebar > .fleet-filters { margin-block-end: 8px; }
 .fleet-sidebar .catalog { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
-.fleet-picking .fleet-owned > .catalog-item:not(.catalog-active) { display: none; }
+.fleet-sidebar .fleet-owned { max-height: 168px; }
 .fleet-controls .catalog-item-main { min-height: 52px; padding: 2px 6px; gap: 6px; }
 .fleet-controls .catalog-item-main > .catalog-preview { flex: 0 0 60px; height: 46px; }
 .fleet-controls .catalog-item-main > .catalog-preview img { width: 60px; height: 46px; }
 .fleet-controls .catalog-item-main > span:last-child { min-width: 0; }
 .fleet-controls .catalog-item-main small { line-height: 1.25; }
-.formation-preview { display: flex; max-width: 100%; overflow-x: auto; overscroll-behavior: contain; }
-.formation-preview { min-height: 48px; align-items: center; }
-.formation-preview img { flex: none; max-width: none; image-rendering: pixelated; }
+.fleet-filters .field:has(select:disabled) { color: var(--muted); }
+.fleet-filters select:disabled { background: var(--ui-button-inactive); cursor: not-allowed; }
+/* TrainTradingDialog: day and night buttons beside the train on its curve of track. */
+.formation-preview { display: flex; gap: 4px; align-items: flex-start; }
+.formation-light { display: flex; flex-direction: column; gap: 4px; flex: none; --tool-icon-width: 16px; --tool-icon-height: 15px; }
+.formation-light button { display: grid; place-items: center; }
+.formation-light button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+.formation-picture { flex: 1; max-width: 642px; height: 146px; border: 1px solid var(--border); overflow: hidden; display: grid; place-items: center; }
+/* The picture is never scaled: a narrower frame shows its middle, where the train is. */
+.formation-picture img { display: block; width: 100%; height: 144px; object-fit: none; image-rendering: pixelated; }
+.stock-facts { display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); gap: 4px 12px; margin: 8px 0; }
+.stock-facts dt { overflow-wrap: normal; }
+.stock-description { max-height: 4.4em; overflow-y: auto; overscroll-behavior: contain; white-space: pre-line; }
+.stock-amount { display: flex; align-items: flex-end; gap: 8px; }
+.stock-amount .field { flex: 1; margin: 0; }
+.stock-amount > span { line-height: var(--target); }
+.stock-amount select, .stock-amount input { width: 100%; }
+.stock-terms { margin-block-start: 12px; padding-block-start: 8px; border-block-start: 1px solid var(--border); }
+.stock-terms dd { font-weight: 600; }
+.stock-order .primary { min-width: 96px; }
 .fleet-rename .field { margin-block-start: 0; }
+.deployment-controls { margin-block: 8px; }
+.deployment-hint { display: flex; align-items: center; min-height: var(--target); margin: 0; }
 .deployment-target { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 8px; padding: 6px; border: 1px solid var(--border); }
+.deployment-target button { grid-column: 1 / -1; }
 .deployment-target .field { margin: 0; }
-.deployment-reverse { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
-.deployment-help { margin-block: 8px; }
-.deployment-help summary { cursor: pointer; }
-.deployment-review ol { max-height: 9rem; overflow-y: auto; overscroll-behavior: contain; }
 .decision-dialog.left-aligned { inset-inline-start: 8px; inset-inline-end: auto; margin-inline: 0; }
 @media (min-width: 640px) {
   /* Owner direction 9 December: panels open beside the tool strip; Selected object, Session and the
@@ -321,12 +337,17 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .map-stage.wide-panel { --panel: min(760px, 64vw); }
   .fleet-open > .primary-panel { height: min(680px, calc(100% - 60px)); }
   .fleet-open > .primary-panel > .panel-body { flex: 1; overflow: hidden; display: flex; }
-  .fleet-open.fleet-picking > .primary-panel { width: min(352px, calc(100% - var(--strip) - 16px)); }
-  .fleet-open.fleet-picking > .primary-panel > .panel-body { overflow: auto; display: block; }
+  /* TrainPlacementController is a small window: the map it acts on stays in view. */
+  .fleet-open.fleet-placing > .primary-panel { width: min(480px, calc(100% - var(--strip) - 16px)); height: auto; }
+}
+@container (min-width: 420px) {
+  .fleet-placement { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 12px; }
+  .fleet-placement .fleet-sidebar .fleet-owned { max-height: 340px; }
+  .fleet-placement .fleet-details { overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px; }
 }
 @container (min-width: 600px) {
   .fleet-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 16px; }
-  .fleet-sidebar, .fleet-details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+  .fleet-sidebar, .fleet-details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px; }
   .fleet-sidebar { border-inline-end: 1px solid var(--border); padding-inline-end: 12px; }
   .fleet-sidebar .catalog { max-height: none; overflow: visible; }
 }

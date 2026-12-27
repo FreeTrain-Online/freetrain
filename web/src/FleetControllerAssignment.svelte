@@ -2,7 +2,7 @@
  import {messages} from './lib/localization.ts';
  import {effectiveFleetController,effectiveFleetGroupController} from './lib/fleet-state.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
- let {model,view,targetId,targetKind='train',disabled=false}:{model:ShellModel;view:ShellState;targetId:string;targetKind?:'train'|'group';disabled?:boolean}=$props();
+ let {model,view,targetId,targetKind='train',disabled=false,brief=false}:{/** Name the effective controller only when the choice does not. */brief?:boolean;model:ShellModel;view:ShellState;targetId:string;targetKind?:'train'|'group';disabled?:boolean}=$props();
  const text=$derived(messages[view.locale]),fleet=$derived(view.read?.mixed?.fleet);
  const target=$derived(targetKind==='train'?fleet?.trains.find(t=>t.id===targetId):fleet?.groups.find(g=>g.id===targetId));
  const effective=$derived(fleet?(targetKind==='train'?effectiveFleetController(fleet,targetId):effectiveFleetGroupController(fleet,targetId)):undefined);
@@ -21,5 +21,5 @@
   {#if target.controllerId===null}<option value="" disabled>{text.automatic}</option>{/if}
   {#each fleet.controllers as c}<option value={c.id}>{label(c)} · #{c.id}</option>{/each}
  </select></label>
- {#if effective}<p class="hint" data-testid="effective-controller">{text.effectiveController}: {label(effective)} · #{effective.id}</p>{/if}
+ {#if effective&&!(brief&&effective.id===target.controllerId)}<p class="hint" data-testid="effective-controller">{text.effectiveController}: {label(effective)} · #{effective.id}</p>{/if}
 {/if}

@@ -50,7 +50,7 @@
     {"id": "bank", "ja": "銀行", "enForms": ["Bank"], "keys": ["bankStatus", "bankCounter", "menuBank"], "source": "P8", "decision": "銀行 = bank."},
     {"id": "station", "ja": "駅", "enForms": ["Station", "Stations"], "exact": true, "keys": ["station"], "source": "P6", "decision": "駅 = station."},
     {"id": "track", "ja": "線路", "enForms": ["Track"], "keys": ["track", "trackTask", "menuTrack"], "source": "P4", "decision": "線路 = track; the slope tool's picture row says Rail."},
-    {"id": "remove", "ja": "撤去", "enForms": ["Remove"], "exact": true, "keys": ["removeTool"], "source": "P9-03", "decision": "ExAV's ブルドーザー (bulldozer) tool is Remove (P9-03-A03)."}
+    {"id": "remove", "ja": "撤去", "enForms": ["Remove", "Withdraw"], "exact": true, "keys": ["removeTool"], "source": "P9-03", "decision": "ExAV's ブルドーザー (bulldozer) tool is Remove (P9-03-A03). A train is withdrawn: it stays owned."}
   ],
   "contentTerms": [
     {"id": "content-jnr", "ja": "旧日本国有鉄道", "enForms": ["Japanese National Railways", "JNR", "Former Japanese National Railways"], "domain": "company", "source": "AdditionalPluginSet Batch 3", "decision": "Follows FreeTrain SE (owner decision, 22 December 2026). Company field 旧日本国有鉄道 = Japanese National Railways; 国鉄 / 旧国鉄 in names/descriptions = JNR. FTO text kept where SE was mistaken may still say Former Japanese National Railways / Former JNR."},

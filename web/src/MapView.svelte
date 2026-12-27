@@ -49,8 +49,8 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
-    {followingTrainId?:string; model: ShellModel; view: ShellState; live: boolean; smoothTrains: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void;
+  let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,ondeploymentpick,ondeploymenthover,placementOutline,directionTrainId,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+    {followingTrainId?:string; model: ShellModel; view: ShellState; live: boolean; smoothTrains: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;ondeploymentpick:(p:Position|undefined,trainId?:string)=>void;/** The rail or ground under a mouse while deploymentPicking; undefined off the map. */ondeploymenthover?:(p?:Position)=>void;placementOutline?:import('./lib/map-renderer.ts').PlacementOutline;/** The placed train whose direction the white arrow shows. */directionTrainId?:string;
     /** P9-12: the Land value inspection panel (LandValueInspector) is open; hover, click or tap reports the pointed ground. */
     landProbe?:boolean;onlandprobe?:(p:Position)=>void;
     /** The ground last reported to the Land value inspection panel, outlined on its heatmap. */
@@ -350,6 +350,7 @@
     }
     // LandValueInspector.onMouseMove reports the ground under the pointer (GroundDisambiguator).
     if(landProbe&&!drag){const at=renderer?.pickLocation(p,{kind:'ground'});if(at)onlandprobe?.(at);}
+    if(deploymentPicking&&event.pointerType==='mouse'&&!drag&&!blocked)ondeploymenthover?.(renderer?.pickLocation(p,{kind:'railOrGround'}));
     if(railway&&lineTool()&&!drag&&!panel&&!blocked)railControls?.hoverPosition?.(()=>railTarget(p));
     if(railway&&event.pointerType==='mouse'&&!drag&&!panel&&!blocked)placementControls()?.hoverPlacement(placementTarget(p,event));
     if (!railway && tool !== 'inspect' && tool !== 'terrain' && !panel && !view.pending && !uncertain) {
@@ -494,7 +495,11 @@
     const p = point(event);
     // A click or tap reports the pointed ground too, so touch screens can inspect it (P9-12-A03).
     if (landProbe) { const at = renderer?.pickLocation(p, { kind: 'ground' }); if (at) onlandprobe?.(at); return; }
-    if(deploymentPicking&&!blocked){const location=renderer?.pickLocation(p,{kind:'railOrGround'});if(location)ondeploymentpick(location);}
+    if(deploymentPicking){
+      if(blocked)return;
+      const target=renderer?.pick(p,camera.zoom),location=renderer?.pickLocation(p,{kind:'railOrGround'});
+      if(target||location)ondeploymentpick(location,target?.kind==='train'?target.id:undefined);
+    }
     else if (tool === 'inspect') { onselect(renderer?.pick(p, camera.zoom)); }
     else if(tool==='terrain'&&!blocked&&!panel){if(!(event.pointerType==='mouse'&&placeWithMouse(p,event)))pickCorner(event,false);}
     else if(railway&&event.pointerType==='mouse'&&!blocked&&!panel&&placeWithMouse(p,event)){}
@@ -607,7 +612,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -663,7 +668,7 @@
         const drawStart=performance.now();
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
@@ -719,7 +724,7 @@
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
   {#if webgl}<canvas bind:this={glCanvas} class="world-canvas-gl" aria-hidden="true"></canvas>{/if}
-  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { ondeploymenthover?.();railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}

@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import {test,expect} from './fixtures.ts';
-import {canonicalState,openMenu,openPanel,ready,chooseTrainLength} from './browser-helpers.ts';
+import {canonicalState,openMenu,openPanel,ready,chooseTrainLength,actOnTrainAt,withdrawTrain,sellTrain} from './browser-helpers.ts';
 import {readFileSync} from 'node:fs';
 const messages=Object.fromEntries(['en','ja'].map(l=>[l,JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))]));
 
@@ -31,8 +31,7 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   await openPanel(page,'fleet',locale);
   const initial=await canonicalState(page);
   await chooseTrainLength(page,3);
-  await page.getByRole('button',{name:text.stockQuote,exact:true}).click();
-  await page.getByRole('button',{name:text.stockConfirmBuy,exact:true}).click();
+  await page.getByRole('button',{name:text.stockBuy,exact:true}).click();
   await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();
   await page.locator('.fleet-owned .catalog-item-main').first().click();
   const purchased=await canonicalState(page),original=purchased.mixed.fleet.trains[0].name;
@@ -60,18 +59,12 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   await page.locator('.fleet-owned .catalog-item-main').first().click();
   await expect(page.getByLabel(translated.stockName,{exact:true})).toHaveValue(original);
   await assertExact((await canonicalState(page)).mixed,purchased.mixed,"(await canonicalState(page)).mixed");
-  for(const [axis,value] of [['X',26],['Y',27],['Z',1]] as const)
-   await page.locator('.deployment-controls').getByLabel(axis,{exact:true}).fill(String(value));
-  await page.locator('.deployment-controls').getByLabel('Z',{exact:true}).press('Enter');
-  await expect(page.getByTestId('deployment-car')).toHaveCount(3);
+  await actOnTrainAt(page,[26,27,1]);
+  await expect(page.getByRole('button',{name:translated.fleetReverse,exact:true})).toBeEnabled();
   await capture('deployment');
-  await page.getByRole('button',{name:translated.deploymentConfirm,exact:true}).click();
-  await expect(page.getByRole('button',{name:translated.withdrawTrain,exact:true})).toBeVisible();
   expect((await canonicalState(page)).mixed.fleet.trains[0].cars.every((c:any)=>c.state.kind==='inside')).toBe(true);
-  await page.getByRole('button',{name:translated.withdrawTrain,exact:true}).click();
-  await page.getByRole('button',{name:translated.withdrawConfirm,exact:true}).click();
-  await page.getByRole('button',{name:translated.stockSaleQuote,exact:true}).click();
-  await page.getByRole('button',{name:translated.stockConfirmSell,exact:true}).click();
+  await withdrawTrain(page,translated,(await canonicalState(page)).mixed.fleet.trains[0].id);
+  await sellTrain(page,translated);
   await expect.poll(async()=>(await canonicalState(page)).mixed.fleet.trains.length).toBe(0);
   const sold=await canonicalState(page);expect(sold.tick).toBe(initial.tick);
   expect(sold.mixed.journalCursor).toBe(String(BigInt(purchased.mixed.journalCursor)+1n));

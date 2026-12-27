@@ -1,3 +1,4 @@
+import {drawDirectionArrow} from './direction-arrow.ts';
 import { roadCarPreviewLayers } from './road-cars.ts';
 import {passageGhost} from './passage-edit.ts';
 import {widePlatformGhost} from './wide-platform-edit.ts';
@@ -79,12 +80,14 @@ function sameVisuals(a:ReadState,b:ReadState):boolean {
     sameRows(x.fleet?.trains,y.fleet?.trains,t=>[t.id,t.isReversed,t.cars.map(c=>[c.id,c.definition,c.state])]);
 }
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
+/** The cells a click would fill with a train or, when it cannot stand there, the pointed track. */
+export interface PlacementOutline {legal:boolean;cells:Position[]}
 export interface MapOptions {
   /** Land value inspection heatmap: terrain only, ground faces colored by band (P9-12 extension). */
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
@@ -545,16 +548,15 @@ export class MapRenderer {
           ctx.beginPath();ctx.moveTo(p.x-r,p.y-r);ctx.lineTo(p.x+r,p.y+r);ctx.moveTo(p.x+r,p.y-r);ctx.lineTo(p.x-r,p.y+r);ctx.stroke();
         }
       }
-      this.canvas.dataset.fleetGhostCars=String(options.fleetPreview?.length??0);
-      for(const [i,car] of (options.fleetPreview??[]).entries()){
-        const position=car.location;if(position.z>options.heightCut)continue;
-        const p=toScreen(position,camera,width,height,this.space),rx=15*camera.zoom,ry=8*camera.zoom;
-        ctx.fillStyle='#0c9c8880';ctx.strokeStyle='#006451';ctx.lineWidth=2;
-        ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();ctx.fill();ctx.stroke();
-        const [dx,dy]=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]][car.heading];
-        const next=toScreen({...position,x:position.x+dx,y:position.y+dy},camera,width,height,this.space),end={x:p.x+(next.x-p.x)*.6,y:p.y+(next.y-p.y)*.6};
-        const angle=Math.atan2(end.y-p.y,end.x-p.x);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(end.x,end.y);ctx.lineTo(end.x-6*Math.cos(angle-.6),end.y-6*Math.sin(angle-.6));ctx.moveTo(end.x,end.y);ctx.lineTo(end.x-6*Math.cos(angle+.6),end.y-6*Math.sin(angle+.6));ctx.stroke();
-        ctx.fillStyle='#003c32';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(String(i+1),p.x,p.y-12*camera.zoom);
+      const outline=options.placementOutline;
+      this.canvas.dataset.placementOutline=outline?`${outline.legal?'legal':'illegal'} ${outline.cells.map(c=>`${c.x},${c.y},${c.z}`).join(' ')}`:'';
+      if(outline){
+        ctx.strokeStyle=outline.legal?'#087e63':'#b00020';ctx.fillStyle=outline.legal?'#0c9c8840':'#b0002040';ctx.lineWidth=2;
+        for(const cell of outline.cells){
+          if(cell.z>options.heightCut)continue;
+          const p=toScreen(cell,camera,width,height,this.space),rx=14*camera.zoom,ry=7*camera.zoom;
+          ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();ctx.fill();ctx.stroke();
+        }
       }
       const illegalRoute=rail?.legal===false||slope?.legal===false;
       for(const {position,label} of options.railPoints??[]){
@@ -590,6 +592,10 @@ export class MapRenderer {
           ctx.lineWidth=3;ctx.strokeStyle='#202020';ctx.strokeText(train.name,x,y);ctx.fillStyle=labels.color;ctx.fillText(train.name,x,y);
         }ctx.restore();
       }
+      const head=read.mixed?.fleet?.trains.find(t=>t.id===options.directionTrainId)?.cars[0].state;
+      const arrow=head?.kind==='inside'&&head.location!.z<=options.heightCut?this.trainCenter(options.directionTrainId!):undefined;
+      this.canvas.dataset.directionArrow=arrow?String(head!.heading):'';
+      if(arrow)drawDirectionArrow(ctx,head!.heading!,(arrow.x-camera.x)*camera.zoom+width/2,(arrow.y-camera.y)*camera.zoom+height/2,camera.zoom);
       this.canvas.dataset.drawn=String(count);this.canvas.dataset.culled=String(Math.max(0,this.terrainScene.operations.length-count));
       this.canvas.dataset.paintMs=(performance.now()-start).toFixed(2);
       this.canvas.dataset.zoom=camera.zoom.toFixed(3);this.canvas.dataset.camera=`${camera.x.toFixed(1)},${camera.y.toFixed(1)}`;

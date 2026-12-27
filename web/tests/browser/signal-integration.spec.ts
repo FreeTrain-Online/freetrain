@@ -52,10 +52,10 @@ for(const [locale,suffix] of [['en','three'],['ja','shunting']] as const)test(`$
  await dialog.getByRole('button',{name:text.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
  let current=await state(page);expect(current.mixed.fleet.controllers.find((c:any)=>c.id===first.id).harbors[0].minutes).toBe(10);
  await assertExact(current.mixed.fleet.trains,baseline.mixed.fleet.trains,"current.mixed.fleet.trains");await assertExact(current.mixed.queue,baseline.mixed.queue,"current.mixed.queue");await assertExact(current.mixed.voxels,baseline.mixed.voxels,"current.mixed.voxels");
- async function stepTo(minute:number){await closePanel(page);while(Number((await state(page)).tick)<minute){const tick=(await state(page)).tick;await expect(page.getByTestId('clock-state')).toHaveText('Paused');await stepClock(page);await expect.poll(async()=>Number((await state(page)).tick)).toBe(Number(tick)+1);}}
+ async function stepTo(minute:number){await closePanel(page);while(Number((await state(page)).tick)<minute){const tick=(await state(page)).tick;await expect(page.getByTestId('clock-state')).toHaveText(text.paused);await stepClock(page);await expect.poll(async()=>Number((await state(page)).tick)).toBe(Number(tick)+1);}}
  async function inspectWait(index:number){
   await openPanel(page,'fleet',locale);await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();
-  await page.locator('.fleet-owned .catalog-item-main').nth(index).click();await expect(page.getByTestId('fleet-state')).toContainText(text.fleetWaiting);await expect(page.getByTestId('fleet-wait-harbor')).toHaveText(text.fleetSignalWaiting);await page.getByTestId('fleet-wait-harbor').scrollIntoViewIfNeeded();await expect(page.getByTestId('fleet-wait-harbor')).toBeInViewport();
+  await page.locator('.fleet-owned .catalog-item-main').nth(index).click();await expect(page.getByTestId('fleet-wait-harbor')).toHaveText(text.fleetSignalWaiting);await page.getByTestId('fleet-wait-harbor').scrollIntoViewIfNeeded();await expect(page.getByTestId('fleet-wait-harbor')).toBeInViewport();
  }
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{

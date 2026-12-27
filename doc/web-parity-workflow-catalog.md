@@ -88,8 +88,8 @@ filters, off by default. When it is on:
 - choosing a multi-design card picks one of its numbered designs at random;
 - each accepted placement picks the next design of the same card at random.
 
-**Train purchase.** The Trains panel's purchase page adds the plugin line of the shared
-attribution beside the train's own author. Formation length stays a list of only the permitted
+**Train purchase.** The Trains panel's purchase page shows what `TrainTradingDialog` shows
+([27 December layout](web-parity-fleet-browser.md#inline-purchase--27-december-2026)). Formation length stays a list of only the permitted
 lengths, up to 71, which is too many for inline buttons. The browsed train, its length, the search and the company/type filters are kept when the panel closes or the page
 changes.
 

@@ -144,3 +144,24 @@ Only the selected browser suites ran.
 The background correction passes a fresh **7/7 selected Chromium** and production
 build. Logs: `tmp/trains-background-fix-{build,browser}.log`; final inspected
 captures: `tmp/trains-background-fix-browser/`.
+
+## Inline purchase — 27 December 2026
+
+Owner direction: the purchase page follows ExAV's `TrainTradingDialog` and keeps the illustrated
+list. This replaces the purchase quote dialog, the plugin line and the fare, amenity, seated/packed
+capacity and permitted-length rows described above. A plain confirmation replaces the sale quote dialog: see
+[Immediate placement](web-parity-fleet-deployment-browser.md#immediate-placement--27-december-2026).
+
+- **Data shown:** name, author, description, speed and trip range in ExAV's words
+  (`speedDisplayName`, `triprangeDisplayName`), formation length × quantity, total cost, and the
+  capacity of one formation. The browser computes cost and capacity from the content profile. Trip
+  range comes from the train's render recipe, so no prepared content or pinned hash changed.
+- **Buy** acts at once, as `buttonOK_Click` does. It takes a server quote and then sends the price
+  on screen; the server refuses any other price. The quantity then becomes 0, ExAV's guard against
+  a second purchase, and choosing another train sets it back to 1. Closing the panel does not
+  cancel a purchase already made.
+- **Preview:** `TrainContribution.createPreview`'s curve of track with up to five cars, whatever
+  length is chosen, on the map's ground and grid. *Adapted:* ExAV's day and night buttons switch
+  the whole map; here they change only the picture, which starts out as the map looks.
+- **Filters:** companies and types are in the reader's alphabetical order. Type is
+  unavailable until a company is chosen.

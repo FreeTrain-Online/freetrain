@@ -4,7 +4,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 // This witnesses triggers, limits and gating only; it makes no audible-fidelity claim.
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects,openSoundPanel,chooseCatalogVariant} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects,openSoundPanel,actOnTrainAt,chooseCatalogVariant} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -65,12 +65,10 @@ async function accessory(p:Page){
 }
 async function buyAndPlace(p:Page){
  await openPanel(p,'fleet');await chooseTrainLength(p,3);
- await button(p,en.stockQuote).click();await button(p,en.stockConfirmBuy).click();
+ await button(p,en.stockBuy).click();
  await expect.poll(()=>count(p,'vehiclePurchase')).toBe(1);
  await p.getByRole('button',{name:new RegExp('^'+en.ownedStock)}).click();await p.locator('.catalog-item-main').first().click();
- for(const [key,value] of [['X',26],['Y',27],['Z',1]] as const)await p.locator('.deployment-controls').getByLabel(key,{exact:true}).fill(String(value));
- await p.locator('.deployment-controls').getByLabel('Z',{exact:true}).press('Enter');await expect(p.getByTestId('deployment-car')).toHaveCount(3);
- await button(p,en.deploymentConfirm).click();await expect(button(p,en.withdrawTrain)).toBeVisible();
+ await actOnTrainAt(p,[26,27,1]);await expect(button(p,en.fleetReverse)).toBeEnabled();
  await expect.poll(()=>count(p,'vehiclePurchase')).toBe(2);
  await closePanel(p);
 }

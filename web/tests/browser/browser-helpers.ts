@@ -188,6 +188,23 @@ export async function chooseCatalogNode(catalog: Locator, node: string, tap = fa
 }
 export const expectCatalogNode = (catalog: Locator, node: string) => expect(catalog.locator('.catalog-tree-toggle')).toHaveAttribute('data-catalog-selected', node);
 // P9-10: TrainTradingDialog's length is the browsed train's retained choice.
+/** The Owned trains page's developer coordinates (src/lib/dev-mode.ts), which act as a click on the map: places the selected train with its
+ * tail there or, where it already stands, reverses it. */
+export async function actOnTrainAt(page: Page, [x, y, z]: readonly [number, number, number]) {
+  const controls = page.locator('.deployment-controls');
+  for (const [axis, value] of [['X', x], ['Y', y], ['Z', z]] as const) await controls.getByLabel(axis, { exact: true }).fill(String(value));
+  await controls.getByLabel('Z', { exact: true }).press('Enter');
+}
+/** Withdraws the train selected on the Owned trains page. */
+export async function withdrawTrain(page: Page, text: Record<string, string>, id: string) {
+  await page.locator('.fleet-details').getByRole('button', { name: text.deploymentWithdraw, exact: true }).click();
+  await expect.poll(async () => (await canonicalState(page)).mixed.fleet.trains.find((t: any) => t.id === id).state).toBe('unplaced');
+}
+/** Sells the selected unplaced train and answers the confirmation. */
+export async function sellTrain(page: Page, text: Record<string, string>) {
+  await page.locator('.fleet-details').getByRole('button', { name: text.stockSell, exact: true }).click();
+  await page.getByRole('dialog', { name: text.stockSellTitle, exact: true }).getByRole('button', { name: text.stockSell, exact: true }).click();
+}
 export async function chooseTrainLength(page: Page, cars: number) {
   const length = page.getByLabel(/^(Formation length \(cars\)|編成両数（両）)$/);
   await length.selectOption(String(cars)); await expect(length).toHaveValue(String(cars));

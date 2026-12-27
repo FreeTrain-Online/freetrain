@@ -4372,7 +4372,7 @@
           "id": "P9-10-A08",
           "topic": "Train purchase",
           "source": "TrainTradingDialog: company/type tree, train list, length combo box and quantity.",
-          "port": "The Trains panel purchase page keeps its cards with company/type filters and search, and the details add the plugin line of the shared attribution beside the train's own author. Formation length stays a list of only the permitted lengths (up to 71, too many for inline buttons). The browsed train, its length, search and filters are kept in local shell state, so closing the panel or switching pages keeps them. Quantity and the quote stay on the page."
+          "port": "The Trains panel purchase page keeps its cards with company/type filters and search, and the details show TrainTradingDialog's facts, train preview and inline cost and capacity (27 December 2026). Formation length stays a list of only the permitted lengths (up to 71, too many for inline buttons). The browsed train, its length, search and filters are kept in local shell state, so closing the panel or switching pages keeps them. Quantity stays on the page."
         },
         {
           "id": "P9-10-A09",

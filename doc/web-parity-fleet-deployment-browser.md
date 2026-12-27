@@ -127,3 +127,46 @@ deno task build
 deno test -A --no-check tests/stock-catalog.test.ts tests/fleet-state.test.ts tests/remote-client.test.ts tests/shell-model.test.ts tests/contracts.test.mjs
 FREETRAIN_ONLINE_TEST_SERVER_CONFIGURATION=Debug FREETRAIN_ONLINE_BROWSER_EVIDENCE=../tmp/p5-11-browser deno task test:browser:run fleet-deployment.spec.ts fleet-trading.spec.ts --project=canonical --workers=1
 ```
+
+## Immediate placement — 27 December 2026
+
+Owner direction: the Owned trains page follows ExAV's `TrainPlacementController` (車両の配置). This
+replaces the map-pick button, the placement preview with its footprint and car list, the
+confirmations, **Reverse placement direction** and the help text described above. The server
+contract is unchanged.
+
+- **Data shown:** name, controller (ダイヤ), type, speed, trip range, number of cars and capacity, in
+  `onTrainChange`'s order. The rename buttons appear only while the name is edited, and the
+  effective controller only when the train follows its group.
+- **Placing** (配置): a click on the map acts at once, as in `onClick`. It puts the selected train's
+  tail there. A click on the selected train itself reverses it, and a click elsewhere says it is
+  already placed.
+- **White arrow:** `drawAfter` marks the selected train's head car with `Direction.drawArrow`. The map
+  draws the shape of `Arrows.bmp` as an outline, 12 pixels above the voxel. It follows a train that
+  moves smoothly.
+- **Validity:** each action takes a server quote and sends the command straight away, so it also
+  works in a running world. A refused placement gives its reason in the page.
+- *Adapted:*
+  - While an unplaced train is selected, the line "Click the track to place this train." takes the
+    place of **Reverse train** and **Move to train**. A mouse over track outlines the voxels the train
+    would fill, from the same server preview as the click, or the pointed voxel in red where it cannot
+    stand. ExAV shows neither.
+  - **Withdraw** (撤去) is a button beside **Sell** that takes the selected train off the track at once
+    (owner direction). In ExAV it is a mode, and a click on the map withdraws any train. The button
+    also reaches a train that is wholly off the map, which ExAV could not withdraw there.
+  - **Reverse train** stays, because a moving train is hard to click.
+  - **Move to train** beside it frames the selected placed train, as in
+    [Train information](web-parity-train-information.md).
+  - Typed coordinates act as a click on the map. They are a developer aid, shown only in developer mode
+    ([dev-mode.ts](../web/src/lib/dev-mode.ts)), like the construction tools' coordinate fields.
+  - The selected-object panel's **Withdraw train** and **Reverse train** also act at once, and the
+    arrow marks its train too.
+  - An Observer's map clicks still inspect.
+- **Selling in ExAV** is in the same window: right-click an unplaced train in the tree and choose
+  売却(S)…. `updateSell` disables the item for a placed train, and `executeSell` asks 売却しますか？
+  without giving the price. `TrainTradingDialog` only buys.
+- **Selling in the port** (owner direction): the page shows the selected train's sale price, also while
+  it is placed. **Sell** asks for confirmation, as `executeSell` does, and names the train and its
+  price. The question stands on the Trains panel at every screen size. This replaces the sale quote dialog.
+  The browser computes the price as `Train.sell` does, and the server refuses a sale at any other
+  price. After a sale no train is selected, so a second press cannot sell another.

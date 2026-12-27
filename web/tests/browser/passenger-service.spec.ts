@@ -1,5 +1,5 @@
 import { bundledCatalog } from '../helpers/prepared-content.ts';
-import {savedMixed,chooseCatalogVariant} from './browser-helpers.ts';
+import {savedMixed,chooseCatalogVariant,actOnTrainAt,withdrawTrain} from './browser-helpers.ts';
 import { requireMixedState, required } from './session.ts';
 import { pickStationObject as platformPick } from './station-picking.ts';
 import { restartWorldServer } from './session.ts';
@@ -51,15 +51,10 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
  async function stationsTool(){await closePanel(page);const b=page.getByRole('button',{name:text.stationTask,exact:true});if(await b.getAttribute('aria-pressed')!=='true')await b.click();}
  async function owned(){await openPanel(page,'fleet',locale);await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();await page.locator('.fleet-owned .catalog-item-main').first().click();}
  async function deploy(){return test.step("Deploy the purchased formation",async()=>{
-  const controls=page.locator('.deployment-controls');
-  for(const [key,value] of [['X',west?37:25],['Y',15],['Z',2]] as const)await controls.getByLabel(key,{exact:true}).fill(String(value));
-  await controls.getByLabel(text.deploymentReverse,{exact:true}).setChecked(west);
-  // Coordinate blur/direction change requests the preview. Enter would confirm
-  // it if the response arrived before the keypress, consuming the review.
-  await controls.getByLabel('Z',{exact:true}).blur();
-  await expect(page.getByTestId('deployment-car')).toHaveCount(3);
-  await page.getByRole('button',{name:text.deploymentConfirm,exact:true}).click();
-  await expect(page.getByRole('button',{name:text.withdrawTrain,exact:true})).toBeVisible();await consistent();
+  const reverse=page.getByRole('button',{name:text.fleetReverse,exact:true}),before=(await state(page)).mixed.fleet.trains[0].isReversed;
+  await actOnTrainAt(page,[west?37:25,15,2]);await expect(reverse).toBeEnabled();
+  if(west){await reverse.click();await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].isReversed).toBe(!before);}
+  await consistent();
  });}
  async function host(platform:any,id:string){return test.step("Edit the platform host",async()=>{
   await platformPick(page,platform,text,west);
@@ -100,14 +95,13 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
   await host(platform,'');await expect(page.getByTestId('platform-disconnected')).toBeVisible();
   await openPanel(page,'fleet',locale);await page.locator('.fleet-search input').fill(metadata.stockId);
   await page.locator('.fleet-catalog .catalog-item-main').click();await chooseTrainLength(page,3);
-  await page.getByRole('button',{name:text.stockQuote,exact:true}).click();await page.getByRole('button',{name:text.stockConfirmBuy,exact:true}).click();
+  await page.getByRole('button',{name:text.stockBuy,exact:true}).click();
   await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();await page.locator('.fleet-owned .catalog-item-main').first().click();
   await deploy();s=await until(s=>s.mixed.fleet.trains[0].moveCount>0);
   expect(s.mixed.fleet.trains[0].passengers).toBe(0);expect(s.mixed.fleet.trains[0].stopCallCount).toBe(0);
   expect(required(s.mixed.stationGraph.buildings.find((b:any)=>b.id===source),'source station').trains.today).toBe(0);
   for(const i of [0,1])expect(bells(i)).toHaveLength(0);
-  await page.getByRole('button',{name:text.withdrawTrain,exact:true}).click();await page.getByRole('button',{name:text.withdrawConfirm,exact:true}).click();
-  await expect(page.getByRole('button',{name:text.deploymentPick,exact:true})).toBeVisible();
+  await withdrawTrain(page,text,s.mixed.fleet.trains[0].id);
   await host((await state(page)).mixed.stationGraph.platforms.find((p:any)=>p.id===platform.id),source);
   await owned();await deploy();
   s=await until(s=>s.mixed.fleet.trains[0].stopCallCount===1);

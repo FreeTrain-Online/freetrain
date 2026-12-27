@@ -2,7 +2,7 @@ import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { readFileSync } from 'node:fs';
 import type { Position, RailwayPreview, Snapshot } from '../../src/generated/contracts.ts';
 import { assertSaveBytes } from './assertions.ts';
-import { closePanel, exposeMapPoint, openPanel, ready, savedMixed, chooseTrainLength, stepClock } from './browser-helpers.ts';
+import { closePanel, exposeMapPoint, openPanel, ready, savedMixed, chooseTrainLength, stepClock, actOnTrainAt } from './browser-helpers.ts';
 import { test, expect, type Page } from './fixtures.ts';
 import { projectMapPoint, renderedTool, waitForMapDraw } from './map-picking.ts';
 import { renderingHarness } from './rendering-harnesses.ts';
@@ -118,20 +118,15 @@ for (const locale of ['en', 'ja'] as const) test(`P7-23 ${locale} constructs and
 
     await openPanel(page, 'fleet', locale);
     await chooseTrainLength(page, 3);
-    await button(page, t.stockQuote).click();
-    await owner.acceptedAction(() => button(page, t.stockConfirmBuy).click());
+    await owner.acceptedAction(() => button(page, t.stockBuy).click());
     await page.getByRole('button', { name: new RegExp('^' + t.ownedStock) }).click();
     await page.locator('.catalog-item-main').first().click();
-    const controls = page.locator('.deployment-controls');
-    for (const [label, value] of [['X', tail.x], ['Y', tail.y], ['Z', tail.z]] as const)
-      await controls.getByLabel(label, { exact: true }).fill(String(value));
-    await controls.getByLabel('Z', { exact: true }).press('Enter');
-    const cars = page.getByTestId('deployment-car');
-    await expect(cars).toHaveCount(3);
-    const heading = t[roadFirst ? 'headingSouth' : 'headingEast'];
-    if (!(await cars.first().textContent())!.includes(heading)) await field(page, t.deploymentReverse).check();
-    await expect(cars.first()).toContainText(heading);
-    await owner.acceptedAction(() => button(page, t.deploymentConfirm).click());
+    await owner.acceptedAction(() => actOnTrainAt(page, [tail.x, tail.y, tail.z]));
+    // A second click on the placed train turns it round.
+    const heading = roadFirst ? 4 : 2, arrow = async () => Number(await canvas(page).getAttribute('data-direction-arrow'));
+    await expect(canvas(page)).toHaveAttribute('data-direction-arrow', /^\d$/);
+    if (await arrow() !== heading) await owner.acceptedAction(() => actOnTrainAt(page, [tail.x, tail.y, tail.z]));
+    await expect.poll(arrow).toBe(heading);
     await closePanel(page);
     const minute = (label: string) => sessions.minute(operator, () => stepClock(peer), label);
     let approached = false, reopened = false, cleared = false;

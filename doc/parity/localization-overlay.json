@@ -984,14 +984,15 @@
       "id": "remove",
       "ja": "撤去",
       "enForms": [
-        "Remove"
+        "Remove",
+        "Withdraw"
       ],
       "exact": true,
       "keys": [
         "removeTool"
       ],
       "source": "P9-03",
-      "decision": "ExAV's ブルドーザー (bulldozer) tool is Remove (P9-03-A03)."
+      "decision": "ExAV's ブルドーザー (bulldozer) tool is Remove (P9-03-A03). A train is withdrawn: it stays owned."
     }
   ],
   "rows": [
@@ -8187,7 +8188,7 @@
     },
     {
       "path": "web/src/locales/glossary.json",
-      "sha256": "46d4bfe59d68cbb7c629423f707243173c2bf100d85ce88d9e643bb9da6032fa"
+      "sha256": "baba7c06e8bbc75419b20e28150ad2908cd7f5cc80d0312c299c34b0b252d331"
     }
   ]
 }

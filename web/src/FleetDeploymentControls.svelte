@@ -1,80 +1,101 @@
 <script lang="ts">
-  import {effectiveFleetController} from './lib/fleet-state.ts';
+  import {onDestroy,untrack} from 'svelte';
+  // ExAV TrainPlacementController (車両の配置). A click on the map acts at once: it places the selected train with
+  // its tail there, or turns it round when it is already standing there. Adapted (owner direction): 撤去 is a
+  // button for the selected train, not a mode for map clicks.
   import {fleetRecoveryReason,fleetStateLabel,fleetWaitingAtSignal} from './lib/fleet-recovery.ts';
-  import {primaryAction} from './lib/primary-action.ts';
-  import {onDestroy,tick,untrack} from 'svelte';
   import type {ShellModel,ShellState} from './lib/shell-model.ts';
-  import type {Position,FleetDeploymentPreview,FleetDeploymentQuery} from './generated/contracts.ts';
+  import type {PlacementOutline} from './lib/map-renderer.ts';
+  import {placementKey} from './lib/placement-hover.ts';
+  import type {Position,FleetDeploymentQuery} from './generated/contracts.ts';
   import {messages} from './lib/localization.ts';
-  import {currentQuote} from './lib/stock-catalog.ts';
-  let {model,view,trainId,disabled,picked,onmap,onpreview,allowPlacement=true}:{model:ShellModel;view:ShellState;trainId:string;disabled:boolean;allowPlacement?:boolean;picked?:Position;onmap:(active:boolean)=>void;onpreview:(p:FleetDeploymentPreview|undefined)=>void}=$props();
+  import {coordinateFields} from './lib/dev-mode.ts';
+  /** placement: the Owned trains page, which has its own Withdraw button. Otherwise the selected object's own actions.
+   * acting: an action is on its way to the server.
+   * onoutline: the cells a click would fill with the selected train, or the pointed track where it cannot stand. */
+  let {model,view,trainId,disabled,unsaved=false,placement=false,acting=$bindable(false),onmove,onoutline}:{model:ShellModel;view:ShellState;trainId:string;disabled:boolean;unsaved?:boolean;placement?:boolean;acting?:boolean;onmove?:(id:string)=>void;onoutline?:(outline:PlacementOutline|undefined)=>void}=$props();
   const text=$derived(messages[view.locale]),read=$derived(view.read!),train=$derived(read.mixed?.fleet?.trains.find(t=>t.id===trainId));
-  const effective=$derived(read.mixed?.fleet?effectiveFleetController(read.mixed.fleet,trainId):undefined);
-  let x=$state(0),y=$state(0),z=$state(1),reverse=$state(false),picking=$state(false),quote=$state<FleetDeploymentPreview>(),loading=$state(false),failed=$state(false),submitting=$state(false);
-  let request:AbortController|undefined,launcher:HTMLElement|undefined;
-  const stale=$derived(!!quote&&!currentQuote(read,quote.query));
-  const headings=['headingNorth','headingNorthEast','headingEast','headingSouthEast','headingSouth','headingSouthWest','headingWest','headingNorthWest'] as const;
+  const placed=$derived(!!train&&train.state!=='unplaced');
+  const blocked=$derived(disabled||unsaved);
+  const reason=$derived(train?fleetRecoveryReason(read,train):undefined);
   const reasons={missingRail:'deploymentMissingRail',carOccupied:'deploymentOccupied',duplicateCell:'deploymentDuplicate',invalidPlacementHeading:'deploymentHeading',outside:'deploymentOutside',unboundJunctionController:'deploymentUnbound',trainAlreadyPlaced:'deploymentState',trainNotPlaced:'deploymentState'} as const;
-  export function cancelDraft(){if(!quote&&!picking&&!loading)return false;cancel(true);return true;}
-  function cancel(restore=false,keepPicking=false){request?.abort();request=undefined;loading=false;quote=undefined;failed=false;onpreview(undefined);if(!keepPicking){picking=false;onmap(false);}if(restore)void tick().then(()=>launcher?.isConnected&&launcher.focus({preventScroll:true}));}
-  $effect(()=>{const position=picked;if(position)untrack(()=>{if(picking){x=position.x;y=position.y;z=position.z;void preview();}});});
-  $effect(()=>{if(stale)onpreview(undefined);});
-  $effect(()=>{if(disabled){cancel();}});
-  onDestroy(()=>{request?.abort();onpreview(undefined);onmap(false);});
-  function change(){cancel(false,true);}
-  function updatePreview(event?:Event){
-    if(quote&&!stale&&quote.query.action==='place'&&quote.query.tail?.x===x&&quote.query.tail.y===y&&quote.query.tail.z===z&&quote.query.reverse===reverse)return;
-    if([x,y,z].every(Number.isInteger)&&z>=0&&z<read.map.levels)void preview(event?.currentTarget instanceof HTMLElement?event.currentTarget:undefined);
+  type Problem=(typeof reasons)[keyof typeof reasons]|'deploymentFailed'|'deploymentPlaced'|'stockDirtyHint';
+  let x=$state(0),y=$state(0),z=$state(1),problem=$state<Problem>();
+  $effect(()=>{void trainId;void read.worldEpoch;problem=undefined;});
+  $effect(()=>{if(!unsaved&&problem==='stockDirtyHint')problem=undefined;});
+  const placeable=$derived(placement&&!blocked&&!!train&&!placed);
+  const voxelAt=(p:Position)=>read.mixed?.voxels.find(v=>v.position.x===p.x&&v.position.y===p.y&&v.position.z===p.z);
+  const deploymentQuery=(action:FleetDeploymentQuery['action'],id:string,tail:Position|null):FleetDeploymentQuery=>
+    ({expectedWorldEpoch:read.worldEpoch,expectedRevision:read.revision,expectedMinute:read.tick,expectedContentVersion:read.contentVersion!,trainId:id,action,tail,reverse:false});
+  // Port addition: a mouse over track outlines what a click there would do, as in the construction tools (lib/placement-hover.ts).
+  let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined,hoverRequest:AbortController|undefined;
+  function clearHover(){if(!hoverKey)return;hoverKey='';clearTimeout(hoverTimer);hoverRequest?.abort();hoverRequest=undefined;onoutline?.(undefined);}
+  /** The pointer is over this rail or ground, or has left the map. */
+  export function hover(position?:Position){
+    const track=placeable&&position&&voxelAt(position)?.traffic?.rail?position:undefined,key=track?placementKey(track):'';
+    if(key===hoverKey)return;
+    clearHover();
+    if(track){hoverKey=key;hoverTimer=setTimeout(()=>void outline(track),40);}
   }
-  function coordinateKey(e:KeyboardEvent){
-    if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229&&cancelDraft()){
-      e.preventDefault();e.stopPropagation();return;
-    }
-    if(e.key==='Enter'&&!quote&&!e.isComposing&&e.keyCode!==229&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();e.stopPropagation();updatePreview(e);}
+  async function outline(tail:Position){
+    const request=hoverRequest=new AbortController();
+    try{
+      const quote=await model.previewFleetDeployment(deploymentQuery('place',trainId,tail),request.signal);
+      if(hoverRequest===request)onoutline?.({legal:quote.legal,cells:quote.legal?quote.cars.map(c=>c.location):[tail]});
+    }catch{if(hoverRequest===request)clearHover();} // The next movement asks again.
   }
-  async function preview(source?:HTMLElement,action?:'reverse'){
-    if(disabled||submitting||!train)return;
-    launcher=source??(document.activeElement instanceof HTMLElement?document.activeElement:undefined);
-    cancel(false,true);const controller=request=new AbortController();loading=true;
-    const query:FleetDeploymentQuery={expectedWorldEpoch:read.worldEpoch,expectedRevision:read.revision,expectedMinute:read.tick,expectedContentVersion:read.contentVersion!,trainId,action:action??(train.state==='unplaced'?'place':'withdraw'),tail:train.state==='unplaced'?{x,y,z}:null,reverse:train.state==='unplaced'&&reverse};
-    try{const result=await model.previewFleetDeployment(query,controller.signal);if(request===controller){quote=result;onpreview(result);}}
-    catch{if(request===controller&&!controller.signal.aborted)failed=true;}
-    finally{if(request===controller){request=undefined;loading=false;}}
+  $effect(()=>{void trainId;void read.worldEpoch;void placeable;untrack(clearHover);});
+  onDestroy(clearHover);
+  async function act(action:FleetDeploymentQuery['action'],id:string,tail:Position|null=null){
+    if(blocked||acting)return;
+    const epoch=read.worldEpoch,query=deploymentQuery(action,id,tail);
+    acting=true;problem=undefined;
+    try{
+      // The server quote gives the action its 12-hour validity in a running world, as for a purchase.
+      const quote=await model.previewFleetDeployment(query,new AbortController().signal);
+      if(quote.legal)await model.send({kind:'deployFleet',query}); // A refusal is announced with every other command result.
+      else problem=reasons[quote.reason as keyof typeof reasons]??'deploymentFailed';
+    }catch{if(view.read?.worldEpoch===epoch)problem='deploymentFailed';}
+    finally{acting=false;}
   }
-  async function confirm(){if(disabled||stale||!quote?.legal||submitting)return;submitting=true;
-    try{if(await model.send({kind:'deployFleet',query:quote.query}))cancel(true);}finally{submitting=false;}}
+  export function withdraw(){void act('withdraw',trainId);}
+  /** TrainPlacementController.onClick. `hit` is the train whose picture was clicked, which can stand over the next voxel. */
+  export function pick(position:Position|undefined,hit?:string){
+    if(unsaved){problem='stockDirtyHint';return;}
+    if(blocked||acting||!train)return;
+    const standing=position&&voxelAt(position)?.traffic?.car?.trainId;
+    if(placed&&(hit===trainId||standing===trainId))void act('reverse',trainId);
+    else if(placed)problem='deploymentPlaced';
+    else if(position)void act('place',trainId,position);
+  }
 </script>
-<section class="deployment-controls" aria-label={train?.state==='unplaced'&&allowPlacement?text.deployTrain:text.fleetOperations} use:primaryAction>
-  <h3>{train?.state==='unplaced'?(allowPlacement?text.deployTrain:text.stockUnplaced):text.fleetOperations}</h3>
-  {#if train}<p data-testid="fleet-state">{text.trainState}: {text[fleetStateLabel[train.state]]}{train.forwarding?` · ${text.fleetForwarding}`:''}</p>
-    {#if fleetWaitingAtSignal(read,train)}<p data-testid="fleet-wait-harbor">{text.fleetSignalWaiting}</p>{/if}
-    {@const reason=fleetRecoveryReason(read,train)}
-    {#if reason}<p role="status" data-testid="fleet-recovery-reason">{text[reason]} {text.fleetRecoveryHelp}</p>{/if}
+<section class="deployment-controls" aria-label={placement?text.deployTrain:text.fleetOperations}>
+  {#if train&&!placement}
+    <h3>{text.fleetOperations}</h3>
+    <p data-testid="fleet-state">{text.trainState}: {text[fleetStateLabel[train.state]]}{train.forwarding?` · ${text.fleetForwarding}`:''}</p>
   {/if}
-  {#if train?.state==='unplaced'&&allowPlacement}
-    <button type="button" aria-pressed={picking} disabled={disabled||loading||submitting} onclick={()=>{cancel();picking=true;onmap(true);}}>{text.deploymentPick}</button>
-    {#if picking}<p role="status">{text.deploymentPicking}</p>{/if}
-    <form onsubmit={e=>{e.preventDefault();updatePreview();}}>
-      <fieldset class="deployment-target" disabled={disabled||submitting}><legend>{text.deploymentTail}</legend>
-        <label class="field">X<input aria-label="X" type="number" step="1" required bind:value={x} oninput={change} onchange={updatePreview} onkeydown={coordinateKey}/></label>
-        <label class="field">Y<input aria-label="Y" type="number" step="1" required bind:value={y} oninput={change} onchange={updatePreview} onkeydown={coordinateKey}/></label>
-        <label class="field">Z<input aria-label="Z" type="number" min="0" max={read.map.levels-1} step="1" required bind:value={z} oninput={change} onchange={updatePreview} onkeydown={coordinateKey}/></label>
-        <label class="deployment-reverse"><input type="checkbox" bind:checked={reverse} onchange={event=>{reverse=event.currentTarget.checked;updatePreview(event);}}/><span>{text.deploymentReverse}</span></label>
+  {#if train&&fleetWaitingAtSignal(read,train)}<p data-testid="fleet-wait-harbor">{text.fleetSignalWaiting}</p>{/if}
+  {#if reason}<p role="status" data-testid="fleet-recovery-reason">{text[reason]}{placement?'':` ${text.fleetRecoveryHelp}`}</p>{/if}
+  <div class="form-actions">
+    {#if placement&&!placed&&view.role!=='observer'}
+      <p class="deployment-hint">{text.deploymentHint}</p>
+    {:else if placement}
+      <button type="button" disabled={blocked||acting||!placed} onclick={()=>act('reverse',trainId)}>{text.fleetReverse}</button>
+      <button type="button" disabled={!train?.cars[0].state.location} onclick={()=>onmove?.(trainId)}>{text.trainMove}</button>
+    {:else if placed}
+      <button type="button" disabled={blocked||acting} onclick={withdraw}>{text.withdrawTrain}</button>
+      <button type="button" disabled={blocked||acting} onclick={()=>act('reverse',trainId)}>{text.fleetReverse}</button>
+    {/if}
+  </div>
+  {#if problem}<p role="alert">{text[problem]}</p>{/if}
+  {#if placement&&coordinateFields}
+    <form onsubmit={event=>{event.preventDefault();pick({x,y,z});}}>
+      <fieldset class="deployment-target" disabled={blocked||acting} aria-label={text.deploymentCoordinates}>
+        <label class="field">X<input aria-label="X" type="number" step="1" required bind:value={x}/></label>
+        <label class="field">Y<input aria-label="Y" type="number" step="1" required bind:value={y}/></label>
+        <label class="field">Z<input aria-label="Z" type="number" min="0" max={read.map.levels-1} step="1" required bind:value={z}/></label>
+        <button type="submit">{text.deploymentApply}</button>
       </fieldset>
     </form>
-  {:else if train&&train.state!=='unplaced'}<p>{text.deploymentWithdrawHelp}</p><div class="form-actions"><button disabled={disabled||loading||submitting} onclick={event=>{void preview(event.currentTarget);}}>{text.withdrawTrain}</button><button disabled={disabled||loading||submitting} onclick={event=>{void preview(event.currentTarget,'reverse');}}>{text.fleetReverse}</button></div>{/if}
-  {#if effective}<p>{text.controller}: {effective.name} · {text[effective.kind==='simple'?'deploymentSimple':'deploymentTimetable']}</p>
-  {/if}
-  {#if allowPlacement||train?.state!=='unplaced'}<details class="deployment-help"><summary>{text.help}</summary>{#if train?.state==='unplaced'}<p class="hint">{text.deploymentHelp}</p>{:else}<p class="hint">{text.fleetReverseHelp}</p>{/if}<p class="hint">{text.deploymentController}</p></details>{/if}
-  {#if loading}<p role="status">{text.waiting}</p>{/if}
-  {#if failed}<p role="alert">{text.deploymentFailed}</p>{/if}
-  {#if quote}
-    <div class="deployment-review" aria-label={text.deploymentPreview}>
-      {#if !quote.legal}<p role="alert">{text[reasons[quote.reason as keyof typeof reasons]??'deploymentFailed']}</p>{/if}
-      {#if stale}<p role="alert">{text.stockStale}</p>{/if}
-      {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="alert">{text[view.feedback]}</p>{/if}
-      <div class="form-actions"><button class="primary" disabled={disabled||submitting||stale||!quote.legal} onclick={confirm}>{text[quote.query.action==='place'?'deploymentConfirm':quote.query.action==='reverse'?'fleetReverseConfirm':'withdrawConfirm']}</button><button disabled={submitting||view.pending} onclick={()=>cancel(true)}>{text.cancel}</button></div>
-      <ol>{#each quote.cars as car}<li data-testid="deployment-car">#{car.carId} · {car.location.x}, {car.location.y}, {car.location.z} · {text[headings[car.heading]]}</li>{/each}</ol>
-    </div>
   {/if}
 </section>

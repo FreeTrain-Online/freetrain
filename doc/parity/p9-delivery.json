@@ -16,11 +16,11 @@
     },
     {
       "path": "doc/parity/workflow-delivery.json",
-      "sha256": "e3c8a3c61ddc3c125d271a1e4ad65a5dadd4094e5b2ab755f3150b54ed90153c"
+      "sha256": "6ffb90319d31b4007f87f7a78144963902d298f2edbc5a4e33fcd0cbc445ab42"
     },
     {
       "path": "doc/parity/localization-overlay.json",
-      "sha256": "5c3ad98f0363f7ee69ef37bfe7c6b24dfac331d447396e224368c752110da69f"
+      "sha256": "2572af62989578eecc0dae07da50fc970213d9e87f8a38cbce99a6faae4ac002"
     }
   ],
   "actions": {

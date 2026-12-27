@@ -69,6 +69,8 @@ export function hsv([H,S,V]:readonly number[]):number[] {
   const m=Math.trunc(256*v*(1-s)),n=Math.trunc(256*v*(1-s*f)),o=Math.trunc(256*v);
   return [[o,n,m],[n,o,m],[m,o,n],[m,n,o],[n,m,o],[o,m,n]][i%6];
 }
+/** The grid's lines on flat land. */
+export const groundGridColor=(variant:Pick<Variant,'season'|'night'>)=>terrainColor(variant.season==='winter'?[192,200,216]:[187,171,115],variant.night);
 export function terrainColor(rgb:readonly number[],night:boolean):string {return '#'+rgb.map(n=>(night?Math.trunc(n/4):n).toString(16).padStart(2,'0')).join('');}
 export function mountainColor(o:Pick<TerrainOccupant,'ne'|'se'|'sw'|'nw'>,variant:Variant,underwater:boolean,cut=false):string {
   const colors=paletteData.palettes[underwater?'water':variant.season];
@@ -259,7 +261,7 @@ export class TerrainScene {
     const lookup=terrainLookup(read as Snapshot),entities={get:(id:string)=>lookup.entity(id)},at={get:(key:number)=>lookup.occupant(key)};
     const key=(p:Position)=>{const s=space.storage(p);return s.h<0||s.h>=read.map.width||s.v<0||s.v>=read.map.height||p.z<0||p.z>=read.map.levels?-1:(s.v*read.map.width+s.h)*read.map.levels+p.z;};
     const full=heightCut>=read.map.levels-1,cut=Math.min(heightCut,read.map.levels-1);
-    const groundEdge=terrainColor(variant.season==='winter'?[192,200,216]:[187,171,115],variant.night);
+    const groundEdge=groundGridColor(variant);
     const rimEdge=terrainColor(variant.season==='winter'?[96,104,128]:[96,84,32],variant.night);
     // Keep grid strokes behind buildable and creek pixels, and same-level ground fills
     // behind rail overhangs, without changing terrain's source depth order.

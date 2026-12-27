@@ -5,6 +5,7 @@
   import {cityCatalogChoice,fixedCityDefinition,halfDiamondSvgPoints,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
+  import SearchIcon from './SearchIcon.svelte';
   import { untrack } from 'svelte';
   let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, roadPattern: roadPatternProp = 0, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
     { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;
@@ -79,7 +80,7 @@
     <CatalogTree bind:this={catalogTreeView} bind:open={treeOpen} {locale} tree={shownTree} selected={selectedNode} current={currentNode} {pending}
       onselect={node => { browsedNode = node.id; if(node.category) oncategory(node.category); }}/>
     <label class="field catalog-search"><input type="search" aria-label={text.catalogSearch} title={text.catalogSearch} value={queries[category]} oninput={event=>{ for(const {id} of selectedEntry?.category ? [{id:selectedEntry.category}] : catalogBrowsableCategories) onquery(id,event.currentTarget.value); }}/>
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5"/></svg></label>
+      <SearchIcon/></label>
     {#if category==='city'}
     <!-- MultiSelectorController cbRandDesign (ランダム). -->
     <label class="catalog-random" title={text.catalogRandomDesignHelp}><input type="checkbox" checked={randomDesign} disabled={pending} onchange={event=>onrandomdesign?.(event.currentTarget.checked)}/>{text.catalogRandomDesign}</label>

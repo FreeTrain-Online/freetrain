@@ -1,4 +1,4 @@
-import {liveMixed,savedMixed,setGameSpeed,stepClock} from './browser-helpers.ts';
+import {liveMixed,savedMixed,setGameSpeed} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
@@ -7,33 +7,7 @@ import {canonicalState,closePanel,openPanel,ready,chooseTrainLength} from './bro
 const state=canonicalState;
 const evidence=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
 
-test('purchase confirmation stays enabled through minute 720 and expires at minute 721',async({page})=>{
-  test.setTimeout(60000);
-  let transport:WebSocketRoute|undefined;
-  const replies=new Map<string,string>();
- // transport-test: Control quote clock boundaries and replay exact trade requests.
-  await page.routeWebSocket('**/api/session?*',route=>{
-    const server=route.connectToServer();transport=server;
-    route.onMessage(m=>server.send(m));
-    server.onMessage(m=>{const message=JSON.parse(String(m));if(message.requestId?.startsWith('quote-clock-'))replies.set(message.requestId,message.type);route.send(m);});
-  });
-  await page.goto('/');await ready(page);await openPanel(page,'fleet');
-  const before=await state(page);
-  await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Purchase quote',exact:true});await expect(dialog).toBeVisible();
-  async function step(first:number,last:number){
-    for(let n=first;n<=last;n++)transport!.send(JSON.stringify({type:'command',requestId:`quote-clock-${n}`,expectedWorldEpoch:before.worldEpoch,payload:{kind:'step'}}));
-    await expect.poll(()=>replies.get(`quote-clock-${last}`)).toBe('accepted');
-  }
-  for(let n=1;n<=720;n+=32)await step(n,Math.min(n+31,720));
-  await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(before.tick)+720n));
-  await expect(dialog.getByRole('button',{name:'Confirm purchase',exact:true})).toBeEnabled();
-  await step(721,721);
-  await expect(dialog.getByText('This quote is out of date.',{exact:false})).toBeVisible();
-  await expect(dialog.getByRole('button',{name:'Confirm purchase',exact:true})).toBeDisabled();
-});
-
-test('train quotes and confirmation work while city simulation is running',async({page})=>{
+test('a purchase in a running world sends the price on screen',async({page})=>{
   await page.goto('/');await ready(page);
   const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
@@ -41,13 +15,9 @@ test('train quotes and confirmation work while city simulation is running',async
   await setGameSpeed(page,0.125);
   await openPanel(page,'fleet');
   const started=(await state(page)).tick;
-  await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Purchase quote',exact:true});
-  await expect(dialog).toBeVisible();
   await expect.poll(async()=>BigInt((await state(page)).tick)-BigInt(started)).toBeGreaterThanOrEqual(2n);
-  await expect(dialog.getByRole('button',{name:'Confirm purchase',exact:true})).toBeEnabled();
-  await dialog.getByRole('button',{name:'Confirm purchase',exact:true}).click();
-  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button',{name:'Buy',exact:true}).click();
+  await expect(page.getByLabel('Quantity (trains)',{exact:true})).toHaveValue('0');
   const after=await state(page);
   expect(after.paused).toBe(false);expect(after.mixed.fleet.trains).toHaveLength(1);
 });
@@ -68,7 +38,7 @@ async function desktopColumns(page:Page){
   for(const height of boxes.rows)expect(height).toBeLessThanOrEqual(60);
 }
 
-test('first train quote and purchase retain an existing city and its callbacks',async({page})=>{
+test('first train purchase retains an existing city and its callbacks',async({page})=>{
   await page.goto('/');await ready(page);
   const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
@@ -77,12 +47,9 @@ test('first train quote and purchase retain an existing city and its callbacks',
   expect(before.mixed.fleet).toBeUndefined();expect(before.mixed.city.structures.length).toBeGreaterThan(0);
   await openPanel(page,'fleet');
   const response=page.waitForResponse(r=>r.url().includes('/api/fleet/preview'));
-  await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();
+  await page.getByRole('button',{name:'Buy',exact:true}).click();
   expect((await response).ok()).toBe(true);
-  const dialog=page.getByRole('dialog',{name:'Purchase quote',exact:true});
-  await expect(dialog).toBeVisible();await assertExact(await state(page),before,"await state(page)");
-  await dialog.getByRole('button',{name:'Confirm purchase',exact:true}).click();
-  await expect(dialog).toHaveCount(0);
+  await expect(page.getByLabel('Quantity (trains)',{exact:true})).toHaveValue('0');
   const after=await state(page);
   expect(after.mixed.fleet.trains).toHaveLength(1);
   await assertExact(after.mixed.city,before.mixed.city,"after.mixed.city");
@@ -90,7 +57,7 @@ test('first train quote and purchase retain an existing city and its callbacks',
   await assertExact(after.mixed.queue,before.mixed.queue,"after.mixed.queue");
 });
 
-test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resale publish once to two peers and reopen exactly',async({page,browser,baseURL})=>{
+test('purchase, duplicate clicks, rename and resale publish once to two peers and reopen exactly',async({page,browser,baseURL})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
   let socket:WebSocketRoute|undefined,lastTrade:any;
   const receipts:any[]=[];
@@ -112,26 +79,36 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     }
     await page.screenshot({path:`${evidence}/fleet-columns-purchase-en.png`});
     const before=await state(page);
-    await page.getByLabel('Company',{exact:true}).selectOption('JR East');await expect(page.locator('.fleet-catalog li')).toHaveCount(2);
+    const company=page.getByLabel('Company',{exact:true}),type=page.getByLabel('Type',{exact:true});
+    await expect(type).toBeDisabled();
+    expect(await company.locator('option').allTextContents()).toEqual(['All','FreeTrain','JR East']);
+    await expect(page.getByPlaceholder('Search',{exact:true})).toBeVisible();
+    await company.selectOption('JR East');await expect(type).toBeEnabled();
+    expect(await type.locator('option').allTextContents()).toEqual(['All','485 Series','E3 Series']);await expect(page.locator('.fleet-catalog li')).toHaveCount(2);
     await page.getByLabel('Type',{exact:true}).selectOption('485 Series');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
     await page.getByRole('button',{name:/JR East.*485 Series.*Raicho/}).click();
     await page.getByLabel('Search catalog',{exact:true}).fill('no-such-stock');await expect(page.getByText('No rolling stock matches these filters.')).toBeVisible();
     await page.getByLabel('Search catalog',{exact:true}).fill('Raicho');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
     await chooseTrainLength(page,3);await page.getByLabel('Quantity (trains)',{exact:true}).fill('2');
-    await expect(page.locator('.formation-preview')).toHaveAttribute('data-car-count','3');
-    await expect(page.locator('.formation-preview img')).toHaveCount(1);
+    const picture=page.locator('.formation-picture'),details=page.locator('.fleet-details');
+    await expect(details.getByRole('heading',{name:'485 Series Raicho',exact:true})).toBeVisible();
+    await expect(picture).toHaveAttribute('data-car-count','5');await expect(picture).toHaveAttribute('data-variant',/\/day$/);
+    const day=await picture.locator('img').getAttribute('src');
+    await page.getByRole('button',{name:'Show by night',exact:true}).click();await expect(picture).toHaveAttribute('data-variant',/\/night$/);
+    expect(await picture.locator('img').getAttribute('src')).not.toBe(day);
+    await page.screenshot({path:`${evidence}/fleet-purchase-night-en.png`});
+    await page.getByRole('button',{name:'Show by day',exact:true}).click();await expect(picture).toHaveAttribute('data-variant',/\/day$/);
+    await expect(page.getByTestId('stock-total')).toHaveText('¥300,000,000');await expect(page.getByTestId('stock-capacity')).toHaveText('200 passengers per train');
+    await expect(page.getByTestId('stock-trip-range')).toHaveText('Long');
+    const quantity=page.getByLabel('Quantity (trains)',{exact:true}),buy=page.getByRole('button',{name:'Buy',exact:true});
+    await quantity.fill('0');await expect(page.getByTestId('stock-total')).toHaveText('---');await expect(buy).toBeDisabled();
+    await quantity.fill('2');
     await page.screenshot({path:`${evidence}/fleet-purchase-en.png`});
-    await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();let dialog=page.getByRole('dialog',{name:'Purchase quote',exact:true});
-    await expect(dialog).toBeVisible();expect((await dialog.boundingBox())!.x).toBe((await page.locator('.primary-panel').boundingBox())!.x);await expect(dialog.getByTestId('stock-total')).toHaveText('300,000,000');
-    await expect(dialog).toContainText('400');await expect(dialog).toContainText('Capacities below are totals');
-    await assertExact(await state(page),before,"await state(page)");await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Get purchase quote',exact:true})).toBeFocused();
-    await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();await expect(dialog).toBeVisible();
-    await stepClock(peer);
-    await expect(dialog.getByText('This quote is out of date.',{exact:false})).toHaveCount(0);await expect(dialog.getByRole('button',{name:'Confirm purchase',exact:true})).toBeEnabled();
-    await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
-    await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();await expect(dialog).toBeVisible();
-    await dialog.getByRole('button',{name:'Confirm purchase',exact:true}).dblclick();
-    await expect(dialog).toHaveCount(0);await expect(peer.locator('.catalog li')).toHaveCount(2);
+    await assertExact(await state(page),before,"await state(page)");
+    await buy.dblclick();
+    await expect(quantity).toHaveValue('0');await expect(quantity).toBeFocused();await expect(buy).toBeDisabled();
+    await expect(page.locator('.decision-dialog')).toHaveCount(0);
+    await expect(peer.locator('.catalog li')).toHaveCount(2);
     const bought=await state(page);expect(bought.mixed.fleet.trains).toHaveLength(2);
     expect(bought.cash).toBe('14700000000');await expect(page.getByTestId('current-funds')).toHaveText('¥14,700,000,000');expect(bought.mixed.journalCursor).toBe('1');
     await assertExact(bought.mixed.fleet.trains.map((t:any)=>t.cars.length),[3,3],"bought.mixed.fleet.trains.map((t:any)=>t.cars.length)");
@@ -156,12 +133,25 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     await page.getByLabel('Name',{exact:true}).press('Enter');await expect(peer.getByRole('button',{name:/Northern Star/})).toBeVisible();
     await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');
     await openPanel(page,'fleet','ja');await page.getByRole('button',{name:'保有車両',exact:false}).click();await page.getByRole('button',{name:/Northern Star/}).click();await desktopColumns(page);
-    await page.getByRole('button',{name:'売却見積もり',exact:true}).click();dialog=page.getByRole('dialog',{name:'売却見積もり',exact:true});
-    expect((await dialog.boundingBox())!.x).toBe((await page.locator('.primary-panel').boundingBox())!.x);
-    await expect(dialog.getByTestId('stock-total')).toHaveText('75,000,000');await dialog.getByRole('button',{name:'キャンセル',exact:true}).click();
+    // The sale price is on the page. Sell asks first, and a sale leaves no other train selected.
+    await expect(page.getByTestId('owned-sale-price')).toHaveText('¥75,000,000');
+    const sell=page.locator('.fleet-details').getByRole('button',{name:'売却',exact:true}),dialog=page.getByRole('dialog',{name:'列車の売却',exact:true});
+    await sell.click();await expect(dialog).toContainText('Northern Starを¥75,000,000で売却しますか？');
+    // The question stands on the Trains panel, on a large screen and on a small one with enlarged text.
+    const size=page.viewportSize()!;
+    for(const [width,height,font] of [[size.width,size.height,''],[1024,600,''],[390,844,''],[390,844,'200%']] as const){
+      await page.setViewportSize({width,height});await page.locator('html').evaluate((el,f)=>{el.style.fontSize=f;},font);
+      await expect.poll(async()=>{const d=(await dialog.boundingBox())!,p=(await page.locator('.primary-panel').boundingBox())!;
+        return [Math.abs(d.x+d.width/2-p.x-p.width/2)<=1,Math.abs(d.y+d.height/2-p.y-p.height/2)<=1,d.x>=0,d.y>=0,d.x+d.width<=width,d.y+d.height<=height];}).toEqual(Array(6).fill(true));
+      await expect(dialog.getByRole('button',{name:'売却',exact:true})).toBeInViewport({ratio:1});
+      await page.screenshot({path:`${evidence}/fleet-sell-ja-${width}${font?'-large-text':''}.png`});
+    }
+    await page.locator('html').evaluate(el=>{el.style.fontSize='';});await page.setViewportSize(size);
+    await dialog.getByRole('button',{name:'キャンセル',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(sell).toBeFocused();
     expect((await state(page)).mixed.fleet.trains).toHaveLength(2);
-    await page.getByRole('button',{name:'売却見積もり',exact:true}).click();await dialog.getByRole('button',{name:'売却を確定',exact:true}).click();
-    await expect(peer.locator('.catalog li')).toHaveCount(1);
+    await sell.click();await dialog.getByRole('button',{name:'売却',exact:true}).dblclick();
+    await expect(peer.locator('.catalog li')).toHaveCount(1);await expect(page.locator('.decision-dialog')).toHaveCount(0);
+    await expect(page.locator('.fleet-owned [aria-pressed="true"]')).toHaveCount(0);await expect(page.getByRole('button',{name:'保有車両',exact:false})).toBeFocused();
     const sold=await state(page);expect(sold.cash).toBe('14775000000');await expect(page.getByTestId('current-funds')).toHaveText('¥14,775,000,000');expect(sold.mixed.journalCursor).toBe('2');expect((await savedMixed(page)).accounts.transactions.at(-1).revenue).toBe('75000000');
     const saved=await(await page.request.get('/api/saves/download')).json();await assertExact(liveMixed(saved.mixed),sold.mixed,"saved.mixed");
     expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+sold.worldEpoch,{data:Buffer.from(JSON.stringify(saved))})).ok()).toBe(true);
@@ -179,19 +169,19 @@ test('Japanese narrow purchase and observer catalog browse preserve controls at 
   await page.locator('.primary-panel .sheet-toggle').click();
   await page.locator('html').evaluate(el=>el.style.fontSize='200%');
   await page.getByLabel('編成両数（両）',{exact:true}).selectOption('2');await page.getByLabel('購入編成数（編成）',{exact:true}).fill('1');
-  await page.getByRole('button',{name:'購入見積もり',exact:true}).click();const dialog=page.getByRole('dialog',{name:'購入見積もり',exact:true});
-  await expect(dialog.getByTestId('stock-total')).toHaveText('60,000,000');
-  const b=await dialog.boundingBox();expect(b!.x).toBeGreaterThanOrEqual(0);expect(b!.x+b!.width).toBeLessThanOrEqual(390);
+  await expect(page.getByTestId('stock-total')).toHaveText('¥60,000,000');
+  const buy=page.getByRole('button',{name:'購入',exact:true});await buy.scrollIntoViewIfNeeded();
+  const b=await buy.boundingBox();expect(b!.x).toBeGreaterThanOrEqual(0);expect(b!.x+b!.width).toBeLessThanOrEqual(390);
   await page.screenshot({path:`${evidence}/fleet-purchase-ja-narrow.png`});
-  await dialog.getByRole('button',{name:'購入を確定',exact:true}).click();await expect(dialog).toHaveCount(0);
+  await buy.click();await expect(page.getByLabel('購入編成数（編成）',{exact:true})).toHaveValue('0');
   const context=await browser.newContext({baseURL}),viewer=await context.newPage();
   try{
     expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
     await viewer.goto('/');await ready(viewer);await openPanel(viewer,'fleet');
     await viewer.getByLabel('Search catalog',{exact:true}).fill('Komachi');await expect(viewer.locator('.fleet-catalog li')).toHaveCount(1);
-    await viewer.getByRole('button',{name:/JR East.*E3 Series.*Komachi/}).click();await expect(viewer.getByRole('button',{name:'Get purchase quote',exact:true})).toBeDisabled();
+    await viewer.getByRole('button',{name:/JR East.*E3 Series.*Komachi/}).click();await expect(viewer.getByRole('button',{name:'Buy',exact:true})).toBeDisabled();
     await viewer.getByRole('button',{name:'Owned trains',exact:false}).click();await viewer.locator('.catalog-item-main').click();
-    await expect(viewer.getByLabel('Name',{exact:true})).toBeDisabled();await expect(viewer.getByRole('button',{name:'Get sale quote',exact:true})).toBeDisabled();
+    await expect(viewer.getByLabel('Name',{exact:true})).toBeDisabled();await expect(viewer.getByRole('button',{name:'Sell',exact:true})).toBeDisabled();
     expect((await state(viewer)).mixed.fleet.trains).toHaveLength(1);
   }finally{await context.close();}
 });
@@ -200,8 +190,8 @@ test('placed inventory requires withdrawal before sale and rename drafts detect 
   const before=await state(page),save=readFileSync('../protocol/saves/fleet-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:save})).ok()).toBe(true);
   await page.goto('/');await ready(page);await openPanel(page,'fleet');await page.getByRole('button',{name:'Owned trains',exact:false}).click();
-  await page.locator('.catalog-item-main').first().click();await expect(page.getByText('Withdraw this train before selling.')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Get sale quote',exact:true})).toBeDisabled();
+  await page.locator('.catalog-item-main').first().click();const sell=page.getByRole('button',{name:'Sell',exact:true});
+  await expect(page.getByTestId('owned-sale-price')).toHaveText(/^¥[\d,]+$/);await expect(sell).toBeDisabled();await expect(sell).toHaveAttribute('title','Withdraw this train before selling.');
   const context=await browser.newContext({baseURL}),peer=await context.newPage();
   try{
     await peer.goto('/');await ready(peer);await openPanel(peer,'fleet');await peer.getByRole('button',{name:'Owned trains',exact:false}).click();await peer.locator('.catalog-item-main').first().click();
@@ -217,6 +207,6 @@ test('placed inventory requires withdrawal before sale and rename drafts detect 
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:save})).ok()).toBe(true);
   await page.goto('/');await ready(page);await openPanel(page,'fleet');
   await expect(page.getByText('Rolling stock is unavailable for this world or selected pack.')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Get purchase quote',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Buy',exact:true})).toBeDisabled();
   await page.getByLabel('Search catalog',{exact:true}).fill('modifiable colors');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
  });

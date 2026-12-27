@@ -51,7 +51,8 @@ for(const [locale,coarse] of [['en',false],['ja',false],['en',true],['ja',true]]
  await expect(details.getByTestId('effective-controller')).toContainText('共有・Shared');
  await page.locator('.fleet-owned .catalog-item-main').nth(1).click();
  await details.getByRole('combobox',{name:text.sharedController,exact:true}).selectOption(source.id);
- await expect(details.getByTestId('effective-controller')).toContainText('共有・Shared');
+ // A train with its own controller needs no second line naming it.
+ await expect(details.getByTestId('effective-controller')).toHaveCount(0);
  controls=await manager(page,text,locale);await controls.getByRole('combobox',{name:text.controllerManager,exact:true}).selectOption(source.id);
  await expect(controls.getByTestId('controller-reference-count')).toContainText('2');
  await controls.getByRole('button',{name:text.controllerCopy,exact:true}).click();dialog=page.getByRole('dialog',{name:text.controllerCopy,exact:true});

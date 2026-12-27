@@ -1,24 +1,41 @@
-import {stocks,formationCars,formationPreviewCars,stockText,currentQuote,tradeQuery,stockAvailable,permittedLengths} from '../src/lib/stock-catalog.ts';
+import {stocks,formationCars,previewCars,formationTerms,resaleValue,stockChoices,stockSpeedLabel,stockText,currentQuote,tradeQuery,stockAvailable} from '../src/lib/stock-catalog.ts';
 import {parseFleetTradePreview} from '../src/lib/protocol.ts';
 import fleet from '../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import assert from 'node:assert/strict';
 const assertEquals=assert.deepEqual,assertThrows=assert.throws;
 
-Deno.test('purchase artwork keeps one leading cab and the selected total vehicle count',()=>{
-  for(const stock of stocks){
-    const cars=formationPreviewCars(stock,3);
-    assertEquals(cars.length,3);
-    assertEquals(cars[1],cars[2]);
-    if(['Raicho','Komachi'].includes(stock.name)){
-      assert.ok(cars[0].endsWith('-h'));
-      assert.ok(cars.slice(1).every(id=>id.endsWith('-m')));
-    }
-  }
+Deno.test('the purchase preview is a five-car train, or the nearest declared length with longer ones first',()=>{
+  const raicho=stocks.find(s=>s.name==='Raicho')!;
+  assertEquals(previewCars(raicho),formationCars(raicho,5));
+  assertEquals(previewCars({...raicho,lengths:[2,3,7,9]}),formationCars(raicho,7).slice(0,5));
+  assertEquals(previewCars({...raicho,lengths:[2,3,20]}),formationCars(raicho,3));
+  assertEquals(previewCars({...raicho,lengths:[20]}),[]);
+});
+Deno.test('the inline price and capacity cover one formation of a permitted length',()=>{
+  const raicho=stocks.find(s=>s.name==='Raicho')!;
+  assertEquals(formationTerms(raicho,3),{price:150_000_000,capacity:200});
+  assertEquals(formationTerms(raicho,0),undefined);
+  for(const s of stocks)for(const length of s.lengths)assert.ok(formationTerms(s,length)!.price>0);
+  assertEquals([1,2,3,4,5,9].map(minutes=>stockSpeedLabel({...raicho,minutes})),
+    ['stockSpeedVeryHigh','speedFast','speedMedium','speedLow','stockSpeedVeryLow','stockSpeedVeryLow']);
+});
+Deno.test('the sale price falls with each completed year and is nothing without a purchase date',()=>{
+  const raicho=stocks.find(s=>s.name==='Raicho')!,day=1440,at=(days:number)=>resaleValue(raicho,3,'100',String(100+days*day));
+  assertEquals([0,364,365,729,730].map(at),[75_000_000n,75_000_000n,50_000_000n,50_000_000n,37_500_000n]);
+  assertEquals(resaleValue(raicho,3,null,'100'),0n);
+  assertEquals(resaleValue(raicho,0,'100','100'),undefined);
+});
+Deno.test('filter choices sort by the shown name',()=>{
+  const row=(company:string,companyJa:string)=>({...stocks[0],company,companyJa});
+  const rows=[row('Tokyo','東京'),row('Series 10','いろは'),row('Series 9','あいう'),row('JNR','国鉄'),row('JNR','国鉄')];
+  assertEquals(stockChoices(rows,'company','en').map(c=>c.label),['JNR','Series 9','Series 10','Tokyo']);
+  const ja=stockChoices(rows,'company','ja');
+  assertEquals(ja.slice(0,2),[{value:'Series 9',label:'あいう'},{value:'Series 10',label:'いろは'}]);
+  assertEquals(ja.length,4);
 });
 
 Deno.test('stock catalog retains six exact identities, source labels and permitted formation endpoints',()=>{
   assertEquals(stocks.length,6);
-  assertEquals(permittedLengths([1,2,3,5,7,8]),'1–3, 5, 7–8');
   assertEquals(new Set(stocks.map(s=>s.id)).size,6);
   const raicho=stocks.find(s=>s.name==='Raicho')!;
   assertEquals(stockText(raicho,'name','en'),'Raicho');assertEquals(stockText(raicho,'name','ja'),'雷鳥');

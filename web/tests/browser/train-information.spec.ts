@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,openPanel,closePanel,stepClock} from './browser-helpers.ts';
+import {canonicalState as state,ready,openPanel,closePanel,stepClock,withdrawTrain,sellTrain} from './browser-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8')),ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const evidence=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
 async function setup(page:Page,locale='en'){
@@ -135,6 +135,11 @@ test('Follow keeps the head at the middle of the map at every zoom; Move uses th
  for(let i=0;i<3;i++){const tick=(await state(page)).tick;await stepClock(page);await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(tick)+1n));}
  expect((await state(page)).mixed.fleet.trains[1].cars[0].state.location).not.toEqual(train.cars[0].state.location);
  await expect.poll(centred).toEqual({x:0,y:0});
+ // The Owned trains page has the same Move.
+ await openPanel(page,'fleet');await page.getByRole('button',{name:new RegExp('^'+en.ownedStock)}).click();await page.locator('.fleet-owned .catalog-item-main').nth(1).click();
+ await page.locator('.fleet-details').getByRole('button',{name:en.trainMove,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train','');
+ const placing=(await page.locator('#primary-panel').boundingBox())!;
+ await expect.poll(async()=>Math.abs((await offset()).x-(placing.x+placing.width-map.x)/2)).toBeLessThanOrEqual(1);expect((await offset()).y).toBe(0);
 });
 
 test('a followed train takes the view along only once it is drawn moving',async({page})=>{
@@ -161,9 +166,9 @@ test('stable TrainId follow survives Outside return and explicit reversal, then 
  await closePanel(page);await canvas.focus();for(let i=0;i<2;i++){const tick=(await state(page)).tick;await canvas.press('n');await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(tick)+1n));}
  const returned=(await state(page)).mixed.fleet.trains[0];expect(returned.id).toBe(train.id);expect(returned.cars[0].id).toBe(train.cars[0].id);expect(returned.cars[0].state.heading).toBe(6);expect(returned.cars[0].state.kind).toBe('inside');await expect(canvas).toHaveAttribute('data-following-train',train.id);
  await openPanel(page,'fleet');await page.getByRole('button',{name:new RegExp('^'+en.ownedStock)}).click();
- await page.getByRole('button',{name:en.fleetReverse,exact:true}).click();await page.getByRole('button',{name:en.fleetReverseConfirm,exact:true}).click();
+ await page.getByRole('button',{name:en.fleetReverse,exact:true}).click();
  await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].cars[0].id).not.toBe(train.cars[0].id);await expect(canvas).toHaveAttribute('data-following-train',train.id);
- await page.getByRole('button',{name:en.withdrawTrain,exact:true}).click();await page.getByRole('button',{name:en.withdrawConfirm,exact:true}).click();
- await expect(canvas).toHaveAttribute('data-following-train','');await page.getByRole('button',{name:en.stockSaleQuote,exact:true}).click();await page.getByRole('button',{name:en.stockConfirmSell,exact:true}).click();
+ await withdrawTrain(page,en,train.id);
+ await expect(canvas).toHaveAttribute('data-following-train','');await sellTrain(page,en);
  await openPanel(page,'trains');await expect(info.getByLabel(en.trainSelect,{exact:true})).toHaveValue('');
 });
