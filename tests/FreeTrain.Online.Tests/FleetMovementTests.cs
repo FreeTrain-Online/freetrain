@@ -405,7 +405,7 @@ public partial class FleetMovementTests
     }
 
     [Fact]
-    public async Task Outside_steps_emit_ordered_reset_markers()
+    public async Task Leaving_the_map_records_the_exit_and_no_steps_past_the_edge()
     {
         var s=SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/fleet-v16.json")),
             TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
@@ -416,8 +416,12 @@ public partial class FleetMovementTests
         var run=host.Enqueue(new("operator-1"),new("unsupported-motion",host.WorldEpoch,new RunCommand()));
         host.Pump();Assert.IsType<AcceptedMessage>(await run);host.Pump(2);
         var motion=StateDifference.Between(before,host.Snapshot()).TrainMotion!;
-        Assert.False(motion.Reset);Assert.NotEmpty(motion.Steps);
-        Assert.All(motion.Steps,step=>{Assert.Equal(20,step.TrainId);Assert.Empty(step.Cars);});
+        Assert.False(motion.Reset);
+        // Its only car leaves this 3x3 map with the first move. The countdown past the edge adds nothing.
+        var step=Assert.Single(motion.Steps);Assert.Equal(20,step.TrainId);
+        var car=Assert.Single(TrainMotionDecoder.Cars(step));
+        Assert.Equal(new PositionRead(3,2,2),car.From.Position);Assert.Equal(new PositionRead(3,1,2),car.To.Position);
+        host.Pump(20);Assert.Equal(1,host.Snapshot().TrainMotion!.Sequence);
     }
 
     [Fact]

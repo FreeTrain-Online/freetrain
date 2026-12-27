@@ -38,10 +38,13 @@ public sealed partial class SessionHost
                 prior.Cars.Select(c => c.Id).SequenceEqual(train.Cars.Select(c => c.Id));
             for (var i = 0; continuous && i < train.Cars.Length; i++)
             {
-                var origin = MotionPose(before, prior, i); var to = MotionPose(after.World, train, i);
+                // A car past the edge of the map has no travel to show, whatever its countdown does.
+                if (IsPastEdge(before, prior.Cars[i].State) && IsPastEdge(after.World, train.Cars[i].State)) continue;
+                var to = MotionPose(after.World, train, i) ?? ExitPose(after.World, train.Cars[i].State);
+                var origin = MotionPose(before, prior, i) ?? (to == null ? null : EntryPose(before, prior.Cars[i].State, to));
                 if (origin == null || to == null ||
                     Math.Abs(origin.Position.X-to.Position.X) > 1 || Math.Abs(origin.Position.Y-to.Position.Y) > 1 ||
-                    origin.Position == to.Position) { cars.Clear(); break; }
+                    origin.Position == to.Position) { continuous = false; break; }
                 // Record the committed controller-selected junction route.
                 // The committed destination heading records the exit
                 // actually taken, for the head and every follower alike.
@@ -51,12 +54,14 @@ public sealed partial class SessionHost
                     ? SlopeRailwayConstruction.ZDiff(28+slope.Climb*2+slope.Level,new(origin.Heading)) : 0;
                 if(to.Position.X-origin.Position.X!=dx || to.Position.Y-origin.Position.Y!=dy ||
                     to.Position.Z-origin.Position.Z!=dz || turn is not (0 or 1 or 7))
-                { cars.Clear(); break; }
+                { continuous = false; break; }
                 cars.Add(train.Cars[i].Id);
                 path.AddRange([origin.Position.X, origin.Position.Y, origin.Position.Z, origin.Heading, to.Heading, to.Outgoing]);
                 slopes.AddRange([PackedSlope(origin.Slope), PackedSlope(to.Slope)]);
             }
-            if (cars.Count == 0) { path.Clear(); slopes.Clear(); }
+            // The whole train is past the edge: nothing moves, and its last car may still be playing its exit.
+            if (continuous && cars.Count == 0) continue;
+            if (!continuous) { cars.Clear(); path.Clear(); slopes.Clear(); }
             // An empty Cars array is an explicit discontinuity marker. Retain
             // it in sequence even if another move follows in this publication.
             var pending = after.Clock.Capture().Pending.FirstOrDefault(a => a.HandlerId == MixedSessionState.TrainHandler(train.Id));
@@ -70,12 +75,27 @@ public sealed partial class SessionHost
     }
     private readonly record struct MotionSlope(int Climb, int Level);
     private sealed record MotionCarPose(Location Position, int Heading, int Outgoing, MotionSlope? Slope);
+    // Not true of a train that left by ExAV's wider rule (TerrainWorld.IsSourceTrainBorder): it is over visible track.
+    private static bool IsPastEdge(MixedWorld world, FleetCarState state) =>
+        state is FleetCarState.Outside away && world.Terrain.IsTrainBorder(away.Location);
+    // A car that leaves the map ends one voxel past the edge, straight on.
+    private static MotionCarPose? ExitPose(MixedWorld world, FleetCarState state) =>
+        state is FleetCarState.Outside away && IsPastEdge(world, away) ? new(away.Location,away.Heading.Index,away.Heading.Index,null) : null;
+    // A train can come back on another track than it left by (FleetReversal.ReturnReference), so its cars
+    // enter from the voxel before their first one. Null when that voxel is on the map: the train then
+    // appears in the middle of a track.
+    private static MotionCarPose? EntryPose(MixedWorld world, FleetCarState state, MotionCarPose to)
+    {
+        var heading = new Heading(to.Heading);
+        var location = to.Position.Move(heading.Opposite);
+        return IsPastEdge(world, state) && world.Terrain.IsTrainBorder(location) ? new(location,to.Heading,to.Heading,null) : null;
+    }
     private static int PackedSlope(MotionSlope? slope) => slope is {} s ? s.Climb * 2 + s.Level : -1;
     private static MotionCarPose? MotionPose(MixedWorld world, FleetTrain train, int index)
     {
         if (train.Cars[index].State is not FleetCarState.Inside pose || world.At(pose.Location)?.Traffic?.Rail is not {} rail) return null;
         var handler = world.Profile.Resolve(rail.Definition).Handler;
-        var predecessor = index == 0 ? (Location?)null : (train.Cars[index-1].State as FleetCarState.Inside)?.Location;
+        var predecessor = index == 0 ? (Location?)null : (train.Cars[index-1].State as FleetCarState.Placed)?.Location;
         // The leading car follows nobody, so on a junction this is only the straight
         // exit. The controller picks the real one when the train leaves, and the next
         // step's departure records it. The client then corrects this one.

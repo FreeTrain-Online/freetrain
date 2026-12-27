@@ -2,17 +2,20 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import {trainTurnScene} from './helpers/train-turn-scene.ts';
 import {trainSlopeScene} from './helpers/train-slope-scene.ts';
 import assert from 'node:assert/strict';
-import {TrainMotionPlayer,movingCarLayer,movingCarLayerAt,movingCarPath,movingCarReach,trainMotionBufferMs,motionInterruptionMs,compareTrainLayers} from '../src/lib/train-motion.ts';
+import {TrainMotionPlayer,edgeCover,movingCarLayer,movingCarLayerAt,movingCarPath,movingCarReach,trainMotionBufferMs,motionInterruptionMs,compareTrainLayers} from '../src/lib/train-motion.ts';
 import {validTrainMotion} from '../src/lib/train-motion-contract.ts';
 import {trainCarLayer} from '../src/lib/train-renderer.ts';
 import {trainSceneFixture} from './helpers/train-scene.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
+import {inPolygon} from '../src/lib/terrain-renderer.ts';
+import {WorldSpace,offset} from '../src/lib/map-geometry.ts';
 import type {Snapshot,TrainMotionPose,TrainMotionStep} from '../src/generated/contracts.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 const catalog=bundledCatalog() as RenderCatalog;
 const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
-function initial() {const s=trainSceneFixture(source,catalog,stock);s.paused=false;s.playbackRate=.125;s.trainMotion={sequence:'0',reset:false,steps:[]};return s;}
+// Long routes need a map that they do not leave: only the player reads these positions.
+function initial() {const s=trainSceneFixture(source,catalog,stock);s.map={...s.map,width:4096,height:4096};for(const c of s.mixed!.fleet!.trains[0].cars){c.state.location!.x+=2048;c.state.location!.y+=2048;}s.paused=false;s.playbackRate=.125;s.trainMotion={sequence:'0',reset:false,steps:[]};return s;}
 function advance(s:Snapshot,count=1):Snapshot {
  const next=structuredClone(s),train=next.mixed!.fleet!.trains[0],steps:TrainMotionStep[]=[];
  for(let n=1;n<=count;n++){
@@ -525,5 +528,99 @@ Deno.test('a kept step path samples like a fresh one, and its reach holds the wh
    }
    assert(reach.right-reach.left<160&&reach.bottom-reach.top<130,'a loose reach would stop culling');
   }
+ }
+});
+
+/** Three cars leave a 16x32 map on straight track and come back on it. `at(0)`
+ * is the last voxel on the map and `at(1)` the one past its edge. */
+function edgeTrip() {
+ const start=trainSceneFixture(source,catalog,stock),space=new WorldSpace(16,32,6),train=start.mixed!.fleet!.trains[0];
+ start.paused=false;start.playbackRate=1;start.trainMotion={sequence:'0',reset:false,steps:[]};
+ const column=train.cars[0].state.location!;let y=column.y;while(space.containsHorizontal({...column,y:y-1}))y--;
+ const at=(n:number)=>({...column,y:y-n});
+ // Voxel numbers of the cars after each move: out, a wait past the edge, then back.
+ const out=(moves:number,i:number)=>Math.min(1,moves-i),back=(moves:number,i:number)=>Math.min(1,1-(moves-i));
+ const place=(s:Snapshot,returning:boolean,moves:number)=>s.mixed!.fleet!.trains[0].cars.forEach((c,i)=>{
+  const n=(returning?back:out)(moves,i);
+  c.state=n===1?{kind:'outside',location:at(1),heading:0,countdown:50}:{kind:'inside',location:at(n),heading:returning?4:0,countdown:null};
+ });
+ place(start,false,0);
+ return {start,at,move(s:Snapshot,returning:boolean,done:number,count:number):Snapshot {
+  const next=structuredClone(s),rule=returning?back:out,heading=returning?4:0;
+  const steps=Array.from({length:count},(_,k)=>({sequence:String(BigInt(s.trainMotion!.sequence)+BigInt(k+1)),minute:String(BigInt(s.tick)+BigInt(2*(k+1))),
+   trainId:train.id,duration:2,cars:train.cars.flatMap((c,i)=>{
+    const from=rule(done+k,i),to=rule(done+k+1,i),pose=(n:number):TrainMotionPose=>({position:at(n),heading,outgoing:heading,reversed:false});
+    return from===to?[]:[{carId:c.id,from:pose(from),to:pose(to)}];
+   })}));
+  place(next,returning,done+count);next.tick=steps.at(-1)!.minute;next.trainMotion={sequence:steps.at(-1)!.sequence,reset:false,steps:steps as unknown as TrainMotionStep[]};return next;
+ },wait(s:Snapshot):Snapshot {
+  const next=structuredClone(s);next.tick=String(BigInt(s.tick)+100n);next.trainMotion!.steps=[];
+  for(const c of next.mixed!.fleet!.trains[0].cars)c.state.countdown=0;
+  return next;
+ }};
+}
+Deno.test('every car glides off the map and back onto it, however the steps are split into publications',()=>{
+ for(const batch of [1,2,3]) {
+  const {start,at,move,wait}=edgeTrip(),player=new TrainMotionPlayer(),ids=start.mixed!.fleet!.trains[0].cars.map(c=>c.id);
+  const recipes=new Map(start.mixed!.fleet!.trains[0].cars.map(c=>[c.id,c.definition.recipeId]));
+  player.update(start,0);
+  let state=start,now=10;
+  const seen=new Map<string,number>(),flags=new Set<string>();
+  const watch=(until:number,returning:boolean)=>{
+   for(;now<until;now+=5)for(const car of player.sample(now)) {
+    const y=car.from.position.y+(car.to.position.y-car.from.position.y)*car.progress,last=seen.get(car.carId);
+    // A voxel takes 100 ms, give or take the player's gradual buffer correction.
+    if(last!==undefined)assert(Math.abs(y-last)<=.065&&(returning?y>=last:y<=last),`${batch}: ${car.carId} jumped from ${last} to ${y}`);
+    seen.set(car.carId,y);
+    const crosses=returning?car.from.position.y===at(1).y:car.to.position.y===at(1).y;
+    assert.equal(car.definition?.recipeId,recipes.get(car.carId),'a car published past the edge has no art in the scene');
+    assert.equal(car.edge,crosses?returning?'entering':'leaving':undefined);if(car.edge)flags.add(`${car.edge}/${car.carId}`);
+   }
+  };
+  const run=(returning:boolean,moves:number)=>{
+   for(let done=0;done<moves;) {
+    const count=Math.min(batch,moves-done);state=move(state,returning,done,count);done+=count;
+    assert(validTrainMotion(state.trainMotion as never,state.tick));player.update(state as never,now);watch(now+100*count,returning);
+   }
+  };
+  run(false,3);
+  // The countdown past the edge publishes on, while the last car still plays its exit.
+  state=wait(state);player.update(state as never,now);watch(now+1000,false);
+  assert.deepEqual([...seen.keys()].sort(),[...ids].sort());
+  for(const id of ids)assert(seen.get(id)!<at(1).y+.06,`${batch}: ${id} stopped at ${seen.get(id)}`);
+  assert.deepEqual(player.sample(now),[]);
+  for(const id of ids)seen.set(id,at(1).y);
+  run(true,5);watch(now+1000,true);
+  for(const [i,id] of ids.entries())assert(seen.get(id)!>at(-4+i).y-.06,`${batch}: ${id} came back to ${seen.get(id)}`);
+  assert.equal(flags.size,6);
+ }
+});
+Deno.test('cars that enter later wait past the edge, and a car missing on the map drops the route',()=>{
+ const {start,at,move,wait}=edgeTrip(),player=new TrainMotionPlayer(),ids=start.mixed!.fleet!.trains[0].cars.map(c=>c.id);
+ const gone=wait(move(start,false,0,3));
+ player.update(gone as never,0);player.update(move(gone,true,0,3) as never,10);
+ // All three are published on the map, but only the first one has begun to enter.
+ const cars=player.sample(10+trainMotionBufferMs+50);
+ assert.deepEqual(cars.map(c=>[c.carId,c.edge,c.progress]),[[ids[0],'entering',.5],[ids[1],'entering',0],[ids[2],'entering',0]]);
+ assert.deepEqual(cars[1].from.position,at(1));
+ const broken=move(start,false,0,2),other=new TrainMotionPlayer();
+ broken.trainMotion!.steps[1].cars.pop();
+ other.update(start as never,0);other.update(broken as never,10);assert.deepEqual(other.sample(20),[]);
+});
+Deno.test('the map edge hides nothing of a car on the map and all of a car past it, for every bundled car and direction',()=>{
+ const recipes=catalog.renderRecipes.filter(r=>['train-car','reverse-train-car'].includes(r.handler));assert(recipes.length>0);
+ for(const recipe of recipes)for(const reversed of [false,true])for(let heading=0;heading<8;heading++) {
+  const {x:dx,y:dy}=offset(heading),pose=(n:number):TrainMotionPose=>({position:{x:10+n*dx,y:10+n*dy,z:1},heading,outgoing:heading,reversed});
+  const shown=(from:number,to:number,progress:number,edge:'leaving'|'entering')=>{
+   const car={trainId:'1',carId:'2',from:pose(from),to:pose(to),progress,edge},{frame,position:[x,y,z]}=movingCarLayer(recipe,car,4),cover=edgeCover(car,4);
+   const left=16*(x+y)-frame.anchor![0],top=8*(y-x)-16*z-frame.anchor![1];let visible=0,pixels=0;
+   catalog.masks[frame.masks!['spring/day']].forEach((row,v)=>{for(let u=0;u<row.length;u++)if(row[u]==='1'){pixels++;visible+=+!inPolygon({x:left+u+.5,y:top+v+.5},cover);}});
+   return visible/pixels;
+  };
+  const name=`${recipe.id}/${reversed}/${heading}`,part=[0,.25,.5,.75,1].map(t=>shown(0,1,t,'leaving'));
+  assert.equal(part[0],1,name);assert.equal(part[4],0,name);
+  for(let i=1;i<5;i++)assert(part[i]<part[i-1]||part[i]===0,`${name}: ${part}`);
+  assert(part[2]>.2&&part[2]<.8,`${name}: ${part}`);
+  assert.equal(shown(-1,0,0,'entering'),0,name);assert.equal(shown(-1,0,1,'entering'),1,name);
  }
 });

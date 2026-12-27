@@ -5159,7 +5159,7 @@
             "type": "string",
             "format": "uint63"
           },
-          "description": "Car IDs in train order. An empty array explicitly resets this train after an unsupported or discontinuous transition."
+          "description": "Car IDs in train order, without the cars that are past the edge of the map before and after the move. An empty array explicitly resets this train after an unsupported or discontinuous transition."
         },
         "reversed": {
           "type": "boolean"

@@ -1814,7 +1814,7 @@ export interface TrainMotionStep {
   trainId: string;
   duration: number;
   /**
-   * Car IDs in train order. An empty array explicitly resets this train after an unsupported or discontinuous transition.
+   * Car IDs in train order, without the cars that are past the edge of the map before and after the move. An empty array explicitly resets this train after an unsupported or discontinuous transition.
    *
    * @maxItems 100
    */

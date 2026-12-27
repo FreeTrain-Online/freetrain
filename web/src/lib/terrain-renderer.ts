@@ -249,7 +249,8 @@ export class TerrainScene {
     const cells=new Map<number,Operation[]>(),maximumCachedCells=65536,large=read.map.width*read.map.height>16384;
     const recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
     const carTemplates:Layer[]=[];
-    const carRecipes=new Set(read.mixed?.fleet?.trains.flatMap(t=>t.cars.filter(c=>c.state.kind==='inside').map(c=>c.definition.recipeId)));
+    // A car past the edge of the map may still be shown leaving it.
+    const carRecipes=new Set(read.mixed?.fleet?.trains.flatMap(t=>t.cars.filter(c=>c.state.kind!=='unplaced').map(c=>c.definition.recipeId)));
     for(const id of carRecipes) {
       const recipe=recipes.get(id);if(!recipe)throw new Error('Car binding unavailable');
       for(const frame of recipe.frames.filter(f=>f.selector.angle!==undefined)) {

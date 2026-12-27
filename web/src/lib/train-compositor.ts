@@ -2,7 +2,7 @@ import type { Position } from '../generated/contracts.ts';
 import type { Layer, Recipe, RenderCatalog, View } from './content-recipes.ts';
 import type { TerrainOperation, TerrainScene } from './terrain-renderer.ts';
 import type { Point } from './map-geometry.ts';
-import { compareTrainLayers, movingCarLayerAt, movingCarLayer, movingCarPath, movingCarReach, type MovingCar, type MovingCarPath } from './train-motion.ts';
+import { compareTrainLayers, movingCarLayerAt, movingCarLayer, movingCarPath, movingCarReach, edgeCover, type MovingCar, type MovingCarPath } from './train-motion.ts';
 import type {TerrainOperationIndex} from './terrain-operation-index.ts';
 import { roadDrawOrder } from './road-art.ts';
 
@@ -70,6 +70,8 @@ export class TrainCompositor {
   private culled=new Map<string,{recipe:Recipe;car:MovingCar}>();
   private paths=new Map<string,MovingCarPath>();
   private routes=new Map<string,MovingCar>();
+  /** What lies past the edge of the map, for each car that crosses it. */
+  private edges=new Map<TerrainOperation,TerrainOperation>();
   private keys(b:Bounds) {const keys:string[]=[];for(let y=Math.floor(b.top/64);y<=Math.floor(b.bottom/64);y++)for(let x=Math.floor(b.left/64);x<=Math.floor(b.right/64);x++)keys.push(`${x},${y}`);return keys;}
   private query(b:Bounds) {if(this.spatial)return this.spatial.query(b);const result=new Set<TerrainOperation>();for(const key of this.keys(b))for(const op of this.buckets.get(key)??[])if(overlaps(this.scene!.boundsFor(op),b))result.add(op);return [...result];}
   private setSource(scene:TerrainScene,source:readonly TerrainOperation[],width:number,centerX:number,spatial?:TerrainOperationIndex) {
@@ -249,7 +251,7 @@ export class TrainCompositor {
     const moving=ops.filter(op=>this.isMoving(op));
     const level=moving[0]?.target.position.z;
     const tunnels=ops.filter(op=>op.tunnel);
-    if(moving.length&&moving.every(car=>'layer' in car&&car.layer.position[2]===level)&&ops.every(op=>this.isMoving(op)||(this.isBed(op)||op.tunnel)&&op.target.position.z===level)) {
+    if(moving.length&&moving.every(car=>'layer' in car&&car.layer.position[2]===level&&!this.edges.has(car))&&ops.every(op=>this.isMoving(op)||(this.isBed(op)||op.tunnel)&&op.target.position.z===level)) {
       this.paintSource(ctx,view,width,height,ops.filter(op=>!this.isMoving(op)));
       moving.sort((a,b)=>'layer' in a&&'layer' in b?compareTrainLayers(a.layer,b.layer):0);
       const blockers=tunnels.filter(op=>this.tunnelCovers(op,moving[0]));
@@ -275,7 +277,10 @@ export class TrainCompositor {
     // surface once per replay, then reuse that mask for every overlapping bed.
     const masks=new Map<TerrainOperation,{image:OffscreenCanvas;left:number;top:number;width:number;height:number}|undefined>();
     const staticOps=ops.filter(op=>!this.isMoving(op));
-    const blockers=new Map(moving.map(car=>[car,staticOps.filter(op=>overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car))&&this.foregroundCovers(op,car))]));
+    const blockers=new Map(moving.map(car=>{
+      const edge=this.edges.get(car);
+      return [car,[...edge?[edge]:[],...staticOps.filter(op=>overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car))&&this.foregroundCovers(op,car))]];
+    }));
     let maskCount=0;
     const clip=(car:TerrainOperation,covers:readonly TerrainOperation[])=>{
       const b=this.scene!.boundsFor(car),left=Math.max(0,Math.floor(view.x+b.left*view.zoom)-1),top=Math.max(0,Math.floor(view.y+b.top*view.zoom)-1);
@@ -293,7 +298,7 @@ export class TrainCompositor {
       if(!masks.has(car))masks.set(car,clip(car,blockers.get(car)!));
       return masks.get(car);
     };
-    const cars:TerrainOperation[]=[],painted=new Set<TerrainOperation>();
+    const cars:TerrainOperation[]=[],painted=new Set<TerrainOperation>(this.edges.values());
     for(const op of ops) {
       // Foregrounds already painted below this car's slot stay visible.
       const covers=this.isMoving(op)?blockers.get(op)!.filter(o=>painted.has(o)):[];
@@ -322,7 +327,7 @@ export class TrainCompositor {
   }
   /** Places the moving cars and returns the areas they and their raster sprites cover. */
   private pose(view:View,width:number,height:number,scene:TerrainScene,source:readonly TerrainOperation[],catalog:RenderCatalog,cars:readonly MovingCar[],mapWidth:number,centerX:number,index?:TerrainOperationIndex):Bounds[] {
-    this.setSource(scene,source,mapWidth,centerX,index);this.dynamic=[];this.hidden.clear();this.positions.clear();this.routes.clear();
+    this.setSource(scene,source,mapWidth,centerX,index);this.dynamic=[];this.hidden.clear();this.positions.clear();this.routes.clear();this.edges.clear();
     if(this.catalog!==catalog){this.catalog=catalog;this.recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));}
     this.culled.clear();
     const damage:Bounds[]=[],paths=new Map<string,MovingCarPath>();
@@ -331,19 +336,26 @@ export class TrainCompositor {
     const outside=(b:Bounds)=>view.x+(b.right+pad)*view.zoom<0||view.y+(b.bottom+pad)*view.zoom<0||
       view.x+(b.left-pad)*view.zoom>width||view.y+(b.top-pad)*view.zoom>height;
     for(const car of cars) {
-      const original=this.cars.get(car.carId);if(!original||!('layer' in original))continue;
-      const recipe=this.recipes.get(original.layer.recipeId);if(!recipe)continue;
+      const original=this.cars.get(car.carId);if(original&&!('layer' in original))continue;
+      const definition=car.definition,recipe=this.recipes.get(original?original.layer.recipeId:definition?.recipeId??'');if(!recipe)continue;
+      const reach=movingCarReach(recipe,car,centerX),before=original?scene.boundsFor(original):undefined;
+      // The scene no longer holds a car that has left. It shows if the track under it does,
+      // which a height cut or the ground above can hide.
+      const track=(car.edge==='entering'?car.to:car.from).position;
+      if(!original&&!outside(reach)&&!this.query(reach).some(({target:t})=>t.kind==='railway'&&t.component==='rail'&&
+        t.position.x===track.x&&t.position.y===track.y&&t.position.z===track.z))continue;
       this.hidden.add(car.carId);
-      const before=scene.boundsFor(original);
-      if(outside(union(before,movingCarReach(recipe,car,centerX)))){this.culled.set(car.carId,{recipe,car});continue;}
+      if(outside(before?union(before,reach):reach)){this.culled.set(car.carId,{recipe,car});continue;}
       // Steps are immutable, so the same poses are the same travel.
       let path=this.paths.get(car.carId);
       if(!path||path.from!==car.from||path.to!==car.to||path.recipe!==recipe||path.centerX!==centerX)path=movingCarPath(recipe,car,centerX);
       paths.set(car.carId,path);
-      const layer=movingCarLayerAt(path,car.progress),op={target:original.target,layer};
+      const layer=movingCarLayerAt(path,car.progress);
+      const target=original?.target??{kind:'train' as const,id:car.trainId,carId:car.carId,position:track,definition:definition!},op={target,layer};
+      if(car.edge)this.edges.set(op,{target,points:edgeCover(car,centerX),color:'#000000'});
       this.dynamic.push(op);this.routes.set(car.carId,car);
       this.positions.set(car.carId,this.locate(layer));
-      const b=union(before,scene.boundsFor(op));if(outside(b))continue;
+      const now=scene.boundsFor(op),b=before?union(before,now):now;if(outside(b))continue;
       addDamage(damage,{left:b.left-pad,top:b.top-pad,right:b.right+pad,bottom:b.bottom+pad});
     }
     this.paths=paths;
@@ -360,7 +372,8 @@ export class TrainCompositor {
       .sort((a,b)=>'layer' in a&&'layer' in b?compareTrainLayers(a.layer,b.layer):0)
       .map(op=>{
         const ops=this.compose(this.query(scene.boundsFor(op)),[op]),slot=ops.indexOf(op);operations+=ops.length;
-        return {op,covers:ops.filter((o,i)=>i!==slot&&(i>slot&&!this.maskedBy(o,op)||this.foregroundCovers(o,op)))};
+        const covers=ops.filter((o,i)=>i!==slot&&(i>slot&&!this.maskedBy(o,op)||this.foregroundCovers(o,op))),edge=this.edges.get(op);
+        return {op,covers:edge?[...covers,edge]:covers};
       });
     return {layers,hidden:this.hidden as ReadonlySet<string>,operations};
   }
@@ -412,7 +425,11 @@ export class TrainCompositor {
     const x=(point.x-view.x)/view.zoom,y=(point.y-view.y)/view.zoom,box={left:x,top:y,right:x,bottom:y};
     const ops=this.compose(this.query(box),this.dynamic.filter(o=>overlaps(this.scene!.boundsFor(o),box)));
     const hits=new Map<TerrainOperation,ReturnType<TerrainScene['pickOperations']>>();
-    const hit=(op:TerrainOperation)=>{if(!hits.has(op))hits.set(op,this.scene!.pickOperations(point,view,[op]));return hits.get(op);};
+    const hit=(op:TerrainOperation)=>{
+      const edge=this.edges.get(op);
+      if(!hits.has(op))hits.set(op,edge&&this.scene!.pickOperations(point,view,[edge])?undefined:this.scene!.pickOperations(point,view,[op]));
+      return hits.get(op);
+    };
     for(let i=ops.length-1;i>=0;i--) {
       const op=ops[i];
       if(ops.some((car,j)=>j<i&&this.maskedBy(op,car)&&hit(car)&&!ops.some(o=>this.foregroundCovers(o,car)&&hit(o))))continue;

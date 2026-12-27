@@ -463,7 +463,10 @@ public sealed record MixedQueueRead(long NextOrder, MixedActionRead[] Pending);
 // departure, that heading and the departure slope. Slopes holds two numbers per car,
 // departure then arrival: climb * 2 + level on a slope voxel, else -1. It is absent
 // when no car touches a slope. Reversed is the train's orientation.
-// Empty Cars marks a train discontinuity (tunnel/reversal/Outside).
+// Cars leaves out those that are past the edge of the map before and after the move.
+// A car that crosses the edge starts or ends in the voxel just past it.
+// Empty Cars marks a train discontinuity (such as a reversal). A train that is wholly
+// past the edge records no steps.
 public sealed record TrainMotionStepRead(long Sequence, long Minute, long TrainId, int Duration, bool Reversed, long[] Cars, int[] Path,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int[]? Slopes = null);
 public sealed record TrainMotionRead(long Sequence, bool Reset, TrainMotionStepRead[] Steps);

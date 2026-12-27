@@ -135,7 +135,7 @@ export const fixtureFamilies = {
       'Exchange_earns_before_same_move_charge_and_preserves51_origin_or_suppresses_reload',
     ],
     suffixes: ['', '.50', '.101', '.charged'],
-    consumers: [{ file: 'fleet-persistence.spec.ts', title: /P5-14/ }],
+    consumers: [{ file: 'fleet-persistence.spec.ts', title: /P5-14|the map edge/ }],
   },
   timing: {
     env: 'FREETRAIN_TIMING_FLEET_OUTPUT',

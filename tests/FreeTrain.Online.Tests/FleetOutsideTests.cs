@@ -1,6 +1,10 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using FreeTrain.Online.Content;
+using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
+using FreeTrain.Online.Server;
+using FreeTrain.Online.Session;
 using FreeTrain.Online.Simulation;
 using Xunit;
 
@@ -108,6 +112,54 @@ public partial class FleetMovementTests
             if(!string.IsNullOrWhiteSpace(output)&&new[]{50,101}.Contains(move))File.WriteAllBytes(output+"."+move,SaveCodec.Write(s));
         }
         Assert.Equal(27,charges);Assert.Single(s.Construction.Accounts.Transactions.Where(a=>a.Revenue>0));
+    }
+
+    [Fact]
+    public async Task Motion_history_records_each_car_that_crosses_the_map_edge_and_nothing_while_all_are_past_it()
+    {
+        using var host=new SessionHost(BorderRun(),"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+        var ids=host.Snapshot().Mixed!.Fleet!.Trains[0].Cars.Select(c=>c.Id).ToArray();
+        var run=host.Enqueue(new("owner"),new("edge-motion",host.WorldEpoch,new RunCommand()));
+        host.Pump();Assert.IsType<AcceptedMessage>(await run);
+        TrainMotionStepRead[] Advance(int minutes)
+        {
+            var before=host.Snapshot();host.Pump(minutes);
+            var motion=StateDifference.Between(before,host.Snapshot()).TrainMotion!;Assert.False(motion.Reset);return motion.Steps;
+        }
+        void Check(TrainMotionStepRead step,int first,int count,int heading,Func<int,int> from)
+        {
+            var cars=TrainMotionDecoder.Cars(step);Assert.Equal(ids.Skip(first).Take(count),cars.Select(c=>c.CarId));
+            Assert.All(cars.Select((car,n)=>(car,x:from(first+n))),c=>
+            {
+                Assert.Equal((new PositionRead(c.x,20,2),heading),(c.car.From.Position,c.car.From.Heading));
+                Assert.Equal((new PositionRead(c.x+(heading==2?1:-1),20,2),heading),(c.car.To.Position,c.car.To.Heading));
+            });
+        }
+        // x=43 is the last voxel on the map. The cars pass the edge one by one.
+        var exit=Advance(6);Assert.Equal(3,exit.Length);
+        for(var n=0;n<3;n++)Check(exit[n],n,3-n,2,i=>43-i+n);
+        // Another 98 moves of countdown and exchange leave the edge as it is.
+        Assert.Empty(Advance(196));
+        var entry=Advance(8);Assert.Equal(4,entry.Length);
+        for(var n=0;n<4;n++)Check(entry[n],0,Math.Min(3,n+1),6,i=>44-n+i);
+    }
+
+    [Fact]
+    public async Task A_train_that_left_by_the_old_wider_edge_keeps_its_discontinuities()
+    {
+        // The top rows of a level count as outside in ExAV, but this map shows them.
+        var s=Purchase(Empty(),2);var t=s.Fleet!.Trains[0];
+        var row=Enumerable.Range(0,60).SelectMany(x=>Enumerable.Range(0,60).Select(y=>new Location(x,y,2)))
+            .First(p=>!s.World.Terrain.IsTrainBorder(p)&&s.World.Terrain.IsSourceTrainBorder(p)&&!s.World.Terrain.IsTrainBorder(p.Move(new(4))));
+        var w=Rail(s.World,row.Move(new(4)),NormalRailPatterns.Find(0,4));
+        t=t with {Revision=1,State=TrainOperationalState.Moving,Cars=[
+            t.Cars[0] with {Revision=1,State=new FleetCarState.Outside(row,new(0),0)},t.Cars[1] with {Revision=1,State=new FleetCarState.Outside(row,new(0),1)}]};
+        s=Session(Install(w,t),new(199,10,[new(8,8,200,MixedSessionState.TrainHandler(t.Id),0)]),new(1_000_000));
+        using var host=new SessionHost(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+        var run=host.Enqueue(new("owner"),new("old-edge",host.WorldEpoch,new RunCommand()));
+        host.Pump();Assert.IsType<AcceptedMessage>(await run);host.Pump(1);
+        Assert.Equal("inside",host.Snapshot().Mixed!.Fleet!.Trains[0].Cars[0].State.Kind);
+        Assert.Empty(Assert.Single(host.Snapshot().TrainMotion!.Steps).Cars);
     }
 
     internal static MixedSessionState OutsideSession(int countdown=51,bool forwarding=false,bool connected=true)

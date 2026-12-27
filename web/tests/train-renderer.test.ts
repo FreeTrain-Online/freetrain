@@ -307,3 +307,39 @@ Deno.test('moving cars stay behind a multi-voxel station building on the near si
   assert(checked>0&&visible>0);
  }finally{(globalThis as Record<string,unknown>).OffscreenCanvas=originalOffscreen;}
 });
+
+Deno.test('a car that the scene no longer holds slides off the map where its last track shows, painted and picked alike',async()=>{
+ const read=sceneFixture(),train=read.mixed!.fleet!.trains[0],car=train.cars[0],space=new WorldSpace(16,32,6),view={x:200,y:200,zoom:1};
+ // Move the train up to the edge: its first car has left, and the others follow.
+ const column=car.state.location!;let edge=column.y;while(space.containsHorizontal({...column,y:edge-1}))edge--;
+ const at=(n:number)=>({...column,y:edge-n});
+ train.cars.forEach((c,i)=>{c.state=i?{kind:'inside',location:at(1-i),heading:0,countdown:null}:{kind:'outside',location:at(1),heading:0,countdown:100};});
+ read.mixed!.voxels.forEach((v,i)=>{
+  v.position=read.entities![i].anchor=at(-i);const c=train.cars[i+1];
+  v.traffic!.car=c?{definition:c.definition,trainId:train.id,carId:c.id}:null;
+ });
+ assert(validSnapshot(read));
+ const pose={heading:0,outgoing:0,reversed:false};
+ for(const cut of [5,1])for(const progress of [0,.5,1]) {
+  const scene=await TerrainScene.prepare(read,catalog,cache(),day,cut),index=new TerrainOperationIndex(scene,scene.operations),compositor=new TrainCompositor();
+  assert(!index.cars.has(car.id));
+  const moving=train.cars.map((c,i):MovingCar=>({trainId:train.id,carId:c.id,from:{...pose,position:at(-i)},to:{...pose,position:at(1-i)},progress,
+   ...(i?{}:{edge:'leaving',definition:c.definition})}));
+  const composed=compositor.layers(view,4000,4000,scene,scene.operations,catalog,moving,16,space.centerX,index),hidden=composed.hidden;
+  const layers=composed.layers.filter(l=>l.op.target.kind==='train'&&l.op.target.carId===car.id);
+  // A height cut below the track hides the car with it.
+  if(cut<2){assert.equal(layers.length,0);assert(!hidden.has(car.id));continue;}
+  assert.equal(layers.length,1);assert(!scene.lacksArt((layers[0].op as {layer:never}).layer));
+  const box=scene.boundsFor(layers[0].op);let pixels=0,visible=0;
+  for(let y=Math.floor(box.top);y<=box.bottom;y++)for(let x=Math.floor(box.left);x<=box.right;x++) {
+   const p={x:view.x+x+.5,y:view.y+y+.5};if(!scene.pickOperations(p,view,[layers[0].op]))continue;
+   const shows=!scene.pickOperations(p,view,layers[0].covers);pixels++;visible+=+shows;
+   const picked=compositor.pick(p,view),name=`${progress} ${x},${y}`;
+   // Where the car shows, only the car behind it can still lie in front.
+   assert.equal(picked?.kind==='train',shows||picked?.kind==='train'&&picked.carId!==car.id,name);
+   if(!shows)assert(picked?.kind!=='train'||picked.carId!==car.id,name);
+  }
+  assert(pixels>0);
+  if(progress===1)assert.equal(visible,0);else if(progress===0)assert.equal(visible,pixels);else assert(visible>0&&visible<pixels);
+ }
+});

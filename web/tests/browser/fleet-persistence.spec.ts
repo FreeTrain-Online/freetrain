@@ -1,6 +1,6 @@
 import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { bundledCatalog } from '../helpers/prepared-content.ts';
-import {bootstrapSnapshot,liveMixed,savedMixed,stepClock} from './browser-helpers.ts';
+import {bootstrapSnapshot,liveMixed,savedMixed,setGameSpeed,stepClock} from './browser-helpers.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { requireMixedState } from './session.ts';
 import { required } from './session.ts';
@@ -8,11 +8,67 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {browserFixture} from './generated-fixtures.ts';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,closePanel,withoutStocks,withoutStockOpening} from './browser-helpers.ts';
 const boot='/api/bootstrap?protocolVersion=20&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(page:Page)=>bootstrapSnapshot(page,boot);
+
+for(const renderer of ['canvas2d','webgl2'] as const)test.describe(renderer,()=>{
+ test.use({renderer});
+ for(const way of ['off','back over'] as const)test(`a train glides ${way} the map edge car by car, without a jump`,async({page})=>{
+  test.setTimeout(60_000);
+  await page.addInitScript(()=>localStorage.setItem('freetrain-online.appearance.v1','{"dayNight":"alwaysDay","season":"spring"}'));
+  const canvas=page.locator('canvas.world-canvas');
+  const open=async(suffix:string)=>{
+   const current=await snapshot(page),save=JSON.parse(readFileSync(browserFixture('outside')+suffix,'utf8'));
+   save.paused=true;
+   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+current.worldEpoch,{data:save})).ok()).toBe(true);
+   await page.goto('/');await ready(page);
+   await expect(canvas).toHaveAttribute('data-renderer',renderer);await expect(canvas).toHaveAttribute('data-presentation','ready');
+  };
+  // The map with the whole train past its edge: whatever differs from it is a car.
+  await open('.50');
+  const empty=renderer==='canvas2d'?await canvas.evaluate(el=>{
+   const c=el as HTMLCanvasElement,data=c.getContext('2d')!.getImageData(0,0,c.width,c.height).data;
+   let text='';for(let i=0;i<data.length;i+=0x8000)text+=String.fromCharCode(...data.subarray(i,i+0x8000));return btoa(text);
+  }):'';
+  await open(way==='off'?'':'.101');
+  const frames=page.evaluate(empty=>new Promise<{time:number;motion:string;cars:number;pixels:number}[]>(resolve=>{
+   const c=document.querySelector('canvas.world-canvas') as HTMLCanvasElement,frames:{time:number;motion:string;cars:number;pixels:number}[]=[];
+   const reference=Uint8Array.from(atob(empty),x=>x.charCodeAt(0)),start=performance.now();
+   const frame=()=>{
+    let pixels=0;
+    if(reference.length){const data=c.getContext('2d')!.getImageData(0,0,c.width,c.height).data;
+     for(let i=0;i<data.length;i+=4)if(data[i]!==reference[i]||data[i+1]!==reference[i+1]||data[i+2]!==reference[i+2])pixels++;}
+    const time=performance.now()-start;
+    frames.push({time,motion:c.dataset.trainMotionPhase!,cars:Number(c.dataset.movingCars),pixels});
+    if(time<6000)requestAnimationFrame(frame);else resolve(frames);
+   };
+   requestAnimationFrame(frame);
+  }),empty);
+  await setGameSpeed(page,.125);
+  const evidence=`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/edge-${way.split(' ')[0]}-${renderer}`;
+  // One picture during each car's exit.
+  await expect(canvas).toHaveAttribute('data-train-motion-phase','playing');
+  if(way==='off')for(const cars of ['3','2','1']){await expect(canvas).toHaveAttribute('data-moving-cars',cars);writeFileSync(`${evidence}-${cars}.png`,await page.screenshot());}
+  const seen=await frames;writeFileSync(`${evidence}.json`,JSON.stringify(seen));
+  const first=seen.findIndex(f=>f.motion==='playing'),last=seen.findLastIndex(f=>f.motion==='playing');
+  expect(first).toBeGreaterThan(-1);
+  const trip=seen.slice(first,last+1);
+  // One route from the first car that crosses the edge to the last one.
+  expect(trip.map(f=>f.motion).filter(m=>m!=='playing')).toEqual([]);
+  if(way==='off'){expect([...new Set(trip.map(f=>f.cars))]).toEqual([3,2,1]);expect(seen.at(-1)!.cars).toBe(0);}
+  else expect(trip.at(-1)!.cars).toBe(3); // It may reverse at the end of its short track afterwards.
+  if(renderer==='canvas2d') {
+   const whole=trip.at(way==='off'?0:-1)!.pixels;expect(whole).toBeGreaterThan(200);
+   expect((way==='off'?seen.at(-1)!:trip[0]).pixels).toBe(0);
+   // Three voxels in 2.4 seconds. A car that vanished at once would take a third of the pixels.
+   for(let i=first+1;i<seen.length;i++)
+    expect(Math.abs(seen[i-1].pixels-seen[i].pixels),`frame ${i}`).toBeLessThan(whole*(.12+(seen[i].time-seen[i-1].time)/1200));
+  }
+ });
+});
 
 test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP reopen and restart',async({page,browser,baseURL,worldServer,sessions})=>{
  // Allow CI headroom for four restore cycles, two peers and a real backend

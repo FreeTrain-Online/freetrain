@@ -315,7 +315,9 @@ export class MapRenderer {
       if(!presentationReady&&!landValues&&!read.paused&&(read.playbackRate??1)<=1&&options.smoothTrains!==false) {
         const present=new Set(sampled.map(car=>car.carId));
         const inside=new Set(read.mixed?.fleet?.trains.flatMap(train=>train.cars.filter(car=>car.state.kind==='inside').map(car=>car.id)));
-        for(const [id,car] of this.lastMoving)if(!present.has(id)&&inside.has(id))moving.push(car);
+        // A car that has left the map stays hidden until the scene drops it too.
+        for(const [id,car] of this.lastMoving)if(!present.has(id)&&(inside.has(id)||car.edge==='leaving'))
+          moving.push(car.edge==='leaving'?{...car,progress:1}:car);
       }
       this.needsFrame ||= !landValues&&this.motion.hasActiveTravel;
       const completed=this.terrainViewport?.presentation??{scene:this.terrainScene,operations:this.terrainScene.operations};

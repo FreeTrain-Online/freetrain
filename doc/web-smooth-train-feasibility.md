@@ -718,7 +718,8 @@ fixture serializes delivery so injected jitter retains WebSocket message order.
 
 Confirmed movement history now includes each car's slope climb direction and
 quarter-ramp level. Surface and underground ramps use the same recorded route.
-Outside and lifecycle discontinuities retain their existing reset markers.
+Outside and lifecycle discontinuities retain their existing reset markers (Outside until
+27 December; see [Leaving the map](#leaving-the-map--27-december-2026)).
 The client validates the ramp's storage-Z transition, direction and level order,
 including directly adjoining ramps, before buffering it on the existing timeline.
 
@@ -758,7 +759,8 @@ Coverage includes three-car committed histories in all four directions and both
 formation orientations, portal-neighbor cache invalidation, and 1,008 day/night
 Chromium frames compared pixel-for-pixel with an independent clipped-sprite
 oracle. The frames cover both portals, hidden interiors and the half-cell join,
-with 1,940,400 sampled alpha picks. Outside and lifecycle resets remain discrete.
+with 1,940,400 sampled alpha picks. Outside and lifecycle resets remain discrete
+(Outside until 27 December; see [Leaving the map](#leaving-the-map--27-december-2026)).
 
 ### Tunnel and large-map rendering follow-up — 8 November 2026
 
@@ -886,6 +888,34 @@ were this guess. Replaying 600 of them at 5 Hz, moving cars lost their route 782
 times before the change, and 8 and 18 times after it. The rest are reversals and trains leaving
 the map, which the server marks as breaks. Every correction arrived before its step
 started to play.
+
+### Leaving the map — 27 December 2026
+
+A train that left the map jumped from the first car's exit to the last one's, and again
+when it came back. The server marked every move with a car outside as a break, so the
+client dropped the route of the whole train.
+
+The server now records these moves too. A step lists only the cars that are on the map
+before or after the move. A car that crosses the edge starts or ends in the voxel just
+past it. While the whole train is past the edge there are no steps, so the countdown does
+not cut the last car's exit short. The wire format is unchanged. An older client sees a
+step without some of the cars, drops the route and shows the jumps as before.
+
+Playback runs behind the published world, which places cars past the edge while they are
+still on their way there. The client therefore draws them from their definition, where the
+scene shows the track under them, so a height cut hides them as usual. In the same way, a car that is
+published on the map waits past the edge until its own entry plays.
+
+A car is cut along the edge as it crosses. All of it shows at its last voxel on the map and
+none at the voxel past the edge, so nothing appears or disappears at once. Both painters
+use the same cut, and a click past it does not pick the car.
+
+Two cases still jump: a train that returns to a track which continues beyond its return
+point, and a train in an older save that left through ExAV's hidden rows. Both would
+have to appear in the middle of the map.
+
+A browser test plays an exit and a return against the server with both painters. On
+Canvas 2D it also checks that the number of car pixels never changes abruptly.
 
 ### Building catalog with large plugin sets — 24 December 2026
 

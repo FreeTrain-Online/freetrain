@@ -52,6 +52,8 @@ vanished on visible track; on a 30×42×6 map that was 29% of the rows.
   Save validation accepts a train outside by either rule, so trains that left
   under the source rule still load, count down and return.
 - "Visible border" in the P5 records means this edge.
+- The web map shows each car [sliding over the edge](web-smooth-train-feasibility.md#leaving-the-map--27-december-2026).
+  That is presentation only: a car still counts as outside from the move that takes it there.
 
 A successful move shifts the candidate head state and each predecessor's **old**
 state through the complete ordered consist. Stable car IDs, original indices,

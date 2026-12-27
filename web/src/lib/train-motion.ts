@@ -1,8 +1,8 @@
 import {validTrainMotion,type TrainMotionPose} from './train-motion-contract.ts';
-import type { Position } from '../generated/contracts.ts';
+import type { Definition, Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { instantiate, placeholderBounds, type Layer, type Recipe } from './content-recipes.ts';
-import type { Point } from './map-geometry.ts';
+import { WorldSpace, type Point } from './map-geometry.ts';
 import { trainCarLayer } from './train-renderer.ts';
 
 type Pose=Readonly<TrainMotionPose>;
@@ -24,7 +24,12 @@ const longInterruptionMs=2000;
 // Packets that waited for the page are handled within this time of its return.
 const deliverySettleMs=100;
 const maximumQueuedSteps=32;
-export type MovingCar={trainId:string;carId:string;from:Pose;to:Pose;progress:number};
+export type MovingCar={trainId:string;carId:string;from:Pose;to:Pose;progress:number;
+  /** The car crosses the edge of the map in this step. */
+  edge?:'leaving'|'entering';
+  /** Its art. The published scene no longer holds a car that has left the map, while
+   * the player still shows it on its way to the edge. */
+  definition?:Definition};
 const same=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
 /** Whether a step starts where the last one ended. The exit is left out: the
  * controller picks a junction's exit when the train leaves it, so until then the
@@ -45,6 +50,8 @@ function withExits(step:Step,next:Step):Step {
  * No extrapolation, controller calls, occupancy writes, or simulation clock. */
 export class TrainMotionPlayer {
   private read?:ReadState;
+  private space?:WorldSpace;
+  private art=new Map<string,Definition>();
   private sequence=0n;
   private queues=new Map<string,Travel[]>();
   private finished=new Map<string,Step>();
@@ -57,6 +64,19 @@ export class TrainMotionPlayer {
   private startup?:{since:number;lastPublication:number;measured:boolean;publications?:number;held?:Map<string,HeldTravel>};
   get buffering() {return !!this.startup;}
   get hasActiveTravel() {return this.queues.size>0;}
+  private pastEdge(pose:Pose) {return !!this.space&&!this.space.containsHorizontal(pose.position);}
+  private moving(trainId:string,{carId,from,to}:Step['cars'][number],progress:number):MovingCar {
+    const edge=this.pastEdge(to)?'leaving':this.pastEdge(from)?'entering':undefined;
+    return {trainId,carId,from,to,progress,definition:this.art.get(carId),...(edge?{edge}:{})};
+  }
+  /** Cars that enter the map later on the route. They are published on the map
+   * already, so they are held past the edge, where nothing of them shows. */
+  private approaching(trainId:string,queue:readonly Travel[]):MovingCar[] {
+    const cars=new Map<string,MovingCar>(),current=new Set(queue[0].step.cars.map(c=>c.carId));
+    for(const {step} of queue.slice(1))for(const c of step.cars)
+      if(!current.has(c.carId)&&!cars.has(c.carId)&&this.pastEdge(c.from))cars.set(c.carId,this.moving(trainId,c,0));
+    return [...cars.values()];
+  }
   reset() {
     this.queues.clear();this.finished.clear();this.sequence=BigInt(this.read?.trainMotion?.sequence??'0');
     this.clockSamples=[];this.deliveryJitter=0;this.wallMinute=50/(this.read?.playbackRate??1);this.startup=undefined;this.clockFrom=-Infinity;
@@ -129,6 +149,8 @@ export class TrainMotionPlayer {
       this.startup={since:now,lastPublication:now,measured:false,held,publications:held.size?undefined:0};this.observeClock(read,now);
     }
     this.read=read;
+    const {width,height,levels}=read.map;
+    if(this.space?.horizontalSize!==width||this.space.verticalSize!==height)this.space=new WorldSpace(width,height,levels);
     if(!before||before.worldEpoch!==read.worldEpoch||rateChanged&&!rebuffer||before.paused||read.paused||
       !this.enabled||(read.playbackRate??1)>1||!motion||!validTrainMotion(motion,read.tick)||motion.reset||sequence<this.sequence) {
       this.reset();
@@ -148,6 +170,7 @@ export class TrainMotionPlayer {
     const bufferedTails=new Set([...this.queues.values()].map(queue=>queue.at(-1)));
     const bufferedUntil=new Map([...this.queues].map(([id,queue])=>[id,queue.at(-1)!.end]));
     const trains=new Map(read.mixed?.fleet?.trains.map(t=>[t.id,t]));
+    this.art=new Map(read.mixed?.fleet?.trains.flatMap(t=>t.cars.map(c=>[c.id,c.definition])));
     for(const step of steps) {
       if(BigInt(step.sequence)!==++expected||BigInt(step.minute)>BigInt(read.tick)){this.reset();return;}
       if(!step.cars.length){this.queues.delete(step.trainId);discontinuities.add(step.trainId);continue;}
@@ -156,12 +179,18 @@ export class TrainMotionPlayer {
       const queue=this.queues.get(step.trainId)??[];
       const tail=queue.at(-1)?.step;
       const prior=before.mixed?.fleet?.trains.find(t=>t.id===step.trainId);
-      const continuous=tail?step.cars.every(c=>tail.cars.some(p=>p.carId===c.carId&&joins(p.to,c.from))):
-        step.cars.every(c=>prior?.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.from.position)&&p.state.heading===c.from.heading)&&prior.isReversed===c.from.reversed);
+      // A step leaves out the cars past the edge of the map. A car that enters
+      // starts there, and one that stays on the map may not be missing.
+      const listed=new Set(step.cars.map(c=>c.carId));
+      const continuous=tail?step.cars.every(c=>{const p=tail.cars.find(p=>p.carId===c.carId);return p?joins(p.to,c.from):this.pastEdge(c.from);})&&
+          tail.cars.every(p=>listed.has(p.carId)||this.pastEdge(p.to)):
+        !!prior&&step.cars.every(c=>prior.isReversed===c.from.reversed&&prior.cars.some(p=>p.id===c.carId&&(this.pastEdge(c.from)?p.state.kind==='outside':
+          p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.from.position)&&p.state.heading===c.from.heading)))&&
+          prior.cars.every(p=>listed.has(p.id)||p.state.kind==='outside');
       // Without animation frames nothing consumes the queue. Drop travel that
       // is already over instead of losing the route at its length limit.
       if(!this.startup&&queue.length>=maximumQueuedSteps)while(queue.length>1&&now>=queue[0].end)queue.shift();
-      if(!continuous||queue.length>=maximumQueuedSteps||step.cars.length!==train.cars.length){this.queues.delete(step.trainId);continue;}
+      if(!continuous||queue.length>=maximumQueuedSteps||!step.cars.every(c=>train.cars.some(p=>p.id===c.carId))){this.queues.delete(step.trainId);continue;}
       const previous=queue.at(-1);
       if(previous) {
         const confirmed=withExits(previous.step,step),held=this.startup?.held?.get(step.trainId);
@@ -187,14 +216,14 @@ export class TrainMotionPlayer {
     this.sequence=sequence;
     // A reversal, withdrawal, unsupported step or placement can follow the last
     // recorded move in the same publication. Such a train must use current state.
-    for(const [id,queue] of this.queues) {
-      const last=queue.at(-1)!.step,train=trains.get(id);
-      if(!train||!last.cars.every(c=>train.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.to.position)&&p.state.heading===c.to.heading)&&train.isReversed===c.to.reversed))this.queues.delete(id);
-    }
-    for(const [id,step] of this.finished) {
+    // A train that left the map waits where its last recorded move ended.
+    const current=(id:string,step:Step)=>{
       const train=trains.get(id);
-      if(!train||!step.cars.every(c=>train.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.to.position)&&p.state.heading===c.to.heading)&&train.isReversed===c.to.reversed))this.finished.delete(id);
-    }
+      return !!train&&step.cars.every(c=>train.isReversed===c.to.reversed&&train.cars.some(p=>p.id===c.carId&&p.state.kind===(this.pastEdge(c.to)?'outside':'inside')&&
+        p.state.location&&same(p.state.location,c.to.position)&&p.state.heading===c.to.heading));
+    };
+    for(const [id,queue] of this.queues)if(!current(id,queue.at(-1)!.step))this.queues.delete(id);
+    for(const [id,step] of this.finished)if(!current(id,step))this.finished.delete(id);
   }
   /** Where a car of a train with confirmed travel still to play is held or was
    * last joined, without consuming that travel. The published location is already
@@ -229,9 +258,10 @@ export class TrainMotionPlayer {
         }
         this.startup=undefined;
       }else {
-        for(const [trainId,queue] of this.queues)for(const car of queue[0]?.step.cars??[]) {
+        for(const [trainId,queue] of this.queues) {
           const held=this.startup.held?.get(trainId);
-          result.push({trainId,carId:car.carId,from:car.from,to:car.to,progress:held?.step===queue[0].step?held.progress:0});
+          for(const car of queue[0].step.cars)result.push(this.moving(trainId,car,held?.step===queue[0].step?held.progress:0));
+          result.push(...this.approaching(trainId,queue));
         }
         return result;
       }
@@ -243,10 +273,10 @@ export class TrainMotionPlayer {
       }
       if(!queue.length){this.queues.delete(id);continue;}
       const {step,start,end}=queue[0],progress=Math.max(0,Math.min(1,(now-start)/(end-start)));
-      for(const c of step.cars)result.push({trainId:id,carId:c.carId,from:c.from,to:c.to,progress});
+      for(const c of step.cars)result.push(this.moving(id,c,progress));
+      result.push(...this.approaching(id,queue));
     }
-    for(const [trainId,step] of this.finished)for(const car of step.cars)
-      result.push({trainId,carId:car.carId,from:car.from,to:car.to,progress:1});
+    for(const [trainId,step] of this.finished)for(const car of step.cars)result.push(this.moving(trainId,car,1));
     return result;
   }
 }
@@ -328,6 +358,24 @@ export function movingCarLayerAt(path:MovingCarPath,progress:number):Layer {
 }
 export function movingCarLayer(recipe:Recipe,car:MovingCar,centerX:number):Layer {
   return movingCarLayerAt(movingCarPath(recipe,car,centerX),car.progress);
+}
+
+/** What lies past the edge of the map for a car that crosses it, in world
+ * pixels. Cutting this out of the car makes it slide off the map, or onto it.
+ * All of the car shows at its place on the map and none at the place past the
+ * edge, so nothing appears or disappears at once at either end. */
+export function edgeCover({from,to,progress,edge}:MovingCar,centerX:number):Point[] {
+  const [on,past,t]=edge==='entering'?[to,from,1-progress]:[from,to,progress];
+  const ground=(x:number,y:number)=>({x:16*(x+y),y:8*(y-x)});
+  const dx=past.position.x-on.position.x,dy=past.position.y-on.position.y,out=ground(dx,dy);
+  // Along the edge: the direction of travel turned right by a quarter.
+  const side=ground(-dy,dx),start=ground(on.position.x-centerX,on.position.y);
+  // A car stands about ten pixels high. Its roof passes the edge first when it
+  // goes up the screen and last when it goes down. Sixteenths keep corners exact.
+  const [first,last]=out.y<0?[-10,2]:[2,-10],lift=Math.round(16*(first+(last-first)*t))/16;
+  const x=start.x+16+out.x/2,y=start.y+8-16*past.position.z+out.y/2+lift;
+  // Three voxels each way hide the largest bundled car.
+  return [[1,0],[-1,0],[-1,1],[1,1]].map(([s,o])=>({x:x+3*(s*side.x+o*out.x),y:y+3*(s*side.y+o*out.y)}));
 }
 
 type Bounds={left:number;top:number;right:number;bottom:number};
