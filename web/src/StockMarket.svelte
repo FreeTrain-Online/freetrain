@@ -1,35 +1,35 @@
 <script lang="ts">
  // P8-16 stock market: ExAV StockMarketForm (株式市場, menu 証券会社). The source
  // lists every company (StocksListHelper: 銘柄, 業種, 現在株価, 前日比, 市場株数,
- // 配当利回, 保有株数), charts the selected one and trades it on the 購入/売却 tabs
- // with 手数料 and 支払/収入 shown as the units are typed. Here the list is grouped
- // by business type, both in catalog order. A trade reviews the server's `company`
+ // 発行株数, 配当利回, １株配当, 保有株数) over the chart of the selected one and the
+ // 購入/売却 tabs, with 手数料 and 支払/収入 shown as the units are typed or stepped
+ // (NumberEditEx), and the securities logo at the lower left (pictureBox1). A review takes
+ // the chart's place. A trade reviews the server's `company`
  // quote, clamps to the editor's MAX and sends only on Confirm; the server refuses
  // rather than re-clamps (ECON-F004). ECON-D038: trades are admitted only while the
  // market is open; the panel opens at any time and shows the status and the next
- // opening. ECON-D039: the owner-approved market news, newest first; each new entry
- // is also posted to the news ticker (OWNER-MARKET-NEWS-TICKER-2026-12-09).
- import {untrack} from 'svelte';
+ // opening.
+ import {tick,untrack} from 'svelte';
  import StockChart from './StockChart.svelte';
+ import StockTable,{type StockColumn} from './StockTable.svelte';
  import {messages} from './lib/localization.ts';
  import {formatGameTime} from './lib/game-time.ts';
  import {isMixedWorld} from './lib/world-identity.ts';
  import {formatMoney} from './lib/account-report.ts';
  import {economyQuery} from './lib/economy-edit.ts';
- import {averageCost,benefitPerUnit,businessLabel,catalogCompany,buyTotal,buyableUnits,commission,companyLabel,dividendRatio,formatChange,formatUnits,formatYield,
-  marketGroups,marketStatus,newsNewestFirst,newsParts,nextOpening,parseUnits,perShare,priceChange,publishedMarket,reviewChanged,sellTotal,untilOpening} from './lib/stock-market.ts';
+ import {averageCost,benefitPerUnit,businessLabel,catalogCompany,buyTotal,buyableUnits,commission,companyLabel,dividendPerShare,dividendRatio,formatChange,formatDividend,formatUnits,formatYield,
+  marketStatus,nextOpening,parseUnits,perShare,priceChange,publishedMarket,reviewChanged,sellTotal,stepUnits,unitSteps,untilOpening} from './lib/stock-market.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {EconomyPreview} from './generated/contracts.ts';
- let {model,view,initial}:{model:ShellModel;view:ShellState;initial?:string}=$props();
+ let {model,view}:{model:ShellModel;view:ShellState}=$props();
  const text=$derived(messages[view.locale]),read=$derived(view.read);
  const mixed=$derived(!!read&&isMixedWorld(read));
  const market=$derived(publishedMarket(read));
- const groups=$derived(marketGroups(market));
  const status=$derived(read?marketStatus(read.tick):'closed');
  const opening=$derived(read?nextOpening(read.tick):'0');
  const wait=$derived(read?untilOpening(read.tick,opening):{hours:0,minutes:0});
  const closed=$derived(status!=='open');
- let selected=$state<string|undefined>(untrack(()=>initial));
+ let selected=$state<string>();
  const company=$derived(market?.companies.find(c=>c.id===selected));
  type Tab='buy'|'sell';
  let tab=$state<Tab>('buy'),buyText=$state('0'),sellText=$state('0');
@@ -38,6 +38,11 @@
  const sellMax=$derived(company?.owned??0);
  const typed=$derived(parseUnits(tab==='buy'?buyText:sellText));
 
+ let section=$state<HTMLElement>();
+ const stacked=640;
+ const setUnits=(kind:Tab,value:number)=>{if(kind==='buy')buyText=String(value);else sellText=String(value);clearReview();};
+ const step=(kind:Tab,by:number)=>setUnits(kind,stepUnits(kind==='buy'?buyText:sellText,by,kind==='buy'?buyMax:sellMax));
+
  // Review: the server's current quote, the clamped units, then Confirm or Cancel.
  type Review={kind:Tab;preview:EconomyPreview;price:number;units:number;clamped:boolean};
  type Phase='idle'|'checking'|'stale'|'closed'|'unavailable'|'failed'|'nothing'|'invalid'|'done'|'rejected';
@@ -45,9 +50,10 @@
  let version=0,request:AbortController|undefined,submitting=$state(false);
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
  function clearReview(next:Phase='idle'){version++;request?.abort();review=undefined;phase=next;}
- function select(id:string){
+ export function select(id:string){
   if(selected!==id){selected=id;buyText='0';sellText='0';clearReview();}
-  queueMicrotask(()=>document.getElementById('shares-detail')?.focus());
+  // As in the source list, focus stays on the row. Where the parts are stacked, the chart comes into view.
+  void tick().then(()=>{if(section&&section.clientWidth<stacked)document.getElementById('shares-detail')?.scrollIntoView({block:'nearest'});});
  }
  async function check(kind:Tab){
   clearReview();
@@ -114,150 +120,154 @@
   phase==='unavailable'?text.sharesUnavailable:phase==='failed'?text.sharesQuoteFailed:phase==='nothing'?text.sharesNothing:
   phase==='invalid'?text.sharesInvalidUnits:phase==='done'?(done==='buy'?text.sharesBought:text.sharesSold):
   phase==='rejected'?text[view.feedback as keyof typeof text]??'':'');
- const actionDisabled=$derived(blocked||closed||phase==='checking'||!!review);
- const news=$derived(newsNewestFirst(market));
+ const actionDisabled=$derived(!company||blocked||closed||phase==='checking'||!!review);
+ const short=(v:number)=>v>=1000?`${v/1000}K`:String(v);
+ const sector=(id:string)=>businessLabel(catalogCompany(id)?.type??'',view.locale);
+ const columns=$derived<StockColumn[]>([
+  {key:'name',label:text.sharesCompany,words:true,text:c=>companyLabel(c.id,view.locale),sort:c=>companyLabel(c.id,view.locale)},
+  {key:'sector',label:text.sharesSector,words:true,text:c=>sector(c.id),sort:c=>sector(c.id)},
+  {key:'price',label:text.sharesPrice,text:c=>money(perShare(c.price)),sort:c=>c.price},
+  {key:'change',label:text.sharesChange,text:c=>formatChange(priceChange(c),view.locale),sort:priceChange,tone:priceChange},
+  {key:'inMarket',label:text.sharesInMarket,text:c=>units(c.inMarket),sort:c=>c.inMarket},
+  {key:'issued',label:text.sharesIssued,text:c=>units(c.total),sort:c=>c.total},
+  {key:'yield',label:text.sharesYield,text:c=>formatYield(dividendRatio(c),view.locale),sort:dividendRatio},
+  {key:'dividend',label:text.sharesDividend,text:c=>formatDividend(dividendPerShare(c),view.locale),sort:c=>c.dividend},
+  {key:'owned',label:text.sharesOwned,text:c=>units(c.owned),sort:c=>c.owned}]);
 </script>
-<section class="shares-market" aria-label={text.sharesMarket} data-testid="shares-market" data-status={status}>
+{#snippet amount(kind:Tab,label:string,max:number)}
+ {@const typedText=kind==='buy'?buyText:sellText}
+ <div class="amount">
+  <button type="button" class="fill" data-testid={`shares-max-${kind}`} disabled={!company} onclick={()=>setUnits(kind,max)}>{text.sharesMax}</button>
+  <div class="steps">{#each unitSteps as n (n)}<button type="button" data-testid={`shares-plus-${kind}-${n}`} aria-label={`+${units(n)}`} disabled={!company} onclick={()=>step(kind,n)}>+{short(n)}</button>{/each}</div>
+  <label for={`shares-units-${kind}`}>{label}</label>
+  <input id={`shares-units-${kind}`} data-testid={`shares-units-${kind}`} inputmode="numeric" autocomplete="off" disabled={!company} value={typedText}
+   oninput={event=>{if(kind==='buy')buyText=event.currentTarget.value;else sellText=event.currentTarget.value;clearReview();}}/>
+  <button type="button" class="fill" data-testid={`shares-zero-${kind}`} disabled={!company} onclick={()=>setUnits(kind,0)}>0</button>
+  <div class="steps">{#each unitSteps as n (n)}<button type="button" data-testid={`shares-minus-${kind}-${n}`} aria-label={`−${units(n)}`} disabled={!company} onclick={()=>step(kind,-n)}>−{short(n)}</button>{/each}</div>
+ </div>
+{/snippet}
+<section class="shares-market" aria-label={text.sharesMarket} data-testid="shares-market" data-status={status} bind:this={section}>
  {#if !mixed}<p role="status">{text.sharesNotMixed}</p>
  {:else}
-  <dl class="details shares-summary">
-   <div><dt>{text.sharesStatus}</dt><dd data-testid="shares-status" data-status={status}>{statusLabel}</dd></div>
-   {#if closed}<div><dt>{text.sharesNextOpening}</dt><dd data-testid="shares-opening" data-minute={opening}>{text.sharesOpensIn.replace('{date}',formatGameTime(opening,view.locale,true))
-    .replace('{hours}',String(wait.hours)).replace('{minutes}',String(wait.minutes))}</dd></div>{/if}
-   <div><dt>{text.sharesCash}</dt><dd data-testid="shares-cash">{money(cash)}</dd></div>
-  </dl>
-  {#if closed}<p class="hint" data-testid="shares-wait">{text.sharesWait}</p>{/if}
+  <div class="shares-head"><dl class="shares-hours">
+   <dt>{text.sharesStatus}</dt><dd class="status" data-testid="shares-status" data-status={status}>{statusLabel}</dd>
+   {#if closed}<dt>{text.sharesNextOpening}</dt><dd data-testid="shares-opening" data-minute={opening}>{text.sharesOpensIn.replace('{date}',formatGameTime(opening,view.locale,true))
+    .replace('{hours}',String(wait.hours)).replace('{minutes}',String(wait.minutes))}</dd>{/if}
+  </dl>{#if market}<p class="hint">{text.sharesUnitsNote}</p>{/if}</div>
   {#if !market}<p role="status" data-testid="shares-not-opened">{text.sharesNotOpened}</p>
   {:else}
-   <p class="hint">{text.sharesUnitsNote}</p>
-   <div class="table-scroll">
-    <table class="shares-list" data-testid="shares-companies">
-     <thead><tr><th scope="col">{text.sharesCompany}</th><th scope="col">{text.sharesPrice}</th><th scope="col">{text.sharesChange}</th>
-      <th scope="col">{text.sharesInMarket}</th><th scope="col">{text.sharesYield}</th><th scope="col">{text.sharesOwned}</th></tr></thead>
-     {#each groups as g (g.type)}
-      <tbody data-type={g.type}>
-       <tr class="sector"><th scope="rowgroup" colspan="6" data-testid={`shares-sector-${g.type}`}>{businessLabel(g.type,view.locale)}</th></tr>
-       {#each g.companies as c (c.id)}
-        {@const change=priceChange(c)}
-        <tr data-id={c.id} class:selected={selected===c.id}>
-         <th scope="row" data-column="name"><button type="button" class="link" data-testid={`shares-company-${c.id}`} aria-pressed={selected===c.id} onclick={()=>select(c.id)}>{companyLabel(c.id,view.locale)}</button></th>
-         <td data-column="price">{money(perShare(c.price))}</td>
-         <td data-column="change" class:up={change>0} class:down={change<0}>{formatChange(change,view.locale)}</td>
-         <td data-column="inMarket">{units(c.inMarket)}</td>
-         <td data-column="yield">{formatYield(dividendRatio(c),view.locale)}</td>
-         <td data-column="owned">{units(c.owned)}</td>
-        </tr>
-       {/each}
-      </tbody>
-     {/each}
-    </table>
-   </div>
-   {#if company}
-    {@const c=company}
-    <section id="shares-detail" class="shares-detail" tabindex="-1" aria-labelledby="shares-detail-title" data-testid="shares-detail" data-id={c.id}>
-     <h3 id="shares-detail-title">{companyLabel(c.id,view.locale)} <small>{businessLabel(catalogCompany(c.id)?.type??'',view.locale)}</small></h3>
-     {#if read}<StockChart company={c} locale={view.locale} minute={read.tick}/>{/if}
+   <div class="shares-list"><StockTable companies={market.companies} {columns} locale={view.locale} caption={text.sharesMarket} testid="shares-companies" rowTestid="shares-company" {selected} onselect={select}/></div>
+   <section id="shares-detail" class="shares-detail" aria-labelledby="shares-detail-title" data-testid="shares-detail" data-id={company?.id}>
+    <h3 id="shares-detail-title">{#if company}{companyLabel(company.id,view.locale)} <small>{sector(company.id)}</small>{:else}{text.sharesSelectCompany}{/if}</h3>
+    {#if review}
+     {@const r=review}
+     <section class="shares-review" aria-labelledby="shares-review-title" data-testid="shares-review" data-kind={r.kind}>
+      <h3 id="shares-review-title">{r.kind==='buy'?text.sharesBuy:text.sharesSell} · {companyLabel(r.preview.query.id,view.locale)}</h3>
+      {#if r.clamped}<p role="alert" data-testid="shares-clamped">{(r.kind==='buy'?text.sharesClampedBuy:text.sharesClampedSell).replace('{units}',units(r.units))}</p>{/if}
+      <dl class="details">
+       <div><dt>{text.sharesUnits}</dt><dd data-testid="shares-review-units">{units(r.units)}</dd></div>
+       <div><dt>{text.sharesPrice}</dt><dd data-testid="shares-review-price">{money(perShare(r.price))}</dd></div>
+       <div><dt>{text.sharesUnitPrice}</dt><dd data-testid="shares-review-unit-price">{money(r.price)}</dd></div>
+       <div><dt>{text.sharesCommission}</dt><dd data-testid="shares-review-commission">{money(commission(r.price,r.units))}</dd></div>
+       <div><dt>{r.kind==='buy'?text.sharesPayment:text.sharesIncome}</dt><dd data-testid="shares-review-total">{money(r.kind==='buy'?buyTotal(r.price,r.units):sellTotal(r.price,r.units))}</dd></div>
+      </dl>
+      <div class="form-actions">
+       <button type="button" class="primary" id="shares-confirm" data-testid="shares-confirm" disabled={blocked||submitting} onclick={confirm}>{r.kind==='buy'?text.sharesConfirmBuy:text.sharesConfirmSell}</button>
+       <button type="button" data-testid="shares-cancel" disabled={submitting} onclick={cancel}>{text.sharesCancelReview}</button>
+      </div>
+     </section>
+    {/if}
+    <div class="shares-price" hidden={!!review}><StockChart {company} locale={view.locale} minute={read?.tick??'0'}/></div>
+    <div class="shares-trade">
      <div class="shares-tabs" role="tablist" aria-label={text.sharesMarket}>
       {#each ['buy','sell'] as const as t (t)}
        <button type="button" role="tab" id={`shares-tab-${t}`} data-testid={`shares-tab-${t}`} aria-selected={tab===t} aria-controls="shares-tab-panel"
         tabindex={tab===t?0:-1} onclick={()=>setTab(t)} onkeydown={tabKey}>{t==='buy'?text.sharesTabBuy:text.sharesTabSell}</button>
       {/each}
      </div>
-     <div id="shares-tab-panel" role="tabpanel" aria-labelledby={`shares-tab-${tab}`} data-tab={tab}>
+     <div id="shares-tab-panel" class="shares-page" role="tabpanel" aria-labelledby={`shares-tab-${tab}`} data-tab={tab}>
       {#if tab==='buy'}
        {@const n=typed??0}
-       <dl class="details">
-        <div><dt>{text.sharesOwned}</dt><dd data-testid="shares-owned">{units(c.owned)}</dd></div>
-        <div><dt>{text.sharesCash}</dt><dd data-testid="shares-buy-cash">{money(cash)}</dd></div>
+       <dl class="shares-fields">
+        <dt>{text.sharesOwned}</dt><dd data-testid="shares-owned">{company?units(company.owned):''}</dd>
+        <dt>{text.sharesCash}</dt><dd data-testid="shares-cash">{money(cash)}</dd>
        </dl>
-       <div class="amount">
-        <label for="shares-units-buy">{text.sharesBuyUnits}</label>
-        <input id="shares-units-buy" data-testid="shares-units-buy" inputmode="numeric" autocomplete="off" bind:value={buyText} oninput={()=>clearReview()}/>
-        <button type="button" data-testid="shares-max-buy" onclick={()=>{buyText=String(buyMax);clearReview();}}>{text.sharesMax}</button>
-       </div>
-       <dl class="details">
-        <div><dt>{text.sharesCommission}</dt><dd data-testid="shares-commission-buy">{money(commission(c.price,n))}</dd></div>
-        <div><dt>{text.sharesPayment}</dt><dd data-testid="shares-total-buy">{money(buyTotal(c.price,n))}</dd></div>
+       {@render amount('buy',text.sharesBuyUnits,buyMax)}
+       <dl class="shares-fields">
+        <dt>{text.sharesCommission}</dt><dd data-testid="shares-commission-buy">{company?money(commission(company.price,n)):''}</dd>
+        <dt>{text.sharesPayment}</dt><dd data-testid="shares-total-buy">{company?money(buyTotal(company.price,n)):''}</dd>
        </dl>
-       <div class="form-actions"><button type="button" id="shares-action-buy" data-testid="shares-action-buy" disabled={actionDisabled} onclick={()=>check('buy')}>{text.sharesBuy}</button></div>
       {:else}
        {@const n=typed??0}
-       <dl class="details">
-        <div><dt>{text.sharesOwned}</dt><dd data-testid="shares-owned">{units(c.owned)}</dd></div>
-        <div><dt>{text.sharesAveragePerShare}</dt><dd data-testid="shares-average">{money(perShare(averageCost(c)))}</dd></div>
-        <div><dt>{text.sharesBenefitPerShare}</dt><dd data-testid="shares-benefit">{money(perShare(benefitPerUnit(c)))}</dd></div>
+       <dl class="shares-fields">
+        <dt>{text.sharesOwned}</dt><dd data-testid="shares-owned">{company?units(company.owned):''}</dd>
+        <dt>{text.sharesAveragePerShare}</dt><dd data-testid="shares-average">{company?money(perShare(averageCost(company))):''}</dd>
        </dl>
-       <div class="amount">
-        <label for="shares-units-sell">{text.sharesSellUnits}</label>
-        <input id="shares-units-sell" data-testid="shares-units-sell" inputmode="numeric" autocomplete="off" bind:value={sellText} oninput={()=>clearReview()}/>
-        <button type="button" data-testid="shares-max-sell" onclick={()=>{sellText=String(sellMax);clearReview();}}>{text.sharesMax}</button>
-       </div>
-       <dl class="details">
-        <div><dt>{text.sharesCommission}</dt><dd data-testid="shares-commission-sell">{money(commission(c.price,n))}</dd></div>
-        <div><dt>{text.sharesIncome}</dt><dd data-testid="shares-total-sell">{money(sellTotal(c.price,n))}</dd></div>
+       {@render amount('sell',text.sharesSellUnits,sellMax)}
+       <dl class="shares-fields">
+        <dt>{text.sharesBenefitPerShare}</dt><dd data-testid="shares-benefit">{company?money(perShare(benefitPerUnit(company))):''}</dd>
+        <dt>{text.sharesCommission}</dt><dd data-testid="shares-commission-sell">{company?money(commission(company.price,n)):''}</dd>
+        <dt>{text.sharesIncome}</dt><dd data-testid="shares-total-sell">{company?money(sellTotal(company.price,n)):''}</dd>
        </dl>
-       <div class="form-actions"><button type="button" id="shares-action-sell" data-testid="shares-action-sell" disabled={actionDisabled} onclick={()=>check('sell')}>{text.sharesSell}</button></div>
       {/if}
+      <!-- Messages stand beside the button, so they take no line of their own. The header shows a
+           closed market and its next opening; a review it withdrew is then only announced. -->
+      <div class="act">
+       {#if view.role==='observer'}<p class="hint" data-testid="shares-observer">{text.sharesObserverHint}</p>{/if}
+       <p role="status" class:visually-hidden={phase==='closed'&&closed} data-testid="shares-message" data-state={phase}>{stateText}</p>
+       <button type="button" id={`shares-action-${tab}`} data-testid={`shares-action-${tab}`} disabled={actionDisabled} onclick={()=>check(tab)}>{tab==='buy'?text.sharesBuy:text.sharesSell}</button>
+      </div>
      </div>
-     {#if review}
-      {@const r=review}
-      <section class="shares-review" aria-labelledby="shares-review-title" data-testid="shares-review" data-kind={r.kind}>
-       <h3 id="shares-review-title">{r.kind==='buy'?text.sharesBuy:text.sharesSell} · {companyLabel(r.preview.query.id,view.locale)}</h3>
-       {#if r.clamped}<p role="alert" data-testid="shares-clamped">{(r.kind==='buy'?text.sharesClampedBuy:text.sharesClampedSell).replace('{units}',units(r.units))}</p>{/if}
-       <dl class="details">
-        <div><dt>{text.sharesUnits}</dt><dd data-testid="shares-review-units">{units(r.units)}</dd></div>
-        <div><dt>{text.sharesPrice}</dt><dd data-testid="shares-review-price">{money(perShare(r.price))}</dd></div>
-        <div><dt>{text.sharesUnitPrice}</dt><dd data-testid="shares-review-unit-price">{money(r.price)}</dd></div>
-        <div><dt>{text.sharesCommission}</dt><dd data-testid="shares-review-commission">{money(commission(r.price,r.units))}</dd></div>
-        <div><dt>{r.kind==='buy'?text.sharesPayment:text.sharesIncome}</dt><dd data-testid="shares-review-total">{money(r.kind==='buy'?buyTotal(r.price,r.units):sellTotal(r.price,r.units))}</dd></div>
-       </dl>
-       <div class="form-actions">
-        <button type="button" class="primary" id="shares-confirm" data-testid="shares-confirm" disabled={blocked||submitting} onclick={confirm}>{r.kind==='buy'?text.sharesConfirmBuy:text.sharesConfirmSell}</button>
-        <button type="button" data-testid="shares-cancel" disabled={submitting} onclick={cancel}>{text.sharesCancelReview}</button>
-       </div>
-      </section>
-     {/if}
-    </section>
-   {/if}
-   {#if view.role==='observer'}<p class="hint" data-testid="shares-observer">{text.sharesObserverHint}</p>{/if}
-   <p role="status" data-testid="shares-message" data-state={phase}>{stateText}</p>
-   <section class="shares-news" aria-labelledby="shares-news-title" data-testid="shares-news">
-    <h3 id="shares-news-title">{text.sharesNews}</h3>
-    {#if news.length}
-     <ol>
-      {#each news as n (n.sequence)}
-       <li data-sequence={n.sequence} data-event={n.event}>
-        <time data-minute={n.minute}>{formatGameTime(n.minute,view.locale)}</time>
-        <!-- A company's name in the news is a link that selects it (its chart and trading). -->
-        {#each newsParts(n,view.locale) as parts,i (i)}<span class="news-line">{#each parts as p,j (j)}{#if p.company}<button type="button" class="link" data-testid={`shares-news-company-${p.company}`} onclick={()=>select(p.company!)}>{p.text}</button>{:else}{p.text}{/if}{/each}</span>{/each}
-       </li>
-      {/each}
-     </ol>
-    {:else}<p data-testid="shares-news-empty">{text.sharesNewsEmpty}</p>{/if}
+    </div>
+    <img class="shares-logo" src="/ui/menu-securities.png" alt="" width="64" height="16" data-testid="shares-logo"/>
    </section>
   {/if}
  {/if}
 </section>
 <style>
- .table-scroll{overflow-x:auto;max-height:20rem;overflow-y:auto}
- .shares-list{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
- .shares-list th,.shares-list td{padding:.15rem .4rem;text-align:end;white-space:nowrap}
- .shares-list th[scope="row"],.shares-list .sector th{text-align:start}
- .shares-list .sector th{font-weight:700;padding-top:.4rem}
- .shares-list tr.selected{outline:2px solid currentColor;outline-offset:-2px}
- .shares-list .up{color:var(--chart-up,#2563eb)}
- .shares-list .down{color:var(--chart-down,#dc2626)}
- button.link{background:none;border:none;padding:0;text-decoration:underline;color:inherit;cursor:pointer;min-height:var(--target,24px);text-align:start}
- .shares-detail{margin:.75rem 0;outline:none}
- .shares-tabs{display:flex;gap:.25rem;margin:.5rem 0}
- .shares-tabs [role="tab"]{flex:1 1 auto;min-width:5em}
- .shares-tabs [aria-selected="true"]{font-weight:700;outline:2px solid currentColor;outline-offset:-2px}
- .amount{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:.25rem 0}
- .amount input{flex:1 1 8em;min-width:0;font-variant-numeric:tabular-nums;text-align:end}
- .shares-review{border:1px solid var(--border,currentColor);border-radius:.4rem;padding:.5rem .75rem;margin:.75rem 0}
- .shares-review h3{margin:0 0 .25rem}
- .shares-news ol{list-style:none;padding:0;margin:0;max-height:12rem;overflow-y:auto}
- .shares-news li{display:flex;flex-wrap:wrap;gap:.25rem .5rem;padding:.2rem 0;border-bottom:1px solid var(--border,#8884)}
- .shares-news time{font-variant-numeric:tabular-nums;opacity:.8}
- .shares-news button.link{box-shadow:none;min-width:0;min-height:0;vertical-align:baseline}
+ .shares-market{container-type:inline-size}
+ .shares-market p,.shares-market h3{margin:0}
+ .shares-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;margin-block-end:4px}
+ .shares-hours{display:flex;flex-wrap:wrap;gap:0 8px;margin:0}
+ dt,.amount label{color:var(--muted)}
+ .status{font-weight:700;margin-inline-end:16px}
+ .shares-list{height:clamp(160px,34vh - 50px,270px);overflow:auto;border:1px solid var(--border);background:#fff}
+ /* StockMarketForm: the chart at the lower left, the trade tabs at the lower right. */
+ .shares-detail{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr auto;gap:4px 8px;align-items:start;margin-block-start:8px}
+ .shares-detail>h3{grid-column:1/-1}
+ .shares-trade{grid-column:2;grid-row:2/span 2}
+ .shares-review,.shares-price{grid-column:1;grid-row:2}
+ .shares-logo{display:block;grid-column:1;grid-row:3;image-rendering:pixelated}
+ .shares-tabs{display:flex;gap:2px;padding-inline:4px}
+ .shares-tabs [role="tab"]{min-width:7em;box-shadow:none;margin-block-end:-1px}
+ .shares-tabs [aria-selected="true"]{position:relative;font-weight:700;background:var(--ui-window-background);border-block-end-color:transparent}
+ .shares-page{display:grid;gap:8px;padding:8px;border:1px solid var(--border)}
+ .shares-fields{display:grid;grid-template-columns:auto minmax(0,13em);justify-content:end;gap:4px 8px;align-items:center;margin:0}
+ .shares-fields dt{text-align:end;overflow-wrap:normal}
+ /* Read-only values are sunken fields, as in the source window. */
+ .shares-fields dd{min-height:calc(1.45em + 6px);padding:2px 6px;border:1px solid var(--border);box-shadow:inset 1px 1px #7d877f,inset -1px -1px #fff;text-align:end;white-space:nowrap}
+ .amount{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;align-items:center}
+ .amount label{max-width:8em;text-align:end;overflow-wrap:normal}
+ .amount input{font-variant-numeric:tabular-nums;text-align:end}
+ .amount .fill{justify-self:end;min-width:4em}
+ .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .steps button{min-width:0;padding-inline:0;font-size:12px;font-variant-numeric:tabular-nums}
+ .act{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+ .act p{flex:1 1 0;overflow-wrap:normal}
+ /* Empty, it stays in the page: a hidden live region would not announce its next text. */
+ .act p:empty{flex:0 0 0}
+ .act button{flex:none;min-width:8em;font-weight:700}
+ .shares-review{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--border)}
+ .shares-review .details{margin:0}
+ .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ /* Keep `stacked` in the script equal to this width. */
+ @container (max-width:639px){
+  .shares-detail{grid-template:none/minmax(0,1fr)}
+  .shares-detail>*{grid-area:auto}
+  .shares-review{order:1}
+  .shares-logo{order:2}
+  .shares-tabs{padding-inline:0}
+  .shares-tabs [role="tab"]{flex:1 1 auto}
+  .shares-fields{grid-template-columns:auto minmax(0,1fr)}
+ }
 </style>

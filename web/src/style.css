@@ -167,9 +167,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .game-menu .menu-rate { font-size: .75rem; opacity: .75; font-variant-numeric: tabular-nums; }
 .game-menu.clock-menu p { margin: 2px 4px; font-size: .75rem; white-space: normal; }
 .game-menu kbd { font: inherit; font-size: .75rem; opacity: .75; }
-/* P9-D018: source securities bitmap beside its item (pixel art kept sharp); the bank's is in its window. */
-.game-menu .menu-icon { flex: none; image-rendering: pixelated; }
-.game-menu .menu-icon:not(.menu-banner) { image-rendering: auto; }
+.game-menu .menu-icon { flex: none; }
 .session-scrim { position: absolute; inset: 0; background: #17241e55; display: grid; place-items: center; padding: 8px; z-index: 50; }
 .session-dialog { display: flex; flex-direction: column; width: min(440px, 100%); max-height: calc(100% - 8px); min-height: 0; }
 .session-logo { display: block; max-width: 100%; height: auto; margin: 0 auto 8px; }
@@ -333,7 +331,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 }
 @media (min-width: 1024px) {
   .map-stage.fleet-open { --panel: min(780px, 64vw); }
-  /* Stock market, Stock holdings, Sales report, Subsidiary trading and Loans and deposits share one width:
+  /* Sales report, Subsidiary trading and Loans and deposits share one width:
      wide enough for their tables without horizontal scrolling. */
   .map-stage.wide-panel { --panel: min(760px, 64vw); }
   .fleet-open > .primary-panel { height: min(680px, calc(100% - 60px)); }

@@ -16,7 +16,7 @@ export function manualUrl(locale: Locale, panel?: Panel, tool?: Tool, base = man
   else if (panel === 'catalog') destination = 'city.html#buildings';
   else if (panel === 'fleet' || panel === 'trains') destination = 'trains.html#buy';
   else if (panel === 'stations') destination = 'stations.html#service';
-  else if (panel === 'accounts' || panel === 'balance' || panel === 'market' || panel === 'bank' || panel === 'bankbook' || panel === 'shares' || panel === 'holdings') destination = 'city.html#reports';
+  else if (panel === 'accounts' || panel === 'balance' || panel === 'market' || panel === 'bank' || panel === 'bankbook' || panel === 'shares') destination = 'city.html#reports';
   else if (tool === 'terrain' || tool === 'land') destination = 'worlds.html#terrain';
   else if (tool === 'build' || tool === 'slope' || tool === 'bridge' || tool === 'girder' || tool === 'tunnel' || tool === 'garage' || tool === 'signal' || tool === 'pole' || tool === 'stationary' || tool === 'speed') destination = 'railway.html#track';
   else if (tool === 'road' || tool === 'car') destination = 'railway.html#roads';

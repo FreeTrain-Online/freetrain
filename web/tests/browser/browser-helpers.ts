@@ -262,7 +262,8 @@ export async function openPanel(page: Page, id: string, language = 'en') {
     await expect(page.locator('.primary-panel h2')).toHaveText(labels[id][language === 'ja' ? 1 : 0]);
     return;
   }
-  await openMenu(page, panelMenu(id));
+  // Stock holdings is a page of the Stock market panel with its own View item.
+  await openMenu(page, panelMenu(id === 'holdings' ? 'shares' : id));
   await page.locator('#game-menu').getByRole('button', { name: labels[id][language === 'ja' ? 1 : 0], exact: true }).click();
 }
 // P9-03-A11: the strip button holding a task. Special rails holds four tasks and

@@ -155,11 +155,10 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   // Ctrl+M has no item since View → Map went (P9-03-A14).
   await openMenu(page,'view');
   await expect(menu(page).locator('button[aria-keyshortcuts]')).toHaveCount(0);
-  // The Station list and securities icons load after their labels.
+  // The Station list icon loads after its label.
   // Trailing, so every label keeps the same start edge.
   for(const [source,width,height] of [
    ['port:stations',32,24],
-   ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',64,16],
   ] as const){
    const icon=item(page,source).locator('img.menu-icon');
    await expect(icon).toHaveAttribute('alt','');
@@ -168,7 +167,9 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
    expect(box.height).toBe(height);expect(box.x).toBeGreaterThan(label.x);
    expect(label.x).toBe((await item(page,'menuItem_balanceSheet').locator('.menu-label').boundingBox())!.x);
   }
-  await expect(item(page,'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs').locator('img')).toHaveCount(0);
+  // The bank's and the securities company's logos are in their windows.
+  for(const source of ['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs','plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs'])
+   await expect(item(page,source).locator('img')).toHaveCount(0);
   await page.screenshot({path:testInfo.outputPath('menu-en-desktop.png'),clip:{x:0,y:0,width:1280,height:720}});
   await closeMenus(page);
   for(const [width,t] of [[1280,en],[1100,en],[1100,ja]] as const){

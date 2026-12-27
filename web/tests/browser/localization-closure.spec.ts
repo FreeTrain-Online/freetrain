@@ -167,8 +167,12 @@ for (const locale of ['en', 'ja'] as const) {
         await openPanel(page, id, locale);
         await expect(panel(page).locator('h2')).toHaveText(t[{ newWorld: 'newWorld', saves: 'saves', session: 'session', view: 'display', settings: 'gameOptions',
           sound: 'soundAndMusic', development: 'developmentSettings', stations: 'stationList', landValue: 'menuLandValue', fleet: 'fleet', accounts: 'accountSummary',
-          balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings' }[id]]);
+          balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesMarket' }[id]]);
         await check(page, panel(page), locale, width, `panel-${id}`, issues);
+        if (id === 'holdings') {
+          await page.getByTestId('shares-page-news').click();await expect(page.getByTestId('shares-news')).toBeVisible();
+          await check(page, panel(page), locale, width, 'panel-shares-news', issues);
+        }
       }
       // The selected-object inspector: Station list → the first station → Station properties.
       await openPanel(page, 'stations', locale);

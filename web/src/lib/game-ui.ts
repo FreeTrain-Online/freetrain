@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road' | 'car';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
-  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'gameOptions', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'playersManual',
+  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'gameOptions', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', session: 'session', help: 'playersManual',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -91,16 +91,21 @@ export const registry = {
   'bankbook-tab': field('bankbook', 'bankbook', 'local'),
   'bankbook-counter': action('bankCounter', 'bank', 'local'),
   shares: { kind: 'panel', panel: 'shares', labelKey: 'sharesMarket', icon: 'window', availability: 'live' },
+  'shares-page': action('sharesMarket', 'shares', 'local'),
   'shares-company': field('sharesCompany', 'shares', 'local'),
+  'shares-sort': action('sharesCompany', 'shares', 'local'),
   'shares-chart-scale': field('sharesChart', 'shares', 'local'),
   'shares-tab': field('sharesMarket', 'shares', 'local'),
   'shares-units': field('sharesUnits', 'shares', 'local'),
   'shares-max': action('sharesMax', 'shares', 'local'),
+  'shares-step': action('sharesUnits', 'shares', 'local'),
   'shares-buy': action('sharesBuy', 'shares', 'mutation'),
   'shares-sell': action('sharesSell', 'shares', 'mutation'),
   'shares-news-company': action('sharesNews', 'shares', 'local'),
-  holdings: { kind: 'panel', panel: 'holdings', labelKey: 'sharesHoldings', icon: 'window', availability: 'live' },
-  'holdings-selection': field('sharesCompany', 'holdings', 'local'),
+  // A page of the Stock market panel (owner direction 27 December).
+  holdings: { kind: 'panel', panel: 'shares', labelKey: 'sharesHoldings', icon: 'window', availability: 'live' },
+  'holdings-selection': field('sharesCompany', 'shares', 'local'),
+  'holdings-sort': action('sharesCompany', 'shares', 'local'),
   'holdings-counter': action('sharesTradingCounter', 'shares', 'local'),
   session: { kind: 'panel', panel: 'session', labelKey: 'session', icon: 'window', availability: 'live' },
   help: { kind: 'panel', panel: 'help', labelKey: 'playersManual', icon: 'window', availability: 'live' },
@@ -292,9 +297,10 @@ export type ToolEntry =
   | { tool: 'land'; action: 'buy' | 'cover' | 'fence' }
   | { tool: 'terrain'; scope: 'paint' | 'rectangle' | 'terrace' };
 export type FleetTab = 'purchase' | 'owned' | 'controllers';
+export type SharesTab = 'market' | 'holdings' | 'news';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
-  | { kind: 'panel'; panel: Panel; tab?: FleetTab }
+  | { kind: 'panel'; panel: Panel; tab?: FleetTab | SharesTab }
   | { kind: 'leave' } | { kind: 'download-map' }
   // P9-13: the installed content list and About, each a dialog.
   | { kind: 'plugins' } | { kind: 'about' };
@@ -306,13 +312,13 @@ export interface MenuItem {
   labelKey: keyof typeof messages.en;
   target: MenuTarget;
   shortcut?: MenuShortcut;
-  icon?: 'securities' | 'station-list';
+  icon?: 'station-list';
   separator?: boolean;
 }
 export type MenuGroupId = 'file' | 'view' | 'rail' | 'road' | 'construction' | 'settings' | 'help';
 const tool = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Tool, entry?: ToolEntry, separator?: boolean): MenuItem =>
   ({ sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'tool', tool: id, ...(entry ? { entry } : {}) }, ...(separator ? { separator } : {}) });
-const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab } = {}): MenuItem => {
+const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab | SharesTab } = {}): MenuItem => {
   const { tab, ...rest } = extra;
   return { sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'panel', panel: id, ...(tab ? { tab } : {}) }, ...rest };
 };
@@ -357,9 +363,9 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'buildings', 'catalog'),
     panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
     panel('port:stations', 'stationList', 'stations', { icon: 'station-list' }),
-    panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'holdings'),
+    panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'shares', { tab: 'holdings' }),
     panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuBank', 'bank'),
-    panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'menuSecurities', 'shares', { icon: 'securities' }),
+    panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'menuSecurities', 'shares'),
     panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue'),
   ] },
   { id: 'rail', labelKey: 'menuRail', items: [

@@ -27,7 +27,7 @@ The authority is stable ExAV `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`,
 | Decision | Status | ExAV behavior | Adapted behavior |
 | --- | --- | --- | --- |
 | ECON-D038 | **Correction** of ECON-D018 (owner-directed) | `StockMarketForm` trades at any game time. `StocksWindow.tl_status` shows 営業中/時間外/休日 only as a label. | A trade is admitted only while `StockMarketSchedule.Status` is Open: weekdays, 09:00 ≤ hour < 17:00, the bundled `businessHour`, as the bank counter is gated. A closed or holiday trade is refused as `operationUnavailable` and books nothing. The `company` quote's reason is `operationUnavailable` outside hours. The quote fingerprint commits to that reason, so a review held across 17:00 is `staleRevision`. `StockMarketSchedule.NextOpening` gives the next weekday 09:00. Code comments: `StockTrading.Trade`, `StockMarketSchedule.Status`. |
-| ECON-D039 | Plan adaptation (owner-approved news design, ECON-T008) | `EventManager.update` executes each fired event and writes `getLatestEventMessage()` to Debug output only. The message is each action's description, with `%target%` replaced by `Target.getTargetNames()`. | The newest 16 fired events are saved with the world, oldest first. Each entry has a sequence (+1 per recorded event), the game minute, the event id and one line per executed action that has a description. A line keeps the description key and its target names as tokens: economy, a business type or company by id, or the と/など connectors. Every browser renders the text in its own locale. The Stock market panel lists the news newest first, with the date; a company name selects it. Every new entry also enters the news ticker with its game time (OWNER-MARKET-NEWS-TICKER-2026-12-09). An event that names a held company or the whole economy is one non-blocking, dismissible notice in the shared Notices area on every peer. A world first seen (join, reload, reopen, replacement) is history, not news. Code comments: `StockNews` (EconomyState), `Market.Report` and `Names` (StockEconomy). |
+| ECON-D039 | Plan adaptation (owner-approved news design, ECON-T008) | `EventManager.update` executes each fired event and writes `getLatestEventMessage()` to Debug output only. The message is each action's description, with `%target%` replaced by `Target.getTargetNames()`. | The newest 16 fired events are saved with the world, oldest first. Each entry has a sequence (+1 per recorded event), the game minute, the event id and one line per executed action that has a description. A line keeps the description key and its target names as tokens: economy, a business type or company by id, or the と/など connectors. Every browser renders the text in its own locale. The Stock market panel's Market news page lists the news newest first, with the date; a company name opens that company. Every new entry also enters the news ticker with its game time (OWNER-MARKET-NEWS-TICKER-2026-12-09). An event that names a held company or the whole economy is one non-blocking, dismissible notice in the shared Notices area on every peer. A world first seen (join, reload, reopen, replacement) is history, not news. Code comments: `StockNews` (EconomyState), `Market.Report` and `Names` (StockEconomy). |
 | ECON-F004 (settled) | Owner decision | `NumberEditEx` does not clamp typed digits to the MAX, and `StockData.buy` checks no cash. | Unchanged from P8-15. The editor clamps typed units to the MAX, or to the units held for a sale, with a message. The server refuses anything above the MAX. |
 
 `%target%` names follow the source exactly. A single target names its object: the
@@ -44,40 +44,64 @@ separate here.
 
 ## Panels
 
-**Stock market** (`StockMarket.svelte`) and **Stock holdings** open wide on desktop (`--panel: min(760px, 64vw)` at 1024 px and up), so the company tables do not scroll sideways. The panel carries no help text; the game manual covers the rules (9 December).
+Since 27 December 2026 (owner direction) both windows follow the source windows' layout in the
+port's own style. By the same direction they are pages of one **Stock market** panel
+(`StockPanels.svelte`), in the way Trains holds its pages: Stock market, Stock holdings and
+Market news. View → Stock holdings opens its page, and View → Stock market opens the first page
+(or closes the panel from it). A company chosen with Trading counter or in the news opens on the
+Stock market page. Every page stays mounted, so typed units, sorting and selections survive a
+look at another page. The panel is 960 px wide so that every list column fits without scrolling sideways.
+On a phone the parts stack and the list scrolls sideways.
+
+Both lists are one component (`StockTable.svelte`, `StocksListHelper`): flat, in company ID
+order, and the whole row selects. A heading sorts text ascending and numbers descending, as
+`onColumnClick` does. The browser adds two things: the same heading again reverses the order, and
+values that differ by less than one (yields, dividends) sort too, which the source's `int` cast
+prevents.
 
 **Stock market** (`StockMarket.svelte`):
 
-- **Header.** The status (営業中 Open / 時間外 Closed / 休日 Holiday), the next opening
-  when closed, with the time remaining, and the funds.
-- **Company list.** Grouped by business type, both in catalog load order. The source
-  columns are 銘柄, 現在株価 (per share), 前日比, 市場株数, 配当利回 and 保有株数. The
-  hidden source columns (発行株数, １株配当) are omitted.
-- **Selected company.** Its price chart and the 購入/売却 tabs. Buy shows units held
-  and funds, the units input with MAX (`calcBuyableStocks` with the current funds),
-  and 手数料 and 支払 as you type. Sell shows units held, 購入額／株, 利益／株, the
-  units input with MAX (units held), and 手数料 and 収入.
+- **Header.** The status (営業中 Open / 時間外 Closed / 休日 Holiday) and, when closed, the
+  next opening with the time remaining. No separate message repeats this. The source form has neither; ECON-D038 needs them.
+- **Company list** (top). The source columns in order: 銘柄, 業種, 現在株価 (per share), 前日比,
+  市場株数, 発行株数, 配当利回, １株配当 and 保有株数. Until 27 December the list was grouped
+  by business type and left out 発行株数 and １株配当.
+- **Chart** (lower left). The selected company's prices, or an empty grid before a selection.
+- **Logo** (`pictureBox1`). The securities bitmap under the chart, moved here from the View menu.
+- **Trade tabs** (lower right). 購入 shows units held and funds; 売却 shows units held and
+  購入額／株. The units editor is `NumberEditEx`: MAX (`calcBuyableStocks` with the current
+  funds, or the units held), 0, and buttons that add or take away 10,000, 1,000, 100, 10 or 1
+  within 0 and the MAX. The source labels all ten + or −; the port writes the amounts. Below
+  are 手数料 and 支払 or 利益／株, 手数料 and 収入, live as you type, and the button.
 - **Trading.** Buy and Sell review the server's `company` quote and show units, price
-  per share, price per 100 shares, commission and total before Confirm. Escape and
-  Cancel book nothing.
+  per share, price per 100 shares, commission and total before Confirm. The review takes the
+  chart's place. Escape and Cancel book nothing. Results and refusals show beside the button.
 - **Stale reviews.** A review goes stale when the published price differs from the
   quoted one (a peer trade or the three-hourly update), when the market closes, or
   when the quote expires. The server refuses the held quote too.
-- **Market news.** Listed newest first.
 
-**Stock holdings** (`StockHoldings.svelte`): the market status label and the source
-columns: 銘柄, 現在株価, 前日比, 購入価格(平均), 保有株数, 資産評価額. Two columns
-are added, book cost (`moneySpent`) and gain (market value − book cost), with
-totals. Selecting a holding charts it. 取引窓口 (Trading counter) opens Stock market
-on that company.
+**Market news** (`StockNews.svelte`): the saved news, newest first. A company name opens that
+company on the Stock market page.
 
-**Chart** (`StockChart.svelte`), as `TimeVariedChart` with its 日足/月足 switch:
+**Stock holdings** (`StockHoldings.svelte`): the market status and 取引窓口 (Trading counter) at
+the upper right, then the source columns: 銘柄, 業種, 現在株価, 前日比, 購入価格(平均), 配当利回,
+１株配当, 保有株数, 資産評価額. Two columns are added, book cost (`moneySpent`) and gain (market
+value − book cost), with totals. Selecting a holding charts it; without a selection or any
+holding the list and grid are empty, as in the source. 取引窓口 opens Stock market on that
+company. The source puts the chart beside the list; here it is under it, because eleven columns
+need the full width.
 
+**Chart** (`StockChart.svelte`), as `TimeVariedChart` with its 日足/月足 switch under the plot:
+
+- The plot has `PlotArea`'s grid with three major steps each way and the 30/20/10/0
+  periods-ago axis. A period that rose is an outline and one that fell is filled, as `drawData`
+  draws them; blue and red are the port's.
+- The value axis fits the drawn candles. The source's starts at 0 (`adjustScale`), which
+  flattens small movements.
 - Slot 0 is the current day or month merged with today's candle, as in
   `StockData[scale, 0]`. The periods before the market existed hold its opening price
   (ECON-D040) and draw flat; an all-zero slot is never drawn.
-- Bounded: at most the 31 ring slots, a fixed view box, and a padded value axis taken
-  from the drawn candles.
+- Bounded: at most the 31 ring slots, a fixed drawn height, and a padded value axis.
 - Accessible: one labelled SVG image with a text summary (periods, first and last
   price, high, low), and a disclosure table with each period's open, high, low and
   close.
@@ -192,13 +216,16 @@ python3 scripts/economy-stock-traces.py --check
   The open world closes after two Steps. In the night world, one Step fires news that
   names the held company.
 - **Web unit (`stock-market.test.ts`, 10).** P8-02 trade and MAX fixtures; holdings
-  values; grouping; hours; chart merge, bounds and slot dates; EN/JA news text and
+  values; list order and sorting; unit steps; hours; chart merge, bounds and slot dates; EN/JA news text and
   joins; the notice tracker; review staleness; strict news admission.
 - **Chromium (`stock-market.spec.ts`).** EN desktop Owner, JA narrow touch Operator
   and EN Observer:
   - holdings with exact columns and totals, and 取引窓口 opening the market on the
     selection;
-  - grouped list, chart (monthly and table) and news on every peer, with no sideways scrolling
+  - the list in ID order with the source columns, sorted by price both ways, whole-row
+    selection, the chart and trade tabs side by side under the list, and the logo;
+  - the unit steps, MAX and 0;
+  - chart (monthly and table) and news on every peer, with no sideways scrolling
     of either table on the EN desktop;
   - Observer UI and `notAuthorized`;
   - an EN 5-unit buy with fee and total before Confirm, whose price impact stales the

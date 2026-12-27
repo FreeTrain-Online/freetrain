@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fixtures from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 import save from './fixtures/economy-v16.json' with {type:'json'};
-import {assessed,averageCost,benefitPerUnit,buyTotal,buyableUnits,chartCandles,chartRange,commission,createNewsTracker,dividendRatio,formatChange,
- gain,holdings,marketGroups,marketStatus,newsLines,newsNames,newsParts,nextOpening,parseUnits,perShare,priceChange,reviewChanged,sellTotal,slotDate,
+import {assessed,averageCost,benefitPerUnit,buyTotal,buyableUnits,chartCandles,chartRange,commission,createNewsTracker,dividendPerShare,dividendRatio,formatChange,formatDividend,
+ gain,holdings,marketStatus,newsLines,newsNames,newsParts,nextOpening,nextSort,parseUnits,perShare,priceChange,reviewChanged,sellTotal,slotDate,sortStocks,stepUnits,unitSteps,
  type StockCompany,type StockMarket,type StockNews} from '../src/lib/stock-market.ts';
 import {stockMarket} from '../src/lib/stock-market-catalog.ts';
 import {parseMessageValue} from '../src/lib/protocol.ts';
@@ -68,12 +68,26 @@ Deno.test('holdings values: average, assessed, gain per unit, book cost gain and
  assert.deepEqual(holdings(traded).map(c=>c.id),[market.companies[2].id]);
 });
 
-Deno.test('the market list groups companies by business type in catalog order',()=>{
- const g=marketGroups(market);
- assert.deepEqual(g.map(x=>x.type),stockMarket.businessTypes.map(t=>t.id).filter(t=>stockMarket.companies.some(c=>c.type===t)));
- assert.deepEqual(g.flatMap(x=>x.companies.map(c=>c.id)).sort(),market.companies.map(c=>c.id).sort());
- for(const x of g)for(const c of x.companies)assert.equal(stockMarket.companies.find(k=>k.id===c.id)!.type,x.type);
- assert.deepEqual(marketGroups(undefined),[]);
+Deno.test('the lists open in ID order; a heading sorts text ascending and numbers descending, and again reverses it',()=>{
+ const ids=(list:readonly StockCompany[])=>list.map(c=>c.id);
+ const byId=[...market.companies].map(c=>c.id).sort();
+ assert.deepEqual(ids(sortStocks([...market.companies].reverse(),undefined,false,'en')),byId);
+ assert.deepEqual([nextSort(undefined,'price',true),nextSort(undefined,'name',false),nextSort({key:'price',descending:true},'price',true),nextSort({key:'price',descending:false},'name',false)],
+  [{key:'price',descending:true},{key:'name',descending:false},{key:'price',descending:false},{key:'name',descending:false}]);
+ // Yields differ by less than one, which the source's int cast leaves unsorted; ties keep ID order.
+ const [a,b,c]=['1','2','3'].map((id,i)=>company({id,price:10_000,dividend:[5,20,5][i]}));
+ assert.deepEqual(ids(sortStocks([c,b,a],dividendRatio,true,'en')),['2','1','3']);
+ assert.deepEqual(ids(sortStocks([c,b,a],dividendRatio,false,'en')),['1','3','2']);
+ // A company without a price has no yield and stays last either way.
+ const none=company({id:'0',price:0});
+ for(const descending of [true,false])assert.equal(ids(sortStocks([none,b,a],dividendRatio,descending,'en')).at(-1),'0');
+ assert.deepEqual(ids(sortStocks([a,b,c],x=>({'1':'b','2':'a','3':'c'})[x.id],false,'en')),['2','1','3']);
+ assert.deepEqual([dividendPerShare(company({dividend:20})),formatDividend(0.2,'en'),formatDividend(0.2,'ja')],[0.2,'0.20','0.20']);
+});
+
+Deno.test('the unit editor steps by 1 to 10,000 between 0 and its MAX, as NumberEditEx',()=>{
+ assert.deepEqual([...unitSteps],[10_000,1_000,100,10,1]);
+ assert.deepEqual([stepUnits('0',10,50),stepUnits('45',10,50),stepUnits('5',-10,50),stepUnits('60',1,50),stepUnits('',1,50),stepUnits('0',1,0)],[10,50,0,50,1,0]);
 });
 
 Deno.test('ECON-D038: trades open on weekdays 09:00-17:00 and the next opening follows',()=>{
@@ -96,8 +110,8 @@ Deno.test('charts merge today into the current slot, drop pre-market slots and k
  assert.deepEqual(chartCandles(c,'daily').map(k=>[k.age,k.start,k.high,k.low,k.end]),[[1,98,100,97,99],[0,100,110,95,108]]);
  assert.deepEqual(chartCandles(c,'monthly').map(k=>[k.age,k.high,k.low,k.end]),[[0,120,80,108]]);
  assert.ok(chartCandles(company(),'daily').length<=31);
- assert.deepEqual(chartRange([]),{low:0,high:1});
- const r=chartRange([{start:100,high:100,low:100,end:100}]);assert(r.low<100&&r.high>100);
+ assert.deepEqual(chartRange([]),{low:0,high:3});
+ const r=chartRange([{start:100,high:100,low:100,end:100}]);assert(r.low<100&&r.high>100);assert.equal((r.high-r.low)%3,0);
  // Y1-04-03 (day 92): the daily slot one back is 4/2, the monthly slot one back is March.
  const minute=(92n*day+10n*hour).toString();
  assert.deepEqual([slotDate(minute,'daily',0),slotDate(minute,'daily',1),slotDate(minute,'monthly',1),slotDate(minute,'monthly',4)],

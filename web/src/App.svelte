@@ -14,8 +14,7 @@
   import BankCounter from './BankCounter.svelte';
   import Bankbook from './Bankbook.svelte';
   import {createLoanWarningTracker,formatBankDate} from './lib/bank-counter.ts';
-  import StockMarket from './StockMarket.svelte';
-  import StockHoldings from './StockHoldings.svelte';
+  import StockPanels from './StockPanels.svelte';
   import {createNewsTracker,newsLines,type StockNews} from './lib/stock-market.ts';
   import {companyStatus} from './lib/subsidiary-market.ts';
   import BankruptcySettings from './BankruptcySettings.svelte';
@@ -87,7 +86,7 @@
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import type { Selection } from './lib/map-renderer.ts';
-  import { panels, menuBar, menuGroups, menuShortcut, type FleetTab, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
+  import { panels, menuBar, menuGroups, menuShortcut, type FleetTab, type SharesTab, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
   import ToolIcon from './ToolIcon.svelte';
   import { participantLabel } from './lib/participants.ts';
@@ -189,10 +188,8 @@
   let loanNotices=$state<{id:string;due:string}[]>([]);
   // P8-16 (ECON-D039, owner-approved): market news that names a held company or the
   // whole economy is one non-blocking notice on every peer. OWNER-MARKET-NEWS-TICKER-2026-12-09:
-  // every market news entry enters the news ticker. The stock market panel can open on a
-  // company chosen in the holdings window.
-  let sharesMarket=$state<ReturnType<typeof StockMarket>>();
-  let sharesSelection=$state<string>();
+  // every market news entry enters the news ticker.
+  let stockPanels=$state<ReturnType<typeof StockPanels>>();
   const marketNews=createNewsTracker();
   let newsNotices=$state<{id:string;entry:StockNews}[]>([]);
   // P8-08: one non-blocking notice per rescue receipt (ECON-D006). Owner direction 8 December:
@@ -351,7 +348,7 @@
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; infoDialog = undefined; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; landProbe=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; landProbe=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
@@ -619,11 +616,17 @@
     if (target.kind === 'panel' && target.panel === 'help') { manualStart = manualUrl(view.locale, panel, tool); closeMenu(); infoDialog = 'manual'; return; }
     if (target.kind === 'tool') requestTool(target.tool, target.entry, false);
     else if (target.kind === 'panel') {
+      // On another of its pages the Stock market item goes to the first page; on that page it closes the panel.
+      if (target.panel === 'shares' && !target.tab && panel === 'shares' && stockPanels?.current() !== 'market') {
+        request(() => { launcher = visibleLauncher(); stockPanels?.enter('market', true); });
+        return;
+      }
       if (primaryMenuItem(item)) { openPanel(target.panel, source); return; }
       const tab = target.tab;
       request(() => {
+        const open = panel === target.panel;
         launcher = visibleLauncher(); panel = target.panel; catalogOpen = false;
-        if (tab) void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab); });
+        if (tab) void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab as FleetTab); else if (panel === 'shares') stockPanels?.enter(tab as SharesTab, open); });
       });
     }
     else if (target.kind === 'leave') { menu = undefined; leave(); }
@@ -684,7 +687,7 @@
     if(panel==='accounts'&&accountSummary?.escape())return;
     if(panel==='market'&&subsidiaryMarket?.escape())return;
     if(panel==='bank'&&bankCounter?.escape())return;
-    if(panel==='shares'&&sharesMarket?.escape())return;
+    if(panel==='shares'&&stockPanels?.escape())return;
     if (panel) closePanel(); else map?.escape();
   }
   function uiFocus(event: FocusEvent) { if (!(event.target instanceof HTMLCanvasElement)) map?.suspendInput(); }
@@ -764,7 +767,7 @@
       </div>
     </div>
   {/if}
-  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='shares'||panel==='holdings'||panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing} class:with-catalog={live && catalogOpen && !panel}>
+  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing} class:with-catalog={live && catalogOpen && !panel}>
     <MapView bind:followingTrainId deploymentPicking={placing&&view.role!=='observer'} ondeploymentpick={(position,trainId)=>fleetControls?.pickOnMap(position,trainId)} ondeploymenthover={position=>fleetControls?.hoverOnMap(position)} {placementOutline} directionTrainId={panel==='fleet'?placementTrainId:panel==='inspector'?fleetTrain?.id:undefined} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {smoothTrains} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
@@ -807,8 +810,7 @@
               onclick={event => chooseMenu(item, event.currentTarget)}>
               <span class="menu-label">{text[item.labelKey]}</span>
               {#if item.icon}
-                {@const banner = item.icon === 'securities'}
-                <img class="menu-icon" class:menu-banner={banner} src={`/ui/menu-${item.icon}.png`} alt="" width={banner ? 64 : 24} height={banner ? 16 : 24}/>
+                <img class="menu-icon" src={`/ui/menu-${item.icon}.png`} alt="" width="24" height="24"/>
               {/if}
               {#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
             </button>
@@ -828,7 +830,7 @@
       {#snippet platformActions()}
         <button class="primary" type="submit" form="platform-properties-form" disabled={!platformCanApply}>{text.platformApply}</button><button type="button" disabled={view.pending} onclick={()=>platformProperties?.resetDraft()}>{text.resetDraft}</button>
       {/snippet}
-      {#key panel}<PanelFrame width={panel === 'saves' ? '528px' : panel === 'bank' || panel === 'development' ? '880px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
+      {#key panel}<PanelFrame width={panel === 'saves' ? '528px' : panel === 'bank' || panel === 'development' ? '880px' : panel === 'shares' ? '960px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
           <FleetControls ontab={next => { fleetTab = next; }} ontrain={id=>{placementTrainId=id;}} onoutline={outline=>{placementOutline=outline;}} onmove={moveToTrain} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}
@@ -955,9 +957,7 @@
         {:else if panel === 'bankbook'}
           <Bankbook {view} oncounter={source=>openPanel('bank',source)}/>
         {:else if panel === 'shares'}
-          {#key `${read?.worldEpoch}:${sharesSelection}`}<StockMarket bind:this={sharesMarket} {model} {view} initial={sharesSelection}/>{/key}
-        {:else if panel === 'holdings'}
-          <StockHoldings {view} onmarket={(id:string|undefined,source?:HTMLElement)=>{sharesSelection=id;openPanel('shares',source);}}/>
+          {#key read?.worldEpoch}<StockPanels bind:this={stockPanels} {model} {view}/>{/key}
         {:else if panel === 'session'}
           {#if view.connection !== 'ready'}<p>{text[view.connection]}</p>{/if}
           {#if view.participants}

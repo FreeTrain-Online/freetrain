@@ -2,7 +2,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,ready,stepClock} from './browser-helpers.ts';
+import {openMenu,openPanel,ready,stepClock} from './browser-helpers.ts';
 import type {ObservedSession} from './session.ts';
 import {assertExact} from './assertions.ts';
 // The news ticker carries market news (OWNER-MARKET-NEWS-TICKER-2026-12-09); the harness hides it by default.
@@ -34,7 +34,14 @@ const money=(v:string|bigint|number)=>{const n=BigInt(v);return `${n<0n?'-':''}�
 const change=(v:number)=>`${v>0?'+':''}${v.toLocaleString('en-US')}`;
 const units=(v:number)=>v.toLocaleString('en-US');
 const contentVersion='mixed-railway-content-1',others='{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}';
-// Both panels are wide enough on a desktop that their company tables do not scroll sideways.
+const evidence=(p:Page,file:string)=>p.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/${file}.png`});
+const typeOf=(id:string)=>catalog.companies.find((c:{id:string})=>c.id===id).type;
+const dividend=(c:{dividend:number})=>(c.dividend/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rowIds=(p:Page,table:string)=>p.getByTestId(table).locator('tbody tr').evaluateAll(e=>e.map(r=>r.getAttribute('data-id')));
+// An unexpected client error (such as a chart resize loop) is posted as a message box, not thrown.
+const noClientError=(p:Page)=>expect(p.locator('[data-testid="message-box"][data-source="client"]')).toHaveCount(0);
+const pressed=(p:Page)=>p.locator('.shares-pages [aria-pressed="true"]');
+// Both pages are wide enough on a desktop that their company tables do not scroll sideways.
 const noSideScroll=async(p:Page,table:string)=>{const w=await p.getByTestId(table).locator('xpath=..').evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));expect(w.scroll,`${table} ${JSON.stringify(w)}`).toBeLessThanOrEqual(w.client);};
 const download=async(p:Page)=>(await (await p.request.get('/api/saves/download')).json()).mixed;
 // The stock world is too large for a bootstrap snapshot: read each peer's observed session.
@@ -76,33 +83,57 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   for(const [p,l] of [[page,'en'],[operator,'ja'],[observer,'en']] as const)await openPanel(p,'holdings',l);
   await expect(page.getByTestId('shares-holdings-status')).toHaveText(en.sharesOpen);
   await expect(operator.getByTestId('shares-holdings-status')).toHaveText(ja.sharesOpen);
-  const order=[other,held].sort((a,b)=>catalog.companies.findIndex((c:{id:string})=>c.id===a)-catalog.companies.findIndex((c:{id:string})=>c.id===b));
+  const order=[other,held].sort();
   for(const p of [page,operator,observer])await holdingRows(p,order);
   for(const [id,r] of [[held,h],[other,o]] as const)
    await expect(page.getByTestId('shares-holdings-table').locator(`tr[data-id="${id}"] > *`)).toHaveText(
-    [name('company',id,'en'),money(r.perShare),change(r.change),money(r.averagePerShare),units(r.owned),money(r.book),money(r.assessed),money(r.gain)]);
+    [name('company',id,'en'),name('business',typeOf(id),'en'),money(r.perShare),change(r.change),money(r.averagePerShare),/%$/,dividend(await companyOf(owner,id)),
+     units(r.owned),money(r.assessed),money(r.book),money(r.gain)]);
+  // Before a selection the chart is an empty, named grid, as in the source window.
+  await expect(page.getByTestId('shares-holdings-chart')).toHaveAttribute('data-count','0');
   await expect(operator.getByTestId(`shares-holding-${held}`)).toHaveText(name('company',held,'ja'));
   await expect(page.getByTestId('shares-holdings-book')).toHaveText(money(BigInt(h.book)+BigInt(o.book)));
   await expect(page.getByTestId('shares-holdings-gain')).toHaveText(money(BigInt(h.gain)+BigInt(o.gain)));
   await page.getByTestId(`shares-holding-${held}`).click();
-  await expect(page.getByTestId('shares-holdings-chart')).toBeVisible();
+  await expect(page.getByTestId('shares-holdings-chart')).not.toHaveAttribute('data-count','0');
   await noSideScroll(page,'shares-holdings-table');
+  await evidence(page,'stock-holdings-en-owner');await evidence(operator,'stock-holdings-ja-operator');
 
   // 取引窓口 opens the stock market on the selected holding.
   await page.getByTestId('shares-holdings-counter').click();
-  await expect(page.getByTestId('shares-market')).toBeVisible();
+  await expect(page.getByTestId('shares-market')).toBeVisible();await expect(page.getByTestId('shares-holdings')).toBeHidden();
+  await expect(page.locator('.shares-pages button')).toHaveText([en.sharesMarket,en.sharesHoldings,en.sharesNews]);
+  await expect(pressed(page)).toHaveText(en.sharesMarket);await expect(pressed(page)).toBeFocused();
   await expect(page.getByTestId('shares-detail')).toHaveAttribute('data-id',held);
   await expect(page.getByTestId('shares-status')).toHaveText(en.sharesOpen);
   await expect(page.getByTestId('shares-cash')).toHaveText(money(expected.cash));
   await noSideScroll(page,'shares-companies');
-  // The list is grouped by business type in catalog order, with the source columns.
-  const sectors=await page.getByTestId('shares-companies').locator('tbody').evaluateAll(e=>e.map(t=>t.getAttribute('data-type')));
-  expect(sectors).toEqual([...new Set(catalog.companies.map((c:{type:string})=>c.type))].sort((a,b)=>
-   catalog.businessTypes.findIndex((t:{id:string})=>t.id===a)-catalog.businessTypes.findIndex((t:{id:string})=>t.id===b)));
-  const heldType=catalog.companies.find((c:{id:string})=>c.id===held).type;
-  await expect(page.getByTestId(`shares-sector-${heldType}`)).toHaveText(name('business',heldType,'en'));
+  // The company chosen in the holdings is in view in the list.
+  await expect(page.getByTestId('shares-companies').locator(`tr[data-id="${held}"]`)).toBeInViewport();
+  // StocksListHelper: one flat list in ID order with the source columns; a heading sorts it.
+  const allIds=catalog.companies.map((c:{id:string})=>c.id).sort();
+  expect(await rowIds(page,'shares-companies')).toEqual(allIds);
+  const published=(await snap(owner)),all=(published.liveMixed??published.mixed).economy.stocks.companies as {id:string;price:number;total:number;dividend:number}[];
+  const byPrice=[...all].sort((x,y)=>y.price-x.price||(x.id<y.id?-1:1)).map(c=>c.id);
+  await page.getByTestId('shares-companies-sort-price').click();
+  await expect(page.getByTestId('shares-companies').locator('th[aria-sort]')).toHaveAttribute('aria-sort','descending');
+  expect(await rowIds(page,'shares-companies')).toEqual(byPrice);
+  await page.getByTestId('shares-companies-sort-price').click();
+  await expect(page.getByTestId('shares-companies').locator('th[aria-sort]')).toHaveAttribute('aria-sort','ascending');
+  expect((await rowIds(page,'shares-companies'))[0]).not.toBe(byPrice[0]);
   const row=page.getByTestId('shares-companies').locator(`tr[data-id="${held}"]`);
-  await expect(row.locator('[data-column]')).toHaveText([name('company',held,'en'),money(h.perShare),change(h.change),units(h.inMarket),/%$/,units(h.owned)]);
+  await expect(row.locator('[data-column]')).toHaveText([name('company',held,'en'),name('business',typeOf(held),'en'),money(h.perShare),change(h.change),units(h.inMarket),
+   units(all.find(c=>c.id===held)!.total),/%$/,dividend(all.find(c=>c.id===held)!),units(h.owned)]);
+  // StockMarketForm: the list above, the chart at the lower left and the trade tabs at the lower right.
+  const box=async(id:string)=>(await page.getByTestId(id).boundingBox())!;
+  const listBox=(await page.getByTestId('shares-companies').locator('..').boundingBox())!,chartBox=await box('shares-chart'),tradeBox=await box('shares-tab-buy');
+  expect(chartBox.y).toBeGreaterThanOrEqual(listBox.y+listBox.height);expect(tradeBox.y).toBeGreaterThanOrEqual(listBox.y+listBox.height);
+  expect(tradeBox.x).toBeGreaterThanOrEqual(chartBox.x+chartBox.width);
+  // The securities logo stands under the chart, moved from the View menu.
+  await expect.poll(()=>page.getByTestId('shares-logo').evaluate(i=>(i as HTMLImageElement).naturalWidth)).toBe(64);
+  const logoBox=await box('shares-logo');
+  expect(logoBox.x).toBe(chartBox.x);expect(logoBox.y).toBeGreaterThanOrEqual(chartBox.y+chartBox.height);
+  await evidence(page,'stock-market-en-owner-open');
   // The chart is one labelled image with a bounded set of candles and a table.
   const chart=page.getByTestId('shares-chart');
   await expect(chart.locator('svg title')).toContainText(name('company',held,'en'));
@@ -112,15 +143,28 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await expect(chart).toHaveAttribute('data-scale','monthly');
   await chart.locator('summary').click();
   await expect(chart.getByTestId('shares-chart-table').locator('tbody tr')).toHaveCount(Number(await chart.getAttribute('data-count')));
-  // Market news, newest first, with the reviewed wording in each locale.
+  // Market news, newest first, with the reviewed wording in each locale. Another page keeps the typed units.
+  await page.getByTestId('shares-units-buy').fill('3');
+  await page.getByTestId('shares-page-news').click();await expect(page.getByTestId('shares-news')).toBeVisible();
+  await evidence(page,'stock-news-en-owner');
   await expect(page.getByTestId('shares-news').locator('li .news-line')).toHaveText(expected.news.slice().reverse().flatMap(n=>newsText(n,'en')));
-  await openPanel(operator,'shares','ja');
+  // The View items open their pages: Stock holdings its own, Stock market the first, where a second choice closes the panel.
+  const choose=async(label:string)=>{await openMenu(page,'view');await page.locator('#game-menu').getByRole('button',{name:label,exact:true}).click();};
+  await choose(en.sharesHoldings);await expect(pressed(page)).toHaveText(en.sharesHoldings);
+  await choose(en.menuSecurities);await expect(pressed(page)).toHaveText(en.sharesMarket);
+  await expect(page.getByTestId('shares-units-buy')).toHaveValue('3');await page.getByTestId('shares-zero-buy').click();
+  await openPanel(operator,'shares','ja');await operator.getByTestId('shares-page-news').tap();
   await expect(operator.getByTestId('shares-news').locator('li .news-line')).toHaveText(expected.news.slice().reverse().flatMap(n=>newsText(n,'ja')));
+  await operator.getByTestId('shares-page-market').tap();
   await expect(operator.getByTestId('shares-status')).toHaveText(ja.sharesOpen);
 
   // Observers follow the market but cannot trade; the server refuses them too.
   await openPanel(observer,'shares');
-  await observer.getByTestId(`shares-company-${other}`).click();
+  await expect(observer.getByTestId('shares-units-buy')).toBeDisabled();
+  await evidence(observer,'stock-market-en-observer-unselected');
+  // The whole row selects its company.
+  await observer.getByTestId('shares-companies').locator(`tr[data-id="${other}"] [data-column="yield"]`).click();
+  await expect(observer.getByTestId('shares-detail')).toHaveAttribute('data-id',other);
   await expect(observer.getByTestId('shares-action-buy')).toBeDisabled();
   await expect(observer.getByTestId('shares-observer')).toHaveText(en.sharesObserverHint);
   const watched=await quote(observerSession,other);
@@ -139,11 +183,20 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await expect(operator.getByTestId('shares-confirm')).toHaveText(ja.sharesConfirmBuy);
 
   // The EN Owner buys five units of it: fee and payment before Confirm.
+  // NumberEditEx: steps add and take away units, stop at 0 and at the MAX; 0 clears.
+  await page.getByTestId('shares-plus-buy-10').click();await page.getByTestId('shares-minus-buy-1').click();
+  await expect(page.getByTestId('shares-units-buy')).toHaveValue('9');
+  await page.getByTestId('shares-minus-buy-100').click();await expect(page.getByTestId('shares-units-buy')).toHaveValue('0');
+  await page.getByTestId('shares-max-buy').click();await page.getByTestId('shares-plus-buy-1').click();
+  await expect(page.getByTestId('shares-units-buy')).toHaveValue(String(h.buyMax));
+  await page.getByTestId('shares-zero-buy').click();await expect(page.getByTestId('shares-units-buy')).toHaveValue('0');
   await page.getByTestId('shares-units-buy').fill('5');
   await expect(page.getByTestId('shares-commission-buy')).toHaveText(money(h.commission5));
   await expect(page.getByTestId('shares-total-buy')).toHaveText(money(h.buyTotal5));
   await page.getByTestId('shares-action-buy').click();
   await expect(page.getByTestId('shares-review')).toHaveAttribute('data-kind','buy');
+  await expect(page.getByTestId('shares-chart')).toBeHidden();
+  await evidence(page,'stock-market-en-owner-review');
   await expect(page.getByTestId('shares-review-units')).toHaveText('5');
   await expect(page.getByTestId('shares-review-price')).toHaveText(money(h.perShare));
   await expect(page.getByTestId('shares-review-unit-price')).toHaveText(money(h.price));
@@ -200,7 +253,8 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   expect(await cash(owner)).toBe(beforeSale+BigInt(o.sellTotal5));
   journal=(await download(page)).accounts.transactions;
   expect([journal.at(-1).operation,journal.at(-1).genre,journal.at(-1).revenue]).toStrictEqual(['stockSell',others,o.sellTotal5]);
-  await operator.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stock-market-ja-operator.png`});
+  await evidence(operator,'stock-market-ja-operator');
+  for(const p of [page,operator,observer])await noClientError(p);
   // A sale keeps the average; book cost is the average times the units left.
   await openPanel(observer,'holdings');
   const otherRow=observer.getByTestId('shares-holdings-table').locator(`tr[data-id="${other}"]`);
@@ -231,10 +285,10 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   for(const [p,t] of [[page,en],[operator,ja],[observer,en]] as const){
    await expect(p.getByTestId('shares-status')).toHaveText(t.sharesClosed);
    await expect(p.getByTestId('shares-opening')).toHaveAttribute('data-minute',String(expected.nextOpening));
-   await expect(p.getByTestId('shares-wait')).toHaveText(t.sharesWait);
   }
   await expect(page.getByTestId('shares-opening')).toContainText('(in 16 h 0 min)');
   await expect(operator.getByTestId('shares-opening')).toContainText('（あと16時間0分）');
+  await evidence(page,'stock-market-en-owner-closed');
   await expect(page.getByTestId('shares-action-buy')).toBeDisabled();
   await expect(operator.getByTestId('shares-action-sell')).toBeDisabled();
   const late=await quote(owner,held);
@@ -261,7 +315,7 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await ready(page);await ready(operator,'ja');await ready(observer);
   const notice=(p:Page)=>p.getByTestId('shares-news-notice');
   for(const p of [page,operator,observer])await expect(notice(p)).toHaveCount(0);
-  await openPanel(page,'shares');
+  await openPanel(page,'shares');await page.getByTestId('shares-page-news').click();
   await expect(page.getByTestId('shares-news').locator('li')).toHaveCount(expected.nightNewsCount);
   const tickerBefore=await page.getByTestId('news-ticker-latest').textContent();
   await sessions.minute(owner,()=>stepClock(page),'01:00 news');
@@ -281,8 +335,9 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   expect(await page.getByTestId('news-ticker-latest').textContent()).not.toBe(tickerBefore);
   await notice(page).first().getByRole('button',{name:en.bankruptcyDismiss,exact:true}).click();
   await expect(notice(page)).toHaveCount(fresh.length-1);await expect(notice(observer)).toHaveCount(fresh.length);
-  // A company named in the news selects it.
+  // A company named in the news opens it on the Stock market page.
   await page.getByTestId('shares-news').locator('li').first().getByTestId(`shares-news-company-${held}`).click();
+  await expect(pressed(page)).toHaveText(en.sharesMarket);
   await expect(page.getByTestId('shares-detail')).toHaveAttribute('data-id',held);
   // A reload is history, not news.
   await operator.reload();await ready(operator,'ja');await operatorSession.ready();

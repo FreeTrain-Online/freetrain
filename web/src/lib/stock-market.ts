@@ -64,6 +64,8 @@ export const perShare=(valueU:number|bigint)=>BigInt(valueU)/BigInt(unit);
 // priceChange: today's close against the previous day's (per share). On the market's
 // first day daily[1] is a pre-market slot holding the opening price (ECON-D040).
 export const priceChange=(c:Pick<StockCompany,'today'|'daily'>)=>c.today.end-c.daily[1].end;
+// dividend: dividendU / numUNIT, per share.
+export const dividendPerShare=(c:Pick<StockCompany,'dividend'>)=>c.dividend/unit;
 // dividendRatio: dividendU / currentPriceU.
 export const dividendRatio=(c:Pick<StockCompany,'dividend'|'price'>)=>c.price===0?undefined:c.dividend/c.price;
 
@@ -82,15 +84,27 @@ export const catalogCompany=(id:string)=>catalogCompanies.get(id);
 export const displayCompanyName=(c:CatalogCompany|undefined,id:string,locale:Locale)=>c?companyName(c,locale).trim():id;
 export function companyLabel(id:string,locale:Locale):string {return displayCompanyName(catalogCompany(id),id,locale);}
 export function businessLabel(id:string,locale:Locale):string {const t=catalogTypes.get(id);return t?businessTypeName(t,locale):id;}
-// The market list grouped by business type, both in catalog load order.
-export interface MarketGroup {type:string;companies:StockCompany[]}
-export function marketGroups(market:StockMarket|undefined):MarketGroup[] {
- if(!market)return [];
- const groups=new Map<string,StockCompany[]>();
- for(const t of stockMarket.businessTypes)groups.set(t.id,[]);
- for(const c of market.companies){const type=catalogCompany(c.id)?.type;if(type)groups.get(type)?.push(c);}
- return [...groups].filter(([,list])=>list.length).map(([type,companies])=>({type,companies}));
+// ---- Company lists (StocksListHelper.Sorter) ----
+// The lists open in ID order, as ListViewItemSorter(0,false) leaves them. A heading sorts
+// text ascending and numbers descending; the same heading again reverses it. The source
+// casts each numeric difference to int, so rows whose values differ by less than one
+// (yields, dividends) stay unsorted there; the values are compared directly here.
+export type StockSortValue=string|number|bigint|undefined;
+export interface StockSort {key:string;descending:boolean}
+export const nextSort=(current:StockSort|undefined,key:string,numeric:boolean):StockSort=>
+ current?.key===key?{key,descending:!current.descending}:{key,descending:numeric};
+export function sortStocks(companies:readonly StockCompany[],value:((c:StockCompany)=>StockSortValue)|undefined,descending:boolean,locale:Locale):StockCompany[] {
+ const byId=(a:StockCompany,b:StockCompany)=>a.id<b.id?-1:a.id>b.id?1:0;
+ return [...companies].sort((a,b)=>{
+  const x=value?.(a),y=value?.(b);
+  if(x===undefined||y===undefined)return x===y?byId(a,b):x===undefined?1:-1;
+  const order=typeof x==='string'&&typeof y==='string'?x.localeCompare(y,locale):x<y?-1:x>y?1:0;
+  return (descending?-order:order)||byId(a,b);
+ });
 }
+// NumberEditEx plus/minus: one step, kept between 0 and the editor's MAX.
+export const unitSteps=[10_000,1_000,100,10,1] as const;
+export const stepUnits=(text:string,step:number,max:number):number=>Math.max(0,Math.min((parseUnits(text)??0)+step,max));
 export const holdings=(market:StockMarket|undefined)=>(market?.companies??[]).filter(c=>c.owned>0);
 
 // ---- Chart (TimeVariedChart, StockData[scale, i]) ----
@@ -104,13 +118,13 @@ export function chartCandles(c:StockCompany,scale:ChartScale):ChartCandle[] {
  return ring.map((k,age)=>age===0?{start:k.start,high:Math.max(k.high,c.today.high),low:Math.min(k.low,c.today.low),end:c.today.end,age}:{...k,age})
   .filter(k=>k.start||k.high||k.low||k.end).reverse();
 }
-// A bounded value axis: the drawn range, padded, never empty.
+// A bounded value axis: the drawn range, padded, never empty, in three whole-number steps.
 export function chartRange(candles:readonly StockCandle[]):{low:number;high:number} {
- if(!candles.length)return {low:0,high:1};
+ if(!candles.length)return {low:0,high:3};
  let low=Math.min(...candles.map(k=>k.low)),high=Math.max(...candles.map(k=>k.high));
  const pad=Math.max(1,Math.ceil((high-low)*0.05));
  low=Math.max(0,low-pad);high=high+pad;
- return {low,high};
+ return {low,high:low+Math.ceil((high-low)/3)*3};
 }
 // The calendar day or month a slot covers, counted back from the current minute.
 export function slotDate(minute:string,scale:ChartScale,age:number):{year:number;month:number;day?:number} {
@@ -185,4 +199,6 @@ export function untilOpening(minute:string,opening:string):{hours:number;minutes
 export const formatChange=(change:number,locale:string)=>`${change>0?'+':''}${new Intl.NumberFormat(locale).format(change)}`;
 export const formatYield=(rate:number|undefined,locale:string)=>rate===undefined||!Number.isFinite(rate)?'—':
  new Intl.NumberFormat(locale,{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}).format(rate);
+// The lists show the dividend per share with "N2".
+export const formatDividend=(value:number,locale:string)=>new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
 export const formatUnits=(units:number|bigint,locale:string)=>new Intl.NumberFormat(locale).format(units);

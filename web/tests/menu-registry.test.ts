@@ -50,7 +50,8 @@ Deno.test('every menu label exists in English and Japanese and every target is a
       if (target.kind === 'tool' && !tools.some(t => t.id === target.tool)) fail(`Unknown tool ${target.tool}`);
       if (target.kind === 'panel' && !(target.panel in panels)) fail(`Unknown panel ${target.panel}`);
       if (target.kind === 'tool' && target.entry && target.entry.tool !== target.tool) fail(`Entry for another task: ${item.sources[0]}`);
-      if (target.kind === 'panel' && target.tab && target.panel !== 'fleet') fail('Only the Trains panel has pages');
+      const pages: Record<string, string[]> = { fleet: ['owned', 'purchase', 'controllers'], shares: ['market', 'holdings', 'news'] };
+      if (target.kind === 'panel' && target.tab && !pages[target.panel]?.includes(target.tab)) fail(`${target.panel} has no page ${target.tab}`);
     }
   }
   // Every panel the old flat menu offered is still reachable from the menu.
@@ -160,9 +161,10 @@ Deno.test('folded source items share one item that opens their task or panel as 
 Deno.test('menu pages and icons match the source dialogs they replace', () => {
   const entry = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'panel' ? t.tab : undefined; };
   same(['menuItem_TrainPlacement', 'menuItem_TrainTrading', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'].map(entry), ['owned', 'purchase', 'controllers'], '車両');
-  // Owner direction 27 December: the bank's logo is in its window, as in BankCounterForm.
+  same(entry('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}'), 'holdings', '保有株式一覧');
+  // Owner direction 27 December: both logos are in their windows, as in BankCounterForm and StockMarketForm.
   same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, undefined, 'no bank icon');
-  same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, 'securities', 'securities icon (P9-D018)');
+  same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, undefined, 'no securities icon');
   same(menuItem('port:stations')?.icon, 'station-list', 'Station list icon');
 });
 
