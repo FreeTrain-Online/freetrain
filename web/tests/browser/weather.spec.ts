@@ -32,12 +32,14 @@ test('STRETCH-WEATHER: programmatic rain/snow overlays, Display toggle, HUD indi
   await settled(page);
   await expect(canvas(page)).toHaveAttribute('data-weather','rain');
   await expect(canvas(page)).toHaveAttribute('data-weather-rendered','rain');
-  await expect(canvas(page)).toHaveAttribute('data-weather-effects','true');
+  await expect(canvas(page)).toHaveAttribute('data-weather-effects','changing');
   await expect(page.getByTestId('weather-status')).toHaveText(en.weatherRain);
 
   // Force Spring Day for a clear comparison with A-Train IV, wait for fade-in, capture screenshot.
   await openPanel(page,'view');
-  await expect(page.getByLabel(en.showWeather,{exact:true})).toBeChecked();
+  const weatherSelect=page.getByLabel(en.weatherEffects,{exact:true});
+  await expect(weatherSelect).toHaveValue('changing');
+  await expect(weatherSelect.locator('option')).toHaveText([en.weatherEffectsChanging,en.weatherEffectsAlwaysSunny,en.weatherEffectsAlwaysRainy,en.weatherEffectsAlwaysSnowy]);
   await page.getByLabel(en.dayNight,{exact:true}).selectOption({label:en.dayNightAlwaysDay});
   await page.getByLabel(en.season,{exact:true}).selectOption({label:en.seasonSpring});
   await closePanel(page);
@@ -53,24 +55,34 @@ test('STRETCH-WEATHER: programmatic rain/snow overlays, Display toggle, HUD indi
   await page.waitForTimeout(300);
   await page.screenshot({path:testInfo.outputPath('weather-rain-night.png')});
 
-  // 2. Display toggle turns off visual effects while keeping HUD indicator (simulation stays active).
+  // 2. Display dropdown overrides visual effects locally while keeping HUD indicator (simulation stays active).
   await openPanel(page,'view');
-  await page.getByLabel(en.showWeather,{exact:true}).uncheck();
+  await page.getByLabel(en.weatherEffects,{exact:true}).selectOption({label:en.weatherEffectsAlwaysSunny});
   await closePanel(page);
   await expect(canvas(page)).toHaveAttribute('data-weather','rain');
   await expect(canvas(page)).toHaveAttribute('data-weather-rendered','clear');
-  await expect(canvas(page)).toHaveAttribute('data-weather-effects','false');
+  await expect(canvas(page)).toHaveAttribute('data-weather-effects','alwaysSunny');
   await expect(page.getByTestId('weather-status')).toHaveText(en.weatherRain);
 
-  // Reload preserves weatherEffects: false locally.
+  // Reload preserves weatherEffects locally.
   await page.reload();await ready(page);await settled(page);
-  await expect(canvas(page)).toHaveAttribute('data-weather-effects','false');
+  await expect(canvas(page)).toHaveAttribute('data-weather-effects','alwaysSunny');
   await expect(canvas(page)).toHaveAttribute('data-weather-rendered','clear');
 
-  // Re-enable visual effects.
+  // Always snowy renders snow over a rainy world without changing authoritative HUD weather.
   await openPanel(page,'view');
-  await page.getByLabel(en.showWeather,{exact:true}).check();
+  await page.getByLabel(en.weatherEffects,{exact:true}).selectOption({label:en.weatherEffectsAlwaysSnowy});
   await closePanel(page);
+  await expect(canvas(page)).toHaveAttribute('data-weather','rain');
+  await expect(canvas(page)).toHaveAttribute('data-weather-effects','alwaysSnowy');
+  await expect(canvas(page)).toHaveAttribute('data-weather-rendered','snow');
+  await expect(page.getByTestId('weather-status')).toHaveText(en.weatherRain);
+
+  // Return to Changing weather.
+  await openPanel(page,'view');
+  await page.getByLabel(en.weatherEffects,{exact:true}).selectOption({label:en.weatherEffectsChanging});
+  await closePanel(page);
+  await expect(canvas(page)).toHaveAttribute('data-weather-effects','changing');
   await expect(canvas(page)).toHaveAttribute('data-weather-rendered','rain');
 
   // 3. Authoritative Snow (Winter Day + Winter Night).
@@ -95,11 +107,18 @@ test('STRETCH-WEATHER: programmatic rain/snow overlays, Display toggle, HUD indi
   await page.waitForTimeout(300);
   await page.screenshot({path:testInfo.outputPath('weather-snow-winter-night.png')});
 
-  // 4. Reduced-motion + Japanese locale: calm static snow frame, localized HUD label.
+  // 4. Reduced-motion + Japanese locale Observer: calm static snow frame, localized HUD label,
+  // and Display weather override available to non-owner roles.
   expect((await reducedPage.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await reducedPage.goto('/');await ready(reducedPage,'ja');await settled(reducedPage);
   await expect(canvas(reducedPage)).toHaveAttribute('data-rendered-reduced-motion','true');
   await expect(canvas(reducedPage)).toHaveAttribute('data-weather-rendered','snow');
+  await expect(reducedPage.getByTestId('weather-status')).toHaveText(ja.weatherSnow);
+  await openPanel(reducedPage,'view','ja');
+  await reducedPage.getByLabel(ja.weatherEffects,{exact:true}).selectOption({label:ja.weatherEffectsAlwaysRainy});
+  await closePanel(reducedPage,'ja');
+  await expect(canvas(reducedPage)).toHaveAttribute('data-weather-effects','alwaysRainy');
+  await expect(canvas(reducedPage)).toHaveAttribute('data-weather-rendered','rain');
   await expect(reducedPage.getByTestId('weather-status')).toHaveText(ja.weatherSnow);
 
   expect(errors).toEqual([]);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {
-  parseWeatherPreview, resolveWeatherKind, WeatherOverlayPlayer,
+  parseWeatherPreview, resolveDisplayedWeather, resolveWeatherKind, WeatherOverlayPlayer,
 } from '../src/lib/weather-overlay.ts';
 import { patchMixed } from '../src/lib/live-mixed-state.ts';
 import type { MixedRead } from '../src/generated/contracts.ts';
@@ -35,6 +35,16 @@ Deno.test('parseWeatherPreview and resolveWeatherKind obey preview override and 
   assert.equal(resolveWeatherKind({ kind: 'rain', changedMinute: '360' }), 'rain');
   assert.equal(resolveWeatherKind({ kind: 'rain', changedMinute: '360' }, 'snow'), 'snow');
   assert.equal(resolveWeatherKind({ kind: 'snow', changedMinute: '360' }, 'clear'), 'clear');
+
+  assert.equal(resolveDisplayedWeather('clear', 'changing'), 'clear');
+  assert.equal(resolveDisplayedWeather('rain', 'changing'), 'rain');
+  assert.equal(resolveDisplayedWeather('snow', 'changing'), 'snow');
+  assert.equal(resolveDisplayedWeather('rain', 'alwaysSunny'), 'clear');
+  assert.equal(resolveDisplayedWeather('snow', 'alwaysSunny'), 'clear');
+  assert.equal(resolveDisplayedWeather('clear', 'alwaysRainy'), 'rain');
+  assert.equal(resolveDisplayedWeather('snow', 'alwaysRainy'), 'rain');
+  assert.equal(resolveDisplayedWeather('clear', 'alwaysSnowy'), 'snow');
+  assert.equal(resolveDisplayedWeather('rain', 'alwaysSnowy'), 'snow');
 });
 
 Deno.test('WeatherOverlayPlayer paints programmatic rain and snow and respects Display toggle and reduced-motion', () => {

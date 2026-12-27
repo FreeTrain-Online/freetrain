@@ -50,7 +50,8 @@ import {labelFont,labelPixels} from './name-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
-import {WeatherOverlayPlayer, type WeatherKind} from './weather-overlay.ts';
+import {resolveDisplayedWeather, WeatherOverlayPlayer, type WeatherKind} from './weather-overlay.ts';
+import type {WeatherEffectsChoice} from './map-view-options.ts';
 /** Equal projections of two row lists. Unchanged rows keep their identity
  * between publications, so only replaced rows are serialized. */
 function sameRows<T>(a:readonly T[]|undefined,b:readonly T[]|undefined,project:(row:T)=>unknown=row=>row):boolean {
@@ -83,7 +84,7 @@ export interface MapOptions {
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:boolean; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
@@ -334,12 +335,14 @@ export class MapRenderer {
       this.canvas.dataset.trainMotionPhase=this.motionPainted?(this.motion.buffering?'buffering':'playing'):'discrete';
       this.canvas.dataset.trainMotionPose=this.motionPainted&&moving[0]?JSON.stringify(this.compositor.position(moving[0].carId)):'';
       const weatherKind=options.weather??'clear';
-      const weatherEnabled=!landValues&&options.weatherEffects!==false;
-      const weatherResult=this.weatherOverlay.draw(ctx,{kind:weatherKind,enabled:weatherEnabled,night:options.night,reducedMotion:options.reducedMotion===true,now:options.motionTime??start,camera,width,height});
+      const weatherEffects=options.weatherEffects??'changing';
+      const displayedWeather=resolveDisplayedWeather(weatherKind,weatherEffects);
+      const weatherEnabled=!landValues&&weatherEffects!=='alwaysSunny';
+      const weatherResult=this.weatherOverlay.draw(ctx,{kind:displayedWeather,enabled:weatherEnabled,night:options.night,reducedMotion:options.reducedMotion===true,now:options.motionTime??start,camera,width,height});
       this.needsFrame ||= weatherResult.animating;
       this.canvas.dataset.weather=weatherKind;
       this.canvas.dataset.weatherRendered=weatherResult.rendered;
-      this.canvas.dataset.weatherEffects=String(options.weatherEffects!==false);
+      this.canvas.dataset.weatherEffects=weatherEffects;
       const selected=options.selection;
       const selectedPosition=selected?.kind==='train'&&'carId' in selected
         ?(this.motionPainted?this.compositor.position(selected.carId):undefined)??read.mixed?.fleet?.trains.find(t=>t.id===selected.id)?.cars.find(c=>c.id===selected.carId)?.state.location??undefined:selected?.position;

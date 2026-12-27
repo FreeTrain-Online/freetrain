@@ -28,7 +28,7 @@
   import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
-  import { formatHeightCut, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
+  import { formatHeightCut, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut, weatherEffectsChoices, weatherEffectsLabelKeys } from './lib/map-view-options.ts';
   import { snap } from './lib/map-geometry.ts';
   import { homeLocation, mapSpace } from './lib/map-space.ts';
   import { localSpatialPreview, matchesSpatialPreview } from './lib/spatial-preview.ts';
@@ -767,11 +767,11 @@
         <label><input type="checkbox" bind:checked={railwayDisplay.poles}/>{text.showPoles}</label>
         <label><input type="checkbox" bind:checked={railwayDisplay.speedLimits}/>{text.showSpeedLimits}</label>
         <label><input type="checkbox" checked={!mapViewOptions.hideTrees} onchange={e=>{mapViewOptions.hideTrees=!e.currentTarget.checked;}}/>{text.showTrees}</label>
-        <label><input type="checkbox" bind:checked={mapViewOptions.weatherEffects}/>{text.showWeather}</label>
         <label><input type="checkbox" bind:checked={overviewPreference.visible}/>{text.showMinimap}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.frameRate}/>{text.frameRate}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>
+        <label class="field">{text.weatherEffects}<select aria-label={text.weatherEffects} bind:value={mapViewOptions.weatherEffects}>{#each weatherEffectsChoices as choice (choice)}<option value={choice}>{text[weatherEffectsLabelKeys[choice]]}</option>{/each}</select></label>
         <!-- P9-14: ConfigDialog's name check boxes and フォント tab, one group per name kind with the source's black sample. -->
         <fieldset class="name-labels" data-testid="station-name-options"><legend>{text.stationNames}</legend>
           <label><input type="checkbox" bind:checked={stationLabels.visible}/>{text.stationNamesVisible}</label>

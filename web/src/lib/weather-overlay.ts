@@ -4,6 +4,7 @@
 // to prevent visual repetition, and static fallback under prefers-reduced-motion.
 import type { Camera } from './map-display.ts';
 import type { Weather } from '../generated/contracts.ts';
+import type { WeatherEffectsChoice } from './map-view-options.ts';
 
 export type WeatherKind = Weather['kind'];
 
@@ -139,6 +140,13 @@ export function resolveWeatherKind(authoritative: Weather | undefined, preview?:
   return preview ?? authoritative?.kind ?? 'clear';
 }
 
+export function resolveDisplayedWeather(kind: WeatherKind, effects: WeatherEffectsChoice = 'changing'): WeatherKind {
+  if (effects === 'alwaysSunny') return 'clear';
+  if (effects === 'alwaysRainy') return 'rain';
+  if (effects === 'alwaysSnowy') return 'snow';
+  return kind;
+}
+
 export class WeatherOverlayPlayer {
   private shown: WeatherKind = 'clear';
   private opacity = 0;
@@ -187,7 +195,8 @@ export class WeatherOverlayPlayer {
     }
 
     if (this.shown === 'clear' || this.opacity <= 0.005) {
-      return { animating: false, rendered: 'clear', opacity: 0 };
+      const transitioning = !reducedMotion && (kind !== 'clear' || this.shown !== kind);
+      return { animating: transitioning, rendered: 'clear', opacity: 0 };
     }
 
     const t = reducedMotion ? 0 : now / 1000;
