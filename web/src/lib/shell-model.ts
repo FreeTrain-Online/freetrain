@@ -1,7 +1,8 @@
 import {currentQuote} from './quote-validity.ts';
 import {cityCatalogChoice,fixedCityDefinition,type CityCatalogChoice} from './fixed-city-edit.ts';
 import type { CornerTerrainQuery } from '../generated/contracts.ts';
-import { railwayRevision } from './railway-edit.ts';
+import { platformPropertiesCommand } from './platform-properties.ts';
+import { ownBellId, type PlatformBell } from './default-bell.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
 import type { CheckpointError, ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
 import type { ConnectRefusal } from './session-close.ts';
@@ -34,7 +35,6 @@ export interface ShellState {
   locale: Locale;
   draft: string;
   draftDirty: boolean;
-  draftRevision?: string;
   draftStationId?: string;
   draftInterrupted?: boolean;
   composing: boolean;
@@ -64,6 +64,14 @@ export interface ShellState {
 }
 export interface TrainCatalogState { stock: string; lengths: Record<string, number>; query: string; company: string; type: string }
 const stations = (read?:ReadState) => read?.mixed?.stationGraph?.buildings ?? read?.stations ?? [];
+// What the name field edits: a station, or a platform (they share one set of IDs).
+const platformById = (read: ReadState | undefined, id: string | undefined) => read?.mixed?.stationGraph?.platforms.find(item => item.id === id);
+const namedObject = (read: ReadState | undefined, id: string | undefined): { id: string; name: string; revision: string } | undefined =>
+  id ? stations(read).find(item => item.id === id) ?? platformById(read, id) : stations(read)[0];
+const renameCommand = (read: ReadState, target: { id: string; revision: string }, name: string): CommandPayload => {
+  const platform = platformById(read, target.id);
+  return platform ? platformPropertiesCommand(read, platform, { name }) : { kind: 'renameStation', stationId: target.id, expectedRevision: target.revision, name };
+};
 export function createShellModel(connect: () => SessionClient, locale: Locale, reconnectDelay = 200) {
   let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:emptyCatalogQueries(),catalogFilters:emptyCatalogFilters(), platformDirection: 2, roadPattern: 0, cityRandomDesign: false, trainCatalog: { stock: stocks[0].id, lengths: {}, query: '', company: '', type: '' } };
   let client: SessionClient | undefined;
@@ -78,10 +86,15 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
   let leaveRequested = false;
   let authorizedBefore = false;
   let stationId: string | undefined;
-  let draftRevision: string | undefined;
+  // The object's name when the edit began.
+  let draftBase: string | undefined;
+  // The name on its way to the server.
+  let savingName: { id: string | undefined; done: Promise<void> } | undefined;
+  let savingPlatform: Promise<boolean> | undefined;
+  const showName = () => { const target = namedObject(state.read, stationId); draftBase = target?.name; update({ draft: target?.name ?? '' }); };
   const listeners = new Set<(state: ShellState) => void>();
   const update = (patch: Partial<ShellState>) => {
-    state = { ...state, ...patch, draftDirty: dirty, draftRevision, draftStationId: stationId };
+    state = { ...state, ...patch, draftDirty: dirty, draftStationId: stationId };
     for (const listener of listeners) listener(state);
   };
   const release = () => {
@@ -107,13 +120,13 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           if (disposed || current !== generation || leaveRequested) return;
           if (state.signedOut) { update({ connection: 'accessRequired', anonymousAccess: activeClient.anonymousAccess ?? false }); return; }
           if (state.read && state.read.worldEpoch !== read.worldEpoch) {
-            const interrupted = dirty; dirty = false; stationId = undefined; draftRevision = undefined;
+            const interrupted = dirty; dirty = false; stationId = undefined; draftBase = undefined;
             update({ draftInterrupted: state.draftInterrupted || interrupted });
           }
           authorizedBefore = true;
-          const station = stations(read).find(item => item.id === stationId) ?? (!stationId ? stations(read)[0] : undefined);
-          if (!dirty) draftRevision = station?.revision;
-          update({ read, participantId: client?.participantId, role: client?.role, connection: 'ready', ...(!dirty ? { draft: station?.name ?? '' } : {}) });
+          const settled = !dirty && (!savingName || savingName.id !== stationId), name = namedObject(read, stationId)?.name;
+          if (settled) draftBase = name;
+          update({ read, participantId: client?.participantId, role: client?.role, connection: 'ready', ...(settled ? { draft: name ?? '' } : {}) });
         });
         unsubscribePresence = client.subscribePresence?.(participants => {
           if (!disposed && current === generation && !leaveRequested && !state.signedOut) update({ participants });
@@ -125,7 +138,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           if (disposed || current !== generation || leaveRequested) return;
           if (state.signedOut && connection === 'ready') return;
           if (connection !== 'ready' && !(connection === 'loading' && activeClient.connectionStage === 'synchronizing')) {
-            const interrupted = dirty; dirty = false; draftRevision = undefined; stationId = undefined;
+            const interrupted = dirty; dirty = false; draftBase = undefined; stationId = undefined;
             update({ draft: '', composing: false, draftInterrupted: state.draftInterrupted || interrupted });
           }
           update({ connection, retryAt: activeClient.retryAt, refusal: activeClient.refusal, connectionStage: activeClient.connectionStage, authRequiredAgain: activeClient.authRequiredAgain || (connection === 'accessRequired' && authorizedBefore && !state.signedOut), anonymousAccess: client?.anonymousAccess ?? false,
@@ -141,18 +154,11 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
   const send = async (payload: CommandPayload) => {
     if (disposed || !client || !state.read || state.pending || state.connection !== 'ready') return false;
     const current = generation;
-    const submittedDraft = state.draft;
     update({ pending: true, feedback: 'waiting', feedbackArguments: undefined, acceptedCommand: undefined });
     try {
       const result = await client.send({ type: 'command', requestId: crypto.randomUUID(), expectedWorldEpoch: state.read!.worldEpoch, payload });
       if (disposed || current !== generation) return;
       if (result.type === 'accepted') {
-        if (payload.kind === 'renameStation' && submittedDraft === state.draft && (!stationId || stationId === payload.stationId)) {
-          dirty = false;
-          const station = stations(state.read).find(item => item.id === payload.stationId);
-          draftRevision = station?.revision;
-          update({ draft: station?.name ?? '' });
-        }
         update({ pending: false, feedback: 'accepted', acceptedCommand: payload });
         return true;
       } else {
@@ -163,6 +169,37 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       if (!disposed && current === generation) update({ pending: false, feedback: client?.unresolved ? 'unresolved' : 'unavailable' });
       return false;
     }
+  };
+  // Inspector fields save by themselves. `pending` stays clear: it would disable the field, or the button
+  // whose press took the focus, and swallow that click. Trains and the clock revise stations all the time,
+  // so a stale revision alone is sent again from the newer state; `build` decides what is a real conflict
+  // ('staleRevision') and what is already in place (nothing).
+  const directEdit = () => {
+    const active = client, current = generation, epoch = state.read?.worldEpoch;
+    if (!active || !epoch) return;
+    const live = () => !disposed && current === generation && state.read?.worldEpoch === epoch;
+    const newer = (read: ReadState) => new Promise<boolean>(resolve => {
+      const finish = () => { clearTimeout(expiry); listeners.delete(check); resolve(state.read !== read); };
+      const check = () => { if (!live() || state.read !== read) finish(); };
+      const expiry = setTimeout(finish, 1000);
+      listeners.add(check); check();
+    });
+    const attempt = async (build: (read: ReadState) => CommandPayload | 'staleRevision' | undefined): Promise<ShellState['feedback'] | undefined> => {
+      for (let tries = 1; live(); tries++) {
+        const read = state.read!, payload = build(read);
+        if (!payload || payload === 'staleRevision') return payload;
+        const result = await active.send({ type: 'command', requestId: crypto.randomUUID(), expectedWorldEpoch: epoch, payload });
+        if (result.type === 'accepted') { await newer(read); return; }
+        if (result.code !== 'staleRevision' || tries === 5 || !await newer(read)) return result.code;
+      }
+    };
+    return { live, async apply(build: Parameters<typeof attempt>[0]) {
+      let failure: ShellState['feedback'] | undefined;
+      try { failure = await attempt(build); } catch { failure = active.unresolved ? 'unresolved' : 'unavailable'; }
+      // Passing through 'waiting' announces the same refusal again.
+      if (failure && live()) { update({ feedback: 'waiting', feedbackArguments: undefined }); update({ feedback: failure }); }
+      return !failure && live();
+    } };
   };
   reconnect();
   return {
@@ -291,7 +328,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       const current=generation,active=client;
       if(disposed||state.connection!=='ready'||!active?.platformProperties)throw new Error('Unavailable');
       const result=await active.platformProperties(query,signal);
-      if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch||railwayRevision(state.read)!==query.expectedGeometryRevision)throw new Error('Stale platform properties');
+      if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch)throw new Error('Stale platform properties');
       return result;
     },
     async previewWidePlatform(query:import('../generated/contracts.ts').WidePlatformQuery,signal:AbortSignal) {
@@ -369,12 +406,47 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     setTrainSearch(patch: Partial<Pick<TrainCatalogState, 'query' | 'company' | 'type'>>) {
       update({ trainCatalog: { ...state.trainCatalog, ...patch, ...(patch.company !== undefined && patch.type === undefined ? { type: '' } : {}) } });
     },
-    selectStation(id: string) { stationId = id; dirty = false; const station = stations(state.read).find(item => item.id === id); draftRevision = station?.revision; update({ draft: station?.name ?? '', composing: false, draftInterrupted: false }); },
-    resetDraft() { dirty = false; const station = stations(state.read).find(item => item.id === stationId) ?? (!stationId ? stations(state.read)[0] : undefined); draftRevision = station?.revision; update({ draft: station?.name ?? '' }); },
-    rename() {
-      if (state.composing || !state.draft.trim() || !state.read) return;
-      const station = stations(state.read).find(item => item.id === stationId) ?? (!stationId ? stations(state.read)[0] : undefined);
-      if (station) return send({ kind: 'renameStation', stationId: station.id, expectedRevision: draftRevision ?? station.revision, name: state.draft });
+    /** Shows a station's or a platform's name in the name field. */
+    selectStation(id: string) { stationId = id; dirty = false; showName(); update({ composing: false, draftInterrupted: false }); },
+    resetDraft() { dirty = false; showName(); },
+    // The name field saves when it loses focus. An empty name, or one a peer has changed meanwhile,
+    // goes back to the current name. Without an edit, waits for the name being saved.
+    async saveName() {
+      if (!dirty) return savingName?.done;
+      const edit = directEdit(), id = stationId, base = draftBase, name = state.draft.trim(), earlier = savingName?.done;
+      dirty = false;
+      if (!edit || !name || name === base || !namedObject(state.read, id)) { showName(); update({ composing: false }); return earlier; }
+      // An edit that begins before the confirmation starts from this name.
+      draftBase = name;
+      update({ draft: name, composing: false });
+      const saving = savingName = { id, done: Promise.resolve() };
+      saving.done = (async () => {
+        await earlier;
+        const accepted = await edit.apply(read => {
+          const target = namedObject(read, id);
+          if (target?.name === name) return;
+          return target && target.name === base ? renameCommand(read, target, name) : 'staleRevision';
+        });
+        const latest = savingName === saving;
+        if (latest) savingName = undefined;
+        if (!edit.live() || !latest || stationId !== id) return;
+        if (!dirty) showName();
+        else if (!accepted && draftBase === name) draftBase = namedObject(state.read, id)?.name;
+      })();
+      await saving.done;
+    },
+    /** Saves a platform's connection or bell as soon as it is picked; picks apply in order, and the last one stays. */
+    savePlatform(id: string, change: { hostId?: string | null; bell?: PlatformBell }): Promise<boolean> {
+      const edit = directEdit(), earlier = savingPlatform, name = savingName?.done;
+      return savingPlatform = (async () => {
+        await earlier; await name;
+        return !!edit && edit.apply(read => {
+          const platform = platformById(read, id);
+          if (!platform) return 'staleRevision';
+          const same = (change.hostId === undefined || change.hostId === platform.hostId) && (!change.bell || ownBellId(change.bell) === ownBellId(platform));
+          return same ? undefined : platformPropertiesCommand(read, platform, change);
+        });
+      })();
     },
     async leave(revoke: () => Promise<void>) {
       if (disposed || state.leaving) return;
@@ -382,7 +454,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       release();
       const current = generation;
       const unresolved = state.feedback === 'unresolved' || state.pending;
-      dirty = false; stationId = undefined; draftRevision = undefined;
+      dirty = false; stationId = undefined; draftBase = undefined;
       update({ leaving: true, read: undefined, participantId: undefined, role: undefined, participants: undefined, anonymousAccess: false,
         draft: '', composing: false, pending: false, connection: 'loading', retryAt: undefined, refusal: undefined, feedback: unresolved ? 'unresolved' : 'idle' });
       try {

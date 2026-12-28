@@ -12,8 +12,10 @@ export const defaultBellAvailable=(read:ReadState|undefined)=>!!read&&['terrain-
 export const defaultBellId=(read:ReadState|undefined)=>read?.mixed?.defaultBell?.contributionId??standardBellId;
 /** The platform's own bell, or '' when it follows the world's default. */
 export const ownBellId=(p:Pick<StationPlatform,'bell'|'ownBell'>)=>!p.ownBell&&p.bell.contributionId===standardBellId?'':p.bell.contributionId;
+/** A platform's bell as a command names it. */
+export type PlatformBell={bell:Definition;ownBell?:true};
 /** The command members for a choice made with ownBellId's values; undefined when the bell is not installed. */
-export function platformBell(bells:readonly Definition[],id:string):{bell:Definition;ownBell?:true}|undefined {
+export function platformBell(bells:readonly Definition[],id:string):PlatformBell|undefined {
  const bell=bells.find(b=>b.contributionId===(id||standardBellId));
  return bell&&(id===standardBellId?{bell,ownBell:true}:{bell});
 }

@@ -67,7 +67,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     const f=catalog.renderRecipes.find((r:any)=>r.id===type.reference.recipeId).frames.find((f:any)=>f.cell[1]===1&&f.cell[2]===1),mask=catalog.masks[f.masks['spring/day']];
     const row=mask.findIndex((s:string)=>s.includes('1')),col=mask[row].indexOf('1'),x=b.location.x-19,y=b.location.y+1;
     const pixel={x:16*(x+y)-f.anchor[0]+col+.5,y:8*(y-x)-16*(b.location.z+1)-f.anchor[1]+row+.5};
-    const p=await point(page,pixel.x,pixel.y);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).toContainText('Station · '+b.id);await expect(page.getByTestId('confirmed-name')).toHaveText(b.name);
+    const p=await point(page,pixel.x,pixel.y);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).toContainText('Station · '+b.id);await expect(page.getByLabel('Station name',{exact:true})).toHaveValue(b.name);
     expect(await canvas.getAttribute('data-camera')).toBe(camera);
     let sheets=0;page.on('request',r=>{if(r.url().includes('/content/')&&r.url().endsWith('.png'))sheets++;});
     const initialDecodes=await page.evaluate(()=>(window as any).__stationDecodes);
@@ -84,7 +84,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     expect(await page.evaluate(()=>(window as any).__stationDecodes)).toBe(initialDecodes);
     await closePanel(page);await setHeightCut(page,2);await expect(canvas).toHaveAttribute('data-terrain-cut','2');await expect(canvas).toHaveAttribute('data-presentation','ready');
     const cut=await point(page,16*(b.location.x-19+b.location.y)+16,8*(b.location.y-b.location.x+19)-32+8);await page.mouse.click(cut.x,cut.y);
-    await expect(page.getByTestId('selected-object')).toContainText('Station · '+b.id);await expect(page.getByTestId('confirmed-name')).toHaveText(b.name);
+    await expect(page.getByTestId('selected-object')).toContainText('Station · '+b.id);await expect(page.getByLabel('Station name',{exact:true})).toHaveValue(b.name);
     await expect(page.getByTestId('selected-object')).toContainText(`${b.location.x}, ${b.location.y}, 2`);
     const gray=await canvas.evaluate((el,p)=>{const r=el.getBoundingClientRect(),x=(p.x-r.x)*el.width/r.width,y=(p.y-r.y)*el.height/r.height;return [...el.getContext('2d')!.getImageData(Math.floor(x),Math.floor(y),1,1).data];},cut);
     // Selection has a hollow outline; the center must be the source Gray cap.

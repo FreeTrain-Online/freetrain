@@ -15,7 +15,7 @@ async function inspect(page:Page,p:any,ja:boolean){
  for(let y=1;y<mask.length-1&&!sample;y++)for(let x=1;x<mask[y].length-1&&!sample;x++)if(mask.slice(y-1,y+2).every((r:string)=>r.slice(x-1,x+2)==='111'))sample={x:x+.5,y:y+.5};
  const point=await page.locator('canvas.world-canvas').evaluate((el,a)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom),x=a.location.x-19,y=a.location.y;return {x:r.x+r.width/2+(16*(x+y)-a.anchor[0]+a.sample.x-cx)*zoom,y:r.y+r.height/2+(8*(y-x)-16*a.location.z-a.anchor[1]+a.sample.y-cy)*zoom};},{location:p.location,anchor:frame.anchor,sample:sample!});
  const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else await page.mouse.click(exposed.x,exposed.y);
- await expect(page.getByTestId('platform-identity')).toContainText(p.id);
+ await expect(page.getByTestId('platform-properties')).toHaveAttribute('data-platform-id',p.id);
 }
 for(const ja of [false,true])test(`P6-13 ${ja?'JA narrow touch':'EN desktop'} lane confirmation all states peer conflict cancellation and exact checkpoint continuation`,async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(180000);if(ja)await page.setViewportSize({width:430,height:860});await page.addInitScript(ja=>localStorage.setItem('freetrain-online.locale',ja?'ja':'en'),ja);
@@ -41,10 +41,8 @@ for(const ja of [false,true])test(`P6-13 ${ja?'JA narrow touch':'EN desktop'} la
    expect((await p()).id).toBe(original.id);expect((await p()).yards).toHaveLength((Number(lane0)+Number(lane1))*4);
   }
   await assertExact((await state(page)).mixed.journalCursor,accounts,"(await state(page)).mixed.journalCursor");await assertExact((await state(page)).mixed.queue,queue,"(await state(page)).mixed.queue");
-  // Local property drafts disable lane edits until reset.
-  await page.getByLabel(label('Platform name','ホーム名'),{exact:true}).fill('Unapplied');await expect(left()).toBeDisabled();await page.getByRole('button',{name:label('Reset draft','下書きを戻す'),exact:true}).click();await expect(left()).toBeEnabled();
   // A changed target revision rejects on confirmation without altering lanes.
-  const stale=await quote(1);await inspect(peer,await p(),false);await peer.getByLabel('Platform name',{exact:true}).fill('Peer lane platform');await peer.getByRole('button',{name:'Apply properties',exact:true}).click();await expect(page.getByTestId('confirmed-name')).toHaveText('Peer lane platform');await expect(confirm()).toBeEnabled();
+  const stale=await quote(1);await inspect(peer,await p(),false);await peer.getByLabel('Platform name',{exact:true}).fill('Peer lane platform');await peer.getByLabel('Platform name',{exact:true}).press('Enter');await expect(page.getByLabel(label('Platform name','ホーム名'),{exact:true})).toHaveValue('Peer lane platform');await expect(confirm()).toBeEnabled();
   const bytes=await save(page),rejected=await observedSession.actionReceipt(()=>confirm().click());
   expect(rejected.type==='rejected'&&rejected.code).toBe('staleRevision');await expect(confirm()).toBeDisabled();await assertExact(await save(page),bytes,"await save(page)");
   await send({kind:'editWidePlatform',query:stale.query,expectedCost:'0'},'staleRevision');await assertExact(await save(page),bytes,"await save(page)");

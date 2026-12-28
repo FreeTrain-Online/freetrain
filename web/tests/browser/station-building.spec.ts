@@ -117,15 +117,15 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
   const built=await state(page),b=built.mixed.stationGraph.buildings[0];expect(b.location).toEqual({x:30,y:30,z:2});
   await waitForExact(async()=>(await state(peer)).mixed?.stationGraph?.buildings,built.mixed.stationGraph.buildings,"async()=>(await state(peer)).mixed?.stationGraph?.buildings");
   await page.locator('canvas.world-canvas').focus();await page.keyboard.press('i');await expect(page.getByRole('button',{name:ja?'確認':'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');
-  await pick(page,b,ja);await expect(page.getByTestId('confirmed-name')).toHaveText(b.name);
+  await pick(page,b,ja);await expect(page.getByLabel(ja?'駅名':'Station name',{exact:true})).toHaveValue(b.name);
   const catalogName=page.getByTestId('station-catalog-name'),catalogTitle=ja?'函館駅':'Hakodate Station';
   await expect(catalogName).toHaveText(catalogTitle);
+  // Escape and an empty name restore the current one; leaving the field by closing the panel saves.
   const input=page.getByLabel(ja?'駅名':'Station name',{exact:true});await input.fill('Draft / 下書き');
-  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
-  await dialog.getByRole('button',{name:ja?'編集を続ける':'Keep editing',exact:true}).click();await expect(input).toHaveValue('Draft / 下書き');
-  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();await dialog.getByRole('button',{name:ja?'下書きを破棄':'Discard draft',exact:true}).click();
-  await pick(page,b,ja);await expect(input).toHaveValue(b.name);await input.fill('Central / 中央駅');
-  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();await dialog.getByRole('button',{name:ja?'駅名を適用':'Apply name',exact:true}).click();await expect(dialog).toHaveCount(0);
+  await input.press('Escape');await expect(input).toHaveValue(b.name);await expect(input).toBeFocused();
+  await input.fill('');await input.press('Tab');await expect(input).toHaveValue(b.name);
+  await input.fill('Central / 中央駅');
+  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();await expect(page.locator('.primary-panel')).toHaveCount(0);await expect(page.locator('.decision-dialog')).toHaveCount(0);
   await expect.poll(async()=>(await state(peer)).mixed.stationGraph.buildings[0].name).toBe('Central / 中央駅');
   const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,ja?'ja':'en');
   await assertExact(await bytes(page),saved,"await bytes(page)");await expect(page.locator('.primary-panel')).toHaveCount(0);
@@ -166,16 +166,17 @@ test('station quotes and name drafts fence peer edits, Observer, late previews, 
   await stepClock(page);await expect(confirm).toBeEnabled();
   await quote(peer);await confirm.click();await expect.poll(async()=>(await state(page)).mixed?.stationGraph?.buildings.length).toBe(1);
   const b=(await state(page)).mixed.stationGraph.buildings[0];
-  for(const p of [page,peer,observer]){await closePanel(p);await p.getByRole('button',{name:'Inspect',exact:true}).click();await pick(p,b);await expect(p.getByTestId('confirmed-name')).toHaveText(b.name);}
-  await expect(observer.getByRole('button',{name:'Apply name',exact:true})).toBeDisabled();await expect(observer.getByRole('button',{name:'Remove station building…',exact:true})).toBeDisabled();
+  for(const p of [page,peer,observer]){await closePanel(p);await p.getByRole('button',{name:'Inspect',exact:true}).click();await pick(p,b);await expect(p.getByLabel('Station name',{exact:true})).toHaveValue(b.name);}
+  await expect(observer.getByLabel('Station name',{exact:true})).toBeDisabled();await expect(observer.getByRole('button',{name:'Remove station building…',exact:true})).toBeDisabled();
   const input=page.getByLabel('Station name',{exact:true});await input.fill('Preserved local draft');
-  await peer.getByLabel('Station name',{exact:true}).fill('Peer station');await peer.getByRole('button',{name:'Apply name',exact:true}).click();
-  await expect(page.getByTestId('confirmed-name')).toHaveText('Peer station');await expect(input).toHaveValue('Preserved local draft');await expect(page.getByRole('button',{name:'Apply name',exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:'Reset draft',exact:true}).click();await expect(input).toHaveValue('Peer station');
-  // A replaced world discards even a pending dirty decision, preserving the save.
-  const saved=await bytes(page),s=await state(page);await input.fill('Replaced draft');await closePanel(page);await expect(page.locator('.decision-dialog')).toBeVisible();
+  await peer.getByLabel('Station name',{exact:true}).fill('Peer station');await peer.getByLabel('Station name',{exact:true}).press('Enter');
+  // A peer's rename does not touch the text being typed, and that text does not overwrite it.
+  await expect(page.getByTestId('station-information-name')).toContainText('Peer station');await expect(input).toHaveValue('Preserved local draft');
+  await input.press('Tab');await expect(input).toHaveValue('Peer station');await expect(observer.getByLabel('Station name',{exact:true})).toHaveValue('Peer station');
+  // A replaced world discards a name still being typed, preserving the save.
+  const saved=await bytes(page),s=await state(page);await input.fill('Replaced draft');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);
-  await expect(page.locator('.decision-dialog')).toHaveCount(0);await ready(page);await expect(page.locator('.primary-panel')).toHaveCount(0);await assertExact(await bytes(page),saved,"await bytes(page)");
+  await ready(page);await expect(page.locator('.primary-panel')).toHaveCount(0);await assertExact(await bytes(page),saved,"await bytes(page)");
   await task(page);await quote(page,false,30,25);
   let release!:()=>void;const held=new Promise<void>(r=>{release=r;});let seen=false;
   await page.route('**/api/station/building/preview?*',async r=>{const response=await r.fetch();seen=true;await held;await r.fulfill({response});});

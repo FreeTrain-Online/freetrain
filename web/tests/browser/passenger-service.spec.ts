@@ -59,7 +59,6 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
  async function host(platform:any,id:string){return test.step("Edit the platform host",async()=>{
   await platformPick(page,platform,text,west);
   const select=page.getByLabel(text.platformHost,{exact:true});await expect(select).toBeEnabled();await select.selectOption(id);
-  await page.getByRole('button',{name:text.platformApply,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph.platforms.find((p:any)=>p.id===platform.id).hostId).toBe(id||null);
   await consistent();
  });}

@@ -55,7 +55,7 @@ for(const ja of [false,true])test(`wide platforms ${ja?'JA narrow touch':'EN key
   for(let y=1;y<mask.length-1&&!sample;y++)for(let x=1;x<mask[y].length-1&&!sample;x++)if(mask.slice(y-1,y+2).every((r:string)=>r.slice(x-1,x+2)==='111'))sample={x:x+.5,y:y+.5};
   expect(sample).toBeTruthy();
   const picked=await page.locator('canvas.world-canvas').evaluate((el,a)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom),x=a.location.x-19,y=a.location.y;return {x:r.x+r.width/2+(16*(x+y)-a.anchor[0]+a.sample.x-cx)*zoom,y:r.y+r.height/2+(8*(y-x)-16*a.location.z-a.anchor[1]+a.sample.y-cy)*zoom};},{location:yard.location,anchor:frame.anchor,sample:sample!});
-  if(ja)await page.touchscreen.tap(picked.x,picked.y);else await page.mouse.click(picked.x,picked.y);await expect(page.getByTestId('railway-component')).toHaveText(ja?'ホーム':'Platforms');await expect(page.getByTestId('platform-identity')).toContainText(current.id);
+  if(ja)await page.touchscreen.tap(picked.x,picked.y);else await page.mouse.click(picked.x,picked.y);await expect(page.getByTestId('railway-component')).toHaveText(ja?'ホーム':'Platforms');await expect(page.getByTestId('platform-properties')).toHaveAttribute('data-platform-id',current.id);
   await task(page,ja);
   await page.getByLabel(ja?'ホームの操作':'Platform action',{exact:true}).selectOption('remove');
   for(const [name,value] of [[ja?'ホーム X':'Platform X',30],[ja?'ホーム Y':'Platform Y',30],[ja?'ホームの高さ':'Platform level',4]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));

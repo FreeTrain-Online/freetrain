@@ -66,7 +66,8 @@ waiting and averages, distinct from a connected station's actual zero supply.
 The UI requests `latest:true`: an earlier requested revision/minute is a lower
 bound, while epoch and host identity remain strict. The response echoes its query
 and includes the actual observed revision/minute. A single outstanding request
-refreshes after 250 ms; observations show their exact game timestamp. This avoids
+refreshes after 250 ms; the section carries the reply's minute as `data-observed-minute`
+and no longer prints it (owner direction, 28 December 2026). This avoids
 starvation when normal Run advances multiple minutes during a network round trip.
 Selection/host/epoch changes, disconnect and disposal abort old work. Strict query
 callers still discard responses after revision/minute changes. Both paths preserve
@@ -80,7 +81,10 @@ reads. Querying does not change readiness, clock speed or shared pause.
 
 ## Stop and passenger checks
 
-Choose an actual connected platform and train. Separate messages explain:
+The check is part of a platform's inspector only; a station and the Station list show the
+station's own figures (owner direction, 28 December 2026). A platform in turn shows only its
+station's waiting, demand and averages, without the name or the transport log. Inspect a
+platform and choose a train. Separate messages explain:
 
 - Missing host or platform, no selected train, and an unplaced/Outside head.
 - A different rail direction, a computed stop index outside the platform, a head

@@ -7,6 +7,20 @@ Save10/protocol8 remain unchanged. P6-13 retains actual lane editing and safe
 extension/removal integration; wide-only lane controls are visible but disabled
 with an explicit pending explanation. Slim platforms have no lane controls.
 
+**Superseded on 28 December 2026 (owner direction).** The dated text below describes the first
+delivery. Since then:
+
+- The name is one field, shared with stations, that saves when it loses focus. The connection and
+  the bell save when they are picked. Apply, Reset, drafts and the unsaved-changes dialog are gone.
+- **Station connection** (formerly Logical connection) is the only place that names the station; the
+  confirmed name, the resolved station and the draft destination lines are gone.
+- The connection list is read when the dialog opens and again only when stations, platforms or their
+  connections change (`platformHostKey`). Trains, passengers and the clock revise stations and the
+  world continually; they used to repeat the request, which disabled and emptied the form each time.
+- Each command changes one property and takes the current value of the others. It names the platform,
+  host and station revisions at the time it is sent, the server still checks all of them, and a
+  stale revision is sent again from the newer state. A refused pick goes back to the saved value.
+
 ## Source and behavior
 
 The implementing authority is stable ExAV archive Git

@@ -6,8 +6,10 @@
   let { id, packId = bundledPackId, locale, fields = ['author', 'plugin'] }: { id: string; packId?: string; locale: Locale; fields?: ('author' | 'plugin')[] } = $props();
   const text = $derived(messages[locale]);
   let origin = $state<ObjectOrigin>(), failed = $state(false);
+  // Compared by value: each world update passes the same strings again, and the line must stay in place.
+  const wantedId = $derived(id), wantedPack = $derived(packId), wantedLocale = $derived(locale);
   $effect(() => {
-    const selected = id, pack = packId, language = locale; let active = true;
+    const selected = wantedId, pack = wantedPack, language = wantedLocale; let active = true;
     origin = undefined; failed = false;
     // The composed catalog carries every enabled pack's browse document (multi-pack design §4).
     void bundledCatalog().then(catalog => {

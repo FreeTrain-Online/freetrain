@@ -32,7 +32,8 @@ export async function pickStationObject(page:Page,object:StationBuilding|Station
  const {point:p}=await projectMapPoint(page,q,camera);
  try{
   if(touch)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);
-  await expect(page.getByTestId(('kind' in object)?'platform-identity':'selected-object'),`Pick must select ${('kind' in object)?'platform':'station'} ${object.id}`).toContainText(` · ${object.id} · `);
+  if('kind' in object)await expect(page.getByTestId('platform-properties'),`Pick must select platform ${object.id}`).toHaveAttribute('data-platform-id',object.id);
+  else await expect(page.getByTestId('selected-object'),`Pick must select station ${object.id}`).toContainText(` · ${object.id} · `);
   if(hasController)await expect(page.locator('.primary-panel .fleet-controller-manager')).toBeVisible();
   // P9-12: callers repeat a right click at the same painted sample.
   return p;

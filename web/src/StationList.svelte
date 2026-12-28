@@ -13,5 +13,5 @@
  </select></label>
  {#if !rows.length}<p>{text.stationListEmpty}</p>{/if}
  <div class="form-actions"><button disabled={!station} onclick={()=>{if(station)onmove(station.id);}}>{text.stationMove}</button><button disabled={!station} onclick={()=>{if(station)oninspect(station.id);}}>{text.stationProperties}</button></div>
- {#if station}{#key `${view.read!.worldEpoch}/${station.id}`}<StationInformation movable={false} {model} {view} stationId={station.id} {onmove}/>{/key}{/if}
+ {#if station}{#key `${view.read!.worldEpoch}/${station.id}`}<StationInformation {model} {view} stationId={station.id}/>{/key}{/if}
 </section>

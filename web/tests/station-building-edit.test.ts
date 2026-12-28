@@ -46,14 +46,14 @@ Deno.test('station removal resolves the actual identity and revision from every 
  const p={query:q,legal:true,reason:null,cost:'100',positions:[b.location],losses:[]};assert.deepEqual(parseStationBuildingPreview(p),p);
  for(const bad of [{...p,positions:[]},{...p,positions:[b.location,b.location]},{...p,reason:'obstacle'},{...p,legal:false},{...p,cost:'-1'}])assert.throws(()=>parseStationBuildingPreview(bad));
 });
-Deno.test('canonical station drafts retain peer conflicts, reset against current names, and use renameStation',async()=>{
+Deno.test('canonical station drafts retain peer conflicts, reset against current names, and save with renameStation',async()=>{
  let read=await scene(),publish:(s:Snapshot)=>void=()=>{},sent:any;
  const client:any={mode:'remote',role:'operator',subscribe:(f:any)=>{publish=f;f(read);return()=>{};},dispose:()=>{},send:async(c:any)=>{sent=c;const b=read.mixed!.stationGraph!.buildings[0];b.name=c.payload.name;b.revision=String(BigInt(b.revision)+1n);publish(structuredClone(read));return {type:'accepted'};}};
  const model=createShellModel(()=>client,'en',0);
  try{
   await new Promise(r=>setTimeout(r,10));const b=read.mixed!.stationGraph!.buildings[0];model.selectStation(b.id);model.setDraft('中央駅');
-  b.name='Peer';b.revision='1';publish(structuredClone(read));assert.equal(model.state.draft,'中央駅');assert.equal(model.state.draftRevision,'0');
-  model.resetDraft();assert.equal(model.state.draft,'Peer');assert.equal(model.state.draftRevision,'1');
-  model.setDraft('Applied');await model.rename();assert.equal(sent.payload.kind,'renameStation');assert.equal(sent.payload.stationId,b.id);assert.equal(sent.payload.expectedRevision,'1');assert.equal(model.state.draftDirty,false);
+  b.name='Peer';b.revision='1';publish(structuredClone(read));assert.equal(model.state.draft,'中央駅');
+  model.resetDraft();assert.equal(model.state.draft,'Peer');
+  model.setDraft('Applied');await model.saveName();assert.equal(sent.payload.kind,'renameStation');assert.equal(sent.payload.stationId,b.id);assert.equal(sent.payload.expectedRevision,'1');assert.equal(model.state.draftDirty,false);
  }finally{model.dispose();}
 });

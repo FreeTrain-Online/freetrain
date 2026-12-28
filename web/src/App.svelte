@@ -259,7 +259,6 @@
   const diagramArrows=$derived(diagramJunctions&&junctionArrows(diagramJunctions,mapDiagram));
   // P9-05 appearance, shared by the Display panel and the game time's day/night sub-panel (P9-05-A07).
   let appearanceChoice = $state(loadAppearanceChoice());
-  let platformProperties=$state<PlatformProperties>(),platformDirty=$state(false),platformCanApply=$state(false),platformDraft=$state('');
   const platformSelection=$derived(mapSelection?.kind==='railway'&&mapSelection.component==='platform'?mapSelection.platformId:undefined);
   let fleetDirty=$state(false),fleetCanApply=$state(false),fleetDraft=$state('');
   // P8-19: the stadium's name draft joins the inspector's unsaved-draft guard.
@@ -335,9 +334,7 @@
   const presenceLabel = $derived(view.participants ? text.sessionPresence.replace('{count}', String(view.participants.length)) : text.session);
   const clockDisabled = $derived(saveBusy || view.pending || view.connection !== 'ready' || !live || view.role === 'observer' || gameOver);
   const disabled = $derived(reference || clockDisabled);
-  const draftStation = $derived(read?.mixed?.stationGraph?.buildings.find(item=>item.id===view.draftStationId) ?? read?.stations.find(item => item.id === view.draftStationId));
-  const draftConflict = $derived(view.draftDirty && (!draftStation || draftStation.revision !== view.draftRevision));
-  const canApply = $derived(!(mixed ? clockDisabled : disabled) && !view.composing && !!view.draft.trim() && !draftConflict);
+  const nameLocked = $derived(view.role === 'observer' || gameOver || (reference && !mixed));
   const selected = $derived(catalog.find(item => item.id === view.selectedBuilding)!);
   const errorReportText = $derived(errorReportOpen ? errorReport(
     { app: appName, build: buildIdentity, protocol: protocolVersion, locale: view.locale, userAgent: navigator.userAgent, contentSet: enabledContentHash || undefined,
@@ -488,8 +485,17 @@
   function request(action: () => void) {
     if (saveBusy) return;
     map?.resetInteraction(); menu = undefined;
-    if (view.draftDirty||fleetDirty||platformDirty||stadiumDirty) navigation = action;
+    // Leaving a station or platform name field saves it; shortcuts act while the field still has focus.
+    void model.saveName();
+    if (fleetDirty||stadiumDirty) navigation = action;
     else action();
+  }
+  // Captured, so that it runs before the panel's own Return action (Close).
+  function objectNameKey(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+    if (event.isComposing || event.keyCode === 229 || view.composing) { if (event.key === 'Enter') event.preventDefault(); return; }
+    if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
+    // The first Escape restores the name; the next one closes the panel.
+    else if (event.key === 'Escape' && view.draftDirty) { event.preventDefault(); event.stopPropagation(); model.resetDraft(); }
   }
   function closeMenu() { menu = undefined; visibleLauncher()?.focus({ preventScroll: true }); }
   function closeNow() { panel = undefined; menu = undefined; returnFocus(); }
@@ -541,6 +547,7 @@
       mapSelection = selection;
       if(selection?.kind==='train')informationTrainId=selection.id;
       if (selection?.kind === 'station') {informationStationId=selection.id;model.selectStation(selection.id);}
+      else if (selection?.kind === 'railway' && selection.component === 'platform' && selection.platformId) model.selectStation(selection.platformId);
       launcher = document.querySelector('canvas') ?? undefined;
       if (selection) { panel = 'inspector'; focusInspector(information); }
     });
@@ -574,7 +581,7 @@
         if (category === 'station') void map?.selectStationBuilding();
       }
     };
-    if (view.draftDirty||platformDirty||stadiumDirty) request(choose); else choose();
+    if (stadiumDirty) request(choose); else choose();
   }
   function requestTool(next: Tool, entry?: ToolEntry, toggle = true) { request(() => {
     closeNow(); map?.activateTool(next, entry, toggle);
@@ -645,14 +652,12 @@
   // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.
   function focusMapView() { followingTrainId = undefined; map?.focusMap(); }
 
-  function discardDrafts() { model.resetDraft(); fleetControls?.discardDraft(); platformProperties?.discardDraft(); stadiumProperties?.discardDraft(); }
+  function discardDrafts() { fleetControls?.discardDraft(); stadiumProperties?.discardDraft(); }
   async function resolveDraft(apply: boolean) {
     const action = navigation, epoch = read?.worldEpoch;
     if (apply) {
-      if(platformDirty){if(!platformCanApply||!await platformProperties?.applyDraft())return;}
-      else if(stadiumDirty){if(!stadiumCanApply||!await stadiumProperties?.applyDraft())return;}
+      if(stadiumDirty){if(!stadiumCanApply||!await stadiumProperties?.applyDraft())return;}
       else if(fleetDirty){if(!fleetCanApply||!await fleetControls?.applyDraft())return;}
-      else if (!canApply || !await model.rename() || view.draftDirty) return;
       if(!live||read?.worldEpoch!==epoch||navigation!==action)return;
     } else discardDrafts();
     navigation = undefined; await tick(); action?.();
@@ -829,13 +834,11 @@
       <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} roadPattern={view.roadPattern} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onroadpattern={pattern=>model.setRoadPattern(pattern)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
     {/if}
     {#if live && panel && panel !== 'view'}
-      {#snippet stationActions()}
-          <button class="primary" type="submit" form="station-name-form" disabled={!canApply}>{text.rename}</button><button type="button" onclick={model.resetDraft}>{text.resetDraft}</button>
+      <!-- A name applies when its field loses focus; Return leaves the field and Escape restores the name. -->
+      {#snippet objectName(label: string, maxlength: number)}
+        <label class="field">{label}<input value={view.draft} {maxlength} disabled={nameLocked} oninput={event=>model.setDraft(event.currentTarget.value)} oncompositionstart={()=>model.setComposing(true)} oncompositionend={()=>model.setComposing(false)} onblur={()=>void model.saveName()} onkeydowncapture={objectNameKey}/></label>
       {/snippet}
-      {#snippet platformActions()}
-        <button class="primary" type="submit" form="platform-properties-form" disabled={!platformCanApply}>{text.platformApply}</button><button type="button" disabled={view.pending} onclick={()=>platformProperties?.resetDraft()}>{text.resetDraft}</button>
-      {/snippet}
-      {#key panel}<PanelFrame width={panel === 'saves' ? '528px' : panel === 'bank' || panel === 'development' ? '880px' : panel === 'shares' ? '960px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
+      {#key panel}<PanelFrame width={panel === 'saves' ? '528px' : panel === 'bank' || panel === 'development' ? '880px' : panel === 'shares' ? '960px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && !!cityStadium)}>
         {#if panel === 'fleet'}
           <FleetControls ondiagram={id=>{mapDiagramId=id;}} ontab={next => { fleetTab = next; }} ontrain={id=>{placementTrainId=id;}} onoutline={outline=>{placementOutline=outline;}} onmove={moveToTrain} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}
@@ -858,27 +861,16 @@
             <FleetDeploymentControls {model} {view} trainId={fleetTrain.id} disabled={clockDisabled||synchronizing}/>
             <FleetControllerAssignment {model} {view} targetId={fleetTrain.id} disabled={clockDisabled||synchronizing}/>
             <ObjectProvenance id={fleetCar.definition.contributionId} packId={fleetCar.definition.packId} locale={view.locale}/>
-          {:else if stationBuilding || (mixed && mapSelection?.kind==='station' && view.draftDirty)}
-            {@const definition = stationBuilding?.definition}
-            {@const catalogName = definition && stationCatalogEntries.find(entry =>
+          {:else if stationBuilding}
+            {@const definition = stationBuilding.definition}
+            {@const catalogName = stationCatalogEntries.find(entry =>
               entry.reference.packId === definition.packId && entry.reference.contributionId === definition.contributionId)?.title}
-            <dl class="details">
-              {#if catalogName}<div><dt>{text.catalogName}</dt><dd data-testid="station-catalog-name">{catalogName}</dd></div>{/if}
-              <div><dt>{text.confirmedName}</dt><dd data-testid="confirmed-name">{stationBuilding?.name ?? text.unavailableObject}</dd></div>
-            </dl>
-            <form id="station-name-form" onsubmit={event=>{event.preventDefault();if(canApply)void model.rename();}}>
-              <label class="field">{text.stationName}<input value={view.draft} oninput={event=>model.setDraft(event.currentTarget.value)} oncompositionstart={()=>model.setComposing(true)} oncompositionend={()=>model.setComposing(false)} onblur={()=>model.setComposing(false)} onkeydown={event=>{if(event.key==='Enter'&&(event.isComposing||event.keyCode===229||view.composing))event.preventDefault();}} maxlength="128"/></label>
-              <p class="hint">{draftConflict?text.draftConflict:text.draft}</p>
-            </form>
-            {#if stationBuilding}<ObjectProvenance id={stationBuilding.definition.contributionId} packId={stationBuilding.definition.packId} locale={view.locale}/>
-            <button disabled={clockDisabled} onclick={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}>{text.stationRemove}</button>{/if}
-          {:else if station || (mapSelection?.kind === 'station' && view.draftDirty)}
-            <dl class="details"><div><dt>{text.confirmedName}</dt><dd data-testid="confirmed-name">{station?.name ?? text.unavailableObject}</dd></div></dl>
-            <form id="station-name-form" onsubmit={event => { event.preventDefault(); if (canApply) void model.rename(); }}>
-              <label class="field">{text.stationName}<input value={view.draft} oninput={event => model.setDraft(event.currentTarget.value)} oncompositionstart={() => model.setComposing(true)} oncompositionend={() => model.setComposing(false)} onblur={() => model.setComposing(false)} onkeydown={event => { if (event.key === 'Enter' && (event.isComposing || event.keyCode === 229 || view.composing)) event.preventDefault(); }} maxlength="120" aria-describedby="draft-hint" /></label>
-              {#if !['idle', 'accepted', 'waiting'].includes(view.feedback)}<p>{text[view.feedback]}</p>{/if}
-              <p class="hint" id="draft-hint">{draftConflict ? text.draftConflict : text.draft}</p>
-            </form>
+            {#if catalogName}<dl class="details"><div><dt>{text.catalogName}</dt><dd data-testid="station-catalog-name">{catalogName}</dd></div></dl>{/if}
+            {@render objectName(text.stationName, 128)}
+            <ObjectProvenance id={definition.contributionId} packId={definition.packId} locale={view.locale}/>
+            <button disabled={clockDisabled} onclick={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}>{text.stationRemove}</button>
+          {:else if station}
+            {@render objectName(text.stationName, 120)}
           {:else if cityBuilding}
             <CityOwnerInformation building={cityBuilding} company={companyStatus(read,cityBuilding.id)} locale={view.locale} name={cityStadium?.stadiumName??undefined}/>
             {#if cityStadium}{#key `${read!.worldEpoch}/${cityStadium.ownerId}`}<StadiumProperties bind:this={stadiumProperties} {model} {view} id={cityStadium.ownerId} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{stadiumDirty=dirty;stadiumCanApply=canApply;stadiumDraft=draft;}}/>{/key}{/if}
@@ -895,14 +887,14 @@
             <dl class="details"><div><dt>{text.roadConnections}</dt><dd data-testid="road-connections">{roadDirections.filter((_, i) => roadMask(selectedRoad.edges) & (1 << i)).map(direction => text[direction]).join(' · ')}</dd></div></dl>
             <ObjectProvenance id={selectedRoad.definition.contributionId} packId={selectedRoad.definition.packId} locale={view.locale}/>
           {:else if platformSelection}
-            {#key `${read!.worldEpoch}/${platformSelection}`}<PlatformProperties bind:this={platformProperties} {model} {view} id={platformSelection} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{platformDirty=dirty;platformCanApply=canApply;platformDraft=draft;}} onremove={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}/>{/key}
+            {#snippet platformName()}{@render objectName(text.platformName, 128)}{/snippet}
+            {#key `${read!.worldEpoch}/${platformSelection}`}<PlatformProperties nameField={platformName} {model} {view} id={platformSelection} disabled={clockDisabled||synchronizing} onremove={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}/>{/key}
             {#if railwayDefinition}<ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>{/if}
           {:else if mapSelection?.kind === 'railway' && (railwayVoxel || selectedPlatform) && railwayDefinition}
             <p data-testid="railway-component">{mapSelection.component==='accessory'&&isCrossing(railwayDefinition)?text.railwayCrossing:
               mapSelection.component==='accessory'&&selectedRoadCar?`${text.roadCarTask}: ${roadCarTitle(selectedRoadCar,view.locale)} · ${roadCarColorLabel(railwayVoxel?.traffic?.accessory?.color??0,view.locale)}`:
               selectedSpeed?`${text.speedTask} · ${text[selectedSpeed.label]}`:
               text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
-            {#if selectedPlatform}<p data-testid="platform-identity">{selectedPlatform.name} · {selectedPlatform.id} · {selectedPlatform.revision}</p>{#if selectedPlatform.hostId===null}<p>{text.platformDisconnected}</p>{/if}{/if}
             <ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>
             {#if railwayVoxel?.traffic?.rail?.controllerId}<p>{text.controller}: {railwayVoxel?.traffic.rail.controllerId}</p>{/if}
             {#if railwayVoxel?.traffic?.rail&&signalTypes.some(s=>s.id===railwayDefinition.contributionId)}
@@ -917,11 +909,11 @@
               {#if selectedTerrain.cover!==undefined}<div><dt>{text.groundCover}</dt><dd data-testid="ground-cover">{selectedTerrain.cover??text.forestNone}</dd></div>{/if}</dl>
           {:else}<p>{mapSelection ? text.unavailableObject : text.pickObject}</p>{/if}
           {#if controllerStation || selectedPlatform}
-            {#key `${read!.worldEpoch}/${controllerStation?.id ?? ''}/${selectedPlatform?.id ?? ''}`}<StationInformation {model} {view} stationId={controllerStation?.id} platformId={selectedPlatform?.id} onmove={moveStation}/>{/key}
+            {#key `${read!.worldEpoch}/${controllerStation?.id ?? ''}/${selectedPlatform?.id ?? ''}`}<StationInformation {model} {view} stationId={controllerStation?.id} platformId={selectedPlatform?.id}/>{/key}
           {/if}
           {#if controllerStation}
             {#key `${read!.worldEpoch}/${controllerStation.id}/${selectedPlatform?.id ?? ''}/${selectedPlatform?.hostId ?? ''}`}
-              <FleetControllerManager {model} {view} station location={controllerStation.location} disabled={clockDisabled||synchronizing||view.draftDirty||platformDirty}/>
+              <FleetControllerManager {model} {view} station location={controllerStation.location} disabled={clockDisabled||synchronizing}/>
             {/key}
           {/if}
         {:else if panel === 'catalog'}
@@ -989,11 +981,10 @@
     </DecisionModal>
   {/if}
   {#if live && navigation}
-    <DecisionModal leftAligned={fleetDirty} title={text[platformDirty?'platformDirtyTitle':stadiumDirty?'stadiumDirtyTitle':fleetDirty?'stockDirtyTitle':'dirtyTitle']} oncancel={() => { navigation = undefined; }}>
-      <p>{text[platformDirty?'platformDirtyHint':stadiumDirty?'stadiumDirtyHint':fleetDirty?'stockDirtyHint':'dirtyHint']}</p><p>{platformDirty?platformDraft:stadiumDirty?stadiumDraft:fleetDirty?fleetDraft:view.draft}</p>
-      {#if draftConflict}<p role="alert">{text.draftConflict}</p>{/if}
+    <DecisionModal leftAligned={fleetDirty} title={text[stadiumDirty?'stadiumDirtyTitle':'stockDirtyTitle']} oncancel={() => { navigation = undefined; }}>
+      <p>{text[stadiumDirty?'stadiumDirtyHint':'stockDirtyHint']}</p><p>{stadiumDirty?stadiumDraft:fleetDraft}</p>
       {#snippet actions()}
-        <button class="primary" disabled={platformDirty?!platformCanApply:stadiumDirty?!stadiumCanApply:fleetDirty?!fleetCanApply:!canApply} onclick={() => resolveDraft(true)}>{text[platformDirty?'platformApply':stadiumDirty?'stadiumOk':'rename']}</button>
+        <button class="primary" disabled={stadiumDirty?!stadiumCanApply:!fleetCanApply} onclick={() => resolveDraft(true)}>{text[stadiumDirty?'stadiumOk':'rename']}</button>
         <button disabled={view.pending} onclick={() => resolveDraft(false)}>{text.discard}</button>
         <button onclick={() => { navigation = undefined; }}>{text.keepEditing}</button>
       {/snippet}

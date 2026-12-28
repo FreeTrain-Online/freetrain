@@ -30,11 +30,13 @@ deno test -A --no-check web/tests/inspectors.test.ts         # menu targets, cat
 ## What the player gets
 
 **Clicking a station or platform.** With **Inspect** chosen, a click opens the object's inspector:
-- **A station** shows its confirmed name, a name draft with Apply/Cancel, **Remove**, and the station
-  information and controllers. This was ExAV's StationPropertyDialog, whose Information button opened
+- **A station** shows a name field that applies when it loses focus (owner direction, 28 December
+  2026), **Remove**, and the station information and controllers. This was ExAV's StationPropertyDialog, whose Information button opened
   the same information.
-- **A platform** shows its name, host station, bell, left/right, Apply/Cancel and **Remove**
-  (PlatformPropertyDialog), plus its host station's information.
+- **A platform** shows the same kind of name field, **Station connection** (the only place that names
+  its station), bell, left/right and **Remove**; the connection and the bell save when picked
+  (PlatformPropertyDialog), plus its station's waiting, demand and averages and the stop check (owner
+  direction, 28 December 2026).
 
 This runtime was delivered by P6. P9-12 binds the source actions to it.
 

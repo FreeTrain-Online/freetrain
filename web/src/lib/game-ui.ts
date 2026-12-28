@@ -149,8 +149,7 @@ export const registry = {
   'terrain-confirm': action('confirmTerrain', 'tool-card', 'mutation'),
   confirm: action('confirmTrack', 'tool-card', 'mutation'),
   'cancel-draft': action('cancelPreview', 'tool-card', 'live'),
-  'rename-station': action('rename', 'inspector', 'mutation'),
-  'reset-name': action('resetDraft', 'inspector', 'live'),
+  'rename-station': field('stationName', 'inspector', 'mutation'),
   'catalog-choice': field('selectedBuilding', 'catalog', 'live'),
   'height-cut': field('heightCut', 'view', 'live'),
   // P9-14: GlobalOptions.drawElectlicPoles and the port's speed-limit switch, local per browser (railway-display.ts).

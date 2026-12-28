@@ -43,7 +43,7 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   // Station.onClick → StationPropertyDialog: the station's inspector.
   const at = await pickStationObject(page, station, en, false);
   await expect(panelTitle(page)).toHaveText(en.selectionInspector);
-  await expect(page.getByTestId('confirmed-name')).toHaveText(station.name);
+  await expect(page.getByLabel(en.stationName, { exact: true })).toHaveValue(station.name);
   await expect(page.locator('#primary-panel h2')).toBeFocused();
   // Station.onRightClick → StationInformationWindow: the same inspector, at Station information.
   await closePanel(page); await expect(page.locator('.primary-panel')).toHaveCount(0);
@@ -169,7 +169,7 @@ test('P9-12 JA 430 px touch Observer land value by tap and a platform right clic
   await upload(page, 'tests/fixtures/station-controller-v16.json');
   const stations = await save(page), platform = (await state(page)).mixed.stationGraph.platforms[0];
   const at = await pickStationObject(page, platform, en, false);
-  await expect(page.getByTestId('platform-identity')).toContainText(platform.id);
+  await expect(page.getByTestId('platform-properties')).toHaveAttribute('data-platform-id',platform.id);
   await closePanel(page);
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await expect(page.locator('.primary-panel')).toHaveCount(0);

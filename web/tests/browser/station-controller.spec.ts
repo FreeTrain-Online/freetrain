@@ -103,8 +103,8 @@ for(const locale of ['en','ja'] as const)test(`P6-22 ${locale} picked hosts shar
   const rebuilt=(await state(page)).mixed.stationGraph.buildings.find((b:any)=>b.location.x===host.location.x);expect(rebuilt.id).not.toBe(host.id);
   for(const [i,platform] of platforms.slice(0,2).entries()){
    await pick(page,platform,text,touch,false);await expect(page.getByTestId('platform-disconnected')).toBeVisible();await expect(page.locator('.primary-panel .fleet-controller-manager')).toHaveCount(0);
-   const select=page.getByLabel(text.platformHost,{exact:true});await expect(select).toBeEnabled();await select.selectOption(i===0?rebuilt.id:platforms[0].id);
-   await owner.acceptedAction(()=>page.getByRole('button',{name:text.platformApply,exact:true}).click());await expect(page.locator('.primary-panel .fleet-controller-manager')).toBeVisible();await consistent();
+   const select=page.getByLabel(text.platformHost,{exact:true});await expect(select).toBeEnabled();
+   await owner.acceptedAction(()=>select.selectOption(i===0?rebuilt.id:platforms[0].id));await expect(page.locator('.primary-panel .fleet-controller-manager')).toBeVisible();await consistent();
   }
   dialog=await configure(platforms[1]);await expect(dialog.getByLabel(text.controllerMinutes,{exact:true})).toHaveValue('40');await dialog.getByRole('button',{name:text.cancel,exact:true}).click();
   writeFileSync(evidencePath(test.info(),`station-controller-${locale}`,'json'),JSON.stringify({host,other,controller:await controller(),state:await consistent()},null,2));
