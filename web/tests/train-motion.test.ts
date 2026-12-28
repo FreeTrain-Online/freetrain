@@ -415,6 +415,48 @@ Deno.test('a train that turns at a junction keeps its buffered route, however it
   assert(corrected,`${name}: the leading car aimed straight ahead at voxel ${junction}`);
  }
 });
+/** Three cars run up to the end of a track, on a bend or straight, and back.
+ * The move back reverses the formation, as the server records it. */
+function terminalRoute(turn:number) {
+ const directions=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]],start=initial(),end=4;start.playbackRate=1;
+ const ids=start.mixed!.fleet!.trains[0].cars.map(c=>c.id),exit=(n:number)=>n<3?0:(turn+8)%8,at=[{...start.mixed!.fleet!.trains[0].cars[2].state.location!}];
+ for(let n=0;n<end;n++){const [dx,dy]=directions[exit(n)],p=at[n];at.push({x:p.x+dx,y:p.y+dy,z:p.z});}
+ const out=(n:number):TrainMotionPose=>({position:at[n],heading:n?exit(n-1):0,outgoing:exit(n),reversed:false});
+ const back=(n:number):TrainMotionPose=>({position:at[n],heading:(out(n).outgoing+4)%8,outgoing:(out(n).heading+4)%8,reversed:true});
+ // Moves 1 and 2 arrive at the end. Moves 3 and 4 go back.
+ const moves=[0,1].map(k=>ids.map((carId,i)=>({carId,from:out(k+2-i),to:out(k+3-i)})));
+ moves.push(...[0,1].map(k=>ids.toReversed().map((carId,i)=>({carId,from:back(end-2+i-k),to:back(end-3+i-k)}))));
+ const place=(s:Snapshot,cars:{carId:string;pose:TrainMotionPose}[])=>{
+  const train=s.mixed!.fleet!.trains[0];train.isReversed=cars[0].pose.reversed;
+  train.cars=cars.map(({carId,pose})=>({...train.cars.find(c=>c.id===carId)!,state:{kind:'inside',location:pose.position,heading:pose.heading,countdown:null}}));
+ };
+ place(start,moves[0].map(c=>({carId:c.carId,pose:c.from})));
+ return {start,move(s:Snapshot,count:number,wait=0):Snapshot {
+  const next=structuredClone(s),done=Number(s.trainMotion!.sequence),trainId=start.mixed!.fleet!.trains[0].id;
+  const steps=Array.from({length:count},(_,k)=>({sequence:String(done+k+1),minute:String(BigInt(s.tick)+BigInt(wait+2*(k+1))),trainId,duration:2,cars:moves[done+k]}));
+  place(next,moves[done+count-1].map(c=>({carId:c.carId,pose:c.to})));
+  next.tick=steps.at(-1)!.minute;next.trainMotion={sequence:String(done+count),reset:false,steps};return next;
+ }};
+}
+Deno.test('a train that reverses at its last stop stays there until it rolls back, with and without a wait',()=>{
+ for(const recipe of catalog.renderRecipes.filter(r=>['train-car','reverse-train-car'].includes(r.handler)))for(const turn of [-1,0,1])for(const wait of [0,20]) {
+  const {start,move}=terminalRoute(turn),player=new TrainMotionPlayer(),name=`${recipe.id}/${turn}/${wait}`,departure=210+wait*50;
+  player.update(start,0);let state=start,previous:Map<string,ReturnType<typeof movingCarLayer>>|undefined,rolled=false;
+  for(let now=10;now<departure+400;now+=10) {
+   const publish=now===10||now===110?0:now===departure?wait:now===departure+100?0:undefined;
+   if(publish!==undefined){state=move(state,1,publish);assert(validTrainMotion(state.trainMotion,state.tick));player.update(state,now);}
+   const cars=player.sample(now,true);assert.equal(cars.length,3,`${name}: lost the route at ${now}`);
+   const drawn=new Map(cars.map(car=>[car.carId,movingCarLayer(recipe,car,15)]));
+   if(previous)for(const [id,layer] of drawn) {
+    const old=previous.get(id)!;
+    assert(Math.hypot(layer.position[0]-old.position[0],layer.position[1]-old.position[1])<.2,`${name}: jumped at ${now}`);
+   }
+   if(cars[0].from.reversed&&cars[0].progress===0)for(const [id,layer] of drawn)assert.deepEqual(layer.frame.rectangle,previous!.get(id)!.frame.rectangle,`${name}: changed its picture while it stood`);
+   rolled||=cars[0].from.reversed&&cars[0].progress>0;previous=drawn;
+  }
+  assert(rolled,name);
+ }
+});
 Deno.test('a junction exit confirmed during a speed-change refill keeps the held fractional pose',()=>{
  const {start,move}=junctionRoute(1),player=new TrainMotionPlayer();player.update(start,0);
  let state=move(start,2);player.update(state,10);

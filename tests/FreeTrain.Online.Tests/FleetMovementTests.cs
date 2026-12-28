@@ -349,6 +349,36 @@ public partial class FleetMovementTests
     }
 
     [Fact]
+    public async Task Reversing_at_the_end_of_the_track_records_the_first_move_from_where_the_train_stood()
+    {
+        foreach(var reversed in new[]{false,true})
+        {
+            // Eastbound on a straight dead end: one move to the last voxel, then back west.
+            var w=Empty();for(var x=10;x<=20;x++)w=Rail(w,new(x,24,2),NormalRailPatterns.Find(2,6));
+            var s=Purchase(w,3);var train=s.Fleet!.Trains[0];
+            train=train with{Revision=1,State=TrainOperationalState.Moving,IsReversed=reversed,
+                Cars=(reversed?train.Cars.Reverse():train.Cars).Select((c,n)=>c with{Revision=1,State=new FleetCarState.Inside(new(19-n,24,2),new(2))}).ToImmutableArray()};
+            s=Session(Install(s.World,train),new(199,10,[new(8,8,200,MixedSessionState.TrainHandler(train.Id),0)]),new(1_000_000));
+            using var host=new SessionHost(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+            var run=host.Enqueue(new("owner"),new("terminal-motion",host.WorldEpoch,new RunCommand()));
+            host.Pump();Assert.IsType<AcceptedMessage>(await run);host.Pump(6);
+            var steps=host.Snapshot().TrainMotion!.Steps;Assert.Equal(3,steps.Length);
+            Assert.Equal(new[]{reversed,!reversed,!reversed},steps.Select(step=>step.Reversed));
+            Assert.Equal(train.Cars.Select(c=>c.Id),steps[0].Cars);
+            Assert.Equal(train.Cars.Reverse().Select(c=>c.Id),steps[1].Cars);
+            var moves=steps.Select(TrainMotionDecoder.Cars).ToArray();
+            foreach(var car in train.Cars)
+            {
+                var poses=moves.Select(move=>move.Single(c=>c.CarId==car.Id)).ToArray();
+                Assert.Equal(poses[0].To.Position,poses[1].From.Position);
+                Assert.Equal(2,poses[0].To.Outgoing);Assert.Equal(6,poses[1].From.Heading);Assert.Equal(6,poses[1].From.Outgoing);
+                Assert.Equal(poses[1].From.Position.X-1,poses[1].To.Position.X);
+                Assert.Equal(poses[1].To,poses[2].From);
+            }
+        }
+    }
+
+    [Fact]
     public async Task Failed_detached_minute_emits_no_motion_even_after_an_earlier_train_moved()
     {
         var s=BuildRing(quantity:2);var second=s.Fleet!.Trains[1].Id;

@@ -36,6 +36,10 @@ const same=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
  * recorded exit of the leading car is only the straight-ahead guess. */
 const joins=(a:Pose,b:Pose)=>same(a.position,b.position)&&a.heading===b.heading&&a.reversed===b.reversed&&
   a.slope?.climb===b.slope?.climb&&a.slope?.level===b.slope?.level;
+/** Whether a step sets off the other way from where the last one ended. The car
+ * then faces back from the exit it was shown with, so it looks the same. */
+const turnsBack=(a:Pose,b:Pose)=>same(a.position,b.position)&&a.reversed!==b.reversed&&b.heading===(a.outgoing+4)%8&&
+  a.slope?.climb===b.slope?.climb&&a.slope?.level===b.slope?.level;
 /** The step with its cars leaving by the exits that the next step took. */
 function withExits(step:Step,next:Step):Step {
   const exits=new Map(next.cars.map(c=>[c.carId,c.from.outgoing]));
@@ -182,17 +186,20 @@ export class TrainMotionPlayer {
       // A step leaves out the cars past the edge of the map. A car that enters
       // starts there, and one that stays on the map may not be missing.
       const listed=new Set(step.cars.map(c=>c.carId));
-      const continuous=tail?step.cars.every(c=>{const p=tail.cars.find(p=>p.carId===c.carId);return p?joins(p.to,c.from):this.pastEdge(c.from);})&&
+      const continuous=tail?step.cars.every(c=>{const p=tail.cars.find(p=>p.carId===c.carId);return p?joins(p.to,c.from)||turnsBack(p.to,c.from):this.pastEdge(c.from);})&&
           tail.cars.every(p=>listed.has(p.carId)||this.pastEdge(p.to)):
-        !!prior&&step.cars.every(c=>prior.isReversed===c.from.reversed&&prior.cars.some(p=>p.id===c.carId&&(this.pastEdge(c.from)?p.state.kind==='outside':
-          p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.from.position)&&p.state.heading===c.from.heading)))&&
+        !!prior&&step.cars.every(c=>prior.cars.some(p=>p.id===c.carId&&(this.pastEdge(c.from)?p.state.kind==='outside':
+          p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.from.position)&&(prior.isReversed===c.from.reversed?p.state.heading===c.from.heading:
+            // A car that turned back faces away from its exit, at most an eighth turn from where it came.
+            [0,1,7].includes((c.from.heading-p.state.heading!+12)%8)))))&&
           prior.cars.every(p=>listed.has(p.id)||p.state.kind==='outside');
       // Without animation frames nothing consumes the queue. Drop travel that
       // is already over instead of losing the route at its length limit.
       if(!this.startup&&queue.length>=maximumQueuedSteps)while(queue.length>1&&now>=queue[0].end)queue.shift();
       if(!continuous||queue.length>=maximumQueuedSteps||!step.cars.every(c=>train.cars.some(p=>p.id===c.carId))){this.queues.delete(step.trainId);continue;}
       const previous=queue.at(-1);
-      if(previous) {
+      // A train that turns back does not take the exit it was heading for.
+      if(previous&&previous.step.cars[0].to.reversed===step.cars[0].from.reversed) {
         const confirmed=withExits(previous.step,step),held=this.startup?.held?.get(step.trainId);
         if(held?.step===previous.step)held.step=confirmed;
         previous.step=confirmed;

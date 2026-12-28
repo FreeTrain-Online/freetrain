@@ -917,6 +917,20 @@ have to appear in the middle of the map.
 A browser test plays an exit and a return against the server with both painters. On
 Canvas 2D it also checks that the number of car pixels never changes abruptly.
 
+### Reversing at the last stop — 28 December 2026
+
+A train that reversed at the end of its track jumped one voxel when it left. The simulation
+reverses a train and makes its first move in the same minute, as ExAV does. The server marked
+that minute as a break, so the client showed the train where the move ended.
+
+The server now records the move from where the train stood, with the cars in their new order
+and orientation. The client accepts it as the next step of the route: a car that turned back
+looks the same until it moves. The wire format and the simulation are unchanged. An older
+client drops the route and shows the jump as before.
+
+A reversal without a move, for example when the way back is blocked, is still a break. So is
+a reversal while part of the train is past the edge of the map.
+
 ### Building catalog with large plugin sets — 24 December 2026
 
 With AdditionalPluginSet loaded, opening the building catalog froze the client and

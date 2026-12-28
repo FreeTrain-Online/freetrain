@@ -34,14 +34,20 @@ public sealed partial class SessionHost
             var cars = new List<long>(train.Cars.Length);
             var path = new List<int>(train.Cars.Length * 6);
             var slopes = new List<int>(train.Cars.Length * 2);
-            var continuous = prior.IsReversed == train.IsReversed && train.MoveCount == prior.MoveCount + 1 &&
-                prior.Cars.Select(c => c.Id).SequenceEqual(train.Cars.Select(c => c.Id));
+            // A train that reverses also makes its first move in the same minute. That move starts
+            // where the train stood, with the formation in its new order.
+            var reversing = prior.IsReversed != train.IsReversed;
+            var continuous = train.MoveCount == prior.MoveCount + 1 &&
+                (reversing ? prior.Cars.Reverse() : prior.Cars).Select(c => c.Id).SequenceEqual(train.Cars.Select(c => c.Id)) &&
+                !(reversing && prior.Cars.Any(c => c.State is not FleetCarState.Inside));
             for (var i = 0; continuous && i < train.Cars.Length; i++)
             {
                 // A car past the edge of the map has no travel to show, whatever its countdown does.
-                if (IsPastEdge(before, prior.Cars[i].State) && IsPastEdge(after.World, train.Cars[i].State)) continue;
+                var old = reversing ? train.Cars.Length - 1 - i : i;
+                if (IsPastEdge(before, prior.Cars[old].State) && IsPastEdge(after.World, train.Cars[i].State)) continue;
                 var to = MotionPose(after.World, train, i) ?? ExitPose(after.World, train.Cars[i].State);
-                var origin = MotionPose(before, prior, i) ?? (to == null ? null : EntryPose(before, prior.Cars[i].State, to));
+                var origin = MotionPose(before, prior, old) ?? (to == null ? null : EntryPose(before, prior.Cars[old].State, to));
+                if (reversing && origin != null) origin = Reversed(origin);
                 if (origin == null || to == null ||
                     Math.Abs(origin.Position.X-to.Position.X) > 1 || Math.Abs(origin.Position.Y-to.Position.Y) > 1 ||
                     origin.Position == to.Position) { continuous = false; break; }
@@ -90,6 +96,10 @@ public sealed partial class SessionHost
         var location = to.Position.Move(heading.Opposite);
         return IsPastEdge(world, state) && world.Terrain.IsTrainBorder(location) ? new(location,to.Heading,to.Heading,null) : null;
     }
+    // The same car at the same place, facing back the way it came. This uses the exit that clients
+    // were shown, so a train that stands on a junction does not move when it reverses.
+    private static MotionCarPose Reversed(MotionCarPose pose) => pose with {
+        Heading = new Heading(pose.Outgoing).Opposite.Index, Outgoing = new Heading(pose.Heading).Opposite.Index };
     private static int PackedSlope(MotionSlope? slope) => slope is {} s ? s.Climb * 2 + s.Level : -1;
     private static MotionCarPose? MotionPose(MixedWorld world, FleetTrain train, int index)
     {
