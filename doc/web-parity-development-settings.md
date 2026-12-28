@@ -181,6 +181,12 @@ in the Selected object panel:
 | Residents/outgoing/incoming | `PopulatedStructure` | Existing P7-13 rows |
 | Construction progress | ConstructionSite voxels | Existing P7-07 row |
 
+For terrain, the panel shows the terrain (Ground, Slope, Cliff and so on) and its
+ground cover: the farmland, ricefield, greenhouse, forest species or creek there,
+or None. Water, terraces and underground cuts have no ground cover row. Pack,
+contribution and recipe IDs and rail pattern numbers are not shown; author and
+plugin credits are. `web/src/lib/ground-cover.ts` resolves the cover.
+
 Search plans, phases, the ULV cache and fixtures stay internal. No player
 control forces growth or shows search state.
 

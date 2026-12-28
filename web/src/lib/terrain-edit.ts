@@ -4,6 +4,17 @@ import type { Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { WorldSpace, type Point } from './map-geometry.ts';
 
+/** The slope, forest or creek at this exact voxel. */
+export function surfaceOccupant(read:ReadState,position:Position) {
+  if(!read.terrain)return;
+  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
+  if(!space.containsHorizontal(position)||position.z<0||position.z>=read.map.levels)return;
+  const s=space.storage(position);
+  return isValidatedTerrain(read)
+    ?terrainLookup(read as Snapshot).occupant((s.v*read.map.width+s.h)*read.map.levels+position.z)
+    :read.terrain.occupants.find(o=>read.entities?.some(e=>e.id===o.entityId&&e.anchor.x===position.x&&e.anchor.y===position.y&&e.anchor.z===position.z));
+}
+
 // Canonical selection: the NE vertex of this cell, shared with (x,y-1),
 // (x+1,y-1), and (x+1,y). Keep X/Y fixed while the terrain height changes.
 export function terrainCornerPoint(read:ReadState,position:Position):Point|undefined {
@@ -11,9 +22,7 @@ export function terrainCornerPoint(read:ReadState,position:Position):Point|undef
   const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
   if(!space.containsHorizontal(position))return;
   const s=space.storage(position),ground=read.terrain.cells[s.v*read.map.width+s.h].ground;
-  const occupant=isValidatedTerrain(read)
-    ?terrainLookup(read as Snapshot).occupant((s.v*read.map.width+s.h)*read.map.levels+ground)
-    :read.terrain.occupants.find(o=>read.entities?.some(e=>e.id===o.entityId&&e.anchor.x===position.x&&e.anchor.y===position.y&&e.anchor.z===ground));
+  const occupant=surfaceOccupant(read,{...position,z:ground});
   const p=space.project({...position,z:ground});
   return {x:p.x+16,y:p.y-4*(occupant?.kind==='mountain'?occupant.ne:0)};
 }

@@ -38,6 +38,7 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   const saved=await bytes(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");
   await restartWorldServer(worldServer);for(const p of [page,peer])expect((await p.request.post('/api/access',{data:{secret:''}})).ok()).toBe(true);await page.reload();await peer.reload();await ready(page,locale);await ready(peer);await assertExact(await bytes(page),saved,"await bytes(page)");
   await page.getByRole('button',{name:t.referenceInspect,exact:true}).click();const at=await exposeMapPoint(page,await point(page,15,13));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
+  await expect(page.getByTestId('terrain-surface')).toHaveText(t.terrainGround);await expect(page.getByTestId('ground-cover')).toHaveText(`${t.groundFarmland} 4 / 5`);
   await expect(page.getByTestId('land-current-value')).toBeVisible();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ground-${locale}-placed.png`});await closePanel(page);
   // A peer's actual edit updates the first browser and detaches both listener directions.
   const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);

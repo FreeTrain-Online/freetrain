@@ -60,7 +60,7 @@ test('default live H/V map renders, picks source rails and keeps unsupported ope
   expect(before.entities).toHaveLength(32);
   for(const track of before.tracks){const entity=before.entities.find((e:any)=>e.id===track.entityId);expect(entity.anchor).toEqual(track.position);expect(entity.definition.recipeId).toBe(track.shape);}
   await canvas.evaluate(el=>el.setAttribute('data-instance','canonical-preserved'));
-  await target(page,{x:31,y:24,z:0});await expect(page.getByTestId('selected-object')).toHaveText(`Track · ${before.tracks.find((t:any)=>t.position.x===31&&t.position.y===24).entityId} · 31, 24, 0`);await expect(page.locator('.primary-panel')).toContainText('Normal rail pattern 6');
+  await target(page,{x:31,y:24,z:0});await expect(page.getByTestId('selected-object')).toHaveText(`Track · ${before.tracks.find((t:any)=>t.position.x===31&&t.position.y===24).entityId} · 31, 24, 0`);await expect(page.locator('.primary-panel')).not.toContainText('pattern');
   await localManual(page);await openPanel(page,'help');await expect(page.frameLocator('dialog.decision-dialog iframe').locator('h1')).toBeVisible();await closePanel(page);
   await expect(canvas).toHaveAttribute('data-instance','canonical-preserved');await assertExact(await bootstrap(page),before,"await bootstrap(page)");expect(errors).toEqual([]);
 });

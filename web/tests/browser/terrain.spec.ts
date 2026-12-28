@@ -74,7 +74,7 @@ test('late night-sheet decoding cannot replace a newer day view or its hit targe
   const received=page.waitForResponse(r=>r.url().includes('/api/content/')&&r.url().endsWith('.png'));release();await received;
   await waitForMapDraw(page);
   await expect(canvas).toHaveAttribute('data-terrain-variant','spring/day');expect(await canvas.evaluate(el=>el.toDataURL())).toBe(before);
-  await closePanel(page);const q=await point(page,0,-58);await page.mouse.click(q.x,q.y);await expect(page.getByTestId('terrain-surface')).toHaveText('Forest');
+  await closePanel(page);const q=await point(page,0,-58);await page.mouse.click(q.x,q.y);await expect(page.getByTestId('terrain-surface')).toHaveText('Slope');await expect(page.getByTestId('ground-cover')).toHaveText('Forest · Cedar');
  }finally{release();await replace(page,original);}
 });
 

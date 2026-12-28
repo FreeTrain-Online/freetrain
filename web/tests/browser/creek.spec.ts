@@ -83,7 +83,7 @@ for(const locale of ['en','ja'])test(`P7-19 decorative creek ${locale} generated
   await button(t.referenceInspect).click();
   const at=await exposeMapPoint(page,await junctionPoint());
   if(locale==='ja')await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
-  await expect(page.getByTestId('terrain-surface')).toHaveText(t.terrainCreek);
+  await expect(page.getByTestId('terrain-surface')).toHaveText(t.terrainGround);await expect(page.getByTestId('ground-cover')).toHaveText(t.groundCreek);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/creek-${locale}-placed.png`});
   await closePanel(page);
 

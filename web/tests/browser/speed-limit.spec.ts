@@ -108,6 +108,6 @@ test('Japanese slope controls, source-icon inspection and narrow confirmation',a
   await page.setViewportSize({width:430,height:850});await range(page,true);await expect(page.getByRole('button',{name:'速度制限の変更を確定',exact:true})).toBeEnabled();await confirm(page,true);
   await page.setViewportSize({width:1280,height:900});await page.locator('canvas.world-canvas').focus();await page.keyboard.press('i');await canvasHash(page);
   const q=await page.locator('canvas.world-canvas').evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16.5-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+5.5-cy)*zoom};});
-  await page.mouse.click(q.x,q.y);await expect(page.getByTestId('railway-component')).toHaveText('速度制限');await expect(page.getByTestId('railway-definition')).toContainText(icons.fast.id);
+  await page.mouse.click(q.x,q.y);await expect(page.getByTestId('railway-component')).toHaveText('速度制限 · 高速');
  }finally{await replace(page,original,true);}
 });

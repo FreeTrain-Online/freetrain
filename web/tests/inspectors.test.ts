@@ -3,6 +3,10 @@
 import { menuItem, panels, registry } from '../src/lib/game-ui.ts';
 import { roadExtensions } from '../src/lib/road-extensions.ts';
 import { messages } from '../src/lib/localization.ts';
+import { terrainDescription } from '../src/lib/ground-cover.ts';
+import { groundLabel } from '../src/lib/building-catalog.ts';
+import { groundCatalogDefinitions } from '../src/lib/land-edit.ts';
+import type { ReadState } from '../src/lib/session-client.ts';
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
 
 const record = delivery.slices['P9-12'];
@@ -46,4 +50,27 @@ Deno.test('the P9-12 record binds all 42 closure actions and closes its five row
   same([...new Set(record.actions.map(a => a.binding))].sort(), Object.keys(record.witnesses).sort(), 'every witness binds an action');
   same(record.rows.map(r => [r.id, r.status]), [['MAN-A13', 'closed'], ['MAN-A20', 'closed'], ['MAN-E03', 'closed'], ['MAN-W10', 'closed'], ['DEV-A07', 'closed']], 'rows');
   same(record.adaptations.map(a => a.id), ['P9-12-A01', 'P9-12-A02', 'P9-12-A03', 'P9-12-A04', 'P9-12-A05', 'P9-12-A06'], 'adaptations');
+});
+
+Deno.test('the selected terrain names its ground cover, below any picked surface', async () => {
+  const load = async (name: string): Promise<ReadState> => JSON.parse(await Deno.readTextFile(new URL(`./fixtures/${name}.snapshot.json`, import.meta.url)));
+  const at = { x: 14, y: 12, z: 2 }, bare = { x: 10, y: 10, z: 2 };
+  for (const locale of ['en', 'ja'] as const) {
+    const text = messages[locale];
+    for (const name of ['static-ground', 'ricefield']) {
+      const read = await load(name), recipeId = read.mixed!.city!.ground[0].definition.recipeId;
+      const label = groundLabel(groundCatalogDefinitions.find(d => d.reference.recipeId === recipeId)!, text, locale);
+      same(terrainDescription(read, at, 'ground', locale), { terrain: text.terrainGround, cover: label }, `${name} ${locale}`);
+      same(terrainDescription(read, bare, 'ground', locale), { terrain: text.terrainGround, cover: null }, `${name} bare ${locale}`);
+      // Sea and cuts hide the ground, so the panel makes no claim about its cover.
+      same(terrainDescription(read, at, 'water', locale), { terrain: text.terrainWater }, `${name} water ${locale}`);
+      same(terrainDescription(read, at, 'underground', locale), { terrain: text.terrainUnderground }, `${name} cut ${locale}`);
+    }
+    // A pick between the trees reaches the ground, but the cell is still a forest.
+    const forest = await load('forest'), cover = `${text.terrainForest} · ${text.treeCedar}`;
+    for (const surface of ['ground', 'forest'] as const) same(terrainDescription(forest, at, surface, locale), { terrain: text.terrainGround, cover }, `forest ${surface} ${locale}`);
+    const slope = structuredClone(forest);
+    Object.assign(slope.terrain!.occupants[0], { ne: 1 });
+    same(terrainDescription(slope, at, 'forest', locale), { terrain: text.terrainMountain, cover }, `sloped forest ${locale}`);
+  }
 });

@@ -81,8 +81,9 @@
   import PanelFrame from './PanelFrame.svelte';
   import BuildingCatalog from './BuildingCatalog.svelte';
   import { speedLimitAt } from './lib/speed-limit-display.ts';
+  import { terrainDescription } from './lib/ground-cover.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  import {signalTypes,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
+  import {signalTypes,speedTypes,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import type { Selection } from './lib/map-renderer.ts';
@@ -318,6 +319,8 @@
   // STRETCH-ROAD-CARS: a selected DummyCar accessory's type.
   const selectedRoadCar = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'accessory' ? roadCar(railwayVoxel?.traffic?.accessory?.definition.contributionId) : undefined);
   const railwayDefinition = $derived(mapSelection?.kind === 'railway' ? mapSelection.component==='speedLimit' ? speedLimitAt(read?.mixed?.speedLimits,mapSelection.position,mapSelection.definition) : mapSelection.component==='rail' ? railwayVoxel?.traffic?.rail?.definition : mapSelection.component==='accessory' ? railwayVoxel?.traffic?.accessory?.definition : mapSelection.component==='platform' ? railwayVoxel?.traffic?.platform ?? (selectedPlatform?.kind==='wide'&&selectedPlatform.id===mapSelection.id ? read?.entities?.find(e=>e.id===selectedPlatform.id)?.definition : undefined) : railwayVoxel?.definition : undefined);
+  const selectedSpeed = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'speedLimit' ? speedTypes.find(s=>s.id===railwayDefinition?.contributionId) : undefined);
+  const selectedTerrain = $derived(mapSelection?.kind === 'terrain' && read ? terrainDescription(read, mapSelection.position, mapSelection.surface, view.locale, inspectedCatalog) : undefined);
   const mapObjectPosition = $derived(fleetCar?.state.location ?? train?.position ?? mapSelection?.position);
   const terrain = $derived(!!read && isTerrainWorld(read));
   const mixed = $derived(!!read && isMixedWorld(read));
@@ -881,23 +884,21 @@
             <ObjectProvenance id={cityBuilding.definition.contributionId} packId={cityBuilding.definition.packId} locale={view.locale}/>
           {:else if building}
             <dl class="details"><div><dt>{text.height}</dt><dd>{building.height}</dd></div><div><dt>{text.position}</dt><dd>{building.position.x}, {building.position.y}, {building.position.z}</dd></div></dl>
-          {:else if track}<p>{track.shape.startsWith('normal') ? `${text.normalRail} ${track.shape.slice(6)}` : text[track.shape as keyof typeof text]} · {track.revision}</p>
+          {:else if track}{#if !track.shape.startsWith('normal')}<p>{text[track.shape as keyof typeof text]}</p>{/if}
           {:else if selectedRoad}
             <RoadStyleDetails definition={selectedRoad.definition} locale={view.locale} showName/>
             <dl class="details"><div><dt>{text.roadConnections}</dt><dd data-testid="road-connections">{roadDirections.filter((_, i) => roadMask(selectedRoad.edges) & (1 << i)).map(direction => text[direction]).join(' · ')}</dd></div></dl>
-            <p data-testid="railway-definition">{selectedRoad.definition.packId} · {selectedRoad.definition.contributionId} · {selectedRoad.definition.recipeId}</p>
             <ObjectProvenance id={selectedRoad.definition.contributionId} packId={selectedRoad.definition.packId} locale={view.locale}/>
           {:else if platformSelection}
             {#key `${read!.worldEpoch}/${platformSelection}`}<PlatformProperties bind:this={platformProperties} {model} {view} id={platformSelection} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{platformDirty=dirty;platformCanApply=canApply;platformDraft=draft;}} onremove={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}/>{/key}
-            {#if railwayDefinition}<p data-testid="railway-definition">{railwayDefinition.packId} · {railwayDefinition.contributionId} · {railwayDefinition.recipeId}</p><ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>{/if}
+            {#if railwayDefinition}<ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>{/if}
           {:else if mapSelection?.kind === 'railway' && (railwayVoxel || selectedPlatform) && railwayDefinition}
             <p data-testid="railway-component">{mapSelection.component==='accessory'&&isCrossing(railwayDefinition)?text.railwayCrossing:
               mapSelection.component==='accessory'&&selectedRoadCar?`${text.roadCarTask}: ${roadCarTitle(selectedRoadCar,view.locale)} · ${roadCarColorLabel(railwayVoxel?.traffic?.accessory?.color??0,view.locale)}`:
+              selectedSpeed?`${text.speedTask} · ${text[selectedSpeed.label]}`:
               text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
             {#if selectedPlatform}<p data-testid="platform-identity">{selectedPlatform.name} · {selectedPlatform.id} · {selectedPlatform.revision}</p>{#if selectedPlatform.hostId===null}<p>{text.platformDisconnected}</p>{/if}{/if}
-            <p data-testid="railway-definition">{railwayDefinition.packId} · {railwayDefinition.contributionId} · {railwayDefinition.recipeId}</p>
             <ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>
-            {#if railwayVoxel?.traffic?.rail}<p>{text.railwayPattern}: {railwayVoxel?.traffic.rail.pattern}</p>{/if}
             {#if railwayVoxel?.traffic?.rail?.controllerId}<p>{text.controller}: {railwayVoxel?.traffic.rail.controllerId}</p>{/if}
             {#if railwayVoxel?.traffic?.rail&&signalTypes.some(s=>s.id===railwayDefinition.contributionId)}
               <FleetControllerManager {model} {view} location={railwayVoxel?.position} disabled={clockDisabled||synchronizing}/>
@@ -906,7 +907,9 @@
           {:else if selectedFence}
             <p data-testid="fence-selection">{fenceLabel(selectedFence.definition.recipeId, view.locale, inspectedCatalog)} · {text[fenceSides[selectedFence.side]]}</p>
             <ObjectProvenance id={selectedFence.definition.contributionId} packId={selectedFence.definition.packId} locale={view.locale}/>
-          {:else if mapSelection?.kind === 'terrain'}<p data-testid="terrain-surface">{text[({ground:'terrainGround',mountain:'terrainMountain',water:'terrainWater',underground:'terrainUnderground',terrace:'terrainTerrace',forest:'terrainForest',creek:'terrainCreek',cliff:'terrainCliff'} as const)[mapSelection.surface]]}</p><p>{text.terrainWorldHint}</p>
+          {:else if selectedTerrain}
+            <dl class="details"><div><dt>{text.terrain}</dt><dd data-testid="terrain-surface">{selectedTerrain.terrain}</dd></div>
+              {#if selectedTerrain.cover!==undefined}<div><dt>{text.groundCover}</dt><dd data-testid="ground-cover">{selectedTerrain.cover??text.forestNone}</dd></div>{/if}</dl>
           {:else}<p>{mapSelection ? text.unavailableObject : text.pickObject}</p>{/if}
           {#if controllerStation || selectedPlatform}
             {#key `${read!.worldEpoch}/${controllerStation?.id ?? ''}/${selectedPlatform?.id ?? ''}`}<StationInformation {model} {view} stationId={controllerStation?.id} platformId={selectedPlatform?.id} onmove={moveStation}/>{/key}

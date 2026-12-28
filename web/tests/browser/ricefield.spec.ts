@@ -40,6 +40,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   const saved=await bytes(page);await sessions.replaceSave(owner,saved,'ricefield reopen');await ready(page,locale);await exact(saved,'ricefield reopened bytes');
   await sessions.restartCheckpoint(worldServer,[{session:owner},{session:viewer}],'ricefield process restart');await ready(page,locale);await ready(peer);await exact(saved,'restart bytes');
   await page.getByRole('button',{name:t.referenceInspect,exact:true}).click();const at=await exposeMapPoint(page,await point(page,15,13));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
+  await expect(page.getByTestId('terrain-surface')).toHaveText(t.terrainGround);await expect(page.getByTestId('ground-cover')).toHaveText(`${t.groundRicefield} ${ja?2:1}`);
   await expect(page.getByTestId('land-current-value')).toBeVisible();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ricefield-${locale}-placed.png`});await closePanel(page);
   // A peer's actual edit updates the first browser and detaches both listener directions.
   const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);

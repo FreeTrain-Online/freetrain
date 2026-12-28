@@ -76,7 +76,8 @@ and downloads can still preserve the fresh canonical world.
 
 ## Workflow and presentation mapping
 
-**Inspect** selects a source rail pattern and stable position. **Check a location**
+**Inspect** selects a track and its stable position; the panel does not show the
+rail pattern number. **Check a location**
 selects a level and verifies Free/Four/Eight-direction alignment with an optional
 anchor. The check is read-only; construction confirmation/removal and Run/Step are
 disabled. Settings, View, Session and owner save workflows retain the existing
