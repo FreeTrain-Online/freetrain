@@ -134,7 +134,7 @@ public static class PluginContentReport
     public static ContentReport Build(IReadOnlyList<string> catalogPaths, string? locale = null, CityDevelopmentSettings? settings = null)
     {
         var language = string.IsNullOrWhiteSpace(locale) ? "en" : locale.Trim();
-        var developmentSettings = settings ?? new CityDevelopmentSettings();
+        var developmentSettings = settings ?? CityDevelopmentSettings.NewCity;
         var packs = new List<ContentReportPack>();
         var structures = new List<CityStructureDefinition>();
         var ground = new List<CityGroundDefinition>();
@@ -225,20 +225,20 @@ public static class PluginContentReport
     }
 
     /// <summary>
-    /// Land values whose development price window (<see cref="CityDevelopment.PriceWindow"/>)
-    /// contains <paramref name="pricePerTile"/>. Ignores the source's halving-search quirks.
+    /// Land values whose development price window (<see cref="CityChoice.PriceWindow"/>, or
+    /// <see cref="CityDevelopment.PriceWindow"/> without balanced growth) contains <paramref name="pricePerTile"/>. Ignores the source's halving-search quirks.
     /// </summary>
     public static (int Minimum, int Maximum)? LandValueWindow(long pricePerTile, CityDevelopmentSettings settings)
     {
         int? low = null, high = null;
         var q = pricePerTile / 10000.0;
         var start = settings.LandPriceScale > 0
-            ? (int)Math.Clamp(Math.Floor(Math.Min(q - 15, q / 1.2) / settings.LandPriceScale) - 2, 0, MaximumLandValueScan)
+            ? (int)Math.Clamp(Math.Floor(Math.Min(q - 15, q / (settings.BalancedGrowth ? CityChoice.PriceRange : 1.2)) / settings.LandPriceScale) - 2, 0, MaximumLandValueScan)
             : 0;
         for (var land = start; land <= MaximumLandValueScan; land++)
         {
             (long Minimum, long Maximum) window;
-            try { window = CityDevelopment.PriceWindow(land, settings); }
+            try { window = settings.BalancedGrowth ? CityChoice.PriceWindow(land, settings) : CityDevelopment.PriceWindow(land, settings); }
             catch (Exception) { break; }
             if (window.Minimum > pricePerTile) break;
             if (pricePerTile <= window.Maximum)
@@ -311,7 +311,7 @@ public static class PluginContentReport
     private const string DevelopmentIntro =
         "Automatic development keeps two pools (fixed buildings plus land builders, and variable-height buildings), " +
         "each sorted by price per tile. A site is offered the candidates whose price per tile falls inside the price " +
-        "window of its land value, so the land value column shows where each candidate can appear (default settings).";
+        "window of its land value, so the land value column shows where each candidate can appear (settings of a new city).";
 
     private const string PopulationIntro =
         "Residents is the population's base figure. Variable-height buildings multiply it by the number of floors.";

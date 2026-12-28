@@ -174,7 +174,9 @@ public static class CityConstruction
             {
                 if(s.Owned || !s.Construction.IsEmpty || !s.Halves.IsEmpty)
                     throw new CityDevelopmentInvalidStateException("protectedReplacement");
-                charges.AddRange(RemovalBooking(profile.Structure(s.Definition),false).Charges);
+                // Not ExAV: with balanced growth the city pays for its own rebuilding,
+                // like its roads. ExAV charges the player, but hardly ever rebuilds.
+                if(!state.Settings.BalancedGrowth) charges.AddRange(RemovalBooking(profile.Structure(s.Definition),false).Charges);
                 if(s.Subsidiary?.Callback is {} callback) clock.Unregister(callback.Registration);
             }
             else if(!state.Ground.Any(g=>g.Id==id && !g.Owned))

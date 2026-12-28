@@ -332,6 +332,12 @@ public static class CityDevelopment
             graph.State.Ground.Any(g => g.Id == entity.Id) || world.Terrain.OccupantAt(entity.Anchor) is {Kind: TerrainOccupantKind.Creek} c && c.EntityId == entity.Id
                 ? CityReplacementKind.Land : CityReplacementKind.Other;
         if (entity.Owned || site) return false;
+        // Not ExAV: outgrown buildings and fields make way (CityChoice).
+        if (graph.State.Settings.BalancedGrowth && kind != CityReplacementKind.Other)
+        {
+            var keeping = CityChoice.KeepingPrice(landPrice, graph.State.Settings);
+            return structure != null ? CityChoice.PricePerCell(graph, structure) < keeping : entity.Value < keeping;
+        }
         return kind == CityReplacementKind.Subsidiary
             ? Replaceable(kind, false, false, graph.StructurePrice(structure!), CityHeat.TotalLandValue(world, structure!), entity.Value, threshold)
             : Replaceable(kind, false, false, 0, 0, entity.Value, threshold);
@@ -339,7 +345,7 @@ public static class CityDevelopment
 
     // C# conversions of in-range doubles truncate toward zero like the CLR;
     // out-of-range and nonfinite casts have no portable source result.
-    private static long ToInt64(double value, string reason) =>
+    internal static long ToInt64(double value, string reason) =>
         double.IsFinite(value) && value >= -9223372036854775808.0 && value < 9223372036854775808.0
             ? (long)value : throw new CityDevelopmentInvalidStateException(reason);
     private static int ToInt32(double value, string reason) =>

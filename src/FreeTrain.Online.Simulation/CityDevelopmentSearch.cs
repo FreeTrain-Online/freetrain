@@ -192,8 +192,9 @@ public static class CityDevelopmentSearch
                     : plan with { Strength = Strength(plan.Strength + plan.Strength * (1 - settings.StrengthDiffusion) / 7) };
                 break;
             case CitySearchPhase.SelectStruct1:
-                var window = CityDevelopment.PriceWindow(CityHeat.Value(world, plan.Scanning!.Value), settings);
-                plan = plan with { Work = settings.BalancedGrowth ? CityChoice.Work(pools, window) : CityDevelopment.Work(pools, window), Phase = CitySearchPhase.SelectStruct2 };
+                var land = CityHeat.Value(world, plan.Scanning!.Value);
+                plan = plan with { Work = settings.BalancedGrowth ? CityChoice.Work(pools, CityChoice.PriceWindow(land, settings))
+                    : CityDevelopment.Work(pools, CityDevelopment.PriceWindow(land, settings)), Phase = CitySearchPhase.SelectStruct2 };
                 break;
             case CitySearchPhase.SelectStruct2:
                 CitySelection selection;
@@ -253,9 +254,9 @@ public static class CityDevelopmentSearch
                     case CityFit.Misplaced:
                         plan = plan with { Phase = CitySearchPhase.Start };
                         break;
-                    // Not ExAV: with city roads on, an obstacle costs only this
-                    // attempt. CITY-D023's penalty stops the station until midnight.
-                    case CityFit.Rejected when settings.CityRoads:
+                    // Not ExAV: with city roads or balanced growth on, an obstacle costs
+                    // only this attempt. CITY-D023's penalty stops the station until midnight.
+                    case CityFit.Rejected when settings.CityRoads || settings.BalancedGrowth:
                         plan = plan with { Phase = CitySearchPhase.Start };
                         break;
                     case CityFit.Rejected:
@@ -312,7 +313,8 @@ public static class CityDevelopmentSearch
         var cube = new Cube(plan.Site, plan.SizeX, plan.SizeY, plan.Height);
         if (OutsideWorld(world.Terrain.Space, cube) || !OnGround(world, cube)) return CityFit.Misplaced;
         foreach (var entity in world.Spatial.Intersecting(cube))
-            if (!CityDevelopment.Replaceable(world, entity, landPrice)) return CityFit.Rejected;
+            if (!CityDevelopment.Replaceable(world, entity, landPrice) ||
+                world.City!.State.Settings.BalancedGrowth && !CityChoice.Improves(world, entity, plan)) return CityFit.Rejected;
         return CityFit.Accepted;
     }
     // World.isOutsideWorld(Cube): the eight corners, including the exclusive far

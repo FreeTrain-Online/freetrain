@@ -449,8 +449,12 @@ development keeps two pools, fixed buildings with land builders and
 variable-height buildings, each sorted by price per tile (price ÷ footprint;
 for variable-height buildings, price per floor ÷ footprint). A site is
 offered the candidates whose price per tile fits the price window of its land
-value. The report lists each building's pool and rank, price per tile, the
-land values where it can appear, and why it is excluded if it is
+value (land price = land value × 10,000 yen per tile). In a new city that window
+runs from the land price ÷ 2.5 to the land price × 2.5, every design in it has the
+same chance however many colours and rotations it has, and a building is replaced
+once it costs less per tile than a third of the land price. Worlds without
+**Balance which buildings appear** keep ExAV's window of 100% to 120%. The report lists each building's pool and rank, price per tile, the
+land values where it can appear in a new city, and why it is excluded if it is
 (`computerCannotBuild`, half-tile or special structures). A second table
 lists every population with its parts and residents, multiplied by the floor
 count for variable-height buildings. Pass the bundled `plugins` directory

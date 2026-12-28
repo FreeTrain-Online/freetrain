@@ -224,13 +224,29 @@ buildings appear** checkbox below Let the city build roads. It is a per-world ru
   one design; so are the tiles of a land set together with the random lands that mix them. Structures
   of the legacy types (`commercial`, `varHeightBuilding`) have no parent, so each is its own design.
 - **Whole price window.** Every builder in the window can be drawn. ExAV's halving search can miss the
-  first or last ones, and an empty pool takes entries away from the other one. The window is unchanged.
+  first or last ones, and an empty pool takes entries away from the other one.
+- **Price window.** It runs from the land price ÷ 2.5 to the land price × 2.5 per cell (at least 15 land
+  value points above it), where the land price is land value × `landPriceScale` × 10,000. ExAV offers
+  100% to 120%, which holds nothing at land values 60 to 80 and 120 in the bundled set.
+- **Replacement.** An unowned building or field makes way once it costs less per cell than a third of
+  the land price, all floors included, and only for a building that costs more per cell. The limit
+  scales with `replacementFactor` (default 2.5). ExAV compares the V2 price with an unscaled land
+  price, so it never replaces anything in practice. The step between ÷ 2.5 and ÷ 3 keeps new buildings
+  from being replaced at once. What the player owns, building sites, roads and track stay.
+- **Costs.** The player does not pay the demolition fee for the city's own replacements (ExAV charges
+  500,000 per cell). A plan that meets an obstacle costs only that attempt, as with city roads.
 - **Repeats.** A design that stands within 6 cells is drawn only when there is no other.
 - **Farmland limit.** Fields are left out when city land, the player's included, would cover more than
-  a tenth of the 17 x 17 cells around the place, counting 16 cells for the new field.
+  a tenth of the 17 x 17 cells around the place, counting 16 cells for the new field. They are
+  also left out where the land price is above 750,000 per cell: ExAV prices rice fields like small
+  houses, and they would appear in the town centre.
 - **Nothing suitable.** The search starts again at once, without ExAV's extra hour in `End`.
 
-While it is off, selection and its random draws are unchanged.
+While it is off, selection, its random draws, replacement and fees are unchanged. No plugin price changes.
+
+The effect hint of the rebuilding price coefficient now says that larger values make rebuilding *more*
+likely, with the rule on or off. ExAV's hint (`DevelopConfigure`, 大きくすると建て替えが起こりにくくなります)
+contradicts its own calculation and tooltip.
 
 - Default, wire format and presets work as for Let the city build roads. The field is `balancedGrowth`.
 

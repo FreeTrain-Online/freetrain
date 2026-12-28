@@ -72,10 +72,10 @@ public sealed class PluginContentReportTests : IDisposable
     [Fact]
     public void Land_value_window_is_the_exact_range_whose_price_window_holds_the_price()
     {
-        var settings = new CityDevelopmentSettings();
+        var settings = CityDevelopmentSettings.NewCity;
         bool Holds(int land, long price)
         {
-            var (min, max) = CityDevelopment.PriceWindow(land, settings);
+            var (min, max) = CityChoice.PriceWindow(land, settings);
             return min <= price && price <= max;
         }
         foreach (var e in Bundled().Entries.Where(e => e.Pool != null).DistinctBy(e => e.PricePerTile))

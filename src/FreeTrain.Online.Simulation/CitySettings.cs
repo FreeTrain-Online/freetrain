@@ -121,10 +121,10 @@ public static class CitySettings
             // in the land value for a fixed candidate, so both extremes bound every cell.
             foreach (var land in new[] { min, max })
             {
-                try { CityDevelopment.PriceWindow(land, s); }
+                try { _ = s.BalancedGrowth ? CityChoice.PriceWindow(land, s) : CityDevelopment.PriceWindow(land, s); }
                 catch (Exception e) when (e is CityDevelopmentInvalidStateException or OverflowException) { Issue("price-window-range", "landPriceScale"); }
-                try { CityDevelopment.ReplacementThreshold(land, s); }
-                catch (CityDevelopmentInvalidStateException) { Issue("replacement-threshold-range", "replacementFactor"); }
+                try { _ = s.BalancedGrowth ? CityChoice.KeepingPrice(land, s) : CityDevelopment.ReplacementThreshold(land, s); }
+                catch (Exception e) when (e is CityDevelopmentInvalidStateException or OverflowException) { Issue("replacement-threshold-range", "replacementFactor"); }
                 if (NextBound(Amplitude(land, s)) is {} reason) Issue(reason, "populationPower", "populationScale");
             }
         // pickPlace at each current station: Rand(centre, amp) = centre + Next(amp)

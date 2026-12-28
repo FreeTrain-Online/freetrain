@@ -38,6 +38,9 @@ whole minute.
 | Unowned fixed (`Commercial`) or variable owner | Removes voxels and its station listener; spends `500,000 × sizeX × sizeY` on Subsidiaries | Same fee, booked as `cityDevelopment`; repricing timer unregistered; provider and both station memberships removed; hosted fences removed |
 | Unowned land (`LandVoxel`) | `World.remove(this)`; no spend | Same; its producer and memberships removed |
 
+With **Balance which buildings appear** on, the player pays no fee for these removals. See
+[Development settings](parity-development-settings.md#extension-balance-which-buildings-appear).
+
 The source collects the cube's entities in an unordered `Set` (CLR object-hash
 order). The port removes them in the cube's X, Y, Z discovery order, the order
 the reclaiming selector already uses for nested demolition (CITY-D007). Only
