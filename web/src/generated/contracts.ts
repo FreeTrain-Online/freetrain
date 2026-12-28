@@ -96,6 +96,13 @@ export type PopulationTable = [
  */
 export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2 | 8;
 /**
+ * Passengers waiting now at each station where somebody waits; derived, never saved.
+ *
+ * @minItems 1
+ * @maxItems 8192
+ */
+export type StationWaitingList = [StationWaiting, ...StationWaiting[]];
+/**
  * Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt.
  */
 export type HaltReason =
@@ -1851,6 +1858,7 @@ export interface LiveMixed {
   slopes: SlopeOwner[];
   defaultBell?: Definition;
   weather?: Weather;
+  waiting?: StationWaitingList;
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -2009,6 +2017,10 @@ export interface LiveMixed {
         AccountRescue
       ];
   economy?: Economy;
+}
+export interface StationWaiting {
+  stationId: EntityId;
+  count: number;
 }
 export interface LiveCity {
   format: 1;
@@ -2499,6 +2511,7 @@ export interface LiveMixedPatch {
   slopes?: LiveSlopeRows;
   defaultBell?: LiveDefaultBellField;
   weather?: LiveWeatherField;
+  waiting?: LiveStationWaitingField;
   speedLimits?: LiveSpeedLimitsField;
   fleet?: LiveFleetPatch;
   queue?: LiveQueuePatch;
@@ -2693,6 +2706,9 @@ export interface LiveDefaultBellField {
 }
 export interface LiveWeatherField {
   value: Weather | null;
+}
+export interface LiveStationWaitingField {
+  value: StationWaitingList | null;
 }
 export interface LiveSpeedLimitsField {
   value: SpeedLimits | null;

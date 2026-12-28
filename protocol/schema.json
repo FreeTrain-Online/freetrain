@@ -7871,6 +7871,9 @@
         "weather": {
           "$ref": "#/$defs/Weather"
         },
+        "waiting": {
+          "$ref": "#/$defs/StationWaitingList"
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -8937,6 +8940,52 @@
         "value"
       ]
     },
+    "StationWaiting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stationId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "stationId",
+        "count"
+      ]
+    },
+    "StationWaitingList": {
+      "type": "array",
+      "description": "Passengers waiting now at each station where somebody waits; derived, never saved.",
+      "items": {
+        "$ref": "#/$defs/StationWaiting"
+      },
+      "minItems": 1,
+      "maxItems": 8192
+    },
+    "LiveStationWaitingField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StationWaitingList"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
     "LiveWeatherField": {
       "type": "object",
       "additionalProperties": false,
@@ -9243,6 +9292,9 @@
         },
         "weather": {
           "$ref": "#/$defs/LiveWeatherField"
+        },
+        "waiting": {
+          "$ref": "#/$defs/LiveStationWaitingField"
         },
         "speedLimits": {
           "$ref": "#/$defs/LiveSpeedLimitsField"

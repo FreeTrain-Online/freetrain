@@ -49,6 +49,20 @@ function property(path: string, key: string) {
     : `${path}[${JSON.stringify(key)}]`;
 }
 
+const fromSave = new WeakSet<object>();
+/** Mark a live state projected from a save. `waiting` is derived by the server and never
+ * saved, so comparing against a marked state leaves out that one field. Comparisons
+ * between live peers still include it. */
+export function savedProjection<T extends object>(state: T): T {
+  fromSave.add(state);
+  return state;
+}
+function withoutWaiting(state: unknown, other: unknown): unknown {
+  if (!other || typeof other !== 'object' || !fromSave.has(other)) return state;
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return state;
+  const { waiting: _waiting, ...rest } = state as Record<string, unknown>;
+  return rest;
+}
 /** Visit every value; only the diagnostic samples are bounded. Array order is significant. */
 export function compareValues(actual: unknown, expected: unknown): Comparison {
   const result: Comparison = {
@@ -116,7 +130,7 @@ export function compareValues(actual: unknown, expected: unknown): Comparison {
     }
     difference(path, a, e);
   }
-  visit(actual, expected, '$');
+  visit(withoutWaiting(actual, expected), withoutWaiting(expected, actual), '$');
   return result;
 }
 export function formatComparison(result: Comparison): string {

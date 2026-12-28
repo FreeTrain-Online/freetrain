@@ -79,6 +79,20 @@ numbers. Deploy the server and web client together: an older client does not kno
   weather changes (evaluated deterministically every 6 in-game hours from the world seed and
   clock minute, without touching the 10 pinned `RandomStreams`).
 
+## Waiting passengers (additive, STRETCH-PLATFORM-PASSENGERS)
+
+Protocol 20 gains an optional live-only list without a new version number. Deploy the
+server and web client together: an older client does not know it.
+
+- `LiveMixed.waiting` is an array of `{ "stationId": "<int64>", "count": <int32> }`: how many
+  passengers would board at each station now, before a train's capacity limits them. Only
+  stations where somebody waits are listed, each once; when nobody waits the field is absent.
+- In a `LiveMixedPatch`, `waiting` is a field patch (`set` / `clear`) of the whole list. It
+  changes on the hour, with the weather, and when a train boards or unloads.
+- It is derived from station demand and is never part of a save, so Save 16 is unchanged.
+- The client turns the counts into silhouettes on the platforms. How fast a crowd gathers and
+  where each person stands is presentation only and is not sent.
+
 ## Save 16 (compact city heat)
 
 Save 16 kept Protocol 19 unchanged. A save's `mixed.city.heat` keeps

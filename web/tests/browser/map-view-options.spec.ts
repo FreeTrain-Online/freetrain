@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {canonicalState as state,closePanel,openPanel,ready,setHeightCut} from './browser-helpers.ts';
 import {projectMapPoint,renderedCamera} from './map-picking.ts';
+import {assertExact} from './assertions.ts';
 // P9-06 (P9-D007/D008/D009; MAN-W11, MAN-A14): the height cut as a labelled View slider with the
 // source なし/地表/±n labels, Shift+wheel and Alt/Option - / + / = steps (plain wheel and keys still
 // zoom, Ctrl stays browser zoom); drag pan for every button and tool beyond 5 px with Ctrl/Shift ×2
@@ -158,7 +159,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   const hidden=await pixels(page,whole);let changed=0;
   for(let i=0;i<shown.length;i+=4)if(Math.abs(shown[i]-hidden[i])+Math.abs(shown[i+1]-hidden[i+1])+Math.abs(shown[i+2]-hidden[i+2])>90)changed++;
   expect(changed).toBeGreaterThan(20);
-  expect(JSON.parse((await stored(page))!)).toEqual({hideTrees:true,frameRate:false,weatherEffects:'changing'});
+  expect(JSON.parse((await stored(page))!)).toEqual({hideTrees:true,showPassengers:true,frameRate:false,weatherEffects:'changing'});
   await page.screenshot({path:testInfo.outputPath('map-view-en-hidden-trees.png')});
   await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await closePanel(page);await setHeightCut(page,5);
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);await settled(page);
@@ -220,4 +221,29 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);
   expect(errors).toEqual([]);
  }finally{await context.close();}
+});
+
+test('STRETCH-PLATFORM-PASSENGERS: Show passengers is on by default, hides and returns the people on platforms, and stays in this browser',
+ async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto('/');await ready(page);
+ // A paused world with a full crowd on three platforms.
+ const {worldEpoch}=await state(page);
+ expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+worldEpoch,{data:readFileSync('tests/fixtures/station-controller-v16.json')})).ok()).toBe(true);
+ await page.reload();await ready(page);await settled(page);
+ const map=canvas(page),drawn=async()=>Number(await map.getAttribute('data-drawn')),saved=(await state(page)).mixed;
+ expect(saved.waiting.length).toBeGreaterThan(0);
+ await expect(map).toHaveAttribute('data-show-passengers','true');
+ const shown=await drawn();
+ await openPanel(page,'view');const option=page.getByLabel(en.showPassengers,{exact:true});
+ await expect(option).toBeChecked();await option.uncheck();await closePanel(page);
+ await expect(map).toHaveAttribute('data-show-passengers','false');await settled(page);
+ await expect.poll(drawn).toBeLessThan(shown-50);const hidden=await drawn();
+ expect(JSON.parse((await stored(page))!)).toMatchObject({showPassengers:false});
+ await page.reload();await ready(page);await settled(page);
+ await expect(map).toHaveAttribute('data-show-passengers','false');await expect.poll(drawn).toBe(hidden);
+ await openPanel(page,'view');await page.getByLabel(en.showPassengers,{exact:true}).check();await closePanel(page);
+ await expect(map).toHaveAttribute('data-show-passengers','true');await settled(page);await expect.poll(drawn).toBe(shown);
+ await assertExact((await state(page)).mixed.waiting,saved.waiting,'waiting passengers unchanged by the option');
+ expect(errors).toEqual([]);
 });

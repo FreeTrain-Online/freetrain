@@ -16,6 +16,7 @@ import {
   assertSaveBytes,
   compareValues,
   formatComparison,
+  savedProjection,
 } from './browser/assertions.ts';
 import BoundedReporter, { boundedLines } from './browser/bounded-reporter.ts';
 import {
@@ -131,6 +132,15 @@ Deno.test('comparison visits every array value and distinguishes length, order, 
     compareValues({ a: [0], b: [1] }, { a: [0], b: [2] }).arrays[0].path,
     '$.b',
   );
+});
+Deno.test('a state projected from a save ignores only the live waiting passengers', () => {
+  const live = { cash: 1, waiting: [{ stationId: '4', count: 7 }] };
+  const saved = () => savedProjection({ cash: 1 });
+  equal(compareValues(live, saved()).differences, 0);
+  equal(compareValues(saved(), live).differences, 0);
+  equal(compareValues({ ...live, cash: 2 }, saved()).samples[0].path, '$.cash');
+  equal(compareValues({ ...live, other: 1 }, saved()).samples[0].path, '$.other');
+  equal(compareValues(live, { cash: 1 }).samples[0].path, '$.waiting');
 });
 Deno.test('save comparisons preserve JSON and byte equality, prefix offsets, hashes and unique artifacts', async () => {
   const e = evidence(),

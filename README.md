@@ -20,10 +20,11 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 
 - Explore a live map together with other players
 - Owner, Operator, and Observer roles with separate privileges
-- Create new maps procedurally or with a heightmap image
+- Create new maps with terrain and tree coverage procedurally
 - Automatic checkpoint saves
 - Optional hard bankruptcy mode, where running out of funds ends the game
 - Dynamic weather effects that influence traffic
+- Passengers waiting on the platforms, based on actual rider demand
 - BGM recorded with free and open-source sound banks from midi originals
 - External content pack schema to package plugins
 - [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version

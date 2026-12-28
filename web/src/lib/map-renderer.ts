@@ -51,6 +51,7 @@ import {labelFont,labelPixels} from './name-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
+import {PlatformCrowds} from './platform-passengers.ts';
 import {resolveDisplayedWeather, WeatherOverlayPlayer, type WeatherKind} from './weather-overlay.ts';
 import type {WeatherEffectsChoice} from './map-view-options.ts';
 /** Equal projections of two row lists. Unchanged rows keep their identity
@@ -87,13 +88,15 @@ export interface MapOptions {
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
   private visualFlash:number|null=null;
   private visualRevision=0;
   private motion=new TrainMotionPlayer();
+  private crowds=new PlatformCrowds();
+  private crowdRevision=0;
   private weatherOverlay=new WeatherOverlayPlayer();
   private lastMoving=new Map<string,MovingCar>();
   private compositor=new TrainCompositor();
@@ -160,6 +163,8 @@ export class MapRenderer {
     // Compare the full visual payload once per publication. Draws only need
     // a local change counter, including while an older preparation is pending.
     if(!this.visualRead||this.visualFlash!==flash||!sameVisuals(this.visualRead,read))this.visualRevision++;
+    // Followed while hidden too, so showing passengers again needs no catching up.
+    if(this.crowds.update(read))this.crowdRevision++;
     this.visualRead=read;this.visualFlash=flash;
     delete this.canvas.dataset.demoTrain;delete this.canvas.dataset.demoLoop;
     this.space=mapSpace(read.map);
@@ -177,7 +182,7 @@ export class MapRenderer {
     ].sort((a,b) => (a.position.y-a.position.x)-(b.position.y-b.position.x) || a.position.z-b.position.z || this.layer(a)-this.layer(b));
   }
   // Inspired by the Map Capture plugin (jp.geocities.freetrain_ft.mapCapture) by nanashi
-  async captureMap(read: ReadState, variant: Variant): Promise<Blob> {
+  async captureMap(read: ReadState, variant: Variant, showPassengers = true): Promise<Blob> {
     const { width, height, levels } = read.map;
     const heightCut = levels - 1;
     if (!isTerrainWorld(read) && !isMixedWorld(read)) {
@@ -199,7 +204,7 @@ export class MapRenderer {
     const colors = currentPack ? this.colorCatalog : new TrainColorCatalog(cache);
     const { ready } = worldCatalog(await (currentPack ? this.catalog ?? bundledCatalog() : bundledCatalog()), read), catalog = await ready;
     const colored = await colors.prepare(catalog, read.mixed?.fleet?.colorTest);
-    const scene = await TerrainScene.prepare(read, colored, cache, variant, heightCut, this.terrainScene);
+    const scene = await TerrainScene.prepare(read, colored, cache, variant, heightCut, this.terrainScene, undefined, showPassengers ? this.crowds.current : undefined);
 
     // Include all projected artwork, including sprites overhanging the edge cells.
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
@@ -256,7 +261,8 @@ export class MapRenderer {
       const worldKey=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,decorative]);
       const presentationKey=JSON.stringify([worldKey,variant,options.heightCut,read.mixed?.fleet?.colorTest,options.landValues?.key]);
       const landValues=options.landValues;
-      const key=JSON.stringify([presentationKey,this.visualRevision]);
+      const showPassengers=options.showPassengers!==false;
+      const key=JSON.stringify([presentationKey,this.visualRevision,showPassengers?this.crowdRevision:null]);
       if(this.terrainKey!==key) {
         this.canvas.dataset.presentation='pending';
         // Keep the front buffer during edits and sprite/cut changes in this world.
@@ -265,8 +271,8 @@ export class MapRenderer {
         this.terrainKey=key;this.terrainWorldKey=worldKey;this.terrainError=undefined;
         const packKey=packKeyOf(read);
         if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.references=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
-        this.catalog??=bundledCatalog();
-        this.catalog.then(c=>(this.references=worldCatalog(c,read,this.references)).ready).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
+        this.catalog??=bundledCatalog();const crowds=showPassengers?this.crowds.current:undefined;
+        this.catalog.then(c=>(this.references=worldCatalog(c,read,this.references)).ready).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues,crowds),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
           if(this.terrainKey===key){
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;
             if(!decorative&&scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
@@ -613,7 +619,7 @@ export class MapRenderer {
       this.canvas.dataset.coordinateSystem=read.map.coordinateSystem;this.canvas.dataset.ruleset=read.ruleset;this.canvas.dataset.worldEpoch=read.worldEpoch;
       this.canvas.dataset.headings='';
       this.canvas.dataset.terrainVariant=`${variant.season}/${variant.night?'night':'day'}`;
-      this.canvas.dataset.hideTrees=String(variant.hideTrees);
+      this.canvas.dataset.hideTrees=String(variant.hideTrees);this.canvas.dataset.showPassengers=String(showPassengers);
       this.canvas.dataset.terrainCut=String(options.heightCut);
       return true;
     }

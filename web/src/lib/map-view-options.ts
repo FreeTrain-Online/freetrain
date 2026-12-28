@@ -17,6 +17,7 @@
 //   no longer shows what ExAV's did. A stored boundingBoxes field from earlier versions is ignored.
 // - Port addition: frameRate shows the developer frame meter (frame-meter.ts) over the map, default off,
 //   kept with the source's debug option.
+// - Port addition: showPassengers draws the people waiting on platforms (platform-passengers.ts), default on.
 // Corrected (P9-F008): ExAV's drag reads AutoScrollPosition but writes the margin-adjusted scrollPos
 // setter, so every successful drag also jumps 16 px left and 8 px up. The port pans by the pointer
 // distance times the modifier factor only.
@@ -30,11 +31,11 @@ export const weatherEffectsLabelKeys = {
   alwaysSnowy: 'weatherEffectsAlwaysSnowy',
 } as const;
 
-export interface MapViewOptions { hideTrees: boolean; frameRate: boolean; weatherEffects: WeatherEffectsChoice }
+export interface MapViewOptions { hideTrees: boolean; showPassengers: boolean; frameRate: boolean; weatherEffects: WeatherEffectsChoice }
 export const mapViewOptionsKey = 'freetrain-online.map-view.v1';
-export const defaultMapViewOptions: MapViewOptions = { hideTrees: false, frameRate: false, weatherEffects: 'changing' };
+export const defaultMapViewOptions: MapViewOptions = { hideTrees: false, showPassengers: true, frameRate: false, weatherEffects: 'changing' };
 
-/** Each field falls back to its default (off; changing weather) on its own when missing or invalid. */
+/** Each field falls back to its default (off; passengers shown; changing weather) on its own when missing or invalid. */
 export function resolveMapViewOptions(value: unknown): MapViewOptions {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof MapViewOptions, unknown>>;
   const weatherEffects: WeatherEffectsChoice =
@@ -43,6 +44,7 @@ export function resolveMapViewOptions(value: unknown): MapViewOptions {
       : v.weatherEffects === false ? 'alwaysSunny' : 'changing';
   return {
     hideTrees: typeof v.hideTrees === 'boolean' ? v.hideTrees : false,
+    showPassengers: typeof v.showPassengers === 'boolean' ? v.showPassengers : true,
     frameRate: typeof v.frameRate === 'boolean' ? v.frameRate : false,
     weatherEffects,
   };

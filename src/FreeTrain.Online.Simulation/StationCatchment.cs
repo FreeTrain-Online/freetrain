@@ -1,5 +1,6 @@
 // ExAV StationListenerImpl/SpecialStationListenerImpl, 883cf7d; LGPL-2.1-or-later.
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 
 namespace FreeTrain.Online.Simulation;
 
@@ -117,6 +118,32 @@ public static class StationCatchment
     }
     public static int Waiting(StationGraph graph, long stationId, GameTime time, WeatherKind weather = WeatherKind.Clear) =>
         Math.Max(0, Demand(graph, stationId, time, weather) - graph.Building(stationId).Passengers.Gone);
+
+    // Not ExAV: the platforms show who waits (STRETCH-PLATFORM-PASSENGERS). Every
+    // station with somebody waiting, in building order. Demand changes with the hour,
+    // the weather and the graph, so publications in between share one list. A total
+    // that overflows is an error only when a train boards; here it is a full platform.
+    private sealed record WaitingList(long Hour, WeatherKind Weather, ImmutableArray<(long StationId, int Count)> Rows);
+    private static readonly ConditionalWeakTable<StationGraph, WaitingList> waiting = new();
+    public static ImmutableArray<(long StationId, int Count)> WaitingStations(StationGraph graph, GameTime time, WeatherKind weather)
+    {
+        var hour = time.AbsoluteMinute / 60;
+        if (waiting.TryGetValue(graph, out var known) && known.Hour == hour && known.Weather == weather) return known.Rows;
+        var demand = new Dictionary<long, long>();
+        foreach (var member in graph.ListenerMemberships)
+        {
+            var total = 0L;
+            foreach (var id in member.Providers)
+                if (graph.Provider(id) is {} provider)
+                    try { total += provider.Share(time, graph.ListenerStations(id).Length, weather); }
+                    catch (OverflowException) { total = int.MaxValue; }
+            demand[member.StationId] = total;
+        }
+        var rows = graph.Buildings.Select(b => (b.Id, Count: (int)Math.Clamp(demand.GetValueOrDefault(b.Id) - b.Passengers.Gone, 0, int.MaxValue)))
+            .Where(r => r.Count > 0).ToImmutableArray();
+        waiting.AddOrUpdate(graph, new(hour, weather, rows));
+        return rows;
+    }
 
     public static int Distance(Location a, Location b) => a.DistanceTo(b);
     private static StationGraph Revisions(StationGraph before, StationGraph after, long? created = null) => new(after.Profile,

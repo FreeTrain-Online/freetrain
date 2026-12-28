@@ -206,6 +206,7 @@
   "heightCutNone": "なし",
   "heightCutSurface": "地表",
   "showTrees": "樹木を表示",
+  "showPassengers": "乗客を表示",
   "weatherEffects": "天候エフェクト",
   "weatherEffectsChanging": "変化する天候",
   "weatherEffectsAlwaysSunny": "常に晴れ",

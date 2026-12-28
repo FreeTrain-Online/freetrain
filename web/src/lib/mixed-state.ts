@@ -283,6 +283,7 @@ function validSections(previous:Snapshot,read:Snapshot,changes:EntityChanges):bo
  if(tick>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===prior.accounts?read.cash===previous.cash:validMixedAccounts(read)))return false;
  if(m.defaultBell!==prior.defaultBell&&!validDefaultBell(read))return false;
  if(m.weather!==prior.weather&&!validWeather(read))return false;
+ if((m.waiting!==prior.waiting||m.stationGraph?.buildings!==prior.stationGraph?.buildings)&&!validWaiting(read))return false;
  const membershipChanged=!sameFleetMembership(m.fleet,prior.fleet),unproven=(proof:()=>boolean)=>membershipChanged||!proof();
  if((m.fleet!==prior.fleet||m.voxels!==prior.voxels)&&
    !(!membershipChanged&&sameFleetGraph(prior.fleet,m.fleet)?validTrains(read):validFleet(read)))return false;
@@ -339,8 +340,15 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
   if(!check.voxel(v))return false;
   const car=v.traffic?.car;if(car){if(cars.has(car.carId))return false;cars.add(car.carId);}
  }
- if(!validMixedAccounts(read)||!validFleet(read)||!validDefaultBell(read)||!validWeather(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
+ if(!validMixedAccounts(read)||!validFleet(read)||!validDefaultBell(read)||!validWeather(read)||!validWaiting(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
  validatedMixed.add(read);return true;
+}
+/** Each station is listed once. The schema holds the counts to one or more. */
+function validWaiting(read:Snapshot):boolean {
+ const waiting=read.mixed?.waiting;
+ if(!waiting)return true;
+ const stations=new Set(read.mixed!.stationGraph?.buildings.map(b=>b.id));
+ return waiting.every(w=>stations.delete(w.stationId));
 }
 function validWeather(read:Snapshot):boolean {
  const w=read.mixed?.weather;

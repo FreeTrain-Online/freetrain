@@ -1,5 +1,6 @@
 using System.Text.Json;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Simulation;
 using Xunit;
@@ -86,12 +87,22 @@ public class StationPassengerServiceTests
         Assert.Equal(1, s.Fleet!.Trains[0].StopCallCount);
         Assert.Empty(s.DepartureBells);
         var reopen = Open(s);
+        // The live read names each station where somebody waits. Saves do not hold it.
+        StationWaitingRead[]? Waiting(int count) => count == 0 ? null : [new(source, count)];
+        var stopped = MixedWire.LiveSnapshot(s, 1);
+        Assert.Equal(Waiting(supply), stopped.LiveMixed!.Waiting);
+        Assert.Equal(Waiting(supply), MixedWire.LiveSnapshot(reopen, 1).LiveMixed!.Waiting);
+        using (var saved = JsonDocument.Parse(SaveCodec.Write(s))) Assert.False(saved.RootElement.GetProperty("mixed").TryGetProperty("waiting", out _));
         NextTrainCall(s); NextTrainCall(reopen);
         Assert.Equal(SaveCodec.Write(s), SaveCodec.Write(reopen));
         var count = supply == 0 ? 0 : stock.Create(3).PackedCapacity;
         Assert.Equal(count, s.Fleet.Trains[0].Passengers);
         Assert.Equal(count, s.World.Stations!.Building(source).Exports.Today);
         Assert.Equal(Math.Max(0, supply - count), StationCatchment.Waiting(s.World.Stations, source, s.Clock.Time));
+        var departed = MixedWire.LiveSnapshot(s, 1);
+        Assert.Equal(Waiting(supply - count), departed.LiveMixed!.Waiting);
+        var patch = StateDifference.Between(stopped, departed).MixedPatch!.Waiting;
+        if (supply == 0) Assert.Null(patch); else Assert.Equal(Waiting(supply - count), patch!.Value);
         Assert.Single(s.DepartureBells);
         var origin = new Location(west ? 37 : 27, 15, 2);
         if (supply > 0) Assert.Equal(origin, ((FleetCarState.Inside)s.Fleet.Trains[0].BoardingOrigin!).Location);

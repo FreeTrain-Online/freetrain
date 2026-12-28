@@ -16,6 +16,7 @@ import paletteData from './terrain-palettes.json' with { type: 'json' };
 import type { ReadState } from './session-client.ts';
 import type { TrainTarget } from './train-renderer.ts';
 import {StationRenderPlan,type StationTarget} from './station-renderer.ts';
+import {PassengerRenderPlan,passengerCatalog,type Crowds} from './platform-passengers.ts';
 import {landValueShade,type LandValueOverlay} from './land-value-map.ts';
 type Occupant=NonNullable<ReadState['terrain']>['occupants'][number];
 export interface TerrainTarget { kind:'terrain'; id:string; position:Position; surface:'ground'|'mountain'|'water'|'underground'|'terrace'|'forest'|'creek'|'cliff' }
@@ -56,12 +57,12 @@ export type TerrainOperation = Operation;
 // Keep the plan signatures separate. Re-encoding them as JSON for every cell
 // copies and escapes the same sprite data on every publication.
 type CellSignature={
-  terrain:string;grid:readonly GridEntry[];railway?:string;station?:string;city?:string;band?:number;
+  terrain:string;grid:readonly GridEntry[];railway?:string;station?:string;city?:string;passengers?:string;band?:number;
 };
 type CachedCell={signature:CellSignature;operations:Operation[]};
 function sameCell(a:CellSignature,b:CellSignature):boolean {
   return a===b||a.terrain===b.terrain&&a.railway===b.railway&&a.station===b.station&&
-    a.city===b.city&&a.band===b.band&&sameMasks(a.grid,b.grid);
+    a.city===b.city&&a.passengers===b.passengers&&a.band===b.band&&sameMasks(a.grid,b.grid);
 }
 type Bounds={left:number;top:number;right:number;bottom:number};
 export function hsv([H,S,V]:readonly number[]):number[] {
@@ -113,6 +114,7 @@ export class TerrainScene {
   private railway?:RailwayRenderPlan;
   private stations?:StationRenderPlan;
   private city?:CityRenderPlan;
+  private passengers?:PassengerRenderPlan;
   private columnBuilder?:(index:number)=>Operation[];
   private heat?:LandValueOverlay;
   private locationPicker?:(p:Point,view:View,policy:RailwayPickPolicy)=>Position|undefined;
@@ -196,7 +198,7 @@ export class TerrainScene {
   /** With heat, the scene is the land value inspection heatmap: terrain shape only (ground,
    * slopes, cliffs, terraces, water), each ground face filled with its land value band.
    * Rail, roads, stations, buildings, fences, trees, forest floor and creeks are omitted. */
-  static async prepare(read:ReadState,catalog:RenderCatalog,cache:RecipeImageCache,variant:Variant,heightCut:number,previous?:TerrainScene,heat?:LandValueOverlay):Promise<TerrainScene> {
+  static async prepare(read:ReadState,catalog:RenderCatalog,cache:RecipeImageCache,variant:Variant,heightCut:number,previous?:TerrainScene,heat?:LandValueOverlay,crowds?:Crowds):Promise<TerrainScene> {
     // Validation only reads its argument; retain the immutable transport view.
     if(!(isTerrainWorld(read)||isMixedWorld(read))||!validSnapshot(read as Snapshot))throw new Error('Unsupported terrain read');
     if(!Number.isInteger(heightCut)||heightCut<0)throw new Error('Invalid terrain height cut');
@@ -207,6 +209,7 @@ export class TerrainScene {
     // Apply crop corrections after catalog extensions so downstream consumers
     // receive the same cached, provenance-checked catalog identity.
     catalog=landPropertyArt(catalog);
+    if(crowds?.size)catalog=passengerCatalog(catalog);
     const t=read.terrain!,space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
     if(heat&&(heat.width!==read.map.width||heat.height!==read.map.height||heat.bands.length!==read.map.width*read.map.height))throw new Error('Land value overlay mismatch');
     const heatEdge='rgba(70,20,10,.22)';
@@ -214,6 +217,7 @@ export class TerrainScene {
     // Train moves change few columns: each plan reuses unchanged work from the previous scene.
     const railway=read.mixed?new RailwayRenderPlan(read,catalog,variant,previous?.railway):undefined;
     const stations=StationRenderPlan.prepare(read,catalog,variant,previous?.stations),city=CityRenderPlan.prepare(read,catalog,variant,previous?.city);
+    const passengers=new PassengerRenderPlan(read,heat?undefined:crowds);
     const cacheIdentity=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,variant,heightCut,read.mixed?.fleet?.colorTest,!!heat]);
     let reusable=railway&&previous?.cacheIdentity===cacheIdentity?previous.cellCache:undefined;
     // A validated, unchanged terrain index covers ground, neighboring slopes,
@@ -233,7 +237,7 @@ export class TerrainScene {
           return drawsGround(p,isFlat(at.get(key(p))))?terrainMasks(p):emptyGrid;
         };
       }else {reusable=undefined;unchanged=undefined;}
-      scene.cellCache=cellCache;scene.gridColumns=gridColumns;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
+      scene.cellCache=cellCache;scene.gridColumns=gridColumns;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;scene.passengers=passengers;
       if(previous?.cacheIdentity===cacheIdentity) {
         scene.boundsIdentity=previous.boundsIdentity;scene.shapes=previous.shapes;
       }
@@ -360,7 +364,7 @@ export class TerrainScene {
     // A small map builds every column for each publication: take the rest as they are.
     let unchanged:((index:number)=>CachedCell|undefined)|undefined;
     if(!large&&!heat&&railway&&reusable&&gridBuckets===previous!.gridBuckets) {
-      const changed=new Set([...railway.changedColumns(previous!.railway!),...stations.changedColumns(previous!.stations!),...city.changedColumns(previous!.city!)]),cells=reusable;
+      const changed=new Set([...railway.changedColumns(previous!.railway!),...stations.changedColumns(previous!.stations!),...city.changedColumns(previous!.city!),...passengers.changedColumns(previous!.passengers!)]),cells=reusable;
       unchanged=index=>changed.has(index)?undefined:cells.get(index);
     }
     /** Columns with a saved voxel, station, city object or fence. Everything
@@ -396,7 +400,7 @@ export class TerrainScene {
           return [space.containsHorizontal(p)?t.cells[s.v*read.map.width+s.h]:null,surface,backing,surface&&entities.get(surface.entityId)?.definition,backing&&entities.get(backing.entityId)?.definition];
         })]);
         signature=heat?{terrain,grid:emptyGrid,band:heat.bands[index]}:
-          {terrain,grid:groundVisible?terrainMasks(base):emptyGrid,railway:railway.signature(index),station:stations.signature(index),city:city.signature(index)};
+          {terrain,grid:groundVisible?terrainMasks(base):emptyGrid,railway:railway.signature(index),station:stations.signature(index),city:city.signature(index),passengers:passengers.signature(index)};
         if(old&&sameCell(old.signature,signature)){
           reused=old;ops.push(...old.operations);
           for(const op of old.operations)if('layer' in op)layers.push(op.layer);
@@ -485,8 +489,7 @@ export class TerrainScene {
             const column=ops.splice(start);
             const groundCount=column.length;
             if(!heat){
-              column.push(...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground));
-              column.push(...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full));
+              column.push(...passengers.place(index,[...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground),...stations.operations(index,cut,t.waterLevel,full)]),...city.operations(index,cut,t.waterLevel,full));
             }
             const fences=heat?[]:city.fenceOperations(index,cut,t.waterLevel,full);
             // Plain terrain precedes the voxel. North and east are painted
@@ -520,7 +523,7 @@ export class TerrainScene {
       // only on compatible updates. The caller still checks the requested key.
       if(reusable&&performance.now()-planStart>=16&&typeof globalThis.scheduler?.yield==='function')await scheduler.yield();
       const all=build(0,read.map.width,0,read.map.height);
-      return finish(new TerrainScene(all,await cache.ready(catalog,heat?layers:[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers],variant),undefined,background));
+      return finish(new TerrainScene(all,await cache.ready(catalog,heat?layers:[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers,...passengers.layers],variant),undefined,background));
     }
     // Decode each required frame/surface once. Terrain instances and their
     // operations are materialized only for the current viewport, in source order.
@@ -532,7 +535,7 @@ export class TerrainScene {
         marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
       }
     }
-    const structures=heat?[]:[...(railway?.layers??[]),...stations.layers,...city.layers];
+    const structures=heat?[]:[...(railway?.layers??[]),...stations.layers,...city.layers,...passengers.layers];
     templates.push(...(heat?[]:carTemplates),...structures);
     for(const l of structures) {
       if(!l.frame.anchor||!l.frame.rectangle)continue;
@@ -578,6 +581,7 @@ export class TerrainScene {
       for(const i of this.railway.changedColumns(previous.railway))changed.add(i);
       for(const i of this.stations!.changedColumns(previous.stations!))changed.add(i);
       for(const i of this.city!.changedColumns(previous.city!))changed.add(i);
+      for(const i of this.passengers!.changedColumns(previous.passengers!))changed.add(i);
     }
     return [...changed];
   }
