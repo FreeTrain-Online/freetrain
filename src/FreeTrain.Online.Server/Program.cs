@@ -14,6 +14,7 @@ var allPluginDirs = pluginArguments.Directories.Concat(configuredPlugins.Select(
 var pluginCacheDir = pluginArguments.CacheDirectory ?? builder.Configuration["FreeTrainOnline:PluginCacheDirectory"]
     ?? Path.Combine(Path.GetTempPath(), "freetrain-plugin-cache");
 var optionalPlugins = await PluginStartup.Load(allPluginDirs, cacheDirectory: pluginCacheDir);
+var pinnedPacks = PluginStartup.RequireExpectedPacks(optionalPlugins, builder.Configuration.GetSection(PluginStartup.ExpectedPacksKey).Get<string[]>());
 _ = FixedHeightmaps.Read(optionalPlugins); // Validate reviewed provider metadata before serving requests.
 // W1: every world on this server requires the whole enabled set. Compose it before any world opens.
 ContentProfiles.Activate(optionalPlugins.Profile, optionalPlugins.Rules);
@@ -21,7 +22,8 @@ var contentDiagnostics = ContentProfiles.LastDiagnostics;
 var registryHolder = new PluginRegistryHolder(optionalPlugins);
 builder.Services.AddSingleton(optionalPlugins);
 builder.Services.AddSingleton(registryHolder);
-if (pluginArguments.WatchPlugins || builder.Environment.IsDevelopment())
+// Pinned packs never change while the server runs, so hot reload stays off.
+if (!pinnedPacks && (pluginArguments.WatchPlugins || builder.Environment.IsDevelopment()))
 {
     var watched = new[] { FreeTrain.Online.Content.Loader.PluginPackCompiler.LocateBundledPluginsDirectory() }
         .Concat(allPluginDirs).Distinct(StringComparer.Ordinal).ToArray();
@@ -69,6 +71,9 @@ var app = builder.Build();
 foreach (var diagnostic in contentDiagnostics)
     app.Logger.LogWarning("Optional content {PackId}/{ContributionId} left out of the {Part} profile: {Reason}",
         diagnostic.PackId, diagnostic.ContributionId, diagnostic.Part, diagnostic.Reason);
+foreach (var pack in optionalPlugins.Content.Packs)
+    app.Logger.LogInformation("Loaded optional pack {PackId} {Version} (prepared-pack.json SHA-256 {Hash}, {Check})",
+        pack.Id, pack.Version, pack.Hash, pinnedPacks ? "expected" : "not pinned");
 if (!optionalPlugins.Rules.IsEmpty)
     app.Logger.LogInformation("Composed gameplay profile from {Packs}", string.Join(", ", ContentProfiles.Active.Terrain.Packs.Select(p => $"{p.Id} {p.Version}")));
 foreach (var diagnostic in rollingStock.Diagnostics)

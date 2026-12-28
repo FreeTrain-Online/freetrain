@@ -90,6 +90,31 @@ public class OptionalPluginTests : IDisposable
     }
 
     [Fact]
+    public void Pinned_packs_refuse_a_complete_but_different_pack_and_a_missing_one()
+    {
+        static string ManifestHash(string pack) => Hash(File.ReadAllBytes(Path.Combine(pack, "prepared-pack.json")));
+        var directory = Pack();
+        var hash = ManifestHash(directory);
+        var registry = OptionalPluginRegistry.Load([directory]);
+        Assert.True(PluginStartup.RequireExpectedPacks(registry, [" " + hash.ToUpperInvariant() + " "]));
+        // Unset, or an empty Compose variable: not pinned.
+        Assert.False(PluginStartup.RequireExpectedPacks(registry, null));
+        Assert.False(PluginStartup.RequireExpectedPacks(registry, ["", null]));
+
+        // Same ID and version, valid by its own manifest: only the expected hash tells it apart.
+        var swapped = OptionalPluginRegistry.Load([Pack(definition: "swapped-picture")]);
+        Assert.Equal(registry.Content.Packs[0].Version, swapped.Content.Packs[0].Version);
+        var error = Assert.Throws<InvalidDataException>(() => PluginStartup.RequireExpectedPacks(swapped, [hash]));
+        Assert.Contains("unexpected pack synthetic-one 1", error.Message);
+        Assert.Contains(ManifestHash(directory), error.Message);
+        Assert.Contains(hash, error.Message);
+
+        Assert.Throws<InvalidDataException>(() => PluginStartup.RequireExpectedPacks(OptionalPluginRegistry.Empty, [hash]));
+        var both = OptionalPluginRegistry.Load([directory, Pack("synthetic-two")]);
+        Assert.Throws<InvalidDataException>(() => PluginStartup.RequireExpectedPacks(both, [ManifestHash(directory)]));
+    }
+
+    [Fact]
     public void Optional_stock_uses_only_selected_verified_packs_and_never_leaks_into_bundled_registry()
     {
         var directory = Pack();

@@ -1,3 +1,4 @@
+import hashlib
 import os
 import stat
 import subprocess
@@ -118,6 +119,9 @@ if cmd == 'cp':
     cname = src.split(':', 1)[0]
     src_dir = state_dir / f'container_{{cname}}'
     dst_dir = Path(dst)
+    if not src.endswith(':/.'):
+        shutil.copyfile(src_dir / src.split(':/', 1)[1], dst_dir)
+        sys.exit(0)
     dst_dir.mkdir(parents=True, exist_ok=True)
     for item in src_dir.iterdir():
         shutil.copy2(item, dst_dir / item.name)
@@ -193,6 +197,9 @@ sys.exit(1)
             check=check,
         )
 
+    def _manifest_hash(self, pack_dir):
+        return hashlib.sha256((pack_dir / 'prepared-pack.json').read_bytes()).hexdigest()
+
     def _read_env(self):
         out = {}
         for line in self.env_file.read_text(encoding='utf-8').splitlines():
@@ -225,6 +232,8 @@ sys.exit(1)
         pack_dir_v1 = self.pack_root / ('1' * 12)
         self.assertEqual(env1['FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR'], str(pack_dir_v1))
         self.assertTrue((pack_dir_v1 / 'prepared-pack.json').is_file())
+        pack_hash_v1 = self._manifest_hash(pack_dir_v1)
+        self.assertEqual(env1['FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH'], pack_hash_v1)
         self.assertEqual(stat.S_IMODE(self.env_file.stat().st_mode), 0o600)
 
         # 2. Re-running deploy with identical digest is a no-op (no restart)
@@ -243,11 +252,15 @@ sys.exit(1)
         pack_dir_v2 = self.pack_root / ('2' * 12)
         self.assertEqual(env2['FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR'], str(pack_dir_v2))
         self.assertTrue((pack_dir_v2 / 'prepared-pack.json').is_file())
+        pack_hash_v2 = self._manifest_hash(pack_dir_v2)
+        self.assertNotEqual(pack_hash_v1, pack_hash_v2)
+        self.assertEqual(env2['FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH'], pack_hash_v2)
         self.assertTrue(pack_dir_v1.is_dir(), 'Previous pack directory must be preserved for rollback')
 
         state_text = self.state_file.read_text(encoding='utf-8')
         self.assertIn(f'PREV_IMAGE={game_v1}', state_text)
         self.assertIn(f'PREV_PACK_DIR={pack_dir_v1}', state_text)
+        self.assertIn(f'PREV_PACK_HASH={pack_hash_v1}', state_text)
         backups = list(self.backup_dir.glob('saves-*.tar.gz'))
         self.assertEqual(len(backups), 1)
         self.assertIn(f'PREV_BACKUP_ARCHIVE={backups[0]}', state_text)
@@ -269,6 +282,7 @@ sys.exit(1)
         self.assertEqual(env3['FREETRAIN_ONLINE_IMAGE'], game_v1)
         self.assertEqual(env3['FREETRAIN_ONLINE_CHANNEL'], 'stable')
         self.assertEqual(env3['FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR'], str(pack_dir_v1))
+        self.assertEqual(env3['FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH'], pack_hash_v1)
         self.assertTrue(env3['FREETRAIN_ONLINE_SAVE_VOLUME'].startswith('freetrain-online_restored_'))
 
         # Verify compose used the additional plugins override file
@@ -279,6 +293,31 @@ sys.exit(1)
         res_status = self._run('status')
         self.assertIn(f'Game image:      {game_v1}', res_status.stdout)
         self.assertIn('Pack enabled:    true', res_status.stdout)
+        self.assertIn(f'Pack hash:       {pack_hash_v1}', res_status.stdout)
+
+    def test_pack_hash_comes_from_the_image_and_a_changed_directory_is_refused(self):
+        pack = 'ghcr.io/freetrain-online/additionalpluginset@sha256:' + '1' * 64
+        self._set_digests({
+            'ghcr.io/freetrain-online/freetrain:stable': 'ghcr.io/freetrain-online/freetrain@sha256:' + 'a' * 64,
+            'ghcr.io/freetrain-online/additionalpluginset:stable': pack,
+        })
+        self._run('deploy', '--no-wait')
+        recorded = self._read_env()['FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH']
+
+        # A release deployed before hashes were recorded gets one on the next deploy.
+        text = self.env_file.read_text(encoding='utf-8')
+        self.env_file.write_text(text.replace(f'FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH={recorded}\n', ''), encoding='utf-8')
+        res = self._run('deploy', '--no-wait')
+        self.assertIn('Deployment complete.', res.stdout)
+        self.assertEqual(self._read_env()['FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH'], recorded)
+
+        manifest = self.pack_root / ('1' * 12) / 'prepared-pack.json'
+        manifest.write_text('{"ref": "something else"}', encoding='utf-8')
+        res = self._run('deploy', '--force', '--no-wait', check=False)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('does not match pack image', res.stderr)
+        self.assertEqual(self._read_env()['FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH'], recorded)
+        self.assertEqual(manifest.read_text(encoding='utf-8'), '{"ref": "something else"}')
 
     def test_rejects_placeholder_secret_and_invalid_channel(self):
         self.env_file.write_text(

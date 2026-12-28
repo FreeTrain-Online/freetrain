@@ -159,6 +159,7 @@ load_runtime_config() {
 
   current_image=$(read_env_var FREETRAIN_ONLINE_IMAGE "$env_file")
   current_pack_dir=$(read_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR "$env_file")
+  current_pack_hash=$(read_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH "$env_file")
   current_save_volume=$(read_env_var FREETRAIN_ONLINE_SAVE_VOLUME "$env_file")
 
   pack_enabled_raw=$(read_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED "$env_file")
@@ -217,8 +218,35 @@ resolve_repo_digest() {
   fi
 }
 
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d ' ' -f 1
+  else
+    shasum -a 256 "$1" | cut -d ' ' -f 1
+  fi
+}
+
+# SHA-256 of prepared-pack.json, which lists the hash of every other pack file. Always read from the
+# digest-pinned image, never from the extracted directory, so a changed directory cannot vouch for itself.
+pack_manifest_hash() {
+  manifest_name="freetrain-pack-manifest-$$"
+  manifest_file=$(mktemp)
+  cleanup_manifest() {
+    "$docker_bin" rm -f "$manifest_name" >/dev/null 2>&1 || true
+    rm -f "$manifest_file"
+  }
+  trap cleanup_manifest EXIT INT TERM
+  "$docker_bin" create --platform linux/amd64 --name "$manifest_name" "$1" /ignored >/dev/null
+  "$docker_bin" cp "$manifest_name:/prepared-pack.json" "$manifest_file" >/dev/null || \
+    die "Pack image $1 is missing prepared-pack.json."
+  sha256_file "$manifest_file"
+  cleanup_manifest
+  trap - EXIT INT TERM
+}
+
 extract_pack_image() {
   pinned_pack_ref=$1
+  expected_pack_hash=$2
   pack_id=$(printf '%s' "$pinned_pack_ref" | sed -n 's/.*sha256:\([0-9a-f]\{12\}\).*/\1/p')
   if [ -z "$pack_id" ]; then
     pack_id=$("$docker_bin" image inspect --format '{{.Id}}' "$pinned_pack_ref" | sed 's/.*sha256://; s/^\(.\{12\}\).*/\1/')
@@ -227,6 +255,8 @@ extract_pack_image() {
 
   target_dir="$pack_root/$pack_id"
   if [ -f "$target_dir/prepared-pack.json" ]; then
+    [ "$(sha256_file "$target_dir/prepared-pack.json")" = "$expected_pack_hash" ] || \
+      die "$target_dir does not match pack image $pinned_pack_ref. Move it away and deploy again."
     printf 'Pack already extracted at %s\n' "$target_dir" >&2
     printf '%s' "$target_dir"
     return 0
@@ -288,6 +318,7 @@ PREV_CHANNEL=$channel
 PREV_IMAGE=$current_image
 PREV_PACK_ENABLED=$pack_enabled
 PREV_PACK_DIR=$current_pack_dir
+PREV_PACK_HASH=$current_pack_hash
 PREV_SAVE_VOLUME=$current_save_volume
 PREV_BACKUP_ARCHIVE=$prev_backup
 PREV_RECORDED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -413,6 +444,7 @@ cmd_deploy() {
   printf 'Resolved game image: %s\n' "$pinned_game_image"
 
   target_pack_dir="$current_pack_dir"
+  target_pack_hash="$current_pack_hash"
   pinned_pack_image=""
   if [ "$target_pack_enabled" = "true" ]; then
     if [ -n "$pack_tag" ]; then
@@ -430,13 +462,15 @@ cmd_deploy() {
     "$docker_bin" pull --platform linux/amd64 "$pack_pull_ref"
     pinned_pack_image=$(resolve_repo_digest "$pack_pull_ref")
     printf 'Resolved pack image: %s\n' "$pinned_pack_image"
-    target_pack_dir=$(extract_pack_image "$pinned_pack_image")
+    target_pack_hash=$(pack_manifest_hash "$pinned_pack_image")
+    target_pack_dir=$(extract_pack_image "$pinned_pack_image" "$target_pack_hash")
   fi
 
   if [ "$force_deploy" != "true" ] &&
      [ "$pinned_game_image" = "$current_image" ] &&
      [ "$target_pack_enabled" = "$pack_enabled" ] &&
-     { [ "$target_pack_enabled" != "true" ] || [ "$target_pack_dir" = "$current_pack_dir" ]; } &&
+     { [ "$target_pack_enabled" != "true" ] ||
+       { [ "$target_pack_dir" = "$current_pack_dir" ] && [ "$target_pack_hash" = "$current_pack_hash" ]; }; } &&
      [ "$(game_container_state)" = "running" ]; then
     if [ "$target_channel" != "$channel" ]; then
       set_env_var FREETRAIN_ONLINE_CHANNEL "$target_channel" "$env_file"
@@ -464,6 +498,7 @@ cmd_deploy() {
   set_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED "$target_pack_enabled" "$env_file"
   if [ "$target_pack_enabled" = "true" ]; then
     set_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR "$target_pack_dir" "$env_file"
+    set_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH "$target_pack_hash" "$env_file"
   fi
 
   pack_enabled="$target_pack_enabled"
@@ -520,6 +555,7 @@ cmd_rollback() {
   prev_image=$(read_env_var PREV_IMAGE "$state_file")
   prev_pack_enabled=$(read_env_var PREV_PACK_ENABLED "$state_file")
   prev_pack_dir=$(read_env_var PREV_PACK_DIR "$state_file")
+  prev_pack_hash=$(read_env_var PREV_PACK_HASH "$state_file")
   prev_backup=$(read_env_var PREV_BACKUP_ARCHIVE "$state_file")
 
   [ -n "$prev_image" ] || die "Rollback state $state_file does not record a previous image."
@@ -567,6 +603,8 @@ cmd_rollback() {
   set_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED "$prev_pack_enabled" "$env_file"
   if [ "$prev_pack_enabled" = "true" ]; then
     set_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR "$prev_pack_dir" "$env_file"
+    # Empty when the previous release was deployed before hashes were recorded: no check.
+    set_env_var FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH "$prev_pack_hash" "$env_file"
   fi
 
   pack_enabled="$prev_pack_enabled"
@@ -594,6 +632,7 @@ cmd_status() {
   printf 'Pack enabled:    %s\n' "$pack_enabled"
   if [ "$pack_enabled" = "true" ]; then
     printf 'Pack directory:  %s\n' "${current_pack_dir:-<unset>}"
+    printf 'Pack hash:       %s\n' "${current_pack_hash:-<unset; not checked>}"
   fi
   printf 'Save volume:     %s\n' "${current_save_volume:-${project}_saves}"
   if [ -f "$state_file" ]; then

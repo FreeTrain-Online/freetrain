@@ -776,6 +776,9 @@ public static partial class PluginPackCompiler
                 : WithBrowse(JsonSerializer.SerializeToUtf8Bytes(preparedPackObj, PrettyJson), browseMedia);
             File.WriteAllBytes(Path.Combine(tempDir, "prepared-pack.json"), preparedPackBytes);
 
+            // An existing entry is either another process's identical result or damaged; replace only the latter.
+            if (Directory.Exists(finalDir) && !TryLoadValidCachedSummary(finalDir, set.Id, set.Version, contentKey, out _))
+                Directory.Delete(finalDir, true);
             if (!Directory.Exists(finalDir))
             {
                 try { Directory.Move(tempDir, finalDir); }
@@ -821,7 +824,14 @@ public static partial class PluginPackCompiler
                 root.GetProperty("loaderVersion").GetString() != LoaderVersion)
                 return false;
             var catalogHash = root.GetProperty("catalogHash").GetString()!;
-            if (Sha256Hex(File.ReadAllBytes(catalogPath)) != catalogHash) return false;
+            // Check every file, not only the catalog: a damaged entry is a cache miss and is compiled again.
+            var files = root.GetProperty("files").Deserialize<Dictionary<string, PluginFile>>(JsonSerializerOptions.Web)!;
+            if (!files.TryGetValue("catalog.json", out var catalogFile) || catalogFile.Sha256 != catalogHash) return false;
+            foreach (var (path, file) in files)
+            {
+                var bytes = File.ReadAllBytes(Path.Combine(cachedDir, path));
+                if (bytes.LongLength != file.Bytes || Sha256Hex(bytes) != file.Sha256) return false;
+            }
             summary = new PreparedPackSummary(id, version, contentKey, cachedDir, catalogPath, catalogHash,
                 manifestPath, Sha256Hex(raw), profilesPath, []);
             return true;

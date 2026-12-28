@@ -204,6 +204,7 @@ on the target host. Record those host checks separately from local emulation res
 | `FREETRAIN_ONLINE_ADDITIONAL_PACK_ENABLED` | Set `true` so `deploy/deploy.sh` pulls, extracts and mounts AdditionalPluginSet; default `false` |
 | `FREETRAIN_ONLINE_ADDITIONAL_PACK_IMAGE` | GHCR pack repository; default `ghcr.io/freetrain-online/additionalpluginset` |
 | `FREETRAIN_ONLINE_ADDITIONAL_PACK_ROOT` | Parent directory for digest-versioned extracted packs; default `/var/lib/freetrain-online/additional-packs` |
+| `FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH` | SHA-256 of the pack's `prepared-pack.json`, recorded by `deploy/deploy.sh`. The game refuses to start with any other pack; empty (default) means no check. See [Pack check](#pack-check) |
 | `FREETRAIN_ONLINE_SAVE_VOLUME` | Optional existing/new named save volume; default `<project>_saves` |
 | `FREETRAIN_ONLINE_CHECKPOINT_INTERVAL` | Default `00:00:30`; supported range one second to five minutes |
 | `FREETRAIN_ONLINE_SITE`, `FREETRAIN_ONLINE_TLS` | Hostname and private-CA `internal` or public-certificate email |
@@ -324,6 +325,24 @@ dated directory (default `/var/lib/freetrain-online/additional-pack`), and add
 `-f deploy/compose.additional-plugins.yaml` after `-f deploy/compose.yaml` in every Compose command.
 For each new game release, rebuild the pack and extract it to a fresh directory.
 Keep the previous pack directory for rollback.
+
+### Pack check
+
+Every pack lists the hashes of its own files, so the game notices a damaged or incomplete pack
+without any setting. It cannot tell that a complete pack is not the one you meant to deploy.
+`FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH` closes that gap: with it set, the game refuses to start
+with a different pack, and the error names both hashes.
+
+`deploy/deploy.sh` reads the hash from the pulled image and records it in `deploy/.env` on every
+deploy and rollback. If you extract a pack yourself, set it by hand, and change it whenever you
+change the pack:
+
+```sh
+sha256sum /var/lib/freetrain-online/additional-pack/prepared-pack.json
+```
+
+Without Compose, the setting is `FreeTrainOnline__ExpectedPackHashes__0` (`__1` and so on for more
+packs). The list must name every optional pack. Plugin hot reload is off while it is set.
 
 - The pack must be compiled beforehand: compiling needs about 3.2 GB of memory and fails
   inside a 4 GB server's game container. Compiled, it starts in about 8 seconds and adds

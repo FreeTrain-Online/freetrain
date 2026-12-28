@@ -233,6 +233,26 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.NotEqual(first.ContentKey, third.ContentKey);
     }
 
+    [Theory]
+    [InlineData("profiles.json")][InlineData("catalog.json")][InlineData("NOTICE.txt")]
+    public void A_damaged_cache_entry_is_compiled_again(string name)
+    {
+        var setDir = CreateMinimalValidSet("damaged-set");
+        var cacheDir = Path.Combine(tempRoot, "damaged-cache");
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        var first = PluginPackCompiler.PrepareSet(setDir, cacheDir, coreDir);
+        var path = Directory.GetFiles(first.CacheDirectory, name, SearchOption.AllDirectories).First();
+        var original = File.ReadAllBytes(path);
+        var damaged = (byte[])original.Clone(); damaged[^1] ^= 1; // Same length.
+        File.WriteAllBytes(path, damaged);
+
+        var second = PluginPackCompiler.PrepareSet(setDir, cacheDir, coreDir);
+        Assert.Equal(first.CacheDirectory, second.CacheDirectory);
+        Assert.Equal(first.PreparedPackHash, second.PreparedPackHash);
+        Assert.Equal(original, File.ReadAllBytes(path));
+        Assert.Empty(Directory.GetDirectories(Path.GetDirectoryName(first.CacheDirectory)!, "*.tmp-*"));
+    }
+
     [Fact]
     public void Compiling_an_edited_set_deletes_versions_unused_for_a_day_but_keeps_recent_ones()
     {

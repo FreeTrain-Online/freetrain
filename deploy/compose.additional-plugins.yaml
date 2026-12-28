@@ -6,6 +6,8 @@ services:
   game:
     environment:
       FreeTrainOnline__PluginDirectories__0: /plugins/additional
+      # SHA-256 of the pack's prepared-pack.json. The game refuses to start with any other pack; empty means no check.
+      FreeTrainOnline__ExpectedPackHashes__0: ${FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH:-}
     volumes:
       - type: bind
         source: ${FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR:-/var/lib/freetrain-online/additional-pack}

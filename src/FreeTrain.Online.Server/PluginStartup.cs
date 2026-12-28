@@ -284,6 +284,28 @@ public static class PluginStartup
         return (dirs, rem);
     }
 
+    /// <summary>
+    /// Production guard: a pack's file hashes come from its own manifest, so they catch damage but not a
+    /// different, complete pack. When the operator lists the expected manifest hashes
+    /// (<c>sha256sum prepared-pack.json</c>; deploy/deploy.sh records them), the loaded optional packs must
+    /// be exactly those. An empty list means no check. Returns whether the packs are pinned.
+    /// </summary>
+    public static bool RequireExpectedPacks(OptionalPluginRegistry registry, IEnumerable<string?>? expectedHashes)
+    {
+        var expected = (expectedHashes ?? []).Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h!.Trim().ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+        if (expected.Count == 0) return false;
+        var packs = registry.Content.Packs;
+        var unexpected = packs.Where(p => !expected.Contains(p.Hash)).Select(p => $"unexpected pack {p.Id} {p.Version} with prepared-pack.json SHA-256 {p.Hash}");
+        var absent = expected.Where(h => packs.All(p => p.Hash != h)).Order(StringComparer.Ordinal).Select(h => $"no loaded pack has the expected SHA-256 {h}");
+        var problems = unexpected.Concat(absent).ToArray();
+        if (problems.Length > 0)
+            throw new InvalidDataException($"Optional packs do not match {ExpectedPacksKey}: {string.Join("; ", problems)}. " +
+                "Restore the deployed pack, or update the expected hash if this pack is intended.");
+        return true;
+    }
+
+    public const string ExpectedPacksKey = "FreeTrainOnline:ExpectedPackHashes";
+
     public static Task<OptionalPluginRegistry> Load(
         string[] directories,
         string? preparationDirectory = null,

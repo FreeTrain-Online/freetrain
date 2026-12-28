@@ -83,6 +83,15 @@ jobs:
           path: tmp/browser-artifacts/
           retention-days: 7
 
+  scripts:
+    name: Deployment and localization scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run script tests
+        run: python3 -m unittest scripts/tests/test_deploy_script.py scripts/tests/test_plugin_localizations.py
+
   container:
     name: Release container
     runs-on: ubuntu-latest
