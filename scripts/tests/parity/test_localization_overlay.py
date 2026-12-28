@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
-spec = importlib.util.spec_from_file_location('localization', Path(__file__).resolve().parents[1] / 'reconcile-localization.py')
+spec = importlib.util.spec_from_file_location('localization', Path(__file__).resolve().parents[2] / 'reconcile-localization.py')
 overlay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(overlay)
 READ = overlay.read

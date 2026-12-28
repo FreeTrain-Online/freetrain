@@ -537,6 +537,17 @@ Release, runs headless tests, installs frontend packages with `deno install --fr
 shared fixtures, checks generated types and Svelte/TypeScript, and builds static
 files into `web/dist/`.
 
+A few checks compare the game with a stored hash or list. Each can be updated by hand:
+
+| Check | What it prevents | When you change it on purpose |
+| --- | --- | --- |
+| [Pack check](doc/web-deployment.md#pack-check) | A production server starting with damaged or unexpected plugin packs | `deploy.sh` sets it for each release |
+| [`published-ids.txt`](tests/fixtures/published-ids.txt) | Removing or renaming a plugin ID that saved games use | Edit the list as its header explains |
+| [`state-digests.txt`](tests/fixtures/state-digests.txt) | The simulation giving a different result by accident | Rerun the tests in update mode as its header explains |
+
+The records in `doc/parity` are [frozen](doc/parity/README.md#frozen-records) and are not part
+of this script.
+
 For browser interaction checks after the build:
 
 ```sh

@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest import mock
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location('legacy_profiles_review', SCRIPTS / 'review-legacy-profiles.py')
 review = importlib.util.module_from_spec(spec)

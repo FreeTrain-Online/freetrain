@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location('legacy_reader_review', SCRIPTS / 'review-legacy-reader.py')
 review = importlib.util.module_from_spec(spec)

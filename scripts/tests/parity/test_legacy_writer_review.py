@@ -7,7 +7,7 @@ import struct
 import sys
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location('legacy_writer_review', SCRIPTS / 'review-legacy-writer.py')
 review = importlib.util.module_from_spec(spec)

@@ -2,6 +2,8 @@
 
 **Current authority: stable FreeTrain ExAV 2.1.1.12 / V2.**
 
+These records are [frozen](#frozen-records).
+
 The [retired audit tools](#retired-audit-tools)
 used an earlier content pipeline. The evidence below retains the original
 inputs and results. Current bundled content is checked by `deno task --cwd web check:content`.
@@ -115,6 +117,23 @@ and reproduction commands. New ExAV artifacts belong at this level with an
 WORLDGEN IDs, source-rule delivery, owner extensions, translation dispositions and
 native/later-system deferrals are recorded separately.
 
+## Frozen records
+
+The port was accepted in December 2026. The records in this directory describe it as it was
+then. They are history, not a specification that the game must keep matching:
+
+- `scripts/check-web-prototype.sh` and CI no longer check them. A change to the game, its text
+  or its plugins does not need a matching change here.
+- `./scripts/check-parity-records.sh` still runs all of the old checks, including the tests in
+  `scripts/tests/parity`. Run it after changing one of those tools.
+- If a check fails because the game has moved on, leave the record as it is. Don't refresh
+  its hashes to make the check pass.
+- Keep the files where they are. Some C# and web tests read their data from these records.
+
+Two generated files belong to the running game: `legacy-profiles.json` and
+`legacy-identity-index.json` in `src/FreeTrain.Online.Persistence/Legacy`. Change them with
+`scripts/review-legacy-profiles.py` and `scripts/review-legacy-history.py`, not by hand.
+
 ## Retired audit tools
 
 These Python tools read the former checked-in bundled catalog, or a generator
@@ -141,5 +160,5 @@ FreeTrain distributions. Revision `c227f299` is the last one that holds them:
 - the archive reader (`--source-root`) of `review-legacy-profiles.py`; the enum declarations and
   source pins it took are frozen in [legacy-import-profiles.json](legacy-import-profiles.json)
 
-The records they wrote stay here as evidence and as inputs to current checks. To
+The records they wrote stay here as evidence and as test data. To
 replay an audit, use a checkout whose catalog matches the recorded evidence.

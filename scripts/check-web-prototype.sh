@@ -13,24 +13,8 @@ if (!installed || installed[1] !== minimum[1] || installed[2] !== minimum[2] || 
 }
 '
 python3 scripts/check-project-boundaries.py
-python3 scripts/review-stations.py --check
-python3 scripts/review-city.py --check
-python3 scripts/review-economy.py --check
-python3 scripts/review-workflows.py --check
-python3 scripts/workflow-fixtures.py --check
-python3 scripts/reconcile-localization.py --check
-python3 scripts/reconcile-p9-delivery.py --check
-python3 scripts/review-legacy-reader.py --check
-python3 scripts/review-legacy-writer.py --check
-python3 scripts/review-legacy-profiles.py --check
-python3 scripts/review-legacy-history.py --check
-python3 scripts/export-legacy-fixtures.py --check
 deno task --cwd web check:content
 python3 -m unittest discover -s scripts/tests
-python3 scripts/relief-fixtures.py --check
-python3 scripts/coast-fixtures.py --check
-python3 scripts/water-fixtures.py --check
-python3 scripts/forest-fixtures.py --check
 dotnet restore FreeTrain.Online.slnx --locked-mode
 dotnet build FreeTrain.Online.slnx -c Release --no-restore
 dotnet test FreeTrain.Online.slnx -c Release --no-build --no-restore

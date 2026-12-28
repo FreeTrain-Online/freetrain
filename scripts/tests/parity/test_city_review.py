@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location('city_review', ROOT / 'scripts/review-city.py')
 city = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(city)

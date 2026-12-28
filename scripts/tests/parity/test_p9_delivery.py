@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
-spec = importlib.util.spec_from_file_location('p9_delivery', Path(__file__).resolve().parents[1] / 'reconcile-p9-delivery.py')
+spec = importlib.util.spec_from_file_location('p9_delivery', Path(__file__).resolve().parents[2] / 'reconcile-p9-delivery.py')
 delivery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(delivery)
 READ, TEXT, EXISTS, SHA = delivery.read, delivery.text, delivery.exists, delivery.sha

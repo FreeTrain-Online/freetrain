@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('stadium_localization', SCRIPTS / 'check-stadium-localization.py')
 check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(check)
