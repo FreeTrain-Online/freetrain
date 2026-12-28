@@ -2,13 +2,17 @@
 // "Let the city build roads" rule (CityDevelopmentSettings.CityRoads). The street
 // layout (station avenue, parallel main street, spacing, joining) follows ExAV's
 // unused experiments/RoadSimulator (RoadExtender.cs, World.cs). Its growth loop,
-// which paves the whole map, is replaced by demand from selected buildings.
+// which paves the whole map, is replaced by demand from selected buildings, and
+// the U and E shaped station streets are the owner's additions.
 // Original authors, LGPL-2.1-or-later.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;
 
 public sealed record CityRoadLeg(Location From, Location To, DefinitionReference Road);
+
+// The layouts of a station's first streets, seen with the station below.
+public enum CityStationStreets { T, U, E }
 
 public static class CityRoads
 {
@@ -20,9 +24,11 @@ public static class CityRoads
     // Along a street, every this many cells stay clear for a side street, or
     // buildings would close the frontage and the network could never branch.
     public const int SideStreet = 12;
-    // A station with no street this close gets its own avenue and main street.
+    // A station with no street this close gets its own station streets.
     public const int StationRange = 8;
     public const int MainStreetArm = 6, MinimumMainStreet = 5;
+    // The side streets of a U or E are one block long, or at least this.
+    public const int MinimumSideStreet = 4;
     // Streets farther than this from a building are not extended towards it.
     public const int ExtensionRange = 40;
     // The search reaches a selected building again after three hours at the
@@ -81,8 +87,8 @@ public static class CityRoads
         c.X >= plan.Site.X && c.X < plan.Site.X + plan.SizeX && c.Y >= plan.Site.Y && c.Y < plan.Site.Y + plan.SizeY);
 
     // The vacant, level cells kept for the network in range: one block ahead of
-    // every street end and to both sides of it, and beside a straight street at
-    // every SideStreet-th column or row of the map.
+    // every street end and to both sides of it, beyond every corner, and beside a
+    // straight street at every SideStreet-th column or row of the map.
     private static HashSet<Location> Kept(MixedWorld world, CitySelectedPlan plan)
     {
         const int margin = Reach + Block;
@@ -94,7 +100,9 @@ public static class CityRoads
                 if (!StreetAt(world, end)) continue;
                 // Road edges are heading bits (0, 2, 4, 6); an end has exactly one.
                 var edges = world.At(end)!.Traffic!.Road!.Edges;
-                if (int.IsPow2(edges))
+                // The corners of a U or E station street can go on in the same way,
+                // which is how the streets of two stations meet.
+                if (int.IsPow2(edges) || IsCorner(edges))
                     foreach (var way in Headings) if ((edges & Bit(way)) == 0) Keep(end, way);
                 foreach (var side in new[] { Heading.North, Heading.East })
                 {
@@ -118,6 +126,8 @@ public static class CityRoads
     private static Location Step(Location p, Heading heading, int cells) =>
         p with { X = p.X + heading.Offset.X * cells, Y = p.Y + heading.Offset.Y * cells };
     private static int Bit(Heading heading) => 1 << heading.Index;
+    private static bool IsCorner(int edges) => int.PopCount(edges) == 2 &&
+        edges != (Bit(Heading.North) | Bit(Heading.South)) && edges != (Bit(Heading.East) | Bit(Heading.West));
     private static bool IsLevel(MixedWorld world, Location p)
     {
         if (!world.Terrain.Space.ContainsVoxel(p) || p.Z < world.Terrain.WaterLevel) return false;
@@ -167,42 +177,106 @@ public static class CityRoads
         return served ? extensions : [..StationStreets(world, station, plan.Site, wide), ..extensions];
     }
 
-    // World.setStation: an avenue leaves the station and a main street crosses
-    // its far end, normally four cells out. The longest main street wins, then
-    // the usual distance, then the one nearest the building.
+    // The first streets of a station are shaped like a T, a U or an E. The T
+    // stands on the station; the U and the E have their back along its front and
+    // open away from it. The station's position picks the shape, so no random
+    // number is drawn and nothing is saved; the others follow where it does not fit.
     private static IEnumerable<ImmutableArray<CityRoadLeg>> StationStreets(MixedWorld world, StationBuilding station, Location target, DefinitionReference road)
     {
+        var shapes = Enum.GetValues<CityStationStreets>();
+        var first = (int)Shape(station.Location);
+        return Enumerable.Range(0, shapes.Length).SelectMany(i => shapes[(first + i) % shapes.Length] switch
+        {
+            CityStationStreets.T => Avenues(world, station, target, road),
+            CityStationStreets.U => Combs(world, station, target, road, [-Block / 2, Block / 2]),
+            _ => Combs(world, station, target, road, [-Block, 0, Block])
+        });
+    }
+
+    // Mixes the coordinates, so that stations along one line differ.
+    public static CityStationStreets Shape(Location station)
+    {
+        var hash = unchecked((uint)station.X * 73856093u ^ (uint)station.Y * 19349663u);
+        return (CityStationStreets)((hash ^ hash >> 16) % 3);
+    }
+
+    // Every cell in front of a side of the station, with the way out from it.
+    private static IEnumerable<(Heading Heading, Location Start)> Fronts(MixedWorld world, StationBuilding station)
+    {
         var size = world.Stations!.Profile.Resolve(station.Definition);
-        var found = new List<(int Length, int Depth, int Distance, ImmutableArray<CityRoadLeg> Legs)>();
-        int[] depths = [4, 3, 5, 2];
         foreach (var heading in Headings)
         {
             var (dx, dy) = heading.Offset;
             for (var i = 0; i < (dx != 0 ? size.SizeY : size.SizeX); i++)
-            {
-                var start = station.Location with
+                yield return (heading, station.Location with
                 {
                     X = station.Location.X + (dx > 0 ? size.SizeX : dx < 0 ? -1 : i),
                     Y = station.Location.Y + (dy > 0 ? size.SizeY : dy < 0 ? -1 : i)
-                };
-                var clear = 0;
-                while (clear < depths.Max() && IsOpen(world, Step(start, heading, clear))) clear++;
-                for (var d = 0; d < depths.Length; d++)
-                {
-                    if (clear < depths[d]) continue;
-                    var corner = Step(start, heading, depths[d] - 1);
-                    Heading right = heading.Right90, left = heading.Left90;
-                    int a = 0, b = 0;
-                    while (a < MainStreetArm && IsOpen(world, Step(corner, right, a + 1))) a++;
-                    while (b < MainStreetArm && IsOpen(world, Step(corner, left, b + 1))) b++;
-                    if (a + b + 1 < MinimumMainStreet) continue;
-                    found.Add((a + b + 1, d, Distance(corner, target),
-                        [new(start, corner, road), new(Step(corner, left, b), Step(corner, right, a), road)]));
-                }
+                });
+        }
+    }
+
+    // World.setStation: an avenue leaves the station and a main street crosses
+    // its far end, normally four cells out. The longest main street wins, then
+    // the usual distance, then the one nearest the building.
+    private static IEnumerable<ImmutableArray<CityRoadLeg>> Avenues(MixedWorld world, StationBuilding station, Location target, DefinitionReference road)
+    {
+        var found = new List<(int Length, int Depth, int Distance, ImmutableArray<CityRoadLeg> Legs)>();
+        int[] depths = [4, 3, 5, 2];
+        foreach (var (heading, start) in Fronts(world, station))
+        {
+            var clear = 0;
+            while (clear < depths.Max() && IsOpen(world, Step(start, heading, clear))) clear++;
+            for (var d = 0; d < depths.Length; d++)
+            {
+                if (clear < depths[d]) continue;
+                var corner = Step(start, heading, depths[d] - 1);
+                Heading right = heading.Right90, left = heading.Left90;
+                int a = 0, b = 0;
+                while (a < MainStreetArm && IsOpen(world, Step(corner, right, a + 1))) a++;
+                while (b < MainStreetArm && IsOpen(world, Step(corner, left, b + 1))) b++;
+                if (a + b + 1 < MinimumMainStreet) continue;
+                found.Add((a + b + 1, d, Distance(corner, target),
+                    [new(start, corner, road), new(Step(corner, left, b), Step(corner, right, a), road)]));
             }
         }
         // LINQ ordering is stable, so equal streets keep heading and side order.
         return found.OrderByDescending(f => f.Length).ThenBy(f => f.Depth).ThenBy(f => f.Distance).Select(f => f.Legs);
+    }
+
+    // The U and the E: a street along the front of the station and side streets
+    // of one length leaving it, `offsets` cells to the right of the station. They
+    // are a block apart, like all parallel streets. The longest side streets win,
+    // then the ones nearest the building.
+    private static IEnumerable<ImmutableArray<CityRoadLeg>> Combs(MixedWorld world, StationBuilding station, Location target,
+        DefinitionReference road, int[] offsets)
+    {
+        var found = new List<(int Length, int Distance, ImmutableArray<CityRoadLeg> Legs)>();
+        foreach (var (heading, start) in Fronts(world, station))
+        {
+            var right = heading.Right90;
+            if (!Enumerable.Range(offsets[0], offsets[^1] - offsets[0] + 1).All(i => IsOpen(world, Step(start, right, i)))) continue;
+            var length = 0;
+            while (length < Block && offsets.All(o => IsOpen(world, Step(Step(start, right, o), heading, length + 1)))) length++;
+            if (length < MinimumSideStreet) continue;
+            found.Add((length, Distance(Step(start, heading, length), target),
+                [new(Ahead(Step(start, right, offsets[0]), heading.Left90), Ahead(Step(start, right, offsets[^1]), right), road),
+                 ..offsets.Select(o => Step(start, right, o)).Select(p => new CityRoadLeg(p, Step(p, heading, length), road))]));
+        }
+        return found.OrderByDescending(f => f.Length).ThenBy(f => f.Distance).Select(f => f.Legs);
+
+        // The back runs on to a street straight ahead within two blocks, usually
+        // that of the next station on the line.
+        Location Ahead(Location corner, Heading way)
+        {
+            for (var i = 1; i <= 2 * Block; i++)
+            {
+                var p = Step(corner, way, i);
+                if (StreetAt(world, p)) return world.At(p)!.Traffic!.Rail == null ? p : corner;
+                if (!IsOpen(world, p)) break;
+            }
+            return corner;
+        }
     }
 
     private static int Distance(Location a, Location b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);

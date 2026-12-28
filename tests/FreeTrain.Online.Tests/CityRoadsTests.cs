@@ -137,19 +137,75 @@ public class CityRoadsTests
     [Fact]
     public void A_station_without_a_street_gets_an_avenue_and_a_main_street_across_its_end()
     {
-        var s = B.Scene(1979); // station at (21, 16)
+        Location station = new(18, 16, 2);
+        Assert.Equal(CityStationStreets.T, CityRoads.Shape(station));
+        var s = B.Scene(1979, [station]);
         var laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
-        var expected = Line(21, 12, 21, 15); expected.UnionWith(Line(15, 12, 27, 12));
+        var expected = Line(18, 12, 18, 15); expected.UnionWith(Line(12, 12, 24, 12));
         Assert.Equal(expected, Roads(laid));
         Assert.Single(laid.Voxels.Where(v => v.Traffic?.Road != null).Select(v => v.Traffic!.Road!.Definition).Distinct());
         Assert.NotNull(CityRoads.Beside(laid, House(Site)));
         // Track above the station: the street goes to another side.
-        s = Track(s, new(14, 15, 2), new(28, 15, 2));
+        s = Track(s, new(11, 15, 2), new(25, 15, 2));
         laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
         Assert.DoesNotContain(Roads(laid), p => p.Y <= 15);
         // A player's street within reach of the station takes its place.
         s = Road(B.Scene(1979), new(10, 20, 2), new(28, 20, 2));
         Assert.All(CityRoads.Routes(s.World, B.Id(s), House(Site)), r => Assert.Equal(20, Assert.Single(r).From.Y));
+    }
+
+    [Fact]
+    public void Other_stations_get_a_U_or_an_E_with_its_back_along_the_station()
+    {
+        // The back is the row in front of the station; the side streets leave it.
+        var s = B.Scene(1979); // station at (21, 16)
+        Assert.Equal(CityStationStreets.U, CityRoads.Shape(new(21, 16, 2)));
+        var laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
+        var expected = Line(18, 15, 24, 15);
+        foreach (var x in new[] { 18, 24 }) expected.UnionWith(Line(x, 9, x, 14));
+        Assert.Equal(expected, Roads(laid));
+        Assert.NotNull(CityRoads.Beside(laid, House(Site)));
+
+        s = B.Scene(1979, [new(16, 16, 2)]);
+        Assert.Equal(CityStationStreets.E, CityRoads.Shape(new(16, 16, 2)));
+        laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
+        expected = Line(10, 15, 22, 15);
+        foreach (var x in new[] { 10, 16, 22 }) expected.UnionWith(Line(x, 9, x, 14));
+        Assert.Equal(expected, Roads(laid));
+        Assert.Single(laid.Voxels.Where(v => v.Traffic?.Road != null).Select(v => v.Traffic!.Road!.Definition).Distinct());
+        // The corners turn, the middle street joins, and the side streets end open.
+        int Edges(int x, int y) => laid.At(new(x, y, 2))!.Traffic!.Road!.Edges;
+        Assert.Equal([2, 3, 2], new[] { 10, 16, 22 }.Select(x => int.PopCount(Edges(x, 15))));
+        Assert.All(new[] { 10, 16, 22 }, x => Assert.Equal(1, int.PopCount(Edges(x, 9))));
+    }
+
+    [Fact]
+    public void A_station_without_room_for_its_own_layout_gets_another_one()
+    {
+        // Two vacant rows on either side of the U station: no side street of a U
+        // or an E fits in any direction, but a short avenue does.
+        var s = B.Scene(1979);
+        foreach (var y in new[] { 13, 19 }) s = Track(s, new(12, y, 2), new(28, y, 2));
+        var laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
+        var expected = Line(21, 14, 21, 15); expected.UnionWith(Line(15, 14, 27, 14));
+        Assert.Equal(expected, Roads(laid));
+    }
+
+    [Fact]
+    public void The_back_of_a_U_runs_on_to_a_street_ahead_and_its_corners_stay_clear()
+    {
+        // U station at (21, 16): the back ends at columns 18 and 24.
+        var s = Road(B.Scene(1979), new(12, 9, 2), new(12, 20, 2));
+        var laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
+        Assert.Superset(Line(12, 15, 24, 15), Roads(laid));
+        Assert.Equal(3, int.PopCount(laid.At(new(12, 15, 2))!.Traffic!.Road!.Edges));
+
+        // Without one, no building closes the row beyond a corner.
+        s = B.Scene(1979);
+        laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
+        Assert.DoesNotContain(new(17, 15, 2), Roads(laid));
+        Assert.NotEqual(15, CityRoads.Beside(laid, At(House(Site), 17, 15))!.Value.Y);
+        Assert.Null(CityRoads.Unserved(laid, At(House(Site), 14, 15)));
     }
 
     [Fact]
@@ -194,7 +250,7 @@ public class CityRoadsTests
             reopened = B.Exact(s, reopened);
             if (!before.SetEquals(Roads(s.World))) { laid++; Assert.True(hour <= CityRoads.LayingHours); }
         }
-        Assert.Equal((1, 16), (laid, Roads(s.World).Count));
+        Assert.Equal((1, 19), (laid, Roads(s.World).Count));
         Assert.Equal(money, s.Construction.Accounts.Transactions);
 
         // Off, the same day lays nothing.

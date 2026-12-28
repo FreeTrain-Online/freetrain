@@ -199,15 +199,24 @@ selected building has no place beside one. While the rule is on:
   starts again. The search needs at least three hours to select another building, so a station lays
   at most one road a day and no extra state is saved. Later in the day the building is dropped, to
   wait for the next road. Only when no road can be laid does the building keep its own position.
-- **Station streets.** With no street within 8 cells of the station, the road is a two-lane avenue
-  (normally 4 cells) and a main street of up to 13 cells across its end.
+- **Station streets.** With no street within 8 cells of the station, the city lays two-lane streets in
+  one of three shapes (owner request, 2026-12-28; `CityRoads.Shape`). The station's position picks the
+  shape, so no random number is drawn and nothing is saved. Where that shape has no room, the next one
+  in the order T, U, E is tried.
+  - **T:** an avenue (normally 4 cells) and a main street of up to 13 cells across its end.
+  - **U:** a street of 7 cells along the front of the station, and a side street away from the station
+    at each end.
+  - **E:** the same with a street of 13 cells and three side streets. In both, side streets are 6 cells
+    apart and 6 long, or all equally shorter, down to 4.
+  - The back of a U or an E runs on to a street straight ahead within 12 cells, usually that of the
+    next station on the line. Without this, neighbouring stations often kept separate networks.
 - **Extensions.** Otherwise it is one 6-cell block from an existing street at the building's level,
   the player's streets included, or up to 12 cells to join a street ahead. It must bring the network
   nearer to the building, stay 6 cells from parallel streets, and cross at most one line of one or two
   straight tracks. Continuing a street keeps its road type; branches are one-lane.
-- **Space kept clear.** Buildings leave one block ahead of and beside every street end, and beside a
-  straight street at every 12th map column or row. Without this the frontage closes and the network
-  cannot branch.
+- **Space kept clear.** Buildings leave one block ahead of and beside every street end, one block beyond
+  every corner, and beside a straight street at every 12th map column or row. Without this the
+  frontage closes and the network cannot branch.
 - **Cost and ownership.** The road goes through the player's road tool rules but books nothing. It is
   an ordinary road: the player can remove it, and it may be laid again. Development never replaces it.
 - **Cap.** The city stops at 2,048 road voxels in the world (the player's count too), or when track

@@ -7,7 +7,7 @@ import {readFileSync,mkdirSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
-import {openPanel,closePanel,stepClock} from './browser-helpers.ts';
+import {openPanel,closePanel,stepClock,withoutStockOpening} from './browser-helpers.ts';
 const digest=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 
 const serverURL='http://127.0.0.1:5420',webURL='http://127.0.0.1:4493';
@@ -37,7 +37,17 @@ async function memorySampler(browser:Browser) {
   let pending=Promise.resolve();const timer=setInterval(()=>{if(!busy)pending=collect();},250);await collect();
   return {values:()=>({sampledServerPeakRss:serverRss,sampledBrowserPeakRss:browserRss,sampleIntervalMs:250}),stop:async()=>{clearInterval(timer);await pending;await cdp.detach();}};
 }
+// Never run this suite beside another heavy run, even from a second checkout on other ports. A heavy
+// commit holds the server for seconds; with the CPU shared, a reply can wait past the 5 s output limit,
+// the server drops the client (outputLag) and the case fails with "Feedback deadline".
+// The config's single worker covers one run; this check covers a second run on the same ports, which
+// would otherwise pass its health poll against the first run's server and replace its world.
+async function requireFreePorts(){
+  for(const url of [serverURL,webURL])if(await fetch(url).then(()=>true,()=>false))
+    throw new Error(`${url} is already in use. Capacity suites must run one at a time; wait for the other run or stop it.`);
+}
 test.beforeAll(async()=>{
+  await requireFreePorts();
   mkdirSync(directory,{recursive:true});await startServer();
   web=log(spawn('deno',['run','--no-config','--node-modules-dir=manual','-A','node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4493','--strictPort'],{env:{...process.env,FREETRAIN_ONLINE_API_TARGET:serverURL}}));
   await expect.poll(async()=>{try{return(await fetch(webURL)).ok;}catch{return false;}}).toBe(true);
@@ -194,7 +204,7 @@ test('P4-23 heavy resource field and exact railway picking while shared time run
   await page.getByRole('button',{name:'Pause',exact:false}).first().click();await expect(page.getByTestId('clock-state')).toHaveText('Paused');
   await page.screenshot({path:join(directory,'heavy-resource-field.png'),fullPage:true});
   const final=JSON.parse((await(await page.request.get('/api/saves/download',{timeout:60000})).body()).toString());
-  await assertExact(final.mixed,saved.mixed,"final.mixed");await assertExact(final.packedTerrain,saved.packedTerrain,"final.packedTerrain");expect(BigInt(final.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
+  await assertExact(withoutStockOpening(saved.mixed,final.mixed),saved.mixed,"final.mixed");await assertExact(final.packedTerrain,saved.packedTerrain,"final.packedTerrain");expect(BigInt(final.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
   writeFileSync(join(directory,'heavy-resource-field.json'),JSON.stringify({railPicks,paints,railPick:stats(railPicks),paint:stats(paints),zoomSamples,zoomFeedback:stats(zoomSamples.map(s=>s.feedbackMs)),zoomSettled:stats(zoomSamples.map(s=>s.settledMs)),owner,clockAdvanced:true,...memory.values()},null,2)+'\n');
  }finally{await memory.stop();}
 });
@@ -261,7 +271,8 @@ for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper 
  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  const stepped=JSON.parse((await snapshot()).toString());
  expect(BigInt(stepped.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
- await assertExact(stepped.mixed,saved.mixed,"stepped.mixed");await assertExact(stepped.packedTerrain,saved.packedTerrain,"stepped.packedTerrain");
+ // The first live minute opens the stock market; nothing else may change.
+ await assertExact(withoutStockOpening(saved.mixed,stepped.mixed),saved.mixed,"stepped.mixed");await assertExact(stepped.packedTerrain,saved.packedTerrain,"stepped.packedTerrain");
  expect(errors).toEqual([]);
  writeFileSync(join(directory,`upper-limit-${kind}-${locale}.json`),JSON.stringify({kind,locale,railwayVoxels:saved.mixed.voxels.length,accountEntries:saved.mixed.accounts.transactions.length,reason,receipt,sha256:digest(full),noPartialEffect:true,reopenedExactly:true,clockStillWorks:true,pageErrors:errors},null,2)+'\n');
 });
@@ -291,7 +302,11 @@ for(const locale of ['en','ja'])test(`journal window ${locale}: a full journal k
  expect(accounts.transactions.length).toBe(8192);expect(accounts.baseline.last.sequence).toBe('1');
  expect(accounts.transactions[0].sequence).toBe('2');expect(accounts.transactions.at(-1).sequence).toBe('8193');
  await assertExact(accounts.baseline.last,initial.mixed.accounts.transactions[0],"accounts.baseline.last");
- expect(saved.cash).toBe(accounts.transactions.at(-1).cashAfter);
+ // The save derives cash from the journal: both builds are charged once, and the live funds agree.
+ const charged=accounts.transactions.slice(-2).map((t:any)=>BigInt(t.expenditure));expect(charged.every((v:bigint)=>v>0n)).toBe(true);
+ const cash=BigInt(initial.mixed.accounts.transactions.at(-1).cashAfter)-charged[0]-charged[1];
+ expect(accounts.transactions.at(-1).cashAfter).toBe(String(cash));
+ await expect(page.getByTestId('current-funds')).toHaveText('¥'+new Intl.NumberFormat(locale).format(cash));
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:full,timeout:60000})).ok()).toBe(true);
  await page.reload();await ready(page);expect(digest(await snapshot())).toBe(digest(full));
  await stepClock(page);
