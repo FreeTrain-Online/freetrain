@@ -47,7 +47,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
     internal static SessionHost Host(byte[] bytes) => new(Open(bytes), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
         c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
-        CityRoads: c.CityRoads ? true : null);
+        CityRoads: c.CityRoads ? true : null, BalancedGrowth: c.BalancedGrowth ? true : null);
     static (int, int, int) K(Location p) => (p.X, p.Y, p.Z);
     static string Stream(RandomStreamsState r) => JsonSerializer.Serialize(r.Streams.Single(x => x.Id == CityDevelopment.RandomStream));
 

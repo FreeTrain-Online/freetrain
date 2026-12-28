@@ -7194,7 +7194,11 @@
         },
         "cityRoads": {
           "type": "boolean",
-          "description": "Not an ExAV setting: true places new city buildings beside nearby roads. Absent means off; snapshots write it only as true."
+          "description": "Not an ExAV setting: true lets the city build roads and place new buildings beside them. Absent means off; snapshots write it only as true."
+        },
+        "balancedGrowth": {
+          "type": "boolean",
+          "description": "Not an ExAV setting: true gives every building design one chance and limits farmland when the city chooses what to build. Absent means off; snapshots write it only as true."
         }
       }
     },
@@ -9513,7 +9517,11 @@
         },
         "cityRoads": {
           "type": "boolean",
-          "description": "Not an ExAV setting: true places new city buildings beside nearby roads. Absent means off."
+          "description": "Not an ExAV setting: true lets the city build roads and place new buildings beside them. Absent means off."
+        },
+        "balancedGrowth": {
+          "type": "boolean",
+          "description": "Not an ExAV setting: true gives every building design one chance and limits farmland when the city chooses what to build. Absent means off."
         }
       }
     },

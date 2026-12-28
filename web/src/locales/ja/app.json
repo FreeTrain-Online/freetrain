@@ -1350,6 +1350,8 @@
   "developmentGrowthPaused": "この世界では都市の発展が一時停止しています。",
   "developmentCityRoads": "都市に道路を造らせる",
   "developmentCityRoadsHelp": "都市が駅の近くに道路を造り、延ばしていきます。費用はかかりません。新しい建物は、できるだけ道路沿いに建ちます。都市が造った道路は撤去できますが、また造られることがあります。敷地がふさがっている場合は、同じ日のうちに別の場所を探すことがあります。",
+  "developmentBalancedGrowth": "建つ建物の偏りを抑える",
+  "developmentBalancedGrowthHelp": "色や向きの種類の数に関係なく、どの建物も同じ確率で選ばれ、近くに同じ建物が並びにくくなります。農地が広がる範囲も、周辺のごく一部に限られます。",
   "developmentGroupLandValue": "地価",
   "developmentGroupDevelopment": "発展度",
   "developmentGroupPrice": "建物価格",

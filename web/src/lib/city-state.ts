@@ -119,9 +119,9 @@ function cityChecks(read:Snapshot,c:City) {
 const validCityCallbacks=(c:City)=>!(c.heatCallback&&(c.heatCallback.handlerId!=='city/heat'||BigInt(c.heatCallback.interval)<=0n)||
  c.developmentCallback&&(c.developmentCallback.handlerId!=='city/development'||BigInt(c.developmentCallback.interval)<=0n));
 function validSettings(c:City):boolean {
- // The two switches (not ExAV) are the only non-numbers: growthEnabled is written only as false, cityRoads only as true.
- const {growthEnabled,cityRoads,...numbers}=c.settings;
- return [growthEnabled,cityRoads].every(v=>v===undefined||typeof v==='boolean')&&Object.values(numbers).every(v=>Number.isFinite(v))&&
+ // The three switches (not ExAV) are the only non-numbers: growthEnabled is written only as false, the others only as true.
+ const {growthEnabled,cityRoads,balancedGrowth,...numbers}=c.settings;
+ return [growthEnabled,cityRoads,balancedGrowth].every(v=>v===undefined||typeof v==='boolean')&&Object.values(numbers).every(v=>Number.isFinite(v))&&
   c.settings.updateFrequencyHours>=1&&c.settings.maximumPricePower!==0&&Number.isFinite(1/c.settings.maximumPricePower);
 }
 const uniqueFences=(c:City)=>new Set(c.fences.map(f=>`${key(f.location)}/${f.side}`)).size===c.fences.length;

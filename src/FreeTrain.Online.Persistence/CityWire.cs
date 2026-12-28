@@ -47,9 +47,9 @@ public static class CityWire
     private static CityHeatRead M(CityHeatState v) => heat.GetValue(v, h => new(h.HorizontalSize, h.VerticalSize, h.Q, h.Back, h.Rho));
     private static CityHeatState M(CityHeatRead v) => new(v.HorizontalSize, v.VerticalSize, v.Q.ToImmutableArray(), v.Back.ToImmutableArray(), v.Rho.ToImmutableArray());
     // GrowthEnabled is written only when false; absent (older saves) reads as enabled.
-    // CityRoads is written only when true; absent (older saves) reads as off.
-    private static CitySettingsRead M(CityDevelopmentSettings v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ? null : false, v.CityRoads ? true : null);
-    private static CityDevelopmentSettings M(CitySettingsRead v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ?? true, v.CityRoads ?? false);
+    // CityRoads and BalancedGrowth are written only when true; absent (older saves) reads as off.
+    private static CitySettingsRead M(CityDevelopmentSettings v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ? null : false, v.CityRoads ? true : null, v.BalancedGrowth ? true : null);
+    private static CityDevelopmentSettings M(CitySettingsRead v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ?? true, v.CityRoads ?? false, v.BalancedGrowth ?? false);
     private static readonly SharedRows<CityProperty, CityPropertyRead> properties = new(M);
     private static readonly SharedRows<CityStructure, CityStructureRead> structures = new(M);
     private static readonly SharedRows<CityGround, CityGroundRead> ground = new(M);

@@ -409,7 +409,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
     }
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
         c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
-        CityRoads: c.CityRoads ? true : null);
+        CityRoads: c.CityRoads ? true : null, BalancedGrowth: c.BalancedGrowth ? true : null);
 
     // ---- Server backup, shutdown, restart and recovery ---------------------------
 

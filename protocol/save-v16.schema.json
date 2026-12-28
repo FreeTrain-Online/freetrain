@@ -2983,7 +2983,11 @@
         },
         "cityRoads": {
           "type": "boolean",
-          "description": "True places new city buildings beside nearby roads. Absent means off. Saves write this field only when true."
+          "description": "True lets the city build roads and place new buildings beside them. Absent means off. Saves write this field only when true."
+        },
+        "balancedGrowth": {
+          "type": "boolean",
+          "description": "True gives every building design one chance and limits farmland when the city chooses what to build. Absent means off. Saves write this field only when true."
         }
       }
     },

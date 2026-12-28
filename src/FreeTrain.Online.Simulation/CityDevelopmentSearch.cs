@@ -193,10 +193,22 @@ public static class CityDevelopmentSearch
                 break;
             case CitySearchPhase.SelectStruct1:
                 var window = CityDevelopment.PriceWindow(CityHeat.Value(world, plan.Scanning!.Value), settings);
-                plan = plan with { Work = CityDevelopment.Work(pools, window), Phase = CitySearchPhase.SelectStruct2 };
+                plan = plan with { Work = settings.BalancedGrowth ? CityChoice.Work(pools, window) : CityDevelopment.Work(pools, window), Phase = CitySearchPhase.SelectStruct2 };
                 break;
             case CitySearchPhase.SelectStruct2:
-                var selection = CityDevelopment.Select(pools, plan.Work, next);
+                CitySelection selection;
+                if (settings.BalancedGrowth)
+                {
+                    // Not ExAV: when nothing suits this place, try another one
+                    // without the source's extra hour in End.
+                    if (CityChoice.Select(world, state, pools, plan, next) is not {} choice)
+                    {
+                        plan = plan with { Phase = CitySearchPhase.Start };
+                        break;
+                    }
+                    selection = new(CitySelectionOutcome.Selected, choice);
+                }
+                else selection = CityDevelopment.Select(pools, plan.Work, next);
                 if (selection.Outcome == CitySelectionOutcome.End) return (plan with { Phase = CitySearchPhase.End }, state, false, null);
                 if (selection.Outcome == CitySelectionOutcome.Retry) break;
                 var draft = CityDevelopment.Plan(world, state, selection.Builder!, plan.Scanning!.Value, next);

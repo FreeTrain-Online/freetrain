@@ -212,6 +212,28 @@ While it is off, development is unchanged from before the switch.
   and snapshots and saves write it only as `true`. The browser always sends it.
 - Presets keep the eleven values only, and Load leaves the checkbox as it is.
 
+## Extension: Balance which buildings appear
+
+Not in ExAV, which draws one entry from a flat list. Owner request (2026-12-28): a **Balance which
+buildings appear** checkbox below Let the city build roads. It is a per-world rule
+(`CityDevelopmentSettings.BalancedGrowth`), independent of the road rule. The code is
+`src/FreeTrain.Online.Simulation/CityChoice.cs`. While the rule is on:
+
+- **Designs.** The city draws a design, then one of its variants, each with equal chances. In ExAV a
+  structure with 72 colours and rotations has 72 chances, and farmland has 25. One GenericStructure is
+  one design; so are the tiles of a land set together with the random lands that mix them. Structures
+  of the legacy types (`commercial`, `varHeightBuilding`) have no parent, so each is its own design.
+- **Whole price window.** Every builder in the window can be drawn. ExAV's halving search can miss the
+  first or last ones, and an empty pool takes entries away from the other one. The window is unchanged.
+- **Repeats.** A design that stands within 6 cells is drawn only when there is no other.
+- **Farmland limit.** Fields are left out when city land, the player's included, would cover more than
+  a tenth of the 17 x 17 cells around the place, counting 16 cells for the new field.
+- **Nothing suitable.** The search starts again at once, without ExAV's extra hour in `End`.
+
+While it is off, selection and its random draws are unchanged.
+
+- Default, wire format and presets work as for Let the city build roads. The field is `balancedGrowth`.
+
 ## Information
 
 Building, ownership, population and construction information stays read-only

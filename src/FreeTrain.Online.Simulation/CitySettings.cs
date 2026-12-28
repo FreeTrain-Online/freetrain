@@ -11,14 +11,15 @@ namespace FreeTrain.Online.Simulation;
 // F_PopAmpBase (10) is not a field: the dialog has no box for it.
 // GrowthEnabled is not an ExAV setting: the owner-requested "Enable city
 // growth" switch (see CityDevelopmentSearch.Hour). ExAV always develops.
-// CityRoads is not one either: "Let the city build roads" (see CityRoads).
+// CityRoads and BalancedGrowth are not either: "Let the city build roads" (see
+// CityRoads) and "Balance which buildings appear" (see CityChoice).
 public sealed record CitySettingsCandidate(double LandPriceScale, double MaximumPricePower, double StrengthDiffusion,
     double ReplacementFactor, double PopulationScale, double PopulationPower, double Alpha, double UpdateFrequencyHours,
-    double LandValuePower, double Diffusion, double BareConductivity, bool GrowthEnabled = true, bool CityRoads = false)
+    double LandValuePower, double Diffusion, double BareConductivity, bool GrowthEnabled = true, bool CityRoads = false, bool BalancedGrowth = false)
 {
     public static CitySettingsCandidate From(CityDevelopmentSettings s) => new(s.LandPriceScale, s.MaximumPricePower,
         s.StrengthDiffusion, s.ReplacementFactor, s.PopulationScale, s.PopulationPower, s.Alpha, s.UpdateFrequencyHours,
-        s.LandValuePower, s.Diffusion, s.BareConductivity, s.GrowthEnabled, s.CityRoads);
+        s.LandValuePower, s.Diffusion, s.BareConductivity, s.GrowthEnabled, s.CityRoads, s.BalancedGrowth);
 }
 public sealed record CitySettingsIssue(ImmutableArray<string> Fields, string Reason);
 public sealed class CitySettingsRejectedException(ImmutableArray<CitySettingsIssue> issues)
@@ -70,7 +71,7 @@ public static class CitySettings
         if (issues.Count > 0) return (null, issues.ToImmutable());
         var settings = new CityDevelopmentSettings(c.StrengthDiffusion, c.PopulationPower, 10, c.PopulationScale,
             c.LandPriceScale, c.ReplacementFactor, c.MaximumPricePower, (float)c.Alpha, (float)c.Diffusion,
-            (int)c.UpdateFrequencyHours, c.LandValuePower, (float)c.BareConductivity, c.GrowthEnabled, c.CityRoads);
+            (int)c.UpdateFrequencyHours, c.LandValuePower, (float)c.BareConductivity, c.GrowthEnabled, c.CityRoads, c.BalancedGrowth);
         settings.Validate();
         return (settings, []);
     }

@@ -82,10 +82,15 @@ public sealed class CityBuilderPools
         VariablePrices = [.. Variable.Select(b => b.PricePerArea)];
         builders = Structures.Concat(Variable).GroupBy(b => b.Reference).Where(g => g.Count() == 1)
             .ToFrozenDictionary(g => g.Key, g => g.Single());
+        designs = CityChoice.Designs(Structures.Concat(Variable), groundDefinitions).ToFrozenDictionary();
     }
     internal long[] StructurePrices { get; }
     internal long[] VariablePrices { get; }
     private readonly FrozenDictionary<DefinitionReference, CityBuilder> builders;
+    private readonly FrozenDictionary<DefinitionReference, int> designs;
+    // Not ExAV: the number of the design a builder is a variant of, or -1 for a
+    // definition the city never builds (CityChoice).
+    public int Design(DefinitionReference reference) => designs.GetValueOrDefault(reference, -1);
     private static ImmutableArray<CityBuilder> Sort(IEnumerable<CityBuilder> pool) => [..pool.OrderBy(b => b.PricePerArea)
         .ThenBy(b => b.Reference.PackId, StringComparer.Ordinal).ThenBy(b => b.Reference.ContributionId, StringComparer.Ordinal)];
     public static CityBuilderPools For(CityProfile profile) => Cache.GetValue(profile, static p => new(p.Structures, p.Ground));

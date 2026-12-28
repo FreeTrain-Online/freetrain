@@ -210,10 +210,10 @@ public class CitySettingsTests
     static async Task<byte[]> Save(SessionHost h) { var save = h.CaptureSave(); h.Pump(0); return await save; }
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
         c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
-        CityRoads: c.CityRoads ? true : null);
+        CityRoads: c.CityRoads ? true : null, BalancedGrowth: c.BalancedGrowth ? true : null);
     static CitySettingsCandidate Read(CitySettingsRead r) => new(r.LandPriceScale, r.MaximumPricePower, r.StrengthDiffusion,
         r.ReplacementFactor, r.PopulationScale, r.PopulationPower, r.Alpha, r.UpdateFrequencyHours, r.LandValuePower, r.Diffusion, r.BareConductivity,
-        CityRoads: r.CityRoads ?? false);
+        CityRoads: r.CityRoads ?? false, BalancedGrowth: r.BalancedGrowth ?? false);
 
     [Fact]
     public async Task Only_the_owner_applies_and_role_conflict_and_refused_values_leave_the_saved_world_unchanged()

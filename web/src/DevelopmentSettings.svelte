@@ -2,13 +2,13 @@
  import type {CitySettingsValues} from './generated/contracts.ts';
  import type {CitySettingsDraft} from './lib/city-settings.ts';
  // Kept by the shell, like train colors, so closing the panel keeps the draft.
- // growthEnabled and cityRoads: the draft states of the two non-ExAV checkboxes.
- export interface DevelopmentDraft {epoch:string;base:CitySettingsValues;texts:CitySettingsDraft;growthEnabled:boolean;cityRoads:boolean}
+ // growthEnabled, cityRoads and balancedGrowth: the draft states of the non-ExAV checkboxes.
+ export interface DevelopmentDraft {epoch:string;base:CitySettingsValues;texts:CitySettingsDraft;growthEnabled:boolean;cityRoads:boolean;balancedGrowth:boolean}
 </script>
 <script lang="ts">
  import {messages} from './lib/localization.ts';
  import {citySettingFields,citySettingGroups,citySettingsAvailable,citySettingsDraft,currentCitySettings,loadCityPreset,
-  sameCitySettings,saveCityPreset,validateCitySettings,type CitySettingField} from './lib/city-settings.ts';
+  sameCitySettings,saveCityPreset,validateCitySettings,type CityRule,type CitySettingField} from './lib/city-settings.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  let {model,view,draft=$bindable(),storage=globalThis.localStorage}:{model:ShellModel;view:ShellState;draft?:DevelopmentDraft;storage?:Storage}=$props();
  const text=$derived(messages[view.locale]);
@@ -22,8 +22,9 @@
  const stale=$derived(!!draft&&(conflict||draft.epoch!==view.read?.worldEpoch||!sameCitySettings(draft.base,current)));
  const growthEnabled=$derived(draft?draft.growthEnabled:current.growthEnabled!==false);
  const cityRoads=$derived((draft??current).cityRoads===true);
+ const balancedGrowth=$derived((draft??current).balancedGrowth===true);
  // Always send the switches explicitly: an absent growthEnabled would mean enabled.
- const values=$derived(validation.values?{...validation.values,growthEnabled,cityRoads}:undefined);
+ const values=$derived(validation.values?{...validation.values,growthEnabled,cityRoads,balancedGrowth}:undefined);
  const changed=$derived(!!values&&!!draft&&!sameCitySettings(values,draft.base));
  const canApply=$derived(editable&&!view.pending&&!stale&&changed);
  const timer=$derived(view.read?.mixed?.city?.heatCallback);
@@ -38,13 +39,13 @@
   'negative-Next-bound':'developmentReasonNegativeNextBound','invalid-Int32-Next-bound':'developmentReasonNextBound','strength-range':'developmentReasonStrength'} as const;
  const reasonText=(reason:string)=>text[reasonKeys[reason as keyof typeof reasonKeys]??'developmentReasonInvalidNumber'];
  const started=():DevelopmentDraft=>draft??{epoch:view.read!.worldEpoch,base:current,texts:citySettingsDraft(current),
-  growthEnabled:current.growthEnabled!==false,cityRoads:current.cityRoads===true};
+  growthEnabled:current.growthEnabled!==false,cityRoads:current.cityRoads===true,balancedGrowth:current.balancedGrowth===true};
  function edit(field:CitySettingField,value:string){
   status=undefined;rejected=undefined;
   const base=started();
   draft={...base,texts:{...base.texts,[field]:value}};
  }
- function toggle(rule:'growthEnabled'|'cityRoads',enabled:boolean){status=undefined;rejected=undefined;draft={...started(),[rule]:enabled};}
+ function toggle(rule:CityRule,enabled:boolean){status=undefined;rejected=undefined;draft={...started(),[rule]:enabled};}
  function cancel(){draft=undefined;status=undefined;rejected=undefined;conflict=false;}
  async function apply(){
   if(!canApply||!draft||!values)return;
@@ -102,6 +103,9 @@
     <label class="toggle"><input type="checkbox" data-field="cityRoads" checked={cityRoads}
      aria-describedby="development-cityRoads-hint" onchange={e=>toggle('cityRoads',e.currentTarget.checked)}/>{text.developmentCityRoads}</label>
     <p class="hint" id="development-cityRoads-hint">{text.developmentCityRoadsHelp}</p>
+    <label class="toggle"><input type="checkbox" data-field="balancedGrowth" checked={balancedGrowth}
+     aria-describedby="development-balancedGrowth-hint" onchange={e=>toggle('balancedGrowth',e.currentTarget.checked)}/>{text.developmentBalancedGrowth}</label>
+    <p class="hint" id="development-balancedGrowth-hint">{text.developmentBalancedGrowthHelp}</p>
    </fieldset>
    <!-- DevelopConfigure's two columns: land value and the note, then development and building price. -->
    <div class="columns">

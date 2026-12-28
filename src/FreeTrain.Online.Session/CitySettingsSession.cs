@@ -36,5 +36,5 @@ public sealed partial class SessionHost
     }
     private static CitySettingsCandidate Candidate(CitySettingsValuesRead v) => new(v.LandPriceScale, v.MaximumPricePower,
         v.StrengthDiffusion, v.ReplacementFactor, v.PopulationScale, v.PopulationPower, v.Alpha, v.UpdateFrequencyHours,
-        v.LandValuePower, v.Diffusion, v.BareConductivity, v.GrowthEnabled ?? true, v.CityRoads ?? false);
+        v.LandValuePower, v.Diffusion, v.BareConductivity, v.GrowthEnabled ?? true, v.CityRoads ?? false, v.BalancedGrowth ?? false);
 }

@@ -129,7 +129,7 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
 
   // Not ExAV: the city road switch sits below the growth switch. This save predates it, so it starts off.
   const roads=input(page,'cityRoads');
-  await expect(panel.locator('[data-group="growth"] input')).toHaveCount(2);
+  await expect(panel.locator('[data-group="growth"] input')).toHaveCount(3);
   await expect(roads).not.toBeChecked();
   await roads.check();await apply.click();
   await expect(page.getByTestId('development-status')).toHaveText(en.developmentApplied);
@@ -140,6 +140,14 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   saved=await savedMixed(page);
   await assertExact(saved.city!.settings.cityRoads,true,'city road switch saved with the world');
   await assertExact(saved.city!.settings.growthEnabled,false,'city road switch leaves the growth switch unchanged');
+  await assertExact(saved.city!.settings.balancedGrowth,undefined,'city road switch leaves the building choice unchanged');
+  const balanced=input(page,'balancedGrowth');
+  await expect(balanced).not.toBeChecked();
+  await balanced.check();await apply.click();
+  await expect(page.getByTestId('development-status')).toHaveText(en.developmentApplied);
+  await expect(input(peer,'balancedGrowth')).toBeChecked();
+  saved=await savedMixed(page);
+  await assertExact(saved.city!.settings.balancedGrowth,true,'building choice switch saved with the world');
 
   // Restart: the per-world values return exactly from the saved world.
   const bytes=await(await page.request.get('/api/saves/download')).body();
@@ -153,6 +161,7 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(page,'strengthDiffusion')).toHaveValue('0.5');
   await expect(input(page,'growthEnabled')).not.toBeChecked();
   await expect(input(page,'cityRoads')).toBeChecked();
+  await expect(input(page,'balancedGrowth')).toBeChecked();
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

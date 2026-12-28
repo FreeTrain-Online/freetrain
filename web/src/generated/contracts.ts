@@ -1393,9 +1393,13 @@ export interface CitySettings {
    */
   growthEnabled?: boolean;
   /**
-   * Not an ExAV setting: true places new city buildings beside nearby roads. Absent means off; snapshots write it only as true.
+   * Not an ExAV setting: true lets the city build roads and place new buildings beside them. Absent means off; snapshots write it only as true.
    */
   cityRoads?: boolean;
+  /**
+   * Not an ExAV setting: true gives every building design one chance and limits farmland when the city chooses what to build. Absent means off; snapshots write it only as true.
+   */
+  balancedGrowth?: boolean;
 }
 export interface CitySearchPlan {
   stationId: EntityId;
@@ -2220,9 +2224,13 @@ export interface CitySettingsValues {
    */
   growthEnabled?: boolean;
   /**
-   * Not an ExAV setting: true places new city buildings beside nearby roads. Absent means off.
+   * Not an ExAV setting: true lets the city build roads and place new buildings beside them. Absent means off.
    */
   cityRoads?: boolean;
+  /**
+   * Not an ExAV setting: true gives every building design one chance and limits farmland when the city chooses what to build. Absent means off.
+   */
+  balancedGrowth?: boolean;
 }
 export interface StationBuildingQuery {
   expectedWorldEpoch: Counter;

@@ -79,7 +79,7 @@ Deno.test('city settings accept the growth switch, written only as false, and th
  const s=structuredClone(literal) as Snapshot;
  assert.equal(s.mixed!.city!.settings.growthEnabled,undefined);
  assert.equal(s.mixed!.city!.settings.cityRoads,undefined);
- s.mixed!.city!.settings.growthEnabled=false;s.mixed!.city!.settings.cityRoads=true;
+ s.mixed!.city!.settings.growthEnabled=false;s.mixed!.city!.settings.cityRoads=true;s.mixed!.city!.settings.balancedGrowth=true;
  assert.doesNotThrow(()=>parseMessageValue(s));
 });
 Deno.test('city malformed definitions, cells, producer provenance, handles, buffers, plans, fences and bounds reject before publication',()=>{
@@ -90,6 +90,7 @@ Deno.test('city malformed definitions, cells, producer provenance, handles, buff
  s=>s.mixed!.city!.heat.q.pop(),s=>s.mixed!.city!.heat.rho[0]=-1,s=>s.mixed!.city!.settings.maximumPricePower=0,
  s=>(s.mixed!.city!.settings as unknown as {growthEnabled:string}).growthEnabled='no',
  s=>(s.mixed!.city!.settings as unknown as {cityRoads:string}).cityRoads='yes',
+  s=>(s.mixed!.city!.settings as unknown as {balancedGrowth:number}).balancedGrowth=1,
  s=>s.mixed!.city!.producers[0].ownerId='20',s=>s.mixed!.stationGraph!.listeners[0].provider!.input='controlled',
  s=>s.mixed!.stationGraph!.listeners[0].provider!.input='city-ground',s=>s.mixed!.stationGraph!.listeners[0].provider!.population.base++,
  s=>s.mixed!.city!.plans[0].stationId='999',s=>s.mixed!.city!.plans[0].selected!.finalPrice='0',
