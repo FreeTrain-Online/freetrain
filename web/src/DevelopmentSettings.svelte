@@ -2,8 +2,8 @@
  import type {CitySettingsValues} from './generated/contracts.ts';
  import type {CitySettingsDraft} from './lib/city-settings.ts';
  // Kept by the shell, like train colors, so closing the panel keeps the draft.
- // growthEnabled: the draft state of the non-ExAV "Enable city growth" checkbox.
- export interface DevelopmentDraft {epoch:string;base:CitySettingsValues;texts:CitySettingsDraft;growthEnabled:boolean}
+ // growthEnabled and cityRoads: the draft states of the two non-ExAV checkboxes.
+ export interface DevelopmentDraft {epoch:string;base:CitySettingsValues;texts:CitySettingsDraft;growthEnabled:boolean;cityRoads:boolean}
 </script>
 <script lang="ts">
  import {messages} from './lib/localization.ts';
@@ -21,8 +21,9 @@
  let conflict=$state(false);
  const stale=$derived(!!draft&&(conflict||draft.epoch!==view.read?.worldEpoch||!sameCitySettings(draft.base,current)));
  const growthEnabled=$derived(draft?draft.growthEnabled:current.growthEnabled!==false);
- // Always send the switch explicitly: an absent value would mean enabled.
- const values=$derived(validation.values?{...validation.values,growthEnabled}:undefined);
+ const cityRoads=$derived((draft??current).cityRoads===true);
+ // Always send the switches explicitly: an absent growthEnabled would mean enabled.
+ const values=$derived(validation.values?{...validation.values,growthEnabled,cityRoads}:undefined);
  const changed=$derived(!!values&&!!draft&&!sameCitySettings(values,draft.base));
  const canApply=$derived(editable&&!view.pending&&!stale&&changed);
  const timer=$derived(view.read?.mixed?.city?.heatCallback);
@@ -37,13 +38,13 @@
   'negative-Next-bound':'developmentReasonNegativeNextBound','invalid-Int32-Next-bound':'developmentReasonNextBound','strength-range':'developmentReasonStrength'} as const;
  const reasonText=(reason:string)=>text[reasonKeys[reason as keyof typeof reasonKeys]??'developmentReasonInvalidNumber'];
  const started=():DevelopmentDraft=>draft??{epoch:view.read!.worldEpoch,base:current,texts:citySettingsDraft(current),
-  growthEnabled:current.growthEnabled!==false};
+  growthEnabled:current.growthEnabled!==false,cityRoads:current.cityRoads===true};
  function edit(field:CitySettingField,value:string){
   status=undefined;rejected=undefined;
   const base=started();
   draft={...base,texts:{...base.texts,[field]:value}};
  }
- function toggleGrowth(enabled:boolean){status=undefined;rejected=undefined;draft={...started(),growthEnabled:enabled};}
+ function toggle(rule:'growthEnabled'|'cityRoads',enabled:boolean){status=undefined;rejected=undefined;draft={...started(),[rule]:enabled};}
  function cancel(){draft=undefined;status=undefined;rejected=undefined;conflict=false;}
  async function apply(){
   if(!canApply||!draft||!values)return;
@@ -61,7 +62,7 @@
  function loadPreset(){
   const preset=loadCityPreset(storage);rejected=undefined;
   if(!preset){status='missing';return;}
-  // Presets hold the eleven values only; the growth checkbox keeps its state.
+  // Presets hold the eleven values only; the checkboxes keep their state.
   draft={...started(),texts:citySettingsDraft(preset)};status='loaded';
  }
  $effect(()=>{if(draft&&view.read&&draft.epoch!==view.read.worldEpoch)draft=undefined;});
@@ -96,8 +97,11 @@
   <form id="development-settings-form" onsubmit={e=>{e.preventDefault();void apply();}} novalidate>
    <fieldset disabled={!editable} data-group="growth">
     <label class="toggle"><input type="checkbox" data-field="growthEnabled" checked={growthEnabled}
-     aria-describedby="development-growthEnabled-hint" onchange={e=>toggleGrowth(e.currentTarget.checked)}/>{text.developmentGrowthEnabled}</label>
+     aria-describedby="development-growthEnabled-hint" onchange={e=>toggle('growthEnabled',e.currentTarget.checked)}/>{text.developmentGrowthEnabled}</label>
     <p class="hint" id="development-growthEnabled-hint">{text.developmentGrowthEnabledHelp}</p>
+    <label class="toggle"><input type="checkbox" data-field="cityRoads" checked={cityRoads}
+     aria-describedby="development-cityRoads-hint" onchange={e=>toggle('cityRoads',e.currentTarget.checked)}/>{text.developmentCityRoads}</label>
+    <p class="hint" id="development-cityRoads-hint">{text.developmentCityRoadsHelp}</p>
    </fieldset>
    <!-- DevelopConfigure's two columns: land value and the note, then development and building price. -->
    <div class="columns">

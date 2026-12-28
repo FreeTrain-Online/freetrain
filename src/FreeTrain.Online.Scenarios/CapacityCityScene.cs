@@ -165,8 +165,9 @@ public static class CapacityCityScene
 
         // ---- City activation and the accepted development setting -----------------
         s = CityHeat.Enable(s);
-        var defaults = CitySettingsCandidate.From(new());
-        s = CitySettings.Apply(s, defaults, defaults with { LandPriceScale = LandPriceScale });
+        // City roads stay off: these scenes are fixed workloads with their own streets.
+        s = CitySettings.Apply(s, CitySettingsCandidate.From(s.World.City!.State.Settings),
+            CitySettingsCandidate.From(new()) with { LandPriceScale = LandPriceScale });
         var city = s.World.City!.Profile;
 
         // Keep a free development parcel band around every station (EXAV-CITY-GROW).

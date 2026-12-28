@@ -74,8 +74,13 @@ public sealed record CityDevelopmentSettings(double StrengthDiffusion = 0.2, dou
     int PopulationBase = 10, double PopulationScale = 0.1, double LandPriceScale = 1,
     double ReplacementFactor = 2.5, double MaximumPricePower = 0.2,
     float Alpha = 0.240f, float Diffusion = 0.99f, int UpdateFrequencyHours = 10,
-    double LandValuePower = (double)0.3f, float BareConductivity = 0.80f, bool GrowthEnabled = true)
+    double LandValuePower = (double)0.3f, float BareConductivity = 0.80f, bool GrowthEnabled = true,
+    bool CityRoads = false)
 {
+    // CityRoads (not ExAV, see CityRoads) is off by default, so ExAV
+    // behaviour, imports and saves from before it are unchanged. A city that
+    // first becomes active in a live world starts with it on.
+    public static CityDevelopmentSettings NewCity { get; } = new(CityRoads: true);
     public void Validate()
     {
         if(new[]{StrengthDiffusion,PopulationPower,PopulationScale,LandPriceScale,ReplacementFactor,MaximumPricePower,

@@ -26,7 +26,7 @@ Deno.test('defaults and exact float32 text round-trip without the source two-dec
  assert.deepEqual({alpha:draft.alpha,diffusion:draft.diffusion,bareConductivity:draft.bareConductivity,landValuePower:draft.landValuePower,updateFrequencyHours:draft.updateFrequencyHours},
   {alpha:'0.24',diffusion:'0.99',bareConductivity:'0.8',landValuePower:'0.30000001192092896',updateFrequencyHours:'10'});
  const result=validateCitySettings(draft);
- assert(result.values&&sameCitySettings(result.values,defaultCitySettings));
+ assert(result.values&&sameCitySettings({...result.values,cityRoads:true},defaultCitySettings));
  for(const f of citySettingFields)assert.equal(Math.fround(result.values![f])===result.values![f]||!['alpha','diffusion','bareConductivity'].includes(f),true);
  assert.equal(formatCitySetting('alpha',Math.fround(0.123456789)),'0.12345679');
  assert.deepEqual(currentCitySettings(undefined),defaultCitySettings);
@@ -60,12 +60,23 @@ Deno.test('the growth switch reads absent as enabled and takes part in compariso
  assert(!citySettingFields.includes('growthEnabled' as never));
 });
 
+Deno.test('the city road switch is on for a world without a city, absent means off, and it takes part in comparison',()=>{
+ assert.equal(currentCitySettings(undefined).cityRoads,true);
+ const {cityRoads:_,...settings}={...defaultCitySettings,populationBase:10};
+ const old=currentCitySettings({mixed:{city:{settings}}} as never);
+ assert.equal(old.cityRoads,false);
+ assert.equal(currentCitySettings({mixed:{city:{settings:{...settings,cityRoads:true}}}} as never).cityRoads,true);
+ assert(!sameCitySettings(old,defaultCitySettings));
+ assert(sameCitySettings({...old,cityRoads:undefined},old));
+ assert(!citySettingFields.includes('cityRoads' as never));
+});
+
 Deno.test('local presets are browser-only, validated on load and never partial',()=>{
  const store=new Map<string,string>(),storage={getItem:(k:string)=>store.get(k)??null,setItem:(k:string,v:string)=>{store.set(k,v);}};
  assert.equal(loadCityPreset(storage),undefined);
- // Presets hold the eleven values only, never the growth switch.
- const {growthEnabled:_,...values}={...defaultCitySettings,landPriceScale:3,updateFrequencyHours:4};
- saveCityPreset(storage,{...values,growthEnabled:false});assert.deepEqual(loadCityPreset(storage),values);
+ // Presets hold the eleven values only, never the switches.
+ const {growthEnabled:_,cityRoads:_roads,...values}={...defaultCitySettings,landPriceScale:3,updateFrequencyHours:4};
+ saveCityPreset(storage,{...values,growthEnabled:false,cityRoads:true});assert.deepEqual(loadCityPreset(storage),values);
  for(const bad of ['{',JSON.stringify({...values,updateFrequencyHours:0}),JSON.stringify({...values,extra:1}),JSON.stringify({landPriceScale:3}),'[]','null'])
   {store.set(cityPresetKey,bad);assert.equal(loadCityPreset(storage),undefined,bad);}
 });

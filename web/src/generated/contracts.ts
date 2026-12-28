@@ -1392,6 +1392,10 @@ export interface CitySettings {
    * Not an ExAV setting: false pauses automatic city development. Absent means enabled; snapshots write it only as false.
    */
   growthEnabled?: boolean;
+  /**
+   * Not an ExAV setting: true places new city buildings beside nearby roads. Absent means off; snapshots write it only as true.
+   */
+  cityRoads?: boolean;
 }
 export interface CitySearchPlan {
   stationId: EntityId;
@@ -2215,6 +2219,10 @@ export interface CitySettingsValues {
    * Not an ExAV setting: false pauses automatic city development. Absent means enabled.
    */
   growthEnabled?: boolean;
+  /**
+   * Not an ExAV setting: true places new city buildings beside nearby roads. Absent means off.
+   */
+  cityRoads?: boolean;
 }
 export interface StationBuildingQuery {
   expectedWorldEpoch: Counter;

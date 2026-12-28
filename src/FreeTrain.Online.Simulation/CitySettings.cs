@@ -11,13 +11,14 @@ namespace FreeTrain.Online.Simulation;
 // F_PopAmpBase (10) is not a field: the dialog has no box for it.
 // GrowthEnabled is not an ExAV setting: the owner-requested "Enable city
 // growth" switch (see CityDevelopmentSearch.Hour). ExAV always develops.
+// CityRoads is not one either: "Let the city build roads" (see CityRoads).
 public sealed record CitySettingsCandidate(double LandPriceScale, double MaximumPricePower, double StrengthDiffusion,
     double ReplacementFactor, double PopulationScale, double PopulationPower, double Alpha, double UpdateFrequencyHours,
-    double LandValuePower, double Diffusion, double BareConductivity, bool GrowthEnabled = true)
+    double LandValuePower, double Diffusion, double BareConductivity, bool GrowthEnabled = true, bool CityRoads = false)
 {
     public static CitySettingsCandidate From(CityDevelopmentSettings s) => new(s.LandPriceScale, s.MaximumPricePower,
         s.StrengthDiffusion, s.ReplacementFactor, s.PopulationScale, s.PopulationPower, s.Alpha, s.UpdateFrequencyHours,
-        s.LandValuePower, s.Diffusion, s.BareConductivity, s.GrowthEnabled);
+        s.LandValuePower, s.Diffusion, s.BareConductivity, s.GrowthEnabled, s.CityRoads);
 }
 public sealed record CitySettingsIssue(ImmutableArray<string> Fields, string Reason);
 public sealed class CitySettingsRejectedException(ImmutableArray<CitySettingsIssue> issues)
@@ -69,7 +70,7 @@ public static class CitySettings
         if (issues.Count > 0) return (null, issues.ToImmutable());
         var settings = new CityDevelopmentSettings(c.StrengthDiffusion, c.PopulationPower, 10, c.PopulationScale,
             c.LandPriceScale, c.ReplacementFactor, c.MaximumPricePower, (float)c.Alpha, (float)c.Diffusion,
-            (int)c.UpdateFrequencyHours, c.LandValuePower, (float)c.BareConductivity, c.GrowthEnabled);
+            (int)c.UpdateFrequencyHours, c.LandValuePower, (float)c.BareConductivity, c.GrowthEnabled, c.CityRoads);
         settings.Validate();
         return (settings, []);
     }
@@ -167,7 +168,7 @@ public static class CitySettings
         ArgumentNullException.ThrowIfNull(before); ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(candidate);
         var world = before.World;
         if (world.Profile.City == null) throw new CityConsumerUnavailableException("development-settings");
-        var current = world.City?.State.Settings ?? new CityDevelopmentSettings();
+        var current = world.City?.State.Settings ?? CityDevelopmentSettings.NewCity;
         // Single fields are compared as float32: the wire may carry their shortest
         // float text (0.24) or the exact widened double (0.23999999463558197).
         if (CitySettingsCandidate.From(current) != expected with { Alpha = (float)expected.Alpha,

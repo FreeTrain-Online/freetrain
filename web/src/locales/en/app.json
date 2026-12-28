@@ -1348,6 +1348,8 @@
   "developmentGrowthEnabled": "Enable city growth",
   "developmentGrowthEnabledHelp": "When cleared, cities stop building and rebuilding by themselves. Land value still spreads, and construction sites already started are finished. You can still build city buildings yourself.",
   "developmentGrowthPaused": "City growth is paused in this world.",
+  "developmentCityRoads": "Let the city build roads",
+  "developmentCityRoadsHelp": "The city builds streets near stations and extends them, at no cost to you, and its new buildings go beside a road when they can. You can remove these roads, but they may be built again. If a site is blocked, the city can try another one the same day.",
   "developmentGroupLandValue": "Land value",
   "developmentGroupDevelopment": "Development strength",
   "developmentGroupPrice": "Building price",

@@ -46,7 +46,8 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
     internal static MixedSessionState Open(byte[] bytes) => SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
     internal static SessionHost Host(byte[] bytes) => new(Open(bytes), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
-        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity);
+        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
+        CityRoads: c.CityRoads ? true : null);
     static (int, int, int) K(Location p) => (p.X, p.Y, p.Z);
     static string Stream(RandomStreamsState r) => JsonSerializer.Serialize(r.Streams.Single(x => x.Id == CityDevelopment.RandomStream));
 
@@ -130,7 +131,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
             var p = h.PreviewFleetDeployment(dq); Assert.True(p.Legal, p.Reason); await Ok(h, new DeployFleetCommand(dq), "deploy");
         }
         var defaults = CitySettingsCandidate.From(new());
-        await Ok(h, new ConfigureCitySettingsCommand(Wire(defaults), Wire(defaults with { LandPriceScale = LandPriceScale })), "settings");
+        await Ok(h, new ConfigureCitySettingsCommand(Wire(CitySettingsCandidate.From(CityDevelopmentSettings.NewCity)), Wire(defaults with { LandPriceScale = LandPriceScale })), "settings");
         Assert.Equal(Start, h.Snapshot().Tick); // construction spends no simulated time
         return await Save(h);
     }

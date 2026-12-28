@@ -408,7 +408,8 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
-        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity);
+        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
+        CityRoads: c.CityRoads ? true : null);
 
     // ---- Server backup, shutdown, restart and recovery ---------------------------
 

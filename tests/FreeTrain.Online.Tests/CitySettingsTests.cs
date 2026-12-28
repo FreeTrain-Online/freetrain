@@ -17,6 +17,8 @@ public class CitySettingsTests
 {
     static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Spatial/city-fixtures.json")));
     static CitySettingsCandidate Defaults => CitySettingsCandidate.From(new());
+    // A world without a city: its first one starts with city roads on (not ExAV).
+    static CitySettingsCandidate Fresh => CitySettingsCandidate.From(CityDevelopmentSettings.NewCity);
     static readonly Location Site = new(23, 14, 2);
     static double Number(JsonElement e) => e.ValueKind == JsonValueKind.String
         ? double.Parse(e.GetString()!, CultureInfo.InvariantCulture) : e.GetDouble();
@@ -51,11 +53,11 @@ public class CitySettingsTests
                     var candidate = Defaults with { UpdateFrequencyHours = value };
                     Assert.True(reason == Reason(candidate), id);
                     Assert.Equal(600L, 60L * input.GetProperty("registeredHours").GetInt32());
-                    if (!accept) { Assert.Throws<CitySettingsRejectedException>(() => CitySettings.Apply(Inactive(), Defaults, candidate)); break; }
+                    if (!accept) { Assert.Throws<CitySettingsRejectedException>(() => CitySettings.Apply(Inactive(), Fresh, candidate)); break; }
                     // Applying activates the city at the default cadence; the captured
                     // interval is unchanged by the new value, which scales deposits.
                     // (Identical values are a no-op, so the case also changes one price field.)
-                    var after = CitySettings.Apply(Inactive(), Defaults, candidate with { LandPriceScale = 2 });
+                    var after = CitySettings.Apply(Inactive(), Fresh, candidate with { LandPriceScale = 2 });
                     var city = after.World.City!.State;
                     Assert.Equal(expected.GetProperty("capturedIntervalMinutes").GetInt64(), city.HeatCallback!.Interval);
                     Assert.Equal(city.HeatCallback, Assert.Single(after.Clock.Capture().Pending, a => a.HandlerId == CityHandlers.Heat));
@@ -181,18 +183,18 @@ public class CitySettingsTests
         // Wire: absent means enabled, so only false is written and older saves read as enabled.
         var options = WireJson.CreateOptions();
         using var host = new SessionHost(Inactive(), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
-        Assert.IsType<AcceptedMessage>(await Send(host, new ConfigureCitySettingsCommand(Wire(Defaults), Wire(Defaults with { LandPriceScale = 2 }))));
+        Assert.IsType<AcceptedMessage>(await Send(host, new ConfigureCitySettingsCommand(Wire(Fresh), Wire(Fresh with { LandPriceScale = 2 }))));
         var enabled = host.Snapshot().Mixed!.City!.Settings;
         Assert.Null(enabled.GrowthEnabled);
         Assert.DoesNotContain("growthEnabled", JsonSerializer.Serialize(enabled, options));
         Assert.IsType<AcceptedMessage>(await Send(host, new ConfigureCitySettingsCommand(
-            Wire(Defaults with { LandPriceScale = 2 }), Wire(Defaults with { LandPriceScale = 2 }) with { GrowthEnabled = false })));
+            Wire(Fresh with { LandPriceScale = 2 }), Wire(Fresh with { LandPriceScale = 2 }) with { GrowthEnabled = false })));
         var disabled = host.Snapshot().Mixed!.City!.Settings;
         Assert.False(disabled.GrowthEnabled);
         Assert.Contains("\"growthEnabled\":false", JsonSerializer.Serialize(disabled, options));
         // A stale expected switch is a conflict like any other value.
         Assert.Equal("staleRevision", Assert.IsType<RejectedMessage>(await Send(host, new ConfigureCitySettingsCommand(
-            Wire(Defaults with { LandPriceScale = 2 }), Wire(Defaults)))).Code);
+            Wire(Fresh with { LandPriceScale = 2 }), Wire(Fresh)))).Code);
         var bytes = await Save(host);
         using var again = new SessionHost(SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!,
             "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
@@ -207,9 +209,11 @@ public class CitySettingsTests
     }
     static async Task<byte[]> Save(SessionHost h) { var save = h.CaptureSave(); h.Pump(0); return await save; }
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
-        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity);
+        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
+        CityRoads: c.CityRoads ? true : null);
     static CitySettingsCandidate Read(CitySettingsRead r) => new(r.LandPriceScale, r.MaximumPricePower, r.StrengthDiffusion,
-        r.ReplacementFactor, r.PopulationScale, r.PopulationPower, r.Alpha, r.UpdateFrequencyHours, r.LandValuePower, r.Diffusion, r.BareConductivity);
+        r.ReplacementFactor, r.PopulationScale, r.PopulationPower, r.Alpha, r.UpdateFrequencyHours, r.LandValuePower, r.Diffusion, r.BareConductivity,
+        CityRoads: r.CityRoads ?? false);
 
     [Fact]
     public async Task Only_the_owner_applies_and_role_conflict_and_refused_values_leave_the_saved_world_unchanged()
@@ -217,8 +221,8 @@ public class CitySettingsTests
         using var host = new SessionHost(Inactive(), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
         var before = await Save(host); var revision = host.Snapshot().Revision;
         Assert.Null(host.Snapshot().Mixed!.City);
-        var change = Defaults with { LandPriceScale = 10, UpdateFrequencyHours = 4 };
-        var command = new ConfigureCitySettingsCommand(Wire(Defaults), Wire(change));
+        var change = Fresh with { LandPriceScale = 10, UpdateFrequencyHours = 4 };
+        var command = new ConfigureCitySettingsCommand(Wire(Fresh), Wire(change));
         // Registered (current) Operator and Observer: both may read, neither applies.
         var operatorContext = new ParticipantContext("operator", ParticipantRole.Operator, "operator-connection");
         var observerContext = new ParticipantContext("viewer", ParticipantRole.Observer, "viewer-connection");
@@ -227,15 +231,15 @@ public class CitySettingsTests
             Assert.Equal("notAuthorized", Assert.IsType<RejectedMessage>(await Send(host, command, who)).Code);
         // The Operator is current: its ordinary commands are still accepted.
         Assert.IsType<AcceptedMessage>(await Send(host, new PauseCommand(), operatorContext));
-        Assert.Equal("staleRevision", Assert.IsType<RejectedMessage>(await Send(host, command with { Expected = Wire(Defaults with { Alpha = 0.25 }) })).Code);
-        var cadence = Assert.IsType<RejectedMessage>(await Send(host, command with { Settings = Wire(Defaults with { UpdateFrequencyHours = 1.5 }) }));
+        Assert.Equal("staleRevision", Assert.IsType<RejectedMessage>(await Send(host, command with { Expected = Wire(Fresh with { Alpha = 0.25 }) })).Code);
+        var cadence = Assert.IsType<RejectedMessage>(await Send(host, command with { Settings = Wire(Fresh with { UpdateFrequencyHours = 1.5 }) }));
         Assert.Equal(("invalidInput", "nonpositive-or-noninteger-cadence", "updateFrequencyHours"),
             (cadence.Code, cadence.Arguments!["reason"], cadence.Arguments["fields"]));
         // Context: every land value is 0 here, and 0^0 * -100 gives amplitude 10 - 100.
-        var context = Assert.IsType<RejectedMessage>(await Send(host, command with { Settings = Wire(Defaults with { PopulationPower = 0, PopulationScale = -100 }) }));
+        var context = Assert.IsType<RejectedMessage>(await Send(host, command with { Settings = Wire(Fresh with { PopulationPower = 0, PopulationScale = -100 }) }));
         Assert.Equal(("invalidInput", "negative-Next-bound", "populationPower,populationScale"), (context.Code, context.Arguments!["reason"], context.Arguments["fields"]));
         // The same power is harmless on this unheated world, which has no cell to overflow.
-        Assert.Empty(CitySettings.Validate(Inactive().World, Defaults with { LandValuePower = 1000 }));
+        Assert.Empty(CitySettings.Validate(Inactive().World, Fresh with { LandValuePower = 1000 }));
         Assert.Equal(before, await Save(host)); Assert.Equal(revision, host.Snapshot().Revision);
         Assert.Null(host.Snapshot().Mixed!.City);
 

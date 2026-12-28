@@ -127,6 +127,20 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(peer,'growthEnabled')).toBeDisabled();
   await expect(peer.getByTestId('development-growth-paused')).toHaveText(ja.developmentGrowthPaused);
 
+  // Not ExAV: the city road switch sits below the growth switch. This save predates it, so it starts off.
+  const roads=input(page,'cityRoads');
+  await expect(panel.locator('[data-group="growth"] input')).toHaveCount(2);
+  await expect(roads).not.toBeChecked();
+  await roads.check();await apply.click();
+  await expect(page.getByTestId('development-status')).toHaveText(en.developmentApplied);
+  await expect(input(peer,'cityRoads')).toBeChecked();
+  await expect(input(peer,'cityRoads')).toBeDisabled();
+  await roads.scrollIntoViewIfNeeded();
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/development-settings-city-roads-en.png`});
+  saved=await savedMixed(page);
+  await assertExact(saved.city!.settings.cityRoads,true,'city road switch saved with the world');
+  await assertExact(saved.city!.settings.growthEnabled,false,'city road switch leaves the growth switch unchanged');
+
   // Restart: the per-world values return exactly from the saved world.
   const bytes=await(await page.request.get('/api/saves/download')).body();
   await restartWorldServer(worldServer);
@@ -138,6 +152,7 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(page,'updateFrequencyHours')).toHaveValue('4');
   await expect(input(page,'strengthDiffusion')).toHaveValue('0.5');
   await expect(input(page,'growthEnabled')).not.toBeChecked();
+  await expect(input(page,'cityRoads')).toBeChecked();
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

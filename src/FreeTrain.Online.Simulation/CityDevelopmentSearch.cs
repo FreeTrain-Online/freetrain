@@ -74,6 +74,15 @@ public static class CityDevelopmentSearch
                 stations.NextPlatformName, stations.Listeners, stations.ListenerMemberships);
         }
         var revisions = stations?.Identities.ToDictionary(i => i.Id, i => i.Revision) ?? [];
+        // The same holds for a traffic cell that several roads of this hour
+        // touched: the corner of a new street, or a street two stations extend.
+        foreach (var voxel in draft.Voxels)
+        {
+            if (voxel.Traffic == null || draft.Spatial.At(voxel.Position).Entity is not { Revision: > 0 } entity) continue;
+            var original = world.Spatial.At(voxel.Position).Entity;
+            if (original?.Id != entity.Id) revisions[entity.Id] = 0;
+            else if (entity.Revision > original.Revision) revisions[entity.Id] = checked(original.Revision + 1);
+        }
         var entities = draft.Spatial.Entities.Select(e => revisions.TryGetValue(e.Id, out var r) ? e with { Revision = r } : e);
         return before.Replace(world.Revision, draft.Terrain, new(draft.Spatial.NextEntityId, [..entities]), draft.Voxels, draft.Slopes,
             new ConstructionBooking(charges), clock.Time, "cityDevelopment", draft.SpeedLimits, stations: stations, city: city);
@@ -116,8 +125,10 @@ public static class CityDevelopmentSearch
             var plans = state.Plans.ToBuilder();
             foreach (var i in Enumerable.Range(0, plans.Count).OrderBy(i => plans[i].StationId))
             {
-                var (plan, after, accepted) = Step(draft, state, plans[i], hour, pools, next);
+                var (plan, after, accepted, roads) = Step(draft, state, plans[i], hour, pools, next);
                 plans[i] = plan; state = after;
+                // Later plans of this hour see the new road and its conductivity.
+                if (roads != null) { draft = roads; state = roads.City!.State; }
                 if (!accepted) continue;
                 (plan, draft, var spent) = Build(new(draft, before.Accounts), state with { Plans = plans.ToImmutable() }, plan, clock, random);
                 plans[i] = plan; state = draft.City!.State; charges.AddRange(spent);
@@ -157,13 +168,13 @@ public static class CityDevelopmentSearch
     public static (CitySearchPlan Plan, CityState State) Process(MixedWorld world, CityState state, CitySearchPlan plan, int hour,
         CityBuilderPools pools, Func<int, int> next)
     {
-        var (result, after, _) = Step(world, state, plan, hour, pools, next);
+        var (result, after, _, _) = Step(world, state, plan, hour, pools, next);
         return (result, after);
     }
-    private static (CitySearchPlan Plan, CityState State, bool Accepted) Step(MixedWorld world, CityState state, CitySearchPlan plan,
+    private static (CitySearchPlan Plan, CityState State, bool Accepted, MixedWorld? Roads) Step(MixedWorld world, CityState state, CitySearchPlan plan,
         int hour, CityBuilderPools pools, Func<int, int> next)
     {
-        if (plan.Budget <= 0) return (plan, state, false);
+        if (plan.Budget <= 0) return (plan, state, false, null);
         plan = plan with { Budget = plan.Budget - 1 };
         var settings = state.Settings;
         switch (plan.Phase)
@@ -186,9 +197,36 @@ public static class CityDevelopmentSearch
                 break;
             case CitySearchPhase.SelectStruct2:
                 var selection = CityDevelopment.Select(pools, plan.Work, next);
-                if (selection.Outcome == CitySelectionOutcome.End) return (plan with { Phase = CitySearchPhase.End }, state, false);
+                if (selection.Outcome == CitySelectionOutcome.End) return (plan with { Phase = CitySearchPhase.End }, state, false, null);
                 if (selection.Outcome == CitySelectionOutcome.Retry) break;
                 var draft = CityDevelopment.Plan(world, state, selection.Builder!, plan.Scanning!.Value, next);
+                if (settings.CityRoads)
+                {
+                    // Not ExAV: the building moves beside a nearby street. The
+                    // site and the scanned cell stay the same place, as saves
+                    // require, so FitPlace reads the land value of the new site.
+                    // Without a street in reach the city lays one block of road
+                    // towards it instead, or later in the day waits for that.
+                    var beside = CityRoads.Beside(world, draft.Plan);
+                    if (beside == null && hour <= CityRoads.LayingHours &&
+                        CityRoads.Lay(Draft(world, state), plan.StationId, draft.Plan) is {} laid)
+                        return (plan with { Phase = CitySearchPhase.Start }, state, false, laid);
+                    if (beside == null && hour > CityRoads.LayingHours && CityRoads.CanLay(world, plan.StationId, draft.Plan) ||
+                        (beside ?? CityRoads.Unserved(world, draft.Plan)) is not {} site)
+                    {
+                        plan = plan with { Phase = CitySearchPhase.Start };
+                        break;
+                    }
+                    if (site != draft.Plan.Site)
+                    {
+                        // A variable height covers the value of what it replaces
+                        // there; that draft makes no random draw.
+                        draft = selection.Builder!.Kind == CityBuilderKind.Variable
+                            ? CityDevelopment.Plan(world, state, selection.Builder, site, next)
+                            : draft with { Plan = draft.Plan with { Site = site } };
+                        plan = plan with { Scanning = site };
+                    }
+                }
                 state = draft.State;
                 plan = plan with { Selected = draft.Plan, Phase = CitySearchPhase.FitPlace };
                 break;
@@ -203,19 +241,24 @@ public static class CityDevelopmentSearch
                     case CityFit.Misplaced:
                         plan = plan with { Phase = CitySearchPhase.Start };
                         break;
+                    // Not ExAV: with city roads on, an obstacle costs only this
+                    // attempt. CITY-D023's penalty stops the station until midnight.
+                    case CityFit.Rejected when settings.CityRoads:
+                        plan = plan with { Phase = CitySearchPhase.Start };
+                        break;
                     case CityFit.Rejected:
                         var penalty = LegacyInt32(Math.Pow(selected.Value, 1.0 / settings.MaximumPricePower));
                         plan = plan with { Strength = Strength(plan.Strength + penalty), Phase = CitySearchPhase.Start };
                         break;
                     default:
-                        return (plan with { Phase = CitySearchPhase.Build }, state, true);
+                        return (plan with { Phase = CitySearchPhase.Build }, state, true, null);
                 }
                 break;
             case CitySearchPhase.End:
                 plan = plan with { Phase = CitySearchPhase.Start };
                 break;
         }
-        return (plan, state, false);
+        return (plan, state, false, null);
     }
 
     // ---- pickPlace -------------------------------------------------------------

@@ -26,7 +26,7 @@ public static class StationPassengerFeedback
                     if(world.City==null)
                     {
                         var profile=world.Profile.City ?? throw new CityConsumerUnavailableException("land-value");
-                        var state=CityGraph.Empty(profile,world.Terrain.Space).State;
+                        var state=CityGraph.Empty(profile,world.Terrain.Space).State with {Settings=CityDevelopmentSettings.NewCity};
                         var interval=checked(60L*state.Settings.UpdateFrequencyHours);
                         var order=clock.ScheduleRepeated(CityHandlers.Heat,interval);
                         var timer=new ScheduledAction(order,order,checked(clock.Time.AbsoluteMinute+interval),CityHandlers.Heat,interval);

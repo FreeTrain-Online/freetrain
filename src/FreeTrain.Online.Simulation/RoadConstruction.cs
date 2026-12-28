@@ -65,8 +65,10 @@ public static class RoadConstruction
     // MaximumVia intermediate nodes. ExAV builds one straight drag at a time.
     public const int MaximumVia = 8;
 
+    // `charged` is false for a road the city lays itself (CityRoads): it is a
+    // development change that spends nothing.
     public static RoadConstructionPlan Preview(MixedConstructionState source, Location from, Location to,
-        DefinitionReference? definition, bool removal, GameTime time, IReadOnlyList<Location>? via = null)
+        DefinitionReference? definition, bool removal, GameTime time, IReadOnlyList<Location>? via = null, bool charged = true)
     {
         RoadConstructionPlan Reject(string reason) => new(source, reason);
         var world = source.World;
@@ -254,8 +256,8 @@ public static class RoadConstruction
 
             var genre = !removal && style!.Style == "railballast" ? AccountGenre.RailService : AccountGenre.RoadService;
             var candidate = source.Replace(world.Revision, world.Terrain, new(nextId, entities.Values.OrderBy(e => e.Id).ToImmutableArray()),
-                voxels.Values, world.Slopes, ConstructionBooking.Spend(cost, genre), time,
-                removal ? "roadRemoval" : "roadBuild", roadNotifications: notifications);
+                voxels.Values, world.Slopes, charged ? ConstructionBooking.Spend(cost, genre) : ConstructionBooking.None, time,
+                !charged ? "cityDevelopment" : removal ? "roadRemoval" : "roadBuild", roadNotifications: notifications);
             return new(source, candidate, cells.MoveToImmutable(), losses.ToImmutable(), elected.ToImmutable(), cost);
         }
         catch (InvalidOperationException e) when (e.Message is "unavailableCrossingBinding" or "roadCarCrossing") { return Reject(e.Message); }

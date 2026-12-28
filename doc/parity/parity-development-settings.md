@@ -168,6 +168,50 @@ switch is explicit.
   Load leaves the checkbox as it is.
 - Everyone sees "City growth is paused in this world." while it is off.
 
+## Extension: Let the city build roads
+
+Not in ExAV, where development never looks at roads. Owner request (2026-12-28): a
+**Let the city build roads** checkbox below Enable city growth. It is a per-world rule
+(`CityDevelopmentSettings.CityRoads`), applied like the growth switch. The code is
+`src/FreeTrain.Online.Simulation/CityRoads.cs`.
+
+The street layout (station avenue, parallel main street, spacing, joining) follows ExAV's
+unused `experiments/RoadSimulator`. Its growth loop is not used: a road is laid only when a
+selected building has no place beside one. While the rule is on:
+
+- **Siting.** After a building is selected, it moves to the nearest accepted position
+  beside a street, at most 6 cells away along each axis. Order is Manhattan distance, then X, then
+  Y; no random number is drawn. `Selected.Site` and `Scanning` move together. Track ballast
+  does not count as a street.
+- **Laying.** Without such a position, the city lays one road during hours 1 to 3 and the search
+  starts again. The search needs at least three hours to select another building, so a station lays
+  at most one road a day and no extra state is saved. Later in the day the building is dropped, to
+  wait for the next road. Only when no road can be laid does the building keep its own position.
+- **Station streets.** With no street within 8 cells of the station, the road is a two-lane avenue
+  (normally 4 cells) and a main street of up to 13 cells across its end.
+- **Extensions.** Otherwise it is one 6-cell block from an existing street at the building's level,
+  the player's streets included, or up to 12 cells to join a street ahead. It must bring the network
+  nearer to the building, stay 6 cells from parallel streets, and cross at most one line of one or two
+  straight tracks. Continuing a street keeps its road type; branches are one-lane.
+- **Space kept clear.** Buildings leave one block ahead of and beside every street end, and beside a
+  straight street at every 12th map column or row. Without this the frontage closes and the network
+  cannot branch.
+- **Cost and ownership.** The road goes through the player's road tool rules but books nothing. It is
+  an ordinary road: the player can remove it, and it may be laid again. Development never replaces it.
+- **Cap.** The city stops at 2,048 road voxels in the world (the player's count too), or when track
+  and roads together reach 6,144 of the 8,192-voxel limit.
+- **Obstacles.** A rejected fit costs only that attempt. Without the rule, ExAV's penalty
+  (CITY-D023) stops the station until midnight.
+
+While it is off, development is unchanged from before the switch.
+
+- Default: on when a world's city first becomes active, off in imported ExAV worlds and
+  in saves whose city predates the switch. An older save that has no city yet therefore
+  also starts with it on.
+- Wire: optional `cityRoads` in `CitySettings` and `CitySettingsValues`. Absent means off,
+  and snapshots and saves write it only as `true`. The browser always sends it.
+- Presets keep the eleven values only, and Load leaves the checkbox as it is.
+
 ## Information
 
 Building, ownership, population and construction information stays read-only

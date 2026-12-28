@@ -29,7 +29,8 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
     static DefinitionRead Read(DefinitionReference d) => new(d.PackId, d.ContributionId, d.RecipeId);
     static Location At => M.DevelopedAt;
     static CitySettingsValuesRead Wire(CitySettingsCandidate c) => new(c.LandPriceScale, c.MaximumPricePower, c.StrengthDiffusion,
-        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity);
+        c.ReplacementFactor, c.PopulationScale, c.PopulationPower, c.Alpha, c.UpdateFrequencyHours, c.LandValuePower, c.Diffusion, c.BareConductivity,
+        CityRoads: c.CityRoads ? true : null);
     static CitySettingsCandidate Settings(byte[] bytes) => CitySettingsCandidate.From(M.Open(bytes).World.City!.State.Settings);
     static string Json(object value) => JsonSerializer.Serialize(value, WireJson.CreateOptions());
     static string Rejected(WireMessage m) => Assert.IsType<RejectedMessage>(m).Code;

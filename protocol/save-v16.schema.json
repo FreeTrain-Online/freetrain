@@ -2980,6 +2980,10 @@
         "growthEnabled": {
           "type": "boolean",
           "description": "False pauses automatic city development. Absent means enabled. Saves write this field only when false."
+        },
+        "cityRoads": {
+          "type": "boolean",
+          "description": "True places new city buildings beside nearby roads. Absent means off. Saves write this field only when true."
         }
       }
     },

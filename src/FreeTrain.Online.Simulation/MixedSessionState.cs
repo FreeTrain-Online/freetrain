@@ -107,8 +107,9 @@ public sealed class MixedSessionState
     }
     // P7-27: an hourly development step can start a construction site whose
     // voxel handlers did not exist when the minute's bindings were made.
-    // Also the potential subsidiary ids of the minute: [next, next + open sites),
-    // exactly the handlers Bindings would otherwise list.
+    // Also the subsidiary of a site that completes in this minute, which takes a
+    // fresh id. The hourly step may allocate any number of ids before it (city
+    // roads, land lots, another site), so there is no upper bound.
     private Func<string, Action?>? Resolver(MixedWorld world)
     {
         // Economy follow-ups created during a minute (next game, record timeout,
@@ -116,9 +117,8 @@ public sealed class MixedSessionState
         var economy=world.Economy != null;
         if (world.Profile.City == null) return economy ? handler => EconomyHandlers.IsEconomy(handler) ? () => TickEconomy(handler) : null : null;
         var next=world.Spatial.NextEntityId;
-        var sites=world.City?.State.Structures.Count(s=>!s.Construction.IsEmpty) ?? 0;
         return handler => economy && EconomyHandlers.IsEconomy(handler) ? () => TickEconomy(handler) : CityHandlers.IsConstruction(handler) ||
-            CityHandlers.TryParseSubsidiary(handler,out var id) && id>=next && id-next<sites ? () => TickCity(handler) : null;
+            CityHandlers.TryParseSubsidiary(handler,out var id) && id>=next ? () => TickCity(handler) : null;
     }
     public MixedSessionState(MixedConstructionState construction, TerrainProvenance provenance, bool constructionMode = false,
         ClockState? clock = null, bool paused = true, RandomStreamsState? random = null, long revision = 0,

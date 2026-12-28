@@ -100,7 +100,7 @@ public static class CityHeat
         if(before.World.City!=null) return before;
         var world=before.World;
         var profile=world.Profile.City ?? throw new CityConsumerUnavailableException("land-value");
-        var state=CityGraph.Empty(profile,world.Terrain.Space).State;
+        var state=CityGraph.Empty(profile,world.Terrain.Space).State with {Settings=CityDevelopmentSettings.NewCity};
         var clock=before.Clock.Capture();var interval=checked(60L*state.Settings.UpdateFrequencyHours);
         var timer=new ScheduledAction(clock.NextOrder,clock.NextOrder,checked(clock.AbsoluteMinute+interval),CityHandlers.Heat,interval);
         var candidate=world.Replace(world.Revision,world.Terrain,world.Spatial.Capture(),world.Voxels,world.Slopes,city:new(profile,state with {HeatCallback=timer}));

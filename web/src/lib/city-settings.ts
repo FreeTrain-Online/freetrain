@@ -6,8 +6,9 @@ import type {CitySettingsValues} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 
 // growthEnabled is not an ExAV field: the owner-requested "Enable city growth"
-// switch. It is a checkbox, not a text box, and presets do not carry it.
-export type CitySettingField = Exclude<keyof CitySettingsValues,'growthEnabled'>;
+// switch. cityRoads is the "Let the city build roads" switch, also not ExAV. They
+// are checkboxes, not text boxes, and presets do not carry them.
+export type CitySettingField = Exclude<keyof CitySettingsValues,'growthEnabled'|'cityRoads'>;
 export type CitySettingReason = 'invalid-number'|'nonfinite'|'outside-float32'|'nonpositive-or-noninteger-cadence'|'outside-Int32'|
  'invalid-reciprocal-power'|'nonfinite-power-at-zero';
 // Source group boxes and their top-to-bottom order.
@@ -21,19 +22,20 @@ export const citySettingFields:readonly CitySettingField[]=['landPriceScale','ma
  'populationScale','populationPower','alpha','updateFrequencyHours','landValuePower','diffusion','bareConductivity'];
 const float32=new Set<CitySettingField>(['alpha','diffusion','bareConductivity']);
 // Static source defaults: Single statics are widened exactly (0.24f, 0.99f, 0.8f, 0.3f).
+// They apply while a world has no city yet; a new city starts with cityRoads on.
 export const defaultCitySettings:CitySettingsValues=Object.freeze({landPriceScale:1,maximumPricePower:0.2,strengthDiffusion:0.2,
  replacementFactor:2.5,populationScale:0.1,populationPower:1,alpha:Math.fround(0.24),updateFrequencyHours:10,
- landValuePower:Math.fround(0.3),diffusion:Math.fround(0.99),bareConductivity:Math.fround(0.8),growthEnabled:true});
+ landValuePower:Math.fround(0.3),diffusion:Math.fround(0.99),bareConductivity:Math.fround(0.8),growthEnabled:true,cityRoads:true});
 
 export function currentCitySettings(read:ReadState|undefined):CitySettingsValues {
  const s=read?.mixed?.city?.settings;
  if(!s)return {...defaultCitySettings};
  // Snapshots write Single fields as float text (0.24); compare and send the float32 value.
- // They write growthEnabled only when false; absent means enabled.
- return {...Object.fromEntries(citySettingFields.map(f=>[f,float32.has(f)?Math.fround(s[f]):s[f]])),growthEnabled:s.growthEnabled??true} as CitySettingsValues;
+ // They write growthEnabled only when false (absent means enabled) and cityRoads only when true (absent means off).
+ return {...Object.fromEntries(citySettingFields.map(f=>[f,float32.has(f)?Math.fround(s[f]):s[f]])),growthEnabled:s.growthEnabled??true,cityRoads:s.cityRoads??false} as CitySettingsValues;
 }
 export const sameCitySettings=(a:CitySettingsValues,b:CitySettingsValues)=>citySettingFields.every(f=>Object.is(a[f],b[f]))&&
- (a.growthEnabled??true)===(b.growthEnabled??true);
+ (a.growthEnabled??true)===(b.growthEnabled??true)&&(a.cityRoads??false)===(b.cityRoads??false);
 export const citySettingsAvailable=(read:ReadState|undefined)=>!!read&&['terrain-state-1','mixed-railway-1'].includes(read.ruleset??'');
 
 // Exact text: the shortest decimal that reads back to the same float32 or double.

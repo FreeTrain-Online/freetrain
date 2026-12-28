@@ -99,6 +99,29 @@ public class CityDevelopmentBuildTests
         return s;
     }
 
+    [Fact]
+    public void A_site_completes_in_the_minute_the_hourly_step_builds_another_one()
+    {
+        // The new site takes the next entity id, so the completed building's
+        // identity and repricing timer come after it.
+        var s = Scene(1979); var id = Id(s); var d = Fixed(1, 1);
+        s = Arm(s, 1980, Fitting(id, Selected(d, new(23, 14, 2))));
+        s = Script(s, "construction", (80, 0), (2, 1), (80, 0), (80, 0), (80, 20));
+        To(s, 2159);
+        var first = Assert.Single(s.World.City!.State.Structures);
+        Assert.Equal(2160, Assert.Single(first.Construction).Callback!.DueMinute);
+        Assert.Equal(2160, s.World.City.State.DevelopmentCallback!.DueMinute);
+        s = City(s, s.World.City.State with { Plans = [Fitting(id, Selected(d, new(25, 12, 2)))] });
+        var next = s.World.Spatial.NextEntityId;
+        s.AdvanceOneMinute();
+        var structures = s.World.City!.State.Structures;
+        Assert.False(structures.Single(x => x.Id == next).Construction.IsEmpty);
+        var done = structures.Single(x => x.Id == next + 1);
+        Assert.Equal((new Location(23, 14, 2), true), (done.Location, done.Construction.IsEmpty));
+        Assert.Equal(CityHandlers.Subsidiary(next + 1), done.Subsidiary!.Callback!.HandlerId);
+        Exact(s);
+    }
+
     // ---- EXAV-SCN-024 -------------------------------------------------------------
 
     [Fact]
