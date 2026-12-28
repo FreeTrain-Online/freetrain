@@ -87,7 +87,7 @@ export interface MapOptions {
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
@@ -560,6 +560,15 @@ export class MapRenderer {
           ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();ctx.fill();ctx.stroke();
         }
       }
+      const drawnArrows:string[]=[];
+      for(const {position,heading,ruled} of options.junctionArrows??[]){
+        if(position.z>options.heightCut)continue;
+        const p=toScreen(position,camera,width,height,this.space),margin=16*camera.zoom;
+        if(p.x< -margin||p.x>width+margin||p.y< -margin||p.y>height+margin)continue;
+        drawDirectionArrow(ctx,heading,p.x,p.y,camera.zoom,{lift:2,dark:ruled});
+        drawnArrows.push(`${position.x},${position.y},${position.z}:${heading}${ruled?':rules':''}`);
+      }
+      this.canvas.dataset.junctionArrows=drawnArrows.join(' ');
       const illegalRoute=rail?.legal===false||slope?.legal===false;
       for(const {position,label} of options.railPoints??[]){
         if(position.z>options.heightCut)continue;

@@ -48,7 +48,7 @@
  {#if fleet?.trains.length}
   <div class="fleet-group-trains">
    <label class="field">{text.groupTrain}<select aria-label={text.groupTrain} bind:value={trainId} disabled={view.pending}>
-    <option value="">{text.controllerChoose}</option>
+    <option value="">{text.groupTrainChoose}</option>
     {#each fleet.trains as t}<option value={t.id}>{t.name} · #{t.id}</option>{/each}
    </select></label>
    {#if train}
@@ -67,7 +67,7 @@
   {/if}
   {#if draft.action!=='rename'}
    <label class="field">{text.groupParent}<select aria-label={text.groupParent} bind:value={draft.parentId} disabled={blocked}>
-    {#if draft.action==='move'}<option value="">{text.controllerChoose}</option>{/if}
+    {#if draft.action==='move'}<option value="">{text.groupChoose}</option>{/if}
     {#each destinations as o}<option value={o.id}>{o.label}</option>{/each}
    </select></label>
    {#if draft.action==='move'}<p class="hint">{text.groupMoveHelp}</p>{/if}

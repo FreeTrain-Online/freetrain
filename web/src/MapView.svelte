@@ -49,8 +49,8 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,ondeploymentpick,ondeploymenthover,placementOutline,directionTrainId,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
-    {followingTrainId?:string; model: ShellModel; view: ShellState; live: boolean; smoothTrains: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;ondeploymentpick:(p:Position|undefined,trainId?:string)=>void;/** The rail or ground under a mouse while deploymentPicking; undefined off the map. */ondeploymenthover?:(p?:Position)=>void;placementOutline?:import('./lib/map-renderer.ts').PlacementOutline;/** The placed train whose direction the white arrow shows. */directionTrainId?:string;
+  let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,ondeploymentpick,ondeploymenthover,placementOutline,junctionArrows,ondiagrampick,directionTrainId,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+    {followingTrainId?:string; model: ShellModel; view: ShellState; live: boolean; smoothTrains: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;ondeploymentpick:(p:Position|undefined,trainId?:string)=>void;/** The rail or ground under a mouse while deploymentPicking; undefined off the map. */ondeploymenthover?:(p?:Position)=>void;placementOutline?:import('./lib/map-renderer.ts').PlacementOutline;/** A diagram is being set up on the map (TATModalController): its default routes, and where a click goes. */junctionArrows?:readonly import('./lib/diagram-map.ts').JunctionArrow[];ondiagrampick?:(picked:Selection|undefined,location:Position|undefined)=>void;/** The placed train whose direction the white arrow shows. */directionTrainId?:string;
     /** P9-12: the Land value inspection panel (LandValueInspector) is open; hover, click or tap reports the pointed ground. */
     landProbe?:boolean;onlandprobe?:(p:Position)=>void;
     /** The ground last reported to the Land value inspection panel, outlined on its heatmap. */
@@ -526,11 +526,13 @@
     // P9-12: with no controller (Inspect), MapView sends a right click to the voxel's onRightClick; only
     // Station answers it (StationInformationWindow). The Land value inspection controller ignores it.
     if (live && !inputSuspended && was && was.pointerId === event.pointerId && !was.paint && !panned && event.button === 2
-      && tool === 'inspect' && !landProbe && !deploymentPicking) { onsecondary?.(renderer?.pick(point(event), camera.zoom)); return; }
+      && tool === 'inspect' && !landProbe && !deploymentPicking && !junctionArrows) { onsecondary?.(renderer?.pick(point(event), camera.zoom)); return; }
     if (!live || inputSuspended || !was || was.pointerId !== event.pointerId || was.paint || panned || was.panOnly || event.button !== 0) return;
     const p = point(event);
     // A click or tap reports the pointed ground too, so touch screens can inspect it (P9-12-A03).
     if (landProbe) { const at = renderer?.pickLocation(p, { kind: 'ground' }); if (at) onlandprobe?.(at); return; }
+    // An observer can look at the settings, so this pick does not need the map to accept commands.
+    if(junctionArrows){ondiagrampick?.(renderer?.pick(p,camera.zoom),renderer?.pickLocation(p,{kind:'railOrGround'}));return;}
     if(deploymentPicking){
       if(blocked)return;
       const target=renderer?.pick(p,camera.zoom),location=renderer?.pickLocation(p,{kind:'railOrGround'});
@@ -648,7 +650,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void junctionArrows; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -704,7 +706,7 @@
         const drawStart=performance.now();
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);

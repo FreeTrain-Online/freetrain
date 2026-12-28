@@ -2,7 +2,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready} from './browser-helpers.ts';
+import {chooseController,openDiagramLocations,canonicalState as state,openPanel,closePanel,ready} from './browser-helpers.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -19,10 +19,10 @@ for(const [locale,coarse] of [['en',false],['ja',false],['en',true],['ja',true]]
  if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);}
  if(coarse){await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.documentElement.style.fontSize='200%');}
  const baseline=await state(page),source=baseline.mixed.fleet.controllers.find((c:any)=>c.kind==='timetable');
- async function manager(p:Page,t=text,l=locale){await openPanel(p,'fleet',l);await p.getByRole('button',{name:t.controllerManager,exact:true}).click();const controls=p.locator('.fleet-controller-manager');await controls.getByLabel(t.controllerManager,{exact:true}).selectOption(source.id);return controls;}
+ async function manager(p:Page,t=text,l=locale){await openPanel(p,'fleet',l);await p.getByRole('button',{name:t.controllerManager,exact:true}).click();const controls=p.locator('.fleet-controller-manager');await chooseController(controls,source.id);return controls;}
  const controls=await manager(page);
  async function rules(){
-  await controls.getByRole('button',{name:text.controllerConfigure,exact:true}).click();const dialog=page.getByRole('dialog');
+  await openDiagramLocations(controls,text);const dialog=page.getByRole('dialog');
   await dialog.getByRole('button',{name:text.controllerRules,exact:true}).click();return page.getByRole('dialog',{name:text.controllerRules,exact:true});
  }
  const saved=async()=>(await page.request.get('/api/saves/download')).body();
@@ -60,7 +60,7 @@ for(const [locale,coarse] of [['en',false],['ja',false],['en',true],['ja',true]]
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  const remote=await manager(peer,en,'en');await remote.getByRole('button',{name:en.controllerRename,exact:true}).click();const rename=peer.getByRole('dialog');await rename.getByLabel(en.controllerName,{exact:true}).fill('Peer rules');await rename.getByRole('button',{name:en.controllerApply,exact:true}).click();
+  const remote=await manager(peer,en,'en');await remote.getByRole('button',{name:en.diagramRename,exact:true}).click();const rename=peer.getByRole('dialog');await rename.getByLabel(en.controllerName,{exact:true}).fill('Peer rules');await rename.getByRole('button',{name:en.controllerApply,exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>typeof (window as any).releaseRuleRead)).toBe('function');await page.evaluate(()=>(window as any).releaseRuleRead());
   await expect(dialog).toContainText(text.controllerConflict);await expect(dialog.getByRole('button',{name:text.ruleFileAppend,exact:true})).toBeDisabled();
   const afterPeer=await saved();await dialog.getByRole('button',{name:text.cancel,exact:true}).click();await assertExact(await saved(),afterPeer,"await saved()");
@@ -69,7 +69,7 @@ for(const [locale,coarse] of [['en',false],['ja',false],['en',true],['ja',true]]
  const observerContext=await browser.newContext({baseURL}),observer=await observerContext.newPage();
  try{
   expect((await observer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await observer.goto('/');await ready(observer);const remote=await manager(observer,en,'en');
-  await remote.getByRole('button',{name:en.controllerConfigure,exact:true}).click();await observer.getByRole('dialog').getByRole('button',{name:en.controllerRules,exact:true}).click();
+  await openDiagramLocations(remote,en);await observer.getByRole('dialog').getByRole('button',{name:en.controllerRules,exact:true}).click();
   await expect(observer.getByRole('dialog').getByLabel(en.ruleFileRead,{exact:true})).toBeDisabled();await expect(observer.getByRole('dialog').getByRole('button',{name:en.ruleFileSave,exact:true})).toBeEnabled();
  }finally{await observerContext.close();}
  const finalRules=(await current()).harbors[0].rules,downloaded=await saved(),epoch=(await state(page)).worldEpoch;

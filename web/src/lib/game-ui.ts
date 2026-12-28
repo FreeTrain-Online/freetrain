@@ -259,7 +259,7 @@ const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
 // ExAV's menu-only plugins. Every task's letter shortcut opens that exact task.
 // P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
 // ダイアグラム設定; toolbar order) sit after Inspect and open the Trains panel on the page
-// their Rail menu items open (Owned trains, Buy trains, Controller manager).
+// their Rail menu items open (Owned trains, Buy trains, Diagrams).
 export const fleetStrip = [
   { tab: 'owned', label: 'trainPlacementTool', icon: 'trainPlacement' },
   { tab: 'purchase', label: 'trainTradingTool', icon: 'trainTrading' },

@@ -3,7 +3,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,stepClock} from './browser-helpers.ts';
+import {chooseController,openDiagramLocations,canonicalState as state,openPanel,closePanel,ready,stepClock} from './browser-helpers.ts';
 import {sourcePixelCounts} from './pixel-helpers.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
@@ -35,8 +35,8 @@ for(const [locale,suffix] of [['en','three'],['ja','shunting']] as const)test(`$
  }
  async function manager(){await openPanel(page,'fleet',locale);await page.getByRole('button',{name:text.controllerManager,exact:true}).click();return page.locator('.fleet-controller-manager');}
  const baseline=await state(page),first=baseline.mixed.fleet.controllers.find((c:any)=>c.name==='Signal ten'),second=baseline.mixed.fleet.controllers.find((c:any)=>c.name==='Signal twenty');
- let controls=await manager();await controls.getByRole('combobox',{name:text.controllerManager,exact:true}).selectOption(second.id);
- await controls.getByRole('button',{name:text.controllerConfigure,exact:true}).click();let dialog=page.getByRole('dialog',{name:text.controllerConfigure,exact:true});
+ let controls=await manager();await chooseController(controls,second.id);
+ await openDiagramLocations(controls,text);let dialog=page.getByRole('dialog',{name:text.controllerConfigure,exact:true});
  await dialog.getByLabel(text.controllerMinutes,{exact:true}).fill('30');await dialog.getByRole('button',{name:text.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
  controls=await pickSignal(page,await state(page));await expect(controls).toContainText(text.controllerSharedHelp);
  await controls.getByRole('combobox',{name:text.controllerManager,exact:true}).selectOption(second.id);
@@ -71,8 +71,8 @@ for(const [locale,suffix] of [['en','three'],['ja','shunting']] as const)test(`$
   await stepTo(114);current=await state(page);const waiting=current.mixed.fleet.trains[1];expect(waiting.state).toBe('stoppingatstation');expect(waiting.stopCallCount).toBe(1);expect(waiting.moveCount).toBe(2);
   expect(current.mixed.queue.pending.find((a:any)=>a.handlerId==='train/'+waiting.id).dueMinute).toBe('134');
   await inspectWait(1);await page.screenshot({path:evidence+`/signals/${locale}-second-wait.png`});
-  controls=await manager();await controls.getByRole('combobox',{name:text.controllerManager,exact:true}).selectOption(second.id);
-  await controls.getByRole('button',{name:text.controllerConfigure,exact:true}).click();dialog=page.getByRole('dialog',{name:text.controllerConfigure,exact:true});
+  controls=await manager();await chooseController(controls,second.id);
+  await openDiagramLocations(controls,text);dialog=page.getByRole('dialog',{name:text.controllerConfigure,exact:true});
   await dialog.getByRole('button',{name:text.controllerRemoveLocation,exact:true}).click();await dialog.getByRole('button',{name:text.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
   await assertExact((await state(page)).mixed.queue,current.mixed.queue,"(await state(page)).mixed.queue");await assertExact((await state(page)).mixed.fleet.trains,current.mixed.fleet.trains,"(await state(page)).mixed.fleet.trains");
   await stepTo(136);current=await state(page);expect(current.mixed.fleet.trains[1].stopCallCount).toBe(0);expect(current.mixed.fleet.trains[1].moveCount).toBe(4);

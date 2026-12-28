@@ -244,6 +244,21 @@ export async function confirmRemoval(page:Page,ja=false){
  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  await expect(page.getByRole('button',{name:ja?'撤去を確定':'Confirm removal',exact:true})).toBeDisabled();
 }
+/** Select a diagram in the Diagrams page's list. */
+export async function chooseController(manager: Locator, id: string) { await closeDiagramMap(manager); await manager.locator(`tr[data-controller-id="${id}"] button`).click(); }
+/** Back to the list, if a diagram is being set up on the map. */
+export async function closeDiagramMap(manager: Locator) {
+  const map = manager.locator('.diagram-map');
+  await expect(map.or(manager.locator('.diagram-list'))).toBeVisible();
+  if (await map.isVisible()) await map.getByRole('button').last().click();
+}
+/** Settings, then the list of the selected diagram's locations. Safe to repeat while the diagram is being set up on the map. */
+export async function openDiagramLocations(manager: Locator, text: Record<string, string>) {
+  const settings = manager.getByRole('button', { name: text.diagramConfigure, exact: true }), locations = manager.getByRole('button', { name: text.diagramLocations, exact: true });
+  await expect(settings.or(locations)).toBeVisible();
+  if (await settings.isVisible()) await settings.click();
+  await locations.click();
+}
 export async function openPanel(page: Page, id: string, language = 'en') {
   const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新規作成'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物類別一覧'], saves: ['Open and save', '開く・保存'], view: ['Display', '表示'], settings: ['Options', 'オプション'], sound: ['Music & sound effects', '音楽・効果音'], development: ['City growth parameters', '発展パラメータ調整'], accounts: ['Sales report', '売上情報'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank', '銀行'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '証券会社'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Online help', 'オンラインヘルプ'] };
   await closePanel(page);

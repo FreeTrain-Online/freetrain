@@ -7,19 +7,22 @@
   import type {ShellModel,ShellState} from './lib/shell-model.ts';
   import {MoneyLimitError} from './lib/session-client.ts';
   import type {Position} from './generated/contracts.ts';
+  import type {Selection} from './lib/map-renderer.ts';
   import {stocks,stockText,stockAvailable,stockChoices,stockSpeedLabel,stockTripLabel,formationCars,formationTerms,resaleValue,tradeQuery} from './lib/stock-catalog.ts';
   import {trainInformation} from './lib/train-information.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import FormationPreview from './FormationPreview.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import SearchIcon from './SearchIcon.svelte';
-  let {model,view,busy,ondraft,requestNavigation,ontrain,onmove,onoutline,ontab}:{model:ShellModel;view:ShellState;busy:boolean;ontab?:(tab:'purchase'|'owned'|'controllers')=>void;
+  let {model,view,busy,ondraft,ondiagram,requestNavigation,ontrain,onmove,onoutline,ontab}:{model:ShellModel;view:ShellState;busy:boolean;ontab?:(tab:'purchase'|'owned'|'controllers')=>void;
     /** The train selected on the Owned trains page; the map marks its direction. */
     ontrain:(id:string|undefined)=>void;
     /** Bring the train into view, as the Train information panel does. */
     onmove:(id:string)=>void;
     /** Where a click under the pointer would place the selected train. */
     onoutline:(outline:import('./lib/map-renderer.ts').PlacementOutline|undefined)=>void;
+    /** The diagram being set up by clicks on the map. */
+    ondiagram:(id:string|undefined)=>void;
     ondraft:(dirty:boolean,canApply:boolean,draft:string)=>void;requestNavigation:(action:()=>void)=>void}=$props();
   // A derived locale keeps a publication from sorting and filtering every train again.
   const locale=$derived(view.locale),text=$derived(messages[locale]), read=$derived(view.read!);
@@ -39,6 +42,9 @@
   /** A click on the map while the Owned trains page is open. */
   export function pickOnMap(position:Position|undefined,trainId?:string){deploymentControls?.pick(position,trainId);}
   export function hoverOnMap(position?:Position){deploymentControls?.hover(position);}
+  let diagramManager=$state<FleetControllerManager>();
+  /** A click on the map while a diagram is being set up. */
+  export function pickDiagramTarget(picked:Selection|undefined,location:Position|undefined){diagramManager?.pick(picked,location);}
   let ownedTab=$state<HTMLButtonElement>();
   /** The train whose sale is waiting for the player's answer. */
   let selling=$state<string>();
@@ -122,7 +128,7 @@
     <button aria-pressed={tab==='controllers'} disabled={submitting} onclick={()=>requestNavigation(()=>{failed=false;tab='controllers';})}>{text.controllerManager}</button>
   </div>
   {#if tab==='controllers'}
-    <FleetControllerManager {model} {view} {disabled}/>
+    <FleetControllerManager bind:this={diagramManager} {model} {view} {disabled} {ondiagram}/>
   {:else if tab==='purchase'}
     <div class="fleet-layout">
       <div class="fleet-sidebar">

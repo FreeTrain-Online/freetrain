@@ -63,6 +63,7 @@
   import DevScenarioControls from './DevScenarioControls.svelte';
   import SaveControls from './SaveControls.svelte';
   import FleetControllerManager from './FleetControllerManager.svelte';
+  import {junctionArrows,junctionVoxels} from './lib/diagram-map.ts';
   import FleetControllerAssignment from './FleetControllerAssignment.svelte';
   import FleetControls from './FleetControls.svelte';
   import MapView from './MapView.svelte';
@@ -251,6 +252,11 @@
   let fleetControls=$state<FleetControls>(), fleetTab=$state<FleetTab>('purchase'), placementTrainId=$state<string>(), placementOutline=$state<import('./lib/map-renderer.ts').PlacementOutline>();
   // TrainPlacementController: while the Owned trains page is open, map clicks place and reverse the selected train.
   const placing=$derived(panel==='fleet'&&fleetTab==='owned');
+  // TATModalController: the diagram whose locations are being set up by clicks on the map.
+  let mapDiagramId=$state<string>();
+  const diagramVoxels=$derived(mapDiagramId?view.read?.mixed?.voxels:undefined),diagramJunctions=$derived(diagramVoxels&&junctionVoxels(diagramVoxels));
+  const mapDiagram=$derived(mapDiagramId?view.read?.mixed?.fleet?.controllers.find(c=>c.id===mapDiagramId):undefined);
+  const diagramArrows=$derived(diagramJunctions&&junctionArrows(diagramJunctions,mapDiagram));
   // P9-05 appearance, shared by the Display panel and the game time's day/night sub-panel (P9-05-A07).
   let appearanceChoice = $state(loadAppearanceChoice());
   let platformProperties=$state<PlatformProperties>(),platformDirty=$state(false),platformCanApply=$state(false),platformDraft=$state('');
@@ -770,8 +776,8 @@
       </div>
     </div>
   {/if}
-  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={placing&&view.role!=='observer'} ondeploymentpick={(position,trainId)=>fleetControls?.pickOnMap(position,trainId)} ondeploymenthover={position=>fleetControls?.hoverOnMap(position)} {placementOutline} directionTrainId={panel==='fleet'?placementTrainId:panel==='inspector'?fleetTrain?.id:undefined} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {smoothTrains} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
+  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing||!!mapDiagramId} class:with-catalog={live && catalogOpen && !panel}>
+    <MapView bind:followingTrainId deploymentPicking={placing&&view.role!=='observer'} ondeploymentpick={(position,trainId)=>fleetControls?.pickOnMap(position,trainId)} ondeploymenthover={position=>fleetControls?.hoverOnMap(position)} {placementOutline} junctionArrows={diagramArrows} ondiagrampick={(picked,location)=>fleetControls?.pickDiagramTarget(picked,location)} directionTrainId={panel==='fleet'?placementTrainId:panel==='inspector'?fleetTrain?.id:undefined} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {smoothTrains} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
@@ -831,7 +837,7 @@
       {/snippet}
       {#key panel}<PanelFrame width={panel === 'saves' ? '528px' : panel === 'bank' || panel === 'development' ? '880px' : panel === 'shares' ? '960px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
-          <FleetControls ontab={next => { fleetTab = next; }} ontrain={id=>{placementTrainId=id;}} onoutline={outline=>{placementOutline=outline;}} onmove={moveToTrain} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
+          <FleetControls ondiagram={id=>{mapDiagramId=id;}} ontab={next => { fleetTab = next; }} ontrain={id=>{placementTrainId=id;}} onoutline={outline=>{placementOutline=outline;}} onmove={moveToTrain} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}
           <LandValueInspection {model} {view} position={landProbe} available={!!mixed}/>
         {:else if panel === 'trains'}

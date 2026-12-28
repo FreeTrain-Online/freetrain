@@ -36,7 +36,7 @@ for(const locale of ['en','ja'] as const)test(`P6-22 ${locale} picked hosts shar
   await upload(readFileSync('tests/fixtures/station-controller-v16.json'));
   let s=await consistent();const platforms=s.mixed.stationGraph.platforms,host=s.mixed.stationGraph.buildings.find((b:any)=>b.id===platforms[0].hostId),other=s.mixed.stationGraph.buildings.find((b:any)=>b.id===platforms[2].hostId);
   expect(platforms[1].hostId).toBe(host.id);expect(other.id).not.toBe(host.id);
-  const controls=await manager();await controls.getByRole('button',{name:text.controllerCreate,exact:true}).click();
+  const controls=await manager();await controls.getByRole('button',{name:text.diagramNew,exact:true}).click();
   let dialog=page.getByRole('dialog',{name:text.controllerCreate,exact:true});await dialog.getByLabel(text.controllerName,{exact:true}).fill('Station shared / 駅共有');await apply(dialog);
   id=(await state(page)).mixed.fleet.controllers.find((c:any)=>c.name==='Station shared / 駅共有').id;
   expect((await controller()).harbors).toEqual([]);
