@@ -12,7 +12,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 //   4. omitted: P10-06 applies the family cascade.
 // ExAV aborts the load on the first unresolved ID (IMPORT-F01); visiting every reference first is
 // the OWNER-IMPORT-FALLBACK port addition. Nothing here changes the model. The identity index
-// names each ID for the report (D2). See doc/web-parity-legacy-import-resolution.md.
+// names each ID for the report (D2). See doc/parity/parity-legacy-import-resolution.md.
 
 /// <summary>The children <c>GenericStructureContribution.loadSprites</c> registers: one per color
 /// (<c>spriteType</c>/<c>colorVariation</c>, one when there is none) and sprite node

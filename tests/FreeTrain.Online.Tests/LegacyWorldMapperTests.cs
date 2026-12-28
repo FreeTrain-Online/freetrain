@@ -7,7 +7,7 @@ using Xunit.Abstractions;
 
 namespace FreeTrain.Online.Tests;
 
-// P10-04: the typed legacy world model. See doc/web-parity-legacy-import-model.md.
+// P10-04: the typed legacy world model. See doc/parity/parity-legacy-import-model.md.
 public sealed class LegacyWorldMapperTests(ITestOutputHelper output)
 {
     private const string Stable = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd";

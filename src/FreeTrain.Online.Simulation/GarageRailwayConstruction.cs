@@ -1,5 +1,5 @@
 // ExAV 2.1.1.12, 883cf7d/trunk/plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-garage-tool.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-garage-tool.md.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;

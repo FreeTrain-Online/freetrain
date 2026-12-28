@@ -1,5 +1,5 @@
 // Source: ExAV 2.1.1.12 terrace plugin's four strategies and TerraceVoxel.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-terraces.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-terraces.md.
 namespace FreeTrain.Online.Simulation;
 
 public static class TerraceTerrain

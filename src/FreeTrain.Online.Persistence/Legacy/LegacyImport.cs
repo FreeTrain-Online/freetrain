@@ -3,7 +3,7 @@ using System.Globalization;
 namespace FreeTrain.Online.Persistence.Legacy;
 
 /// <summary>P10-03: identifies an ExAV save's profile, normalizes its encoding and lifts it to
-/// the stable 2.1.1.12 layout (see doc/web-parity-legacy-import-profiles.md).
+/// the stable 2.1.1.12 layout (see doc/parity/parity-legacy-import-profiles.md).
 /// <para>The profile is the FreeTrain.Core version confirmed by layout signatures: every class
 /// whose type the profile table knows must have a reviewed layout of that profile
 /// (IMPORT-F02; plugin assembly versions are never a key). Root-level state must be of known

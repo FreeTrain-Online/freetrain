@@ -45,4 +45,4 @@ journeys, while the ExAV source review and completed browser behavior determine
 current wording. The saves and troubleshooting chapters cover Save 15,
 ExAV import reports, checkpoint recovery and missing pictures or sounds.
 Credits and license notices remain in the game's About views. See the
-[chapter review and browser evidence](../../doc/web-parity-manual-site.md#p10-14-chapter-review).
+[chapter review and browser evidence](../../doc/parity/parity-manual-site.md#p10-14-chapter-review).

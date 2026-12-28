@@ -4,7 +4,7 @@ using System.Text;
 
 namespace FreeTrain.Online.Persistence.Legacy;
 
-// P10-03: the adapted legacy world. See doc/web-parity-legacy-import-profiles.md.
+// P10-03: the adapted legacy world. See doc/parity/parity-legacy-import-profiles.md.
 
 /// <summary>The in-scope ExAV save profiles (OWNER-IMPORT-D6).</summary>
 public enum LegacyProfileId { Exav04, Exav06, Exav21112 }

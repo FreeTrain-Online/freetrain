@@ -36,7 +36,7 @@ async function empty(page:Page){
 async function build(page:Page,tool:'Track'|'Bridge',from:number[],to:number[],level=1){
  // Bridge sits in the Special rails strip group (06330134); openTask opens it in place.
  await openTask(page,tool==='Track'?'build':'bridge');
- // P7-23 added Remove to the Track panel (doc/web-parity-road-crossings.md); building starts in Lay.
+ // P7-23 added Remove to the Track panel (doc/parity/parity-road-crossings.md); building starts in Lay.
  if(tool==='Track')await expect(page.getByLabel('Track action',{exact:true})).toHaveValue('lay');
  for(const [label,value] of [['Start X',from[0]],['Start Y',from[1]],['End X',to[0]],['End Y',to[1]],['Track level',level]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
  await page.getByRole('button',{name:'Preview route',exact:true}).click();

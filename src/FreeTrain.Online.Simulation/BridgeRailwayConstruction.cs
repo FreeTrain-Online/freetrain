@@ -1,5 +1,5 @@
 // ExAV 2.1.1.12, 883cf7d/trunk/core/world/rail/BridgeRail.cs.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-bridge-tool.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-bridge-tool.md.
 namespace FreeTrain.Online.Simulation;
 
 public static class BridgeRailwayConstruction

@@ -7,7 +7,7 @@ namespace FreeTrain.Online.Server;
 public sealed class WorldLimitException(string code) : Exception(code);
 
 /// <summary>The operator's limits, so that a server can be sized for less memory than the largest and most
-/// wooded map needs (doc/web-deployment.md, Server sizes). Memory follows the number of cells with a forest
+/// wooded map needs (doc/developer/deployment.md, Server sizes). Memory follows the number of cells with a forest
 /// or slope more than the map's area.</summary>
 /// <param name="MaximumMapCells">Stored cells (H × V) of any world that is created, loaded or imported.</param>
 /// <param name="MaximumForestCells">Cells a newly generated map may select for forest. Existing worlds and

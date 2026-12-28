@@ -53,7 +53,7 @@ accepts only that current format and validates a complete replacement before
 changing the epoch; later commands/loads carrying the old epoch are fenced.
 Earlier save formats are rejected without mutation or conversion. Explicit
 prototype regression hosts cannot write saves.
-See [P1-01c](../../doc/web-parity-reference-world.md), [P1-02](../../doc/web-parity-clock.md) and [P1-04](../../doc/web-parity-spatial-contracts.md).
+See [P1-01c](../../doc/parity/parity-reference-world.md), [P1-02](../../doc/parity/parity-clock.md) and [P1-04](../../doc/parity/parity-spatial-contracts.md).
 
 Terrain hosts share this canonical FIFO and clock boundary. Save 9/protocol 7 carry
 actual ground/occupants, realized forests, authoring mode, provenance and revision/
@@ -68,11 +68,11 @@ previews without changing shared time. Continuous paint is a paced client gestur
 over these same commands, with no held-input server state or automatic replay.
 Created immutable worlds are prepared without decoding their own save again;
 mutable headers are copied and the exact registered profile is required.
-See [P3 acceptance and P4 handoff](../../doc/web-parity-p3-acceptance.md).
+See [P3 acceptance and P4 handoff](../../doc/parity/parity-p3-acceptance.md).
 
 
 Manual driving was removed on 7 November 2026. Canonical sessions reject the
 prototype acquire/release/setController/controllerInput commands. They do not
 store fleet leases or publish `fleetControl`. Controller/group edits use the
 existing role, epoch, revision and receipt boundaries without driver contention.
-See [the removal decision](../../doc/web-parity-fleet-manual.md).
+See [the removal decision](../../doc/parity/parity-fleet-manual.md).

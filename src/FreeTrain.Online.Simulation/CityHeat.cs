@@ -9,7 +9,7 @@ public static class CityHeat
     public const float RoadConductivity = 0.999f;
     public static int Value(CityHeatState heat, CityDevelopmentSettings settings, int h, int v)
     {
-        // CITY-D001 (doc/web-parity-city-contract.md): ExAV reads [h+1,v+1]
+        // CITY-D001 (doc/parity/parity-city-contract.md): ExAV reads [h+1,v+1]
         // but deposits and conductivity updates use [h,v]. This appears to be
         // an indexing defect, not a documented gameplay rule; preserve it for
         // compatibility. Any correction must review all three accesses, retained

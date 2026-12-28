@@ -250,16 +250,16 @@ def validate(review, locale, source_root=None):
     require({r['id'] for r in review['followUps']} == {f'ECON-F{i:03}' for i in range(1, 6)} and
             all(r['owner'] and r['requirement'] for r in review['followUps']), 'Follow-up ownership drift')
     # Exact reciprocal records keep implementing MAN/DEV controls reviewable.
-    for file, heading in [('doc/web-parity-economy-contract.md', 'Operation and MAN/DEV bindings'),
-                          ('doc/web-parity-actions.md', 'P8-01 economy workflow bindings'),
-                          ('doc/web-parity-manual.md', 'P8-01 economy source reconciliation')]:
+    for file, heading in [('doc/parity/parity-economy-contract.md', 'Operation and MAN/DEV bindings'),
+                          ('doc/parity/parity-actions.md', 'P8-01 economy workflow bindings'),
+                          ('doc/parity/parity-manual.md', 'P8-01 economy source reconciliation')]:
         section = (ROOT / file).read_text().split('## ' + heading, 1)[1].split('\n## ', 1)[0]
         for row in operations.values():
             line = next((l for l in section.splitlines() if l.startswith('| `' + row['id'] + '` |')), '')
             listed = [q.strip() for q in line.split('|')[2].split(',')] if line else []
             require(line and listed == row['requirements'] and row['owner'] in line,
                     'Missing reciprocal MAN/DEV/action binding: ' + row['id'])
-    contract = (ROOT / 'doc/web-parity-economy-contract.md').read_text()
+    contract = (ROOT / 'doc/parity/parity-economy-contract.md').read_text()
     require(all(f'| {d} |' in contract for d in decisions), 'Decision register not published')
     # Historical scale evidence for ECON-D012, from this repository's own history.
     try:

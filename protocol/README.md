@@ -110,7 +110,7 @@ and `accessoryOccupied` (a crossing, pole or road accessory holds the slot). Rem
 a voxel's road also removes its car, as an `accessory` loss. Protocol 18 clients
 receive HTTP 426; Save 14 files are refused as `incompatibleSave` and kept under
 `historical/save-v14`. Canonical Save 15 used `save-v15.schema.json` and
-`saves/*-v15.json`, now under `historical/save-v15`. See [road extensions](../doc/web-parity-road-extensions.md).
+`saves/*-v15.json`, now under `historical/save-v15`. See [road extensions](../doc/parity/parity-road-extensions.md).
 
 ## Protocol 18 (P9-04 to STRETCH-ROAD-CARS)
 
@@ -120,11 +120,11 @@ presets) and 0.5/1/2 (ゆっくり/普通/高速). `setPlaybackRate` stays Owner
 revises the session without advancing the clock; the rate is never saved, and a world
 replacement or restart starts at 1. Snapshots and deltas carry the confirmed rate, which a
 protocol 17 client cannot validate, so protocol 17 clients receive HTTP 426. No command,
-read or save shape changes otherwise. See [clock speeds](../doc/web-parity-workflow-clock.md).
+read or save shape changes otherwise. See [clock speeds](../doc/parity/parity-workflow-clock.md).
 
 ## Protocol 17 (P8-16–P9-03)
 
-P8-27 reconciles the [economy operations and delivery evidence](../doc/web-parity-economy-delivery.md) without a wire/save revision. Protocol 17 and Save 14 were current.
+P8-27 reconciles the [economy operations and delivery evidence](../doc/parity/parity-economy-delivery.md) without a wire/save revision. Protocol 17 and Save 14 were current.
 
 P8-16 makes **Protocol 17 and Save 14 current**. The economy's `stocks` gains the
 required `news`: the newest 16 fired economic events, oldest first, each a `StockNews`
@@ -134,7 +134,7 @@ the market is open (weekdays 09:00–17:00, ECON-D038): outside hours the `compa
 `reason` is `operationUnavailable`, a review held across the close is `staleRevision`
 and a trade on a closed quote is `operationUnavailable`. Protocol 16 clients receive
 HTTP 426; Save 13 files are refused as `incompatibleSave` and kept under
-`historical/save-v13`. See [stock panels](../doc/web-parity-economy-stock-panels.md).
+`historical/save-v13`. See [stock panels](../doc/parity/parity-economy-stock-panels.md).
 
 P8-21 adds, within protocol 17, the read-only `POST /api/economy/balance-sheet`. It
 takes the sales report's `AccountReportQuery`, uses the same fence, and returns a
@@ -143,7 +143,7 @@ takes the sales report's `AccountReportQuery`, uses the same fence, and returns 
 `assets`, `liabilities`, `net`, the journal cursor and the observed revision and
 minute. Line amounts and totals are `WideMoney`: Int128 canonical decimal strings,
 so the report never throws. Snapshot, delta, command and save shapes are unchanged.
-See [computed balance sheet](../doc/web-parity-economy-balance-sheet.md).
+See [computed balance sheet](../doc/parity/parity-economy-balance-sheet.md).
 
 P8-17 adds, within protocol 17 and Save 14, the provider `input` value `city-stadium` (the
 soccer stadium's special listener: always `special`, `landValue` 0, sizes 1,
@@ -151,7 +151,7 @@ soccer stadium's special listener: always `special`, `landValue` 0, sizes 1,
 definition as a city structure (no `subsidiary`, caller `legacyplayer`). `editFixedCity`
 places it (cost 0; the price is booked at completion) and removes a completed one (cost
 30,000,000). Worlds carrying either name the new catalog `0d444d7e…`. See
-[stadium construction](../doc/web-parity-economy-stadium-construction.md).
+[stadium construction](../doc/parity/parity-economy-stadium-construction.md).
 
 P8-19 adds, within protocol 17, the `renameStadium` command (`ownerId`, the drafted
 `stadiumName` and `teamName`, and `expectedStadiumName`/`expectedTeamName`, the confirmed
@@ -159,7 +159,7 @@ names the draft was edited from, `null` when unnamed). It is free and draws noth
 Names are trimmed; an empty name is stored as `null` (unnamed); more than 256 characters
 or a control character is `invalidInput`. A peer's rename since the draft, or a removed
 stadium, is `staleRevision`; game phases do not stale it. Snapshot, delta and save
-shapes are unchanged. See [stadium properties](../doc/web-parity-economy-stadium-properties.md).
+shapes are unchanged. See [stadium properties](../doc/parity/parity-economy-stadium-properties.md).
 
 ## Protocol 16 (P8-08–P8-15)
 
@@ -172,7 +172,7 @@ oldest first, each an `AccountRescue` with its own increment. `mixedPatch` alway
 carries `bankruptcyIncrement`; `rescues`, when present, replaces the list. A
 settings-only change advances the session revision but not `geometryRevision`.
 Protocol 15 clients receive HTTP 426. See
-[bankruptcy settings and notification](../doc/web-parity-economy-bankruptcy.md).
+[bankruptcy settings and notification](../doc/parity/parity-economy-bankruptcy.md).
 
 P8-10 adds, within protocol 16, the read-only `POST /api/economy/subsidiary-market`:
 the sales report's `AccountReportQuery` returns a `SubsidiaryMarketReport` with the
@@ -180,7 +180,7 @@ market window's two lists as `SubsidiaryQuote` rows. `sell` holds every owned co
 (city structure order) and `buy` the listed companies, newest listing first, as of the
 observed revision and minute. It issues no quote: a trade still reviews one company
 through `/api/economy/preview`. Snapshot, delta, command and save shapes are unchanged.
-See [subsidiary trading](../doc/web-parity-economy-market.md).
+See [subsidiary trading](../doc/parity/parity-economy-market.md).
 
 P8-15 adds, within protocol 16, the `tradeStock` command: an `EconomyQuery` with subject
 `company`, `action` `buy` or `sell`, a positive integer `amount` in trading units of 100
@@ -189,7 +189,7 @@ shares and `expectedPrice` (the quoted unit price). It spends or earns
 price by `price*amount/total`. The session refuses a moved price as `staleRevision`, and
 more units than float or are held, more than the cash MAX allows, or a stored price out
 of range as `operationUnavailable`. There was no trading-hour gate until P8-16. Snapshot, delta and
-save shapes are unchanged. See [stock trading](../doc/web-parity-economy-stock-trading.md).
+save shapes are unchanged. See [stock trading](../doc/parity/parity-economy-stock-trading.md).
 
 P8-11 adds, within protocol 16, the bank. `EconomyQuery` gains the subject `bank`
 (id `1`), whose `EconomyPreview.bank` is the counter: status, next opening, debt limit
@@ -199,7 +199,7 @@ P8-11 adds, within protocol 16, the bank. `EconomyQuery` gains the subject `bank
 an `amount`. `cancelDeposit` takes `deposits`, `mode` (`now` or `atMaturity`) and
 `expectedAmount` (the payout; 0 at maturity). Bank records keep `closed`, but it must be
 `false` (ECON-D036). Snapshot, delta and save shapes are unchanged. See the
-[bank domain](../doc/web-parity-economy-bank.md).
+[bank domain](../doc/parity/parity-economy-bank.md).
 
 P8-09 adds, within protocol 16, the `tradeSubsidiary` command: an `EconomyQuery`
 with subject `subsidiary`, `action` `buy` or `sell` and `expectedPrice`. It buys a
@@ -207,19 +207,19 @@ listed company or sells an owned one at its current market price under the
 Subsidiaries genre. `SubsidiaryQuote` gains `profit`, `sales` and `cost` (signed).
 Snapshot, delta and save shapes are unchanged. A city world without economy state is
 the empty market: subsidiary previews work in it, and the `economy` section attaches
-with its first listing or trade. See the [subsidiary market](../doc/web-parity-economy-subsidiaries.md).
+with its first listing or trade. See the [subsidiary market](../doc/parity/parity-economy-subsidiaries.md).
 
 P8-07 adds, within protocol 15, the read-only `POST /api/economy/account-history`:
 the same `AccountReportQuery` returns an `AccountHistoryReport` with each genre's
 visible 31-day and 12-month sales and expenditure windows (`daysAgo`, `monthsAgo`;
 index 0 is one day or month ago) as of the observed minute. It is additive (no save,
-snapshot or `AccountReport` change). See the [daily and monthly histories](../doc/web-parity-economy-history.md).
+snapshot or `AccountReport` change). See the [daily and monthly histories](../doc/parity/parity-economy-history.md).
 
 P8-06 adds, within protocol 15, the read-only `POST /api/economy/accounts`: an
 `AccountReportQuery` (expected epoch/revision/minute, optional `latest`) returns an
 `AccountReport` with cash, the bank debt total and each genre's six source sales and
 expenditure totals as of the observed minute. It is additive (no save or snapshot
-field changes). See the [account summary report](../doc/web-parity-economy-report.md).
+field changes). See the [account summary report](../doc/parity/parity-economy-report.md).
 
 P8-05 adds the economy component (Economy format 1): the subsidiary market, the
 bank, the stock market and soccer stadiums with their exact callbacks, in saves
@@ -233,7 +233,7 @@ without a reviewed consumer halts with `economyConsumerUnavailable`. That change
 format, so **Protocol 15 and Save 13 are current**. Save 12 returns `incompatibleSave`
 without conversion; its fixtures and schema are retained under `historical/save-v12`.
 Back up Save 12 volumes before deploying. Worlds without economy state differ from
-Save 12 only in `saveVersion`. See the [economy transport contract](../doc/web-parity-economy-transport.md).
+Save 12 only in `saveVersion`. See the [economy transport contract](../doc/parity/parity-economy-transport.md).
 
 Protocol 14 (P8-03) added the soccer stadium account genre (below).
 
@@ -244,9 +244,9 @@ entries. That changed the format to Protocol 14 and Save 12 (now historical).
 Save 11 returns `incompatibleSave` without conversion; its fixtures and schema
 are retained under `historical/save-v11`. Under the current-format-only policy a
 protocol 14 server starts fresh over a Save 11 checkpoint and reports it rejected,
-so back up Save 11 volumes before deploying. See the [economy state contract](../doc/web-parity-economy-state.md).
+so back up Save 11 volumes before deploying. See the [economy state contract](../doc/parity/parity-economy-state.md).
 
-P7-33 reconciles the [city operations and delivery evidence](../doc/web-parity-city-delivery.md) without a wire/save revision. Protocol13 and Save11 are current; city ownership, construction, producers, heat, development plans and settings persist in Save11.
+P7-33 reconciles the [city operations and delivery evidence](../doc/parity/parity-city-delivery.md) without a wire/save revision. Protocol13 and Save11 are current; city ownership, construction, producers, heat, development plans and settings persist in Save11.
 
 Protocol 13 changes `liveMixed.journalCursor` and `mixedPatch.journalCursor` from a bounded
 integer count to a `Counter` string holding the last booked account sequence, and adds the
@@ -255,13 +255,13 @@ optional `accounts.baseline` (see [Account journal](#account-journal)).
 The historical protocol 11 made unchanged city heat a delta reference and reduced repeated
 client validation and static renderer invalidation. Server and client must be
 updated together; earlier protocol clients receive HTTP 426. Saves remain Save 11.
-See [live performance changes](../doc/web-live-performance.md).
+See [live performance changes](../doc/developer/web-live-performance.md).
 
 P7-05 adds strict city state, producer provenance and construction cancellation
-through **Save11/protocol10**. See the [city boundary](../doc/web-parity-city-transport.md).
+through **Save11/protocol10**. See the [city boundary](../doc/parity/parity-city-transport.md).
 Earlier P5/P6 sections retain their recorded implementation versions.
 
-At P6-27, the port reconciled the [station operations and delivery evidence](../doc/web-parity-station-delivery.md) without a wire/save revision. Station graphs, provider/listener inputs, passengers, statistics and pending callbacks persisted in Save10; committed departure effects are live-only and never replayed from saves. Historical protocol8 evidence below retains its recorded scope.
+At P6-27, the port reconciled the [station operations and delivery evidence](../doc/parity/parity-station-delivery.md) without a wire/save revision. Station graphs, provider/listener inputs, passengers, statistics and pending callbacks persisted in Save10; committed departure effects are live-only and never replayed from saves. Historical protocol8 evidence below retains its recorded scope.
 
 `schema.json` is the canonical draft-07 schema for current wire messages and spatial queries. `$defs` are referenced explicitly; custom formats `int64` and `uint63`
 mean canonical decimal strings within signed Int64 or nonnegative Int64 bounds.
@@ -296,7 +296,7 @@ Online prototype Save 1 is unsupported. The current schema and generated types
 contain no Save 1 model. Historical data is kept only under `historical/save-v1`
 and the archived implementation. The runtime rejects unsupported input with
 `incompatibleSave`. Canonical Save 16 uses `save-v16.schema.json` and `saves/reference-v16.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10/11/12/13/14/15 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
-[owner-directed policy](../doc/web-parity-runtime-policy.md).
+[owner-directed policy](../doc/parity/parity-runtime-policy.md).
 
 Run from the repo root:
 
@@ -330,7 +330,7 @@ shapes `normal0`..`normal11`, matching source `RailPattern.singlePatterns` indic
 The asset-free reference pack is not the complete game catalog. Tick is absolute source minutes (initially 130080); revision advances for time and
 pause changes. Cash stays zero; each rail has a stable entity ID and an explicit
 occupied footprint. There are no trains, stations or buildings yet. The world starts
-paused. See [P1-02](../doc/web-parity-clock.md).
+paused. See [P1-02](../doc/parity/parity-clock.md).
 
 When a running canonical world cannot commit its next minute, the host rolls the
 minute back, pauses, and adds an optional `haltReason` to snapshots and deltas:
@@ -379,7 +379,7 @@ canonical reads. Unknown or inconsistent graphs block reveal.
 
 Save 13 also stores `spatial.nextEntityId`; removed IDs are never allocated again.
 The allocator is private durable state and is absent from public reads. See
-[P1-04](../doc/web-parity-spatial-contracts.md) for source mapping
+[P1-04](../doc/parity/parity-spatial-contracts.md) for source mapping
 ## Compact mixed publications
 
 The server negotiates protocol 16 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station, city and economy graph, callback metadata, journal cursor, bankruptcy increment and rescue receipts. Cash is in the snapshot or delta envelope. Save 13 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
@@ -478,7 +478,7 @@ advances are supported, allocator rewind and removed-ID reuse are rejected.
 Save 13 supports reference, terrain or mixed railway profiles; Saves 1–12 are rejected without conversion.
 Save/upload/assembled state have a 256 MiB limit; ordinary incoming commands remain 16 KiB. Large terrain snapshots and joins use `stateChunk` messages, with at most 48 KiB of payload per chunk, one transfer ID/epoch/revision, declared total/count/lengths and SHA-256. The payload has `message` (the scalar snapshot/join header) and `packedTerrain`. A client checks shape, structure, integrity, exact profile and complete geometry before atomic reveal. Duplicate/conflicting/stale/corrupt transfers fail closed; out-of-order chunks are assembled by index. Missing chunks expire after 30 seconds. One assembly per socket and two server state writers bound transient transfers; live changes coalesce until the snapshot writer finishes, then resume from the last queued revision.
 
-Packed terrain uses `terrain-packed-1`: one byte per row-major ground cell, an interned definition table, 43-byte little-endian occupant headers and three bytes per realized tree. All Int64 values remain exact. The [capacity report](../doc/web-parity-map-capacity.md) specifies the binary layout, resource bounds, current tested scenes and the later full-city qualification. The logical in-process snapshot and delta contracts retain explicit cells, occupants, ownership and geometry. Source algorithms and content identities are unchanged.
+Packed terrain uses `terrain-packed-1`: one byte per row-major ground cell, an interned definition table, 43-byte little-endian occupant headers and three bytes per realized tree. All Int64 values remain exact. The [capacity report](../doc/parity/parity-map-capacity.md) specifies the binary layout, resource bounds, current tested scenes and the later full-city qualification. The logical in-process snapshot and delta contracts retain explicit cells, occupants, ownership and geometry. Source algorithms and content identities are unchanged.
 
 P4-05 adds `mixed-railway-1` / `mixed-railway-content-1`, the exact bundled railway
 handler profile and `mixed` snapshot/delta component. Save10 `spatial.entities`
@@ -486,13 +486,13 @@ contains railway owners while packed terrain retains terrain owners; full snapsh
 combine both. The mixed component is a complete bounded replacement including
 booking journal, not an implicit patch. Snapshot chunks retain railway header
 entities while packing only terrain. See the [maintained contract and initial
-admission limits](../doc/web-parity-railway-persistence.md). Save7 is retired
+admission limits](../doc/parity/parity-railway-persistence.md). Save7 is retired
 under `historical/save-v7`; protocol5 peers are incompatible.
 
 ## P4-09 normal-track query and command
 
 The additive protocol8 `RailwayQuery` / `RailwayPreview` schemas and
-`editRailway` command support [the Track task](../doc/web-parity-normal-rail-tool.md).
+`editRailway` command support [the Track task](../doc/parity/parity-normal-rail-tool.md).
 Preview uses `/api/railway/preview`, permits read-only Observer access and echoes
 the exact epoch/geometry/content-fenced query. Commands carry that query, never a
 price or graph; FIFO revalidation and participant receipts govern confirmation.
@@ -504,7 +504,7 @@ profile changes still bootstrap. No durable schema or save version changes.
 
 P4-11 adds `SlopeQuery` / `SlopePreview`, read-only
 `POST /api/railway/slope/preview` and FIFO `editSlope` for the distinct
-[Slope task](../doc/web-parity-slope-tool.md). Query inputs contain only
+[Slope task](../doc/parity/parity-slope-tool.md). Query inputs contain only
 expected epoch/geometry/content, selected position, cardinal climb and Lay/Remove;
 prices and candidate IDs are authoritative outputs. Legal previews carry all eight
 unique rail/filler/support/wall members, four ordered transition positions, elected
@@ -520,7 +520,7 @@ replaces the site owner and charges the source price; cancellation removes its
 pending actions. `RailwayQuery.infrastructure: stationary` carries a bounded,
 opaque `stationaryType` ID and identical point endpoints. Removal resolves the
 actual owner independently of that selected ID. Existing Save10/protocol8 documents
-without sites retain their shape. See [the lifecycle and contribution ledger](../doc/web-parity-stationary-tool.md).
+without sites retain their shape. See [the lifecycle and contribution ledger](../doc/parity/parity-stationary-tool.md).
 
 P4-19 adds optional `mixed.speedLimits` with ordered `low`, `medium`, `fast`
 XYZ arrays (8,192 entries each). Empty membership is omitted. Restore validates
@@ -529,7 +529,7 @@ infrastructure replacement paths prune absent Traffic only. The shared railway
 query adds `infrastructure: speed`, `speed: low|medium|fast`, `speedSlope` and
 cardinal `speedClimb`; slope input endpoints agree. Preview and WebSocket commit
 share role/revision/content/input validation. No booking or train movement is
-introduced. See [authoring and P5 handoff](../doc/web-parity-speed-limits.md).
+introduced. See [authoring and P5 handoff](../doc/parity/parity-speed-limits.md).
 
 
 ## P5-05 fleet boundary
@@ -546,7 +546,7 @@ and [delta](fixtures/delta-fleet.json) are literal data-only witnesses. The flee
 fixture requires a trusted dispatcher supplied to `SaveCodec.ReadWorld`; the
 P5-08 movement implementation is not activated here. Unplaced inventory needs
 no dispatcher. Unknown definitions/providers/actions or malformed graphs reject
-before replacement. [Full contract and checks](../doc/web-parity-fleet-transport.md).
+before replacement. [Full contract and checks](../doc/parity/parity-fleet-transport.md).
 Save8 is retired under [historical/save-v8](historical/save-v8/README.md);
 protocol6 peers are rejected. Exact content hashes remain unchanged.
 
@@ -567,7 +567,7 @@ include `fleetControl`, and the canonical fleet controller kinds are Simple,
 Delegation and Timetable. Save10 and wire schemas reject Manual fleet records.
 The older acquire/release/setController/controllerInput contracts above remain
 for the explicit prototype regression harness only; canonical sessions return
-`operationUnavailable`. See [the removal decision](../doc/web-parity-fleet-manual.md).
+`operationUnavailable`. See [the removal decision](../doc/parity/parity-fleet-manual.md).
 
 
 ## P6-05 station boundary
@@ -587,14 +587,14 @@ Absent metadata remains unbound and is omitted by writers. Expressions have
 depth16/node256 bounds and checked source arithmetic. Metadata edits require
 the provider owner's revision. The source fifth-station asymmetry remains;
 removal clears dangling local IDs without rediscovery. Save10/protocol8 and
-catalog identities are unchanged. [P7 handoff and evidence](../doc/web-parity-station-demand.md).
+catalog identities are unchanged. [P7 handoff and evidence](../doc/parity/parity-station-demand.md).
 
 Station callbacks use intervals60/1440, retain registration cookies and advance
 FIFO order; construction/train callbacks remain one-shot. The duplicated save
 queue must exactly match `clock`. Version7 peers and Save9 documents are rejected.
 The shared [snapshot](fixtures/snapshot-stations.json) and
 [save](saves/stations-v11.json) are literal transport witnesses, not constructed
-station gameplay. [Implementation, reproduction and scope](../doc/web-parity-station-transport.md).
+station gameplay. [Implementation, reproduction and scope](../doc/parity/parity-station-transport.md).
 
 ## Platform construction queries
 
@@ -609,8 +609,8 @@ read-only and validate transition admission; clock or geometry changes invalidat
 the quote. Wide placement positions are ordered center, lane0, optional lane1.
 Removal resolves the full platform from a center/yard cell and retains normal
 track. Both use current Save10/protocol8 state; host/service and subsequent lane
-editing retain their later P6 slices. See [wide-platform evidence](../doc/web-parity-wide-platforms.md)
-and [slim-platform evidence](../doc/web-parity-thin-platforms.md).
+editing retain their later P6 slices. See [wide-platform evidence](../doc/parity/parity-wide-platforms.md)
+and [slim-platform evidence](../doc/parity/parity-thin-platforms.md).
 
 
 ## Platform properties and logical connections
@@ -629,7 +629,7 @@ publishes name, host, child disconnects, bell and matching spatial revisions
 atomically. No-ops preserve state; property edits preserve accounts, queues and
 RNG. Dirty browser drafts retain the query/candidate revisions until Reset.
 Save10/protocol8 already retain these fields. Bell preview is local; departure
-events remain P6-20. See [implementation and verification](../doc/web-parity-platform-properties.md).
+events remain P6-20. See [implementation and verification](../doc/parity/parity-platform-properties.md).
 
 Wide-platform `addLane` / `removeLane` actions use the same preview and command
 boundary. For these actions `secondLane` selects lane1 (left); false selects lane0
@@ -648,7 +648,7 @@ Join snapshots, replacements and resync snapshots include `effectsBaseline`;
 there is no effect history in snapshots, receipts or Save10. State precedes events.
 Clients discard old epochs, events at/before the baseline and duplicate ordered
 identities. Reconnect obtains a new baseline. Local gesture/sound/visibility/
-viewport controls cannot affect simulation. See [implementation and verification](../doc/web-parity-departure-bells.md).
+viewport controls cannot affect simulation. See [implementation and verification](../doc/parity/parity-departure-bells.md).
 
 P6-23 adds `POST /api/station/information?protocolVersion=12&contentVersion=mixed-railway-content-1`.
 The read-only `StationInformationQuery` carries expected world epoch, session
@@ -688,7 +688,7 @@ only under `historical/save-v10`. Current code rejects all older formats.
 `POST /api/city/preview` reads a fenced structure/cancellation preview;
 `cancelCityConstruction` uses the command FIFO, Owner/Operator authority and normal
 receipts. Fixed/variable/half placement and heat now have their own delivered slices; automatic development remains later work.
-See [contract and verification](../doc/web-parity-city-transport.md).
+See [contract and verification](../doc/parity/parity-city-transport.md).
 
 
 ## P7-11 half-voxel construction
@@ -705,7 +705,7 @@ review; stale shared content cannot be confirmed solely because price and owner
 identity remain equal. Existing role/epoch/content/time/receipt checks apply.
 Save11/protocol10/City1 are unchanged; existing half state persists both present
 halves and initial producer/subsidiary provenance. See
-[implementation and focused evidence](../doc/web-parity-half-city.md).
+[implementation and focused evidence](../doc/parity/parity-half-city.md).
 
 ## Account journal
 
@@ -761,4 +761,4 @@ nothing. Identical values are an accepted no-op. Applying changes no timer: the
 diffusion callback keeps its captured interval and later deposits use the new
 cadence. An inactive city activates first with the default 600-minute timer.
 Local Save/Load presets never reach the server. See
-[development settings](../doc/web-parity-development-settings.md).
+[development settings](../doc/parity/parity-development-settings.md).

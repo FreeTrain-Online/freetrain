@@ -130,7 +130,7 @@ Generate the five accepted scenes with the focused `FleetCapacityTests` first,
 then build the client and run that configuration. It measures legal purchased /
 deployed stock, local and injected 100ms RTT feedback, running/paused resources,
 peer join, named save and process restart. It does not run in the default browser
-projects. See [method, reproduction and qualifications](../../../doc/web-parity-fleet-capacity.md).
+projects. See [method, reproduction and qualifications](../../../doc/parity/parity-fleet-capacity.md).
 
 ### Failure evidence and bounded comparisons
 

@@ -375,7 +375,7 @@ fails validation, unless the declaration matches a built-in binding exactly:
 
 ExAV families that have no handler yet fail validation with a clear message.
 These include `GenericStructure` and road accessories. See
-[the full-suite boundary](web-parity-plugin-startup.md#full-suite-conversion-boundary).
+[the full-suite boundary](parity/parity-plugin-startup.md#full-suite-conversion-boundary).
 
 ## Checking your plugin
 
@@ -433,7 +433,7 @@ Errors include:
 - a missing notice or bad credits in `plugin-set.xml`.
 
 A crop rectangle that reaches outside its sheet produces a warning and the
-affected frame is skipped. The [Shinjuku Mitsui art and manifest](web-parity-variable-city.md#rendering-and-source-crop-accommodation)
+affected frame is skipped. The [Shinjuku Mitsui art and manifest](parity/parity-variable-city.md#rendering-and-source-crop-accommodation)
 show how to add transparent padding while keeping the visible pixels aligned
 with their world cells.
 

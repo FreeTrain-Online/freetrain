@@ -7,7 +7,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 /// every voxel is unique and in bounds, every reference between objects names a kept object of the
 /// right kind, no kept object is detached, and every clock entry and handle names a kept timer or
 /// target. A mapped model before the cascade can fail it (detached objects, omitted holders); a
-/// valid import never does. See doc/web-parity-legacy-import-cascade.md.</summary>
+/// valid import never does. See doc/parity/parity-legacy-import-cascade.md.</summary>
 public static class LegacyWorldValidator
 {
     public static IReadOnlyList<LegacyInvariantViolation> Validate(LegacyWorldModel w)

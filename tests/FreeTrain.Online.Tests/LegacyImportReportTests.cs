@@ -11,7 +11,7 @@ using Xunit.Abstractions;
 
 namespace FreeTrain.Online.Tests;
 
-// P10-07: the import report (D3). See doc/web-parity-legacy-import-report.md.
+// P10-07: the import report (D3). See doc/parity/parity-legacy-import-report.md.
 // FREETRAIN_LEGACY_REPORT_OUTPUT=<dir> writes every sample's EN/JA text there, for review and to refresh
 // the golden files.
 public sealed class LegacyImportReportTests(ITestOutputHelper output)

@@ -4,7 +4,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // LegacyWorld (P10-03). Every record keeps the source object ID of the ExAV object it was read
 // from (SourceId, and *Id/*Ids for references), so P10-05 to P10-07 can resolve, omit and
 // report by object. Contribution IDs are kept as written (strings); nothing is resolved here.
-// See doc/web-parity-legacy-import-model.md.
+// See doc/parity/parity-legacy-import-model.md.
 
 /// <summary>A voxel coordinate (ExAV <c>freetrain.world.Location</c>).</summary>
 public readonly record struct LegacyLocation(int X, int Y, int Z)

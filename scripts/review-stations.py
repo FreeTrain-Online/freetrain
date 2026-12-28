@@ -250,9 +250,9 @@ def validate(review, locale, source_root=None):
     require([r['sourceAction'] for r in review['actions']] == expected_actions and
             all(r['operation'] in operations and r['source'] == r['sourceAction']['path'].removeprefix('trunk/')
                 for r in review['actions']), 'Control/action inventory drift')
-    for file, heading in [('doc/web-parity-actions.md', 'P6-01 station workflow bindings'),
-                          ('doc/web-parity-manual.md', 'P6-01 station source reconciliation'),
-                          ('doc/web-parity-station-contract.md', 'Operation and MAN/DEV bindings')]:
+    for file, heading in [('doc/parity/parity-actions.md', 'P6-01 station workflow bindings'),
+                          ('doc/parity/parity-manual.md', 'P6-01 station source reconciliation'),
+                          ('doc/parity/parity-station-contract.md', 'Operation and MAN/DEV bindings')]:
         section = (ROOT / file).read_text().split('## ' + heading, 1)[1]
         for r in operations.values():
             line = next((x for x in section.splitlines() if x.startswith('| `' + r['id'] + '` |')), '')

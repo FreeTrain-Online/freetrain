@@ -9,7 +9,7 @@ using Xunit.Abstractions;
 
 namespace FreeTrain.Online.Tests;
 
-// P10-02: the inert ExAV save reader. See doc/web-parity-legacy-import-reader.md.
+// P10-02: the inert ExAV save reader. See doc/parity/parity-legacy-import-reader.md.
 public sealed class LegacySaveReaderTests(ITestOutputHelper output)
 {
     private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "LegacyReader");

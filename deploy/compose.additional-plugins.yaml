@@ -1,5 +1,5 @@
 # Adds AdditionalPluginSet as a read-only bind mount. Use together with compose.yaml; see
-# "Optional packs" in doc/web-deployment.md.
+# "Optional packs" in doc/developer/deployment.md.
 # Uses a bind mount instead of Docker's `type: image` mount to avoid moby/moby#53931
 # (image mounts leave an empty 0700 stub after a daemon restart or host reboot).
 services:

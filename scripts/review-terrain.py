@@ -205,10 +205,10 @@ def validate(review, fixtures, locale, source_root=None):
                            'groundPicture': ground.attrib if ground is not None else None,
                            'computerCannotBuild': contribution.find('computerCannotBuild') is not None})
         require(actual == review['forestContributions'], 'Forest manifest mismatch')
-    manual = (ROOT/'doc/web-parity-manual.md').read_text()+(ROOT/'doc/web-parity-online-manual.md').read_text()
+    manual = (ROOT/'doc/parity/parity-manual.md').read_text()+(ROOT/'doc/parity/parity-online-manual.md').read_text()
     # P3's maintained action overlay retains historical developer ID meanings;
     # ordinary clean-checkout validation never depends on ignored tmp files.
-    actions = (ROOT/'doc/web-parity-actions.md').read_text()
+    actions = (ROOT/'doc/parity/parity-actions.md').read_text()
     for mapping in review['workflowMappings']:
         require(all(identity in manual for identity in mapping['manual']), 'Missing manual mapping')
         require(all(identity in actions for identity in mapping['developer']), 'Missing developer mapping')

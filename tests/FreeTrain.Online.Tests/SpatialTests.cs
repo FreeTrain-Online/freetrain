@@ -1,7 +1,7 @@
 using FreeTrain.Online.Simulation;
 using Xunit;
 
-// Independent vectors from the pinned source and doc/web-parity-geometry.md.
+// Independent vectors from the pinned source and doc/parity/parity-geometry.md.
 // These exercise canonical primitives; prototype/session fixtures remain separate.
 public class SpatialTests
 {

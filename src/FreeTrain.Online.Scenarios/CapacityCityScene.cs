@@ -50,7 +50,7 @@ public sealed record CityScene(string Mode, CityBudget Budget, MixedSessionState
 // setting. Budgets come from EXAV-CITY-S/M/L; any shortfall is reported with
 // its exact cause, never silently dropped.
 // Moved from tools/TerrainTransportProbe/CityCapacity.cs, which keeps the
-// fixture files and measurements (doc/web-parity-city-capacity.md).
+// fixture files and measurements (doc/parity/parity-city-capacity.md).
 public static class CapacityCityScene
 {
     public static readonly IReadOnlyList<string> Modes = ["small", "medium", "large", "extent"];

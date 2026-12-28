@@ -43,7 +43,11 @@ def text(path):
 
 
 def exists(path):
-    return (ROOT / path).is_file()
+    # The signed delivery record retains paths from before documentation was moved.
+    candidate = ROOT / path
+    if not candidate.is_file() and candidate.parent == ROOT / 'doc':
+        candidate = ROOT / 'doc/parity' / candidate.name.removeprefix('web-')
+    return candidate.is_file()
 
 
 def sha(path):
@@ -121,7 +125,7 @@ OPEN_ITEMS = [
     {'item': 'Legacy WAV/BMP effect and icon sources', 'owner': 'POST-ASSETS'},
 ]
 
-# Items P9-18 left open that P9-19 closes: its four P9-19 items, and BGM, which BGM-01–06 delivered (doc/web-parity-p9-acceptance.md).
+# Items P9-18 left open that P9-19 closes: its four P9-19 items, and BGM, which BGM-01–06 delivered (doc/parity/parity-p9-acceptance.md).
 CLOSED_BY_P9_19 = [
     {'item': 'BGM playback (BGM-01–06)',
      'resolution': 'Delivered by BGM-01–06 under OWNER-BGM-2026-12-15, which reverses OWNER-AUDIO-2026-10-27; the owner listened '

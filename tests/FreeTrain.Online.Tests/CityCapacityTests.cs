@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Tests;
 // service/development companion with an exactly reopened twin. The scene comes
 // from CapacityCityScene (FreeTrain.Online.Scenarios), which the probe CLI
 // (`--city-capacity`) uses for the medium, large and full-extent scenes; see
-// doc/web-parity-city-capacity.md. The state digests therefore also cover
+// doc/parity/parity-city-capacity.md. The state digests therefore also cover
 // what CapacityCityScene.Build returns without the probe.
 [Trait("Category", "StateDigests")]
 public class CityCapacityTests

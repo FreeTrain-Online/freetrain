@@ -15,7 +15,7 @@ compiler (`FreeTrain.Online.Plugins.Cli`) and the web client:
   `plugin-set.xml`, for validation in plugin authors' XML editors. They are not
   game content: the game never loads them and they are not deployed.
 
-Bundled plugins and their attribution live in [`../plugins/`](../plugins/).
+Bundled plugins and their attribution live in [`../plugins/`](../plugins).
 To validate or prepare the bundled pack into
 `.cache/prepared-content/`:
 

@@ -9,7 +9,7 @@ using Xunit.Abstractions;
 
 namespace FreeTrain.Online.Tests;
 
-// P10-05: contribution resolution and the identity index. See doc/web-parity-legacy-import-resolution.md.
+// P10-05: contribution resolution and the identity index. See doc/parity/parity-legacy-import-resolution.md.
 public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
 {
     private const string Stable = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd";

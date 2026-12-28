@@ -7,7 +7,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // the legacy holder needs, with the definition's footprint. Built from the trusted RailwayProfile
 // the import would load into (the bundled profile in the default build). Lookups are by pack and
 // contribution ID; a GenericStructure child is looked up by its own ID, then by its parent.
-// See doc/web-parity-legacy-import-cascade.md.
+// See doc/parity/parity-legacy-import-cascade.md.
 
 /// <summary>The port bindings of one railway profile, by role, for P10-06 revalidation.</summary>
 public sealed class LegacyPortDefinitions

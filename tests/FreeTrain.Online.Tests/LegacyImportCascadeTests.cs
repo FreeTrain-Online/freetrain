@@ -9,7 +9,7 @@ using Xunit.Abstractions;
 
 namespace FreeTrain.Online.Tests;
 
-// P10-06: the omission cascade and world validation. See doc/web-parity-legacy-import-cascade.md.
+// P10-06: the omission cascade and world validation. See doc/parity/parity-legacy-import-cascade.md.
 public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
 {
     private const string Stable = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd";

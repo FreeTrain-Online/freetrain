@@ -10,7 +10,7 @@ namespace FreeTrain.Online.Tests;
 // P10-07a: synthetic stable ExAV saves exported from a port world (OWNER-IMPORT-D7 tier 2). Each fixture
 // is written by scripts/export-legacy-fixtures.py from its spec (tests/fixtures/legacy-synthetic/<id>.spec.json);
 // this imports it through P10-03 to P10-07 and requires every spec object with its expected outcome, a
-// valid plan and the golden EN/JA report. See doc/web-parity-legacy-import-fixtures.md.
+// valid plan and the golden EN/JA report. See doc/parity/parity-legacy-import-fixtures.md.
 // FREETRAIN_LEGACY_REPORT_OUTPUT=<dir> writes each fixture's EN/JA text there, to review and refresh the golden files.
 public sealed class LegacySyntheticFixtureTests
 {

@@ -4,7 +4,7 @@ using System.Globalization;
 namespace FreeTrain.Online.Persistence.Legacy;
 
 /// <summary>P10-04: maps an adapted <see cref="LegacyWorld"/> (P10-03) to the typed
-/// <see cref="LegacyWorldModel"/>. See doc/web-parity-legacy-import-model.md.
+/// <see cref="LegacyWorldModel"/>. See doc/parity/parity-legacy-import-model.md.
 /// <para>Every family keeps its source object IDs. Nothing is resolved, omitted by contribution or
 /// revalidated here (P10-05, P10-06); no ExAV method, callback or CLR type is activated. A placed
 /// object of a type the port does not know is an omission, not a failure (cascade
@@ -195,7 +195,7 @@ public static class LegacyWorldMapper
     };
 
     /// <summary>Reviewed clock handlers, by declaring type and method, measured in the samples
-    /// (doc/web-parity-legacy-import-model.md): repeated registrations with their interval, and the
+    /// (doc/parity/parity-legacy-import-model.md): repeated registrations with their interval, and the
     /// one-shots. Other pairs are kept as <see cref="LegacyClockHandlerKind.Unreviewed"/>.</summary>
     internal static readonly IReadOnlyDictionary<(string Type, string Method), long> ReviewedRepeated = new Dictionary<(string, string), long>
     {

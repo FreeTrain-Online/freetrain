@@ -1,6 +1,6 @@
 // Behavioral extraction: ExAV 2.1.1.12, 883cf7d/trunk/core/world/rail/BridgeRail.cs,
 // StealSupportedRailContributionImpl.cs, AbstractLineController.cs and Location.cs.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-bridge-tool.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-bridge-tool.md.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;

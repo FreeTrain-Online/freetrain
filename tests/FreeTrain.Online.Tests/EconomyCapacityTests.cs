@@ -6,7 +6,7 @@ using Xunit;
 namespace FreeTrain.Online.Tests;
 
 // P8-26: the economy capacity probe on the small EXAV-CITY scene (the medium and
-// instrument-scale measurements are probe runs, see doc/web-parity-economy-capacity.md).
+// instrument-scale measurements are probe runs, see doc/parity/parity-economy-capacity.md).
 // The accepted P7-32 small city is loaded with a stadium, counter and explicit-term bank
 // instruments and stock holdings, run through the production minute to Y1-01-21 12:00 with a
 // reopened twin, and read through the production SessionHost quotes and commands.

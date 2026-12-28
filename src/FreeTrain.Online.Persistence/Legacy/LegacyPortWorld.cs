@@ -16,7 +16,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // Every object the plan keeps becomes its port object. Nothing stands in for an omitted object (D1):
 // the cascade already removed what does not resolve, and the converter adds nothing in its place.
 // State the port derives or does not hold is dropped with a conversion note, never invented.
-// See doc/web-parity-legacy-import-conversion.md.
+// See doc/parity/parity-legacy-import-conversion.md.
 
 /// <summary>Why a conversion note was written.</summary>
 public enum LegacyPortNoteKind

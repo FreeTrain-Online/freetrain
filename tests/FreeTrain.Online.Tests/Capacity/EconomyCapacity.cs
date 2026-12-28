@@ -25,7 +25,7 @@ using FreeTrain.Online.Simulation;
 //   commands  production SessionHost quotes, commands and reports on the loaded city.
 //   scale     bank instruments up to the wire limit, and their timer bursts.
 //
-// Budgets (ECON-CAP-*) are in doc/web-parity-economy-capacity.md; nothing here
+// Budgets (ECON-CAP-*) are in doc/parity/parity-economy-capacity.md; nothing here
 // changes production code, a limit or the content.
 static class EconomyCapacity
 {

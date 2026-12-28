@@ -1,5 +1,5 @@
 // Source: ExAV 2.1.1.12 MountainController, MountainVoxel and World ground methods.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-corner-terrain.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-corner-terrain.md.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;

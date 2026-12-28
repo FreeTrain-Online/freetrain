@@ -14,7 +14,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 //      invariant validator (LegacyWorldValidator).
 // Nothing is converted to the port's world here; the plan is the input of that conversion. The same
 // model, resolution and definitions give byte-identical plans (CanonicalBytes).
-// See doc/web-parity-legacy-import-cascade.md.
+// See doc/parity/parity-legacy-import-cascade.md.
 
 /// <summary>What a removal or adjustment record is about.</summary>
 public enum LegacyObjectKind

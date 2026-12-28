@@ -131,9 +131,9 @@ def validate(review, locale, source_root=None):
                     all(element.findtext(k) == row[field] for k, field in
                         [('name', 'nameJa'), ('price', 'price'), ('size', 'size'), ('height', 'height')]),
                     'Manifest metadata drift: ' + identity)
-    action_doc = (ROOT / 'doc/web-parity-actions.md').read_text().split(
+    action_doc = (ROOT / 'doc/parity/parity-actions.md').read_text().split(
         '## P4-01 railway workflow bindings', 1)[1]
-    manual_doc = (ROOT / 'doc/web-parity-manual.md').read_text().split(
+    manual_doc = (ROOT / 'doc/parity/parity-manual.md').read_text().split(
         '## P4-01 railway source reconciliation', 1)[1]
     covered = set()
     for mapping in review['workflowMappings']:

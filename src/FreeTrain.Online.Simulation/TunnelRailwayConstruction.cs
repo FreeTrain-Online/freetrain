@@ -1,5 +1,5 @@
 // Behavioral extraction: ExAV 2.1.1.12, 883cf7d/trunk/core/world/rail/TunnelRail.cs.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-tunnel-tool.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-tunnel-tool.md.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;

@@ -7,7 +7,7 @@ using Xunit.Abstractions;
 
 namespace FreeTrain.Online.Tests;
 
-// P10-03: profile detection and layout adapters. See doc/web-parity-legacy-import-profiles.md.
+// P10-03: profile detection and layout adapters. See doc/parity/parity-legacy-import-profiles.md.
 public sealed class LegacyImportTests(ITestOutputHelper output)
 {
     private const string Stable = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd";

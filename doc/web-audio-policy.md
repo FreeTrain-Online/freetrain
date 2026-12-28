@@ -8,7 +8,7 @@ recordings are canonical beside their MIDI files in
 `plugin.xml` selects each recording and names its metadata file. The plugin's
 `recordings.json` records the loop frames and provenance for all three
 recordings, including the retained OPNA track. The
-[SoundFont notices](notices/SoundFonts/) and [libOPNMIDI notice](notices/libOPNMIDI/NOTICE.txt)
+[SoundFont notices](notices/SoundFonts) and [libOPNMIDI notice](notices/libOPNMIDI/NOTICE.txt)
 provide the credits and licenses shown in the web client's License dialog.
 `scripts/render-bgm.py --check` checks the manifest, recordings and provenance.
 All three original MIDI compositions and contribution identities are retained.
@@ -43,7 +43,7 @@ retain their existing exclusion.
 `train.wav`, `vehiclePurchase.wav`) now play at their source triggers through Web Audio.
 One local Sound effects switch, on by default, gates them, the departure bells and the
 station sound; output starts at the first click or key press, hidden tabs are silent, and
-nothing is replayed ([sound effects](web-parity-workflow-sound.md)). BGM was still deferred then.
+nothing is replayed ([sound effects](parity/parity-workflow-sound.md)). BGM was still deferred then.
 Since 15 December 2026 the switch and an effects volume sit in the Music & sound panel.
 
 ## Rendered OPNA BGM — 15 December 2026
@@ -185,7 +185,7 @@ Settings item. It carries ExAV's 音楽 and 効果音 items together (owner dire
   are in ExAV. The Sound effects section holds that switch, an effects volume (default
   100 %, the same squared curve) for the effects and departure bells, and the
   departure bell preview. Since 25 December 2026 the preview belongs to the world's
-  [default departure bell](web-parity-departure-bells.md#the-worlds-default-bell), which
+  [default departure bell](parity/parity-departure-bells.md#the-worlds-default-bell), which
   only the Owner sets.
 - **Failures.** A failed fetch, hash check or decode shows a status message with
   Try again.
@@ -239,7 +239,7 @@ local to each player and independent of simulation time and saves. Define any
 new arrangements and loop behavior explicitly instead of treating old MIDI event
 or timing details as mandatory runtime semantics.
 
-The [P2 acceptance record](web-parity-p2-acceptance.md) retains the historical
+The [P2 acceptance record](parity/parity-p2-acceptance.md) retains the historical
 experiment and its evidence. This decision neither closes the overall P2 gate
 nor changes the existing native/device, rendering, optional-suite or POST-ASSETS
 handoffs.

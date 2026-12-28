@@ -1,7 +1,7 @@
 // Behavioral extraction: ExAV 2.1.1.12, 883cf7d/trunk/core/
 // world/rail/{SingleRailRoad,BridgePierVoxel}.cs, world/Traffic.cs and
 // controllers/Disambiguators.cs.
-// Original authors, LGPL-2.1-or-later. See doc/web-parity-railway-construction.md.
+// Original authors, LGPL-2.1-or-later. See doc/parity/parity-railway-construction.md.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;

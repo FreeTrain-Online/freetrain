@@ -225,9 +225,9 @@ def validate(review, locale, source_root=None):
     # Exact reciprocal records keep implementing MAN/DEV controls reviewable. An
     # implementing slice may add obligations it consumes; each addition is listed
     # here (and in the P7-33 delivery overlay), never inferred. The P7-01 review is unchanged.
-    for file, heading in [('doc/web-parity-city-contract.md', 'Operation and MAN/DEV bindings'),
-                          ('doc/web-parity-actions.md', 'P7-01 city workflow bindings'),
-                          ('doc/web-parity-manual.md', 'P7-01 city source reconciliation')]:
+    for file, heading in [('doc/parity/parity-city-contract.md', 'Operation and MAN/DEV bindings'),
+                          ('doc/parity/parity-actions.md', 'P7-01 city workflow bindings'),
+                          ('doc/parity/parity-manual.md', 'P7-01 city source reconciliation')]:
         section = (ROOT / file).read_text().split('## ' + heading, 1)[1]
         for row in operations.values():
             line = next((l for l in section.splitlines() if l.startswith('| `' + row['id'] + '` |')), '')

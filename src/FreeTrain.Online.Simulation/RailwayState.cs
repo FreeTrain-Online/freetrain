@@ -1,5 +1,5 @@
 // State contracts: pinned ExAV 883cf7d Traffic, RailPattern, SlopeRailRoad,
-// BridgePierVoxel and special rails; see doc/web-parity-railway-contract.md.
+// BridgePierVoxel and special rails; see doc/parity/parity-railway-contract.md.
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 

@@ -2,7 +2,7 @@
 """Validate and summarize P8-26 economy capacity evidence; report misses without waivers.
 
 Reads the probe's `measurement.json` (`TerrainTransportProbe --economy-capacity`), checks it
-against the ECON-CAP budgets of doc/web-parity-economy-capacity.md and writes the condensed
+against the ECON-CAP budgets of doc/parity/parity-economy-capacity.md and writes the condensed
 results with every miss carrying an owner. No limit is raised and nothing is waived.
 """
 import argparse

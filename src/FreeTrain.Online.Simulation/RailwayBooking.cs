@@ -1,6 +1,6 @@
 // Source: ExAV 2.1.1.12, 883cf7d/trunk/core/world/rail and bundled rail plugins.
 // Original copyright Kohsuke Kawaguchi et al., LGPL-2.1-or-later.
-// Booking rules pinned/reviewed in doc/web-parity-railway-contract.md.
+// Booking rules pinned/reviewed in doc/parity/parity-railway-contract.md.
 // Geometry, endpoint selection, car protection and legality belong to each tool.
 // Inputs here are its validated visited/charged cells, not an authorizing preview.
 namespace FreeTrain.Online.Simulation;

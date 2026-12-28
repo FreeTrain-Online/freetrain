@@ -17,7 +17,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 //     (SAVE-004), unreviewed clock handlers and validator findings;
 //   - the source: file name, size, SHA-256, profile, encoding, trailing bytes.
 // It is not persisted (D3): the text goes to a read-only dialog (P10-09). The JSON form (CanonicalBytes)
-// exists only for the CLI and tests. See doc/web-parity-legacy-import-report.md.
+// exists only for the CLI and tests. See doc/parity/parity-legacy-import-report.md.
 
 /// <summary>What happened to an ID's instances.</summary>
 public enum LegacyReportOutcome

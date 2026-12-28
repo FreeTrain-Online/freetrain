@@ -166,9 +166,9 @@ def validate(review, locale, source_root=None):
             require(any(e.get('id') == row['id'] and e.get('type') == row['type'] for e in elements),
                     'Pinned declaration drift')
 
-    action_section = (ROOT / 'doc/web-parity-actions.md').read_text().split(
+    action_section = (ROOT / 'doc/parity/parity-actions.md').read_text().split(
         '## P5-01 train/controller workflow bindings', 1)[1]
-    manual_section = (ROOT / 'doc/web-parity-manual.md').read_text().split(
+    manual_section = (ROOT / 'doc/parity/parity-manual.md').read_text().split(
         '## P5-01 train/controller source reconciliation', 1)[1]
     for row in operations.values():
         for section in (action_section, manual_section):

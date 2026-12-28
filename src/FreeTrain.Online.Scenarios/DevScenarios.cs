@@ -7,7 +7,7 @@ namespace FreeTrain.Online.Scenarios;
 // built through production operations on every request, so they always match
 // the current save format and rules.
 // Large has 4,000 structures: the capacity scenes' 10,000 exceed the protocol-13
-// city wire limits (doc/web-parity-city-capacity.md).
+// city wire limits (doc/parity/parity-city-capacity.md).
 public static class DevScenarios
 {
     public static readonly IReadOnlyList<string> Sizes = ["small", "medium", "large"];

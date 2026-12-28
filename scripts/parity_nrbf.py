@@ -2,7 +2,7 @@
 
 No CLR types, constructors, binders, callbacks, or delegates are activated.
 This is an offline review tool, not a service importer or a complete NRBF
-validator. See doc/web-parity-persistence.md for supported records and limits.
+validator. See doc/parity/parity-persistence.md for supported records and limits.
 Layout reference: Microsoft [MS-NRBF] sections 2.1, 2.3, 2.4 and 2.5.
 """
 from collections import Counter
