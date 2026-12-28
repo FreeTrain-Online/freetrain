@@ -2447,6 +2447,7 @@ export interface Rejected {
     | "operationUnavailable"
     | "controllerReferenced"
     | "moneyLimit"
+    | "worldObjectLimit"
     | "gameOver";
   arguments: {
     [k: string]: string;

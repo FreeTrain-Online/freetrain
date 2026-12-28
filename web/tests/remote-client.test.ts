@@ -23,6 +23,8 @@ Deno.test('money limit (ECON-D033) is a halt reason and rejection code with text
   const rejected = parseMessage(JSON.stringify({ type: 'rejected', requestId: 'r1', code: 'moneyLimit', arguments: {} }));
   assert(rejected.type === 'rejected' && rejected.code === 'moneyLimit');
   assert(railwayReasons.moneyLimit === 'moneyLimit');
+  const full = parseMessage(JSON.stringify({ type: 'rejected', requestId: 'r2', code: 'worldObjectLimit', arguments: {} }));
+  assert(full.type === 'rejected' && full.code === 'worldObjectLimit' && railwayReasons.worldObjectLimit === 'worldObjectLimit');
   for (const locale of Object.values(locales))
     assert(locale.messages.moneyLimit.includes('9,223,372,036,854,775,807') && locale.messages.haltMoneyLimit.trim().length > 0);
 });

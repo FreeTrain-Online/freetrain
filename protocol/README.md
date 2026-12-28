@@ -361,6 +361,11 @@ booking that would do so rolls the minute back and halts with `haltReason`
 `moneyLimit`, so players can spend funds before running again. ExAV instead wrapped
 cash negative. Both enum values are additive within protocol 13.
 
+A world holds at most 8,192 objects: every building, station and platform, and every
+voxel of city ground, road and track. Loading refuses more. A command that would pass
+the limit is refused with the rejection code `worldObjectLimit` (additive within the
+current protocol), and city development stops by itself at 7,000.
+
 `prototype-profile.json` / `prototypeXY` remain explicit historical regression data.
 Unknown identities block reveal. Clients can advertise multiple installed content
 versions with repeated `contentVersion` query parameters; the server requires its

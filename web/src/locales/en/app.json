@@ -321,6 +321,7 @@
   "accepted": "Confirmed by server",
   "invalidInput": "The command was rejected. Your draft is retained.",
   "moneyLimit": "This would exceed the largest amount of money the game can record (¥9,223,372,036,854,775,807). Nothing was charged; your draft is retained.",
+  "worldObjectLimit": "The world is full: it can hold at most 8,192 objects, counting every building and every voxel of field, road and track. Remove something first. No changes were made.",
   "staleRevision": "The item changed. Review the confirmed state and retry.",
   "unavailable": "Connection unavailable. Reconnect and review state.",
   "catalogHint": "Imported building families · select a height to inspect.",

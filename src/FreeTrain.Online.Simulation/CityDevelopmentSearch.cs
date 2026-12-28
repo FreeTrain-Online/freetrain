@@ -19,6 +19,10 @@ public static class CityDevelopmentSearch
     // World.cs: clock.registerRepeated(devalgo.handleClock, TimeLength.fromHours(1)).
     public const long Interval = 60;
     public const int PickAttempts = 4; // pickPlace(4)
+    // Not in ExAV, which has no limit: a save holds at most 8,192 objects (every
+    // building, field cell, road and track cell). Development stops here, in every
+    // world, so that a grown city can still be saved and the player can build on.
+    public const int MaximumObjects = 7000;
     // `private Location scaning;` starts as the default struct (0,0,0), not
     // UNPLACED. Start reuses it when the hour gate skips pickPlace.
     public static readonly Location InitialScanning = default;
@@ -125,6 +129,7 @@ public static class CityDevelopmentSearch
             var plans = state.Plans.ToBuilder();
             foreach (var i in Enumerable.Range(0, plans.Count).OrderBy(i => plans[i].StationId))
             {
+                if (draft.ObjectCount >= MaximumObjects) break;
                 var (plan, after, accepted, roads) = Step(draft, state, plans[i], hour, pools, next);
                 plans[i] = plan; state = after;
                 // Later plans of this hour see the new road and its conductivity.

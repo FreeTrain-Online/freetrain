@@ -243,9 +243,15 @@ public static class MixedWire
     internal static AccountRescueRead[] Rescues(ConstructionAccounts accounts) => rescues.GetValue(accounts, a =>
         a.RecentRescues(ProtocolIdentity.MaximumRescues).Select(r => new AccountRescueRead(r.Entry.Sequence,r.Entry.AbsoluteMinute,
             r.Entry.Operation,r.Entry.Genre.SourceId(),r.Entry.TopUps,r.Increment,r.Entry.CashAfter)).ToArray());
+    private const string ObjectLimit = "worldObjectLimit";
+    /// <summary>Whether <see cref="ValidateAdmission"/> refused a world for its number of objects.</summary>
+    public static bool IsObjectLimit(Exception error) => error.Data.Contains(ObjectLimit);
     // Bound complete save/snapshot bytes; successor delta bytes are checked below.
     public static void ValidateAdmission(MixedSessionState state)
     {
+        // Loading refuses more objects than this, so such a world must never be saved.
+        if (state.World.ObjectCount > ProtocolIdentity.MaximumRailwayVoxels)
+            throw new InvalidDataException("saveTooLarge") { Data = { [ObjectLimit] = true } };
         var sizes = AdmissionBytes(state);
         if (SaveCodec.TerrainSaveUpperBound(state.CaptureTerrain()) +
             sizes.Railway + sizes.Mixed + HeatUpperBound(state.World) + 4096 > ProtocolIdentity.MaximumStateBytes)

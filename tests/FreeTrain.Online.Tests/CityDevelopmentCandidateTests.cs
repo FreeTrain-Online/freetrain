@@ -384,8 +384,9 @@ public class CityDevelopmentCandidateTests
         // A different extent is a different cube key and samples live values.
         Assert.Equal(new CityUlv(40, 90), CityDevelopment.CachedUlv(reopened.World, reopened.World.City.State, P, 2, 1).Ulv);
         var full = reopened.World.City.State with { LandCache = [..Enumerable.Repeat(new CityLandCache(new(0, 0, 2), 1, 1, 0, 0), CityDevelopment.MaximumCachedSurfaces)] };
-        Assert.Equal("ulvCacheCapacity", Assert.Throws<CityDevelopmentInvalidStateException>(() =>
-            CityDevelopment.CachedUlv(full, P, 3, 3, () => new(1, 1))).Reason);
+        // A full cache still answers, but keeps no more; an error here would stop the clock for good.
+        var (measured, kept) = CityDevelopment.CachedUlv(full, P, 3, 3, () => new(1, 1));
+        Assert.Equal(new CityUlv(1, 1), measured); Assert.Same(full, kept);
         Assert.Same(full, CityDevelopment.CachedUlv(full, P, 3, 3, () => null).State);
     }
 

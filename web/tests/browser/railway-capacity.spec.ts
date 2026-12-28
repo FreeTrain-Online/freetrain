@@ -7,7 +7,7 @@ import {readFileSync,mkdirSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
-import {openPanel,closePanel} from './browser-helpers.ts';
+import {openPanel,closePanel,stepClock} from './browser-helpers.ts';
 const digest=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 
 const serverURL='http://127.0.0.1:5420',webURL='http://127.0.0.1:4493';
@@ -257,7 +257,7 @@ for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper 
  // the journal or discarding entities to make room.
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:full,timeout:60000})).ok()).toBe(true);
  await page.reload();await ready(page);expect(digest(await snapshot())).toBe(digest(full));
- await page.getByRole('button',{name:text.step,exact:false}).click();
+ await stepClock(page);
  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  const stepped=JSON.parse((await snapshot()).toString());
  expect(BigInt(stepped.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
@@ -294,7 +294,7 @@ for(const locale of ['en','ja'])test(`journal window ${locale}: a full journal k
  expect(saved.cash).toBe(accounts.transactions.at(-1).cashAfter);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:full,timeout:60000})).ok()).toBe(true);
  await page.reload();await ready(page);expect(digest(await snapshot())).toBe(digest(full));
- await page.getByRole('button',{name:text.step,exact:false}).click();
+ await stepClock(page);
  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  const stepped=JSON.parse((await snapshot()).toString());
  expect(BigInt(stepped.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));

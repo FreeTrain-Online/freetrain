@@ -48,9 +48,9 @@ it measured.
 `Plan.ulv` is captured by every plan constructor, but nothing in the
 algorithm reads it. The cache is observable only as saved state. The source
 dictionary is unbounded; the port bounds it like the other saved city row
-arrays (8192, the `CityWire` limit). Reaching the bound is the explicit
-`ulvCacheCapacity` invalid state. It is never evicted silently. P7-32 measures
-whether real cities approach it.
+arrays (8192, the `CityWire` limit). A full cache keeps its samples and takes no
+more: other surfaces are measured anew each time. (It used to be the invalid state
+`ulvCacheCapacity`, which stopped the clock for good.)
 
 ## Candidate pools
 

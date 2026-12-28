@@ -1,4 +1,4 @@
-import {savedMixed} from './browser-helpers.ts';
+import {savedMixed,stepClock} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -68,7 +68,7 @@ test('P7-15 evolving heat refreshes observer value and invalidates old sale quot
   const at=await exposeMapPoint(peer,await point(peer,14,12));await peer.mouse.click(at.x,at.y);await expect(peer.getByTestId('land-current-value')).toHaveText('¥30');
   await page.getByRole('button',{name:t.landTask,exact:true}).click();await page.getByLabel(t.landAction,{exact:true}).selectOption('sell');await quote(page,t,14,12,14,12);
   await expect(page.getByTestId('land-amount')).toContainText('¥30');const confirm=page.getByRole('button',{name:t.landConfirm,exact:true});await expect(confirm).toBeEnabled();
-  const before=BigInt((await state(page)).tick);await page.getByRole('button',{name:t.step,exact:false}).click();await expect.poll(async()=>BigInt((await state(page)).tick)).toBe(before+1n);
+  const before=BigInt((await state(page)).tick);await stepClock(page);await expect.poll(async()=>BigInt((await state(page)).tick)).toBe(before+1n);
   await expect(peer.getByTestId('land-current-value')).toHaveText('¥20');const unchanged=await bytes(page);
   await confirm.click();await expect(page.getByTestId('land-status')).toHaveText(t.railStale);await assertExact(await bytes(page),unchanged,"await bytes(page)");
   await quote(page,t,14,12,14,12);await expect(page.getByTestId('land-amount')).toContainText('¥20');await confirm.click();await expect.poll(async()=>(await state(peer)).mixed.city.properties.length).toBe(0);

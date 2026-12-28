@@ -168,6 +168,18 @@ switch is explicit.
   Load leaves the checkbox as it is.
 - Everyone sees "City growth is paused in this world." while it is off.
 
+## Extension: Growth stops when the world is nearly full
+
+Not in ExAV, which has no such limit. Loading refuses a world of more than 8,192 objects (every building,
+station and platform, and every voxel of city ground, road and track), so a grown city could be saved but
+not opened again. Owner decision (2026-12-28), in every world and with every rule on or off:
+
+- **City.** From 7,000 objects (`CityDevelopmentSearch.MaximumObjects`) the hourly call processes no search,
+  as with Enable city growth off. One field can still pass the mark by up to 24 cells. Growth resumes when
+  objects are removed.
+- **Player.** A command that would leave more than 8,192 objects is refused as `worldObjectLimit`
+  (`MixedWire.ValidateAdmission`), and nothing with more can be saved.
+
 ## Extension: Let the city build roads
 
 Not in ExAV, where development never looks at roads. Owner request (2026-12-28): a

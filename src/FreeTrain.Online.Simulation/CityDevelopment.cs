@@ -152,7 +152,9 @@ public static class CityDevelopment
             if (c.Corner == corner && c.SizeX == sizeX && c.SizeY == sizeY) return (new(c.LandValue, c.EntityValue), state);
         var ulv = sample();
         if (ulv == null) return (null, state);
-        if (state.LandCache.Length >= MaximumCachedSurfaces) throw new CityDevelopmentInvalidStateException("ulvCacheCapacity");
+        // ExAV's dictionary is unbounded. A full one keeps what it has, and other
+        // surfaces are measured anew each time; failing here would stop the clock for good.
+        if (state.LandCache.Length >= MaximumCachedSurfaces) return (ulv, state);
         return (ulv, state with { LandCache = state.LandCache.Add(new(corner, sizeX, sizeY, ulv.LandValue, ulv.EntityValue)) });
     }
 

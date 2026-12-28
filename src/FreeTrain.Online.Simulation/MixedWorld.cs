@@ -34,6 +34,9 @@ public sealed class MixedWorld
     // Built eagerly by the validating constructor; a progress successor (which
     // changes one entity's revision only) builds it on first use.
     private FrozenDictionary<long, SpatialEntity>? entityIndex;
+    /// <summary>Everything but the terrain's own forests, mountains and rivers: the objects a save can hold
+    /// <see cref="NormalRailwayConstruction.MaximumRailwayVoxels"/> of.</summary>
+    public int ObjectCount => Spatial.Entities.Length - Terrain.Spatial.Entities.Length;
     private FrozenDictionary<long, SpatialEntity> entities => entityIndex ??= Spatial.Entities.ToFrozenDictionary(e => e.Id);
     // Share membership across replacements of the same immutable terrain. Weak
     // keys and values containing only entities cannot retain obsolete worlds.

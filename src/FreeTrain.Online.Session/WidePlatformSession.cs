@@ -41,8 +41,8 @@ public sealed partial class SessionHost
                 {
                     try { MixedWire.ValidateTransition(state,WidePlatformConstruction.Commit(state,plan)); }
                     catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-                    { reason = ex is MoneyLimitException ? Rejections.MoneyLimit : plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
-                        ? "accountCapacityLimit" : "constructionOverflow"; }
+                    { reason = Rejections.Code(ex, plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
+                        ? "accountCapacityLimit" : "constructionOverflow"); }
                 }
                 static PositionRead P(Location p) => new(p.X,p.Y,p.Z);
                 return new(query,reason == null,reason,reason == null ? plan.Booking.Total : 0,
