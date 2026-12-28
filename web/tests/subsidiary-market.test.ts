@@ -41,7 +41,7 @@ Deno.test('company status follows owned, ownedHalves and the BUY listing',()=>{
  const r=read();
  assert.deepEqual(companyStatus(r,'1'),{owned:true,listed:false,marketPrice:'162767530'});
  assert.deepEqual(companyStatus(r,'2'),{owned:false,listed:true,marketPrice:'101241560'});
- assert.deepEqual(companyStatus(r,'3'),{owned:false,listed:false,marketPrice:'149910130'});
+ assert.deepEqual(companyStatus(r,'3'),{owned:false,listed:false,marketPrice:'124837210'});
  // A half owner is entity-owned (protected) but not a subsidiary until bought.
  const half=read().mixed!.city!.structures.find(s=>s.id==='4')!;
  assert.equal(half.owned,true);assert.equal(companyStatus(r,'4')!.owned,false);

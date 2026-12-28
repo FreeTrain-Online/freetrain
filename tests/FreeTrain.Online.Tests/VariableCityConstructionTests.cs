@@ -37,7 +37,7 @@ public class VariableCityConstructionTests
             var p=FixedCityConstruction.Preview(Capture(s),At,d.Reference,selectedHeight:h);
             var after=FixedCityConstruction.Commit(s,p);var site=Assert.Single(after.World.City!.State.Structures);
             Assert.Equal(expected.GetProperty("occupied").GetInt32(),site.Construction.Length);
-            var price=childId==id?expected.GetProperty("price").GetInt64():d.UnitPrice*h;
+            var price=childId==id?CityStateTests.BundledPrice(id,expected.GetProperty("price").GetInt64()):d.UnitPrice*h;
             Assert.Equal(price,after.Construction.Accounts.Transactions[^1].Expenditure);
             Assert.Empty(after.World.City.State.Producers);Assert.Empty(after.World.Stations!.Listeners);
             Assert.Equal(h,site.Height);Assert.Equal(site.Id,after.World.Spatial.At(At with {Z=At.Z+h-1}).Entity!.Id);

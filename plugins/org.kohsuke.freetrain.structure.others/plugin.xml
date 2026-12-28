@@ -24,7 +24,9 @@
 	<contribution type="GenericStructure" id="{8CE18936-7C28-4a91-8B40-9CCED1F48968}">
 		<name>Apartment Building (4×2)</name>
 		<design>Luxury condo</design>
-		<price>400000000</price>
+		<!-- ExAV prices are ten times as high. The other bundled buildings were already
+		     brought down to a tenth of them. -->
+		<price>40000000</price>
 		<size>4,2</size>
 		<height>3</height>
 		<sprite origin="0,0" offset="54">

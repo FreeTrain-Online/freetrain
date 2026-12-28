@@ -381,7 +381,9 @@
 
 	<contribution type="varHeightBuilding" id="{1F81CA6C-4D44-418B-A242-A9E4104648D3}">
 		<name>Small mixed-use building</name>
-		<price>25000000</price>
+		<!-- ExAV prices are ten times as high. The other bundled buildings were already
+		     brought down to a tenth of them. -->
+		<price>2500000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
 		<maxHeight>3</maxHeight>
@@ -407,7 +409,7 @@
 
 	<contribution type="varHeightBuilding" id="{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}">
 		<name>Small mixed-use building</name>
-		<price>25000000</price>
+		<price>2500000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
 		<maxHeight>3</maxHeight>
@@ -438,7 +440,7 @@
 
 	<contribution type="varHeightBuilding" id="{736F1D68-3796-43F7-8495-11AE63F86F8E}">
 		<name>Small mixed-use building</name>
-		<price>25000000</price>
+		<price>2500000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
 		<maxHeight>3</maxHeight>
@@ -464,7 +466,7 @@
 
 	<contribution type="varHeightBuilding" id="{813736D4-63A5-44DE-884C-7B10CFAEA582}">
 		<name>Small mixed-use building</name>
-		<price>25000000</price>
+		<price>2500000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
 		<maxHeight>3</maxHeight>
@@ -497,7 +499,7 @@
 
 	<contribution type="varHeightBuilding" id="{542C633F-5F59-495E-9CF2-9BB46980F9EA}">
 		<name>Small mixed-use building</name>
-		<price>25000000</price>
+		<price>2500000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
 		<maxHeight>3</maxHeight>
@@ -523,7 +525,7 @@
 
 	<contribution type="varHeightBuilding" id="{346B2781-75A7-4EE3-BF36-9C8B212DD678}">
 		<name>Small mixed-use building</name>
-		<price>25000000</price>
+		<price>2500000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
 		<maxHeight>3</maxHeight>

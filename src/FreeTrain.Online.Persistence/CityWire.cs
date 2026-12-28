@@ -105,20 +105,45 @@ public static class CityWire
             var plan = M(row);
             if (plan.Selected is not { } selected) return plan;
             var definition = RestoreDefinition(selected.Definition);
-            if (definition == selected.Definition) return plan;
-
-            // A pending development plan must agree with the installed building's price.
+            // A pending development plan must agree with the installed building's
+            // price, which a plugin update may have changed since the save.
+            if (definition == selected.Definition) return plan with { Selected = Reprice(selected) };
             if (selected.Value < 0 || selected.Value != selected.FinalPrice)
                 throw new ArgumentException("Invalid city structure plan price.");
             var price = profile.Structure(definition).Price(selected.Height);
             return plan with { Selected = selected with { Definition = definition, Value = price, FinalPrice = price } };
         }
+
+        // Only a plan that is consistent at some other price is updated; the city
+        // graph rejects everything else.
+        CitySelectedPlan Reprice(CitySelectedPlan selected)
+        {
+            if (selected.Value < 0) return selected;
+            if (profile.HasStructure(selected.Definition))
+            {
+                var d = profile.Structure(selected.Definition);
+                if (selected.Value != selected.FinalPrice || selected.Height < d.MinimumHeight || selected.Height > d.MaximumHeight) return selected;
+                var price = d.Price(selected.Height);
+                return selected with { Value = price, FinalPrice = price };
+            }
+            // LandPlan: the value is four cells' price, the final price covers the field.
+            if (profile.Ground.FirstOrDefault(g => g.Reference == selected.Definition) is not { } ground || selected.Value % 4 != 0 ||
+                (Int128)(selected.Value / 4) * selected.SizeX * selected.SizeY != selected.FinalPrice) return selected;
+            return selected with { Value = checked(ground.Price * 4), FinalPrice = checked(ground.Price * selected.SizeX * selected.SizeY) };
+        }
     }
     /// <summary>Gives the spatial entities of the buildings <see cref="Restore"/> rebound their new definition and
-    /// its value. An entity that did not match its saved building is left for the world validation to reject.</summary>
+    /// its value, and those whose value is the plugin's price the installed price. An entity that did not match its
+    /// saved building is left for the world validation to reject.</summary>
     internal static SpatialEntityRead[] RebindEntities(SpatialEntityRead[] entities, CityRead? data, CityGraph? city)
     {
         if (data == null || city == null) return entities;
+        // Other buildings are worth their saved market price, which follows at the next repricing.
+        var priced = city.State.Structures.Where(s => s.Construction.IsEmpty && city.Profile.Structure(s.Definition).Kind is CityStructureKind.Variable or CityStructureKind.Stadium)
+            .Select(s => s.Id).Concat(city.State.Ground.Select(g => g.Id)).ToHashSet();
+        if (priced.Count > 0)
+            entities = entities.Select(e => priced.Contains(e.Id) && city.SpatialOwner(e.Id) is var owner && e.Value >= 0 && e.Value != owner.Value &&
+                e.Definition == D(owner.Definition) ? e with { Value = owner.Value } : e).ToArray();
         var rebound = data.Structures.Where(s => D(city.Structure(s.Id).Definition) != s.Definition).ToDictionary(s => s.Id, s => s.Definition);
         return rebound.Count == 0 ? entities : entities.Select(e => rebound.TryGetValue(e.Id, out var saved) && e.Definition == saved &&
             city.SpatialOwner(e.Id) is var owner ? e with { Definition = D(owner.Definition), Value = owner.Value } : e).ToArray();

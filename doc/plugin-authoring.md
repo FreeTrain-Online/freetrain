@@ -475,7 +475,9 @@ stays a clean document. `report` replaces the legacy
   `FreeTrain Online contributors←C477@2両目`. Add a comment that says what is
   new.
 - Changing a published contribution's price, size or capacity changes worlds
-  that already use it. Prefer adding a new contribution and raise the set
+  that already use it. Saves with the old price still load. Pending city plans and
+  the income of standing buildings follow the new price at once; the market value
+  of a building follows at its next revaluation (two to four weeks). Prefer adding a new contribution and raise the set
   `version`.
 
 ## Differences from the ExAV plugin format

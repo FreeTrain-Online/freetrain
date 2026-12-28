@@ -274,7 +274,7 @@ public class CityDevelopmentCandidateTests
         // Two greenhouses, four large farmhouse facings, then 25 land builders.
         long[] low = [200000, 200000, ..Enumerable.Repeat(250000L, 4), ..Enumerable.Repeat(300000L, 25)];
         Assert.Equal(low, pools.Structures.Take(low.Length).Select(b => b.PricePerArea));
-        Assert.Equal(3500000, pools.Variable[0].PricePerArea);
+        Assert.Equal(2500000, pools.Variable[0].PricePerArea);
     }
 
     // Independently traced from the source searches over the bundled sorted
@@ -286,9 +286,9 @@ public class CityDevelopmentCandidateTests
     [InlineData(30, 300000L, 450000L, 6, 30, 0, 0)]
     [InlineData(50, 500000L, 650000L, 31, 38, 0, 0)]
     [InlineData(150, 1500000L, 1800000L, 44, 54, 0, 0)]
-    [InlineData(1000, 10000000L, 12000000L, 74, 80, 25, 37)]
-    [InlineData(4000, 40000000L, 48000000L, 80, 80, 51, 51)]
-    [InlineData(8000, 80000000L, 96000000L, 86, 86, 53, 53)]
+    [InlineData(1000, 10000000L, 12000000L, 81, 86, 33, 47)]
+    [InlineData(4000, 40000000L, 48000000L, 87, 86, 55, 54)]
+    [InlineData(8000, 80000000L, 96000000L, 87, 86, 55, 54)]
     public void Bundled_price_windows_reach_source_work_indexes(int land, long min, long max, int w0, int w1, int w2, int w3)
     {
         var window = CityDevelopment.PriceWindow(land, new());

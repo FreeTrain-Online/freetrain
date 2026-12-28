@@ -17,10 +17,10 @@ city/horizon 9ea58598b791f5506c387981c361a60bed862d8c0eec088970587c7247231044
 
 # Small capacity city (CityCapacityTests) and the same city with loans, deposits, stocks and a stadium
 # (EconomyCapacityTests), each before and after a long run.
-capacity/city fff42cad841beb7131c2cb4817dfbdd4b56e91404c8c96b06518f9d67de126b0
-capacity/city-after-7-days ea3bf7ce4e3fc298bc49047b7a410886f5d84ad5fb9e4767bb5b043d341a4124
-capacity/economy a338c881ef8c2af25a713e8755007d98f030d9350ea0807050275daf6416fb91
-capacity/economy-final fae6ff948b1a5a5f6651417f2f4f17cd2c41d445953a24c3e5141a876e04cc35
+capacity/city b32b53262121918c0aee77a634773a2d49129243e29622672dee48f6c3265f51
+capacity/city-after-7-days 3c91ae1b6285095fec0b29e70cfab2d95803f10995802a80c4811c2167cbecde
+capacity/economy a5cb6e82b230a323a4ee6a5bd98dedb63df0b17031a0bc87f13eb2c1e869d8a2
+capacity/economy-final e836b616e70f1c7954d055448ad88d3c19fb3c5fe56e43c043f573f88d0847e0
 
 # Backend benchmark scenes (BackendPerformanceTests), before and after the measured work.
 backend/small ba5e0de6bd215b7873e2915d98a9437283429edf662f82f0ab9c4102575e6868

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Simulation;
@@ -97,6 +98,59 @@ public class CityDevelopmentBuildTests
         for (var i = 0; i < 20000 && s.World.City!.State.Structures.Any(x => x.Id == siteId); i++) { s.AdvanceOneMinute(); each?.Invoke(s); }
         Assert.DoesNotContain(s.World.City!.State.Structures, x => x.Id == siteId);
         return s;
+    }
+
+    [Fact]
+    public void A_save_from_before_a_plugin_price_change_loads_with_the_installed_prices()
+    {
+        // A finished tower, a field, a finished house and two pending searches.
+        var s = Scene(1979, [S, new(8, 16, 2)]); var (tower, field, house) = (Tower, Greenhouse, Fixed(1, 1));
+        s = Arm(s, 1980, Fitting(Id(s), Selected(tower, new(24, 12, 2), 3)), Fitting(Id(s, 1), Selected(field, new(10, 8, 2), 3, 4)));
+        s.AdvanceOneMinute();
+        s = Complete(s, Assert.Single(s.World.City!.State.Structures).Id);
+        var due = CityDevelopmentSearch.FirstDue(s.Clock.Time.AbsoluteMinute); if (due / 60 % 24 == 0) due += 60;
+        To(s, due - 1);
+        s = Arm(s, due, Fitting(Id(s), Selected(house, new(27, 16, 2))));
+        s.AdvanceOneMinute();
+        s = Complete(s, s.World.City!.State.Structures.Single(x => !x.Construction.IsEmpty).Id);
+        s = City(s, s.World.City!.State with { Plans = [Fitting(Id(s), Selected(tower, new(24, 12, 2), 2)), Fitting(Id(s, 1), Selected(field, new(10, 8, 2), 5, 3))] });
+        var state = s.World.City!.State;
+        var built = state.Structures.Single(x => x.Definition == tower.Reference).Id; var shop = state.Structures.Single(x => x.Definition == house.Reference).Id;
+        Assert.Equal(12, state.Ground.Length);
+        var current = SaveCodec.Write(s); Exact(s);
+
+        // The same world saved when every price was ten times as high.
+        byte[] Edited(Action<JsonObject, JsonArray> change)
+        {
+            var root = JsonNode.Parse(current)!.AsObject(); JsonObject? Find(JsonNode? n, string key) => n switch
+            {
+                JsonObject o when o.ContainsKey(key) => o,
+                JsonObject o => o.Select(p => Find(p.Value, key)).FirstOrDefault(f => f != null),
+                JsonArray a => a.Select(i => Find(i, key)).FirstOrDefault(f => f != null),
+                _ => null
+            };
+            change(Find(root, "plans")!, Find(root, "nextEntityId")!["entities"]!.AsArray());
+            return JsonSerializer.SerializeToUtf8Bytes(root);
+        }
+        static long Number(JsonNode node) => long.Parse(node.ToString(), System.Globalization.CultureInfo.InvariantCulture); // money is saved as text
+        static void Scale(JsonNode node, params string[] keys)
+        {
+            foreach (var k in keys)
+                node[k] = node[k]!.GetValueKind() == JsonValueKind.String ? JsonValue.Create($"{Number(node[k]!) * 10}") : JsonValue.Create(Number(node[k]!) * 10);
+        }
+        var old = Edited((city, entities) =>
+        {
+            foreach (var plan in city["plans"]!.AsArray()) Scale(plan!["selected"]!, "value", "finalPrice");
+            foreach (var e in entities.Where(e => Number(e!["id"]!) is var id && (id == built || state.Ground.Any(g => g.Id == id)))) Scale(e!, "value");
+        });
+        Assert.Equal(current, SaveCodec.Write(Open(Edited((_, _) => { }))));
+        Assert.NotEqual(current, old);
+        Assert.Equal(current, SaveCodec.Write(Open(old)));
+
+        // Prices that no plugin could have had are still refused, and so is a wrong market price.
+        Assert.ThrowsAny<Exception>(() => Open(Edited((city, _) => Scale(city["plans"]![0]!["selected"]!, "value"))));
+        Assert.ThrowsAny<Exception>(() => Open(Edited((city, _) => Scale(city["plans"]![1]!["selected"]!, "finalPrice"))));
+        Assert.ThrowsAny<Exception>(() => Open(Edited((_, entities) => Scale(entities.Single(e => Number(e!["id"]!) == shop)!, "value"))));
     }
 
     [Fact]

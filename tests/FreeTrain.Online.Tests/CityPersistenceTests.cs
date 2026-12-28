@@ -107,8 +107,8 @@ public class CityPersistenceTests
     }
 
     [Theory]
-    [InlineData("{551BB418-4604-4fca-88AC-5F71068FE04A}", 4, 240_000_000L)]
-    [InlineData("{8BC1629A-BD98-462c-985A-CCD03F1B8C22}", 6, 272_000_000L)]
+    [InlineData("{551BB418-4604-4fca-88AC-5F71068FE04A}", 4, 24_000_000L)]
+    [InlineData("{8BC1629A-BD98-462c-985A-CCD03F1B8C22}", 6, 27_200_000L)]
     public void Converted_miha_tower_restores_from_its_former_id(string oldId, int height, long price)
     {
         var saved = CityWire.Read(Fixture().World.City)!;

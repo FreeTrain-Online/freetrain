@@ -242,7 +242,12 @@ buildings appear** checkbox below Let the city build roads. It is a per-world ru
   houses, and they would appear in the town centre.
 - **Nothing suitable.** The search starts again at once, without ExAV's extra hour in `End`.
 
-While it is off, selection, its random draws, replacement and fees are unchanged. No plugin price changes.
+While it is off, selection, its random draws, replacement and fees are unchanged.
+
+Separately from the rule, 15 bundled buildings cost a tenth of their ExAV price in every world: the 1×3,
+2×2 and 3×2 condominiums of `miha`, the Mirror Buildings and factory of `nokto`, the `ryokounotomo`
+condominium, the 4×2 apartment building of `others` and the six small mixed-use buildings of `c477`. Other bundled buildings had already been brought
+down that way. Towns therefore reach these at lower land values, also while the rule is off.
 
 The effect hint of the rebuilding price coefficient now says that larger values make rebuilding *more*
 likely, with the rule on or off. ExAV's hint (`DevelopConfigure`, 大きくすると建て替えが起こりにくくなります)

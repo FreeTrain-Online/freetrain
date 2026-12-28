@@ -87,6 +87,10 @@ public class CityStateTests
         Assert.Throws<ArgumentException>(()=>new CityProfile(Profile.Packs,Profile.Bindings,
             Profile.Structures.SetItem(0,Profile.Structures[0] with {Reference=Profile.Roads[0].Reference}),Profile.Roads,Profile.Ground));
     }
+    // The c477 small mixed-use buildings cost a tenth of the recorded ExAV price, like the other bundled buildings.
+    private static readonly HashSet<string> TenthPrice=["{1F81CA6C-4D44-418B-A242-A9E4104648D3}","{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}",
+        "{736F1D68-3796-43F7-8495-11AE63F86F8E}","{813736D4-63A5-44DE-884C-7B10CFAEA582}","{542C633F-5F59-495E-9CF2-9BB46980F9EA}","{346B2781-75A7-4EE3-BF36-9C8B212DD678}"];
+    internal static long BundledPrice(string contributionId,long exavPrice)=>TenthPrice.Contains(contributionId)?exavPrice/10:exavPrice;
     [Fact]
     public void All_225_literal_definition_cases_bind_prices_footprints_and_population_height_multipliers()
     {
@@ -100,8 +104,8 @@ public class CityStateTests
             Assert.Equal(expected.GetProperty("size").EnumerateArray().Select(n=>n.GetInt32()),new[]{d.SizeX,d.SizeY,h});
             if (child == null)
             {
-                Assert.Equal(expected.GetProperty("price").GetInt64(),d.Price(h));
-                Assert.Equal(expected.GetProperty("pricePerArea").GetInt64(),d.PricePerArea);
+                Assert.Equal(BundledPrice(id,expected.GetProperty("price").GetInt64()),d.Price(h));
+                Assert.Equal(BundledPrice(id,expected.GetProperty("pricePerArea").GetInt64()),d.PricePerArea);
             }
             else
             {

@@ -7,7 +7,9 @@
 	<contribution type="GenericStructure" id="{551BB418-4604-4fca-88AC-5F71068FE04A}">
 		<group>Condominium (1×3)</group>
 		<design>Maxis Tower</design>
-		<price>240000000</price>
+		<!-- ExAV prices are ten times as high. The other bundled buildings were already
+		     brought down to a tenth of them. -->
+		<price>24000000</price>
 		<size>1,3</size>
 		<height>4</height>
 		<sprite origin="0,0" offset="65">
@@ -24,7 +26,7 @@
 	<contribution type="GenericStructure" id="{8BC1629A-BD98-462c-985A-CCD03F1B8C22}">
 		<group>Condominium (2×2)</group>
 		<design>Hachioji Urban Renewal Building</design>
-		<price>272000000</price>
+		<price>27200000</price>
 		<size>2,2</size>
 		<height>6</height>
 		<sprite origin="1,0" offset="104">
@@ -122,7 +124,7 @@
 
 	<contribution type="GenericStructure" id="{985CAC71-11BD-44b7-917E-D6D455CE0143}">
 		<group>Condominium (2×2)</group>
-		<price>290000000</price>
+		<price>29000000</price>
 		<size>2,2</size>
 		<minHeight>3</minHeight>
 		<maxHeight>10</maxHeight>
@@ -163,7 +165,7 @@
 	<contribution type="GenericStructure" id="{712E0D9A-1A79-4fd5-A1A5-B08B3336F047}">
 		<group>Condominium (3×2)</group>
 		<size>3,2</size>
-		<price>620000000</price>
+		<price>62000000</price>
 		<minHeight>2</minHeight>
 		<maxHeight>8</maxHeight>
 		<population>
