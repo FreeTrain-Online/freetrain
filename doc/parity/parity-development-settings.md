@@ -202,7 +202,9 @@ selected building has no place beside one. While the rule is on:
 - **Station streets.** With no street within 8 cells of the station, the city lays two-lane streets in
   one of three shapes (owner request, 2026-12-28; `CityRoads.Shape`). The station's position picks the
   shape, so no random number is drawn and nothing is saved. Where that shape has no room, the next one
-  in the order T, U, E is tried.
+  in the order T, U, E is tried. A street behind the station's track counts only when a level crossing
+  within that range leads to it (`CityRoads.Served`). Otherwise the side away from an existing street
+  would stay without, because extensions do not cross platforms or more than two tracks.
   - **T:** an avenue (normally 4 cells) and a main street of up to 13 cells across its end.
   - **U:** a street of 7 cells along the front of the station, and a side street away from the station
     at each end.

@@ -155,6 +155,27 @@ public class CityRoadsTests
     }
 
     [Fact]
+    public void A_street_behind_the_track_does_not_serve_a_station_unless_a_level_crossing_leads_there()
+    {
+        // The station at (21, 16), three tracks below it and a street behind them.
+        var s = Road(B.Scene(1979), new(10, 21, 2), new(28, 21, 2));
+        foreach (var y in new[] { 17, 18, 19 }) s = Track(s, new(10, y, 2), new(30, y, 2));
+        var before = Roads(s.World);
+        Assert.All(CityRoads.Routes(s.World, B.Id(s), House(Site)), r => Assert.True(r.Length > 1));
+        var laid = CityRoads.Lay(s.World, B.Id(s), House(Site))!;
+        var added = Roads(laid).Except(before).ToArray();
+        Assert.NotEmpty(added);
+        Assert.All(added, p => Assert.True(p.Y < 17));
+        Assert.NotNull(CityRoads.Beside(laid, House(Site)));
+        // Served now: no second set of station streets.
+        Assert.All(CityRoads.Routes(laid, B.Id(s), At(House(Site), 19, 2)), r => Assert.Single(r));
+
+        // The player's level crossing connects both sides.
+        s = Road(s, new(24, 16, 2), new(24, 21, 2));
+        Assert.All(CityRoads.Routes(s.World, B.Id(s), House(Site)), r => Assert.Single(r));
+    }
+
+    [Fact]
     public void Other_stations_get_a_U_or_an_E_with_its_back_along_the_station()
     {
         // The back is the row in front of the station; the side streets leave it.

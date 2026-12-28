@@ -24,7 +24,7 @@ public static class CityRoads
     // Along a street, every this many cells stay clear for a side street, or
     // buildings would close the frontage and the network could never branch.
     public const int SideStreet = 12;
-    // A station with no street this close gets its own station streets.
+    // A station with no street this close on its side of the track gets its own.
     public const int StationRange = 8;
     public const int MainStreetArm = 6, MinimumMainStreet = 5;
     // The side streets of a U or E are one block long, or at least this.
@@ -171,10 +171,33 @@ public static class CityRoads
         narrow ??= wide;
         if (wide == null) return [];
         var station = world.Stations!.Building(stationId);
-        var served = world.Voxels.Any(v => Math.Abs(v.Position.X - station.Location.X) <= StationRange &&
-            Math.Abs(v.Position.Y - station.Location.Y) <= StationRange && IsStreet(world, v.Traffic?.Road));
         var extensions = Extensions(world, plan.Site, narrow!);
-        return served ? extensions : [..StationStreets(world, station, plan.Site, wide), ..extensions];
+        return Served(world, station) ? extensions : [..StationStreets(world, station, plan.Site, wide), ..extensions];
+    }
+
+    // Whether a street within StationRange of the station can be reached from it
+    // without crossing track, other than on a street. One behind the platforms
+    // does not count: it can seldom be extended across them, and this side of the
+    // station would never get a street. Track above or below is not in the way.
+    private static bool Served(MixedWorld world, StationBuilding station)
+    {
+        var size = world.Stations!.Profile.Resolve(station.Definition);
+        var corner = station.Location;
+        bool InRange(Location p) => p.X >= corner.X - StationRange && p.X < corner.X + size.SizeX + StationRange &&
+            p.Y >= corner.Y - StationRange && p.Y < corner.Y + size.SizeY + StationRange;
+        var streets = world.Voxels.Where(v => InRange(v.Position) && IsStreet(world, v.Traffic?.Road))
+            .Select(v => v.Position with { Z = corner.Z }).ToHashSet();
+        if (streets.Count == 0) return false;
+        var seen = new HashSet<Location>();
+        var open = new Queue<Location>(Fronts(world, station).Select(f => f.Start).Where(p => InRange(p) && seen.Add(p)));
+        while (open.TryDequeue(out var p))
+        {
+            if (streets.Contains(p)) return true;
+            if (world.At(p)?.Traffic?.Rail != null) continue;
+            foreach (var way in Headings)
+                if (Step(p, way, 1) is var next && InRange(next) && seen.Add(next)) open.Enqueue(next);
+        }
+        return false;
     }
 
     // The first streets of a station are shaped like a T, a U or an E. The T
