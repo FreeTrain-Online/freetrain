@@ -16,12 +16,15 @@
  let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
  const text=$derived(messages[view.locale]);
  const halfSides=['back','fore'] as const;
- let catalog=$state<Awaited<ReturnType<typeof bundledCatalog>>>();
+ // The shell replaces its view on every publication: derive the members the catalog list depends on, or it is
+ // rebuilt several times a second. Raw state keeps its reads off a deep proxy.
+ const locale=$derived(view.locale),cityChoices=$derived(view.cityChoices);
+ let catalog=$state.raw<Awaited<ReturnType<typeof bundledCatalog>>>();
  $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;});return()=>{active=false;};});
- const items=$derived(catalog?fixedCityCatalog(catalog,view.locale):[]);
+ const items=$derived(catalog?fixedCityCatalog(catalog,locale):[]);
  const definitionId=$derived(view.catalogSelections.city);
  const selected=$derived(items.find(d=>d.reference.recipeId===definitionId));
- const designs=$derived(cityDesigns(catalogItems('city',view.locale,catalog,{cityChoices:view.cityChoices}).find(i=>i.variants.some(v=>v.id===definitionId)),definitionId));
+ const designs=$derived(cityDesigns(catalogItems('city',locale,catalog,{cityChoices}).find(i=>i.variants.some(v=>v.id===definitionId)),definitionId));
  let x=$state(0),y=$state(0),autoLevel=$state(true),action=$state<'place'|'remove'>('place');
  const choice=$derived(cityCatalogChoice(definitionId,view.cityChoices));
  const floors=$derived(choice.height*4),side=$derived(choice.side),direction=$derived(choice.direction),color=$derived(choice.color);
