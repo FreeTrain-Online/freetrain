@@ -2,39 +2,28 @@
 """Run the PR's identical benchmark harness against two isolated checkouts."""
 
 import argparse
-import fnmatch
 import json
 import os
 from pathlib import Path
 import platform
 import shutil
 import subprocess
-import xml.etree.ElementTree as ET
 
 PROJECT = Path("tests/FreeTrain.Online.Tests/FreeTrain.Online.Tests.csproj")
 HARNESS = [
     Path("tests/FreeTrain.Online.Tests/BackendPerformanceTests.cs"),
     Path("tests/FreeTrain.Online.Tests/BackendPerformanceFixture.cs"),
-    Path("tests/fixtures/performance/backend-expectations.json"),
+    Path("tests/FreeTrain.Online.Tests/StateDigests.cs"),
+    Path("tests/fixtures/state-digests.txt"),
 ]
 
 
 def install_harness(head, base):
-    """Change only benchmark sources/resources in the disposable base checkout."""
+    """Change only benchmark sources and expected digests in the disposable base checkout."""
     for relative in HARNESS:
         target = base / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(head / relative, target)
-    project = base / PROJECT
-    tree = ET.parse(project)
-    include = "../fixtures/performance/backend-expectations.json"
-    if not any(fnmatch.fnmatchcase(include, node.get("Include", ""))
-               for node in tree.getroot().iter("None")):
-        group = ET.SubElement(tree.getroot(), "ItemGroup")
-        ET.SubElement(group, "None", Include=include,
-                      Link="Performance/backend-expectations.json",
-                      CopyToOutputDirectory="PreserveNewest")
-        tree.write(project, encoding="unicode")
 
 
 def command(args, cwd, log, env=None):

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
@@ -18,6 +17,7 @@ public sealed class BackendPerformanceCollection;
 
 [Collection("Backend performance")]
 [Trait("Category", "BackendPerformance")]
+[Trait("Category", "StateDigests")]
 public sealed class BackendPerformanceTests(ITestOutputHelper output)
 {
     // The comparison runner overlays this harness onto older base commits too.
@@ -28,15 +28,14 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         ?? (message => JsonSerializer.SerializeToUtf8Bytes<WireMessage>(message, NetworkSession.Json));
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly DateTimeOffset Now = new(2026, 11, 14, 12, 0, 0, TimeSpan.Zero);
-    private sealed record ExpectedState(int Operations, string InitialSha256, string FinalSha256);
-    private sealed record Expectations(int SchemaVersion, Dictionary<string, ExpectedState> Cases);
     private sealed record Measurement(string Name, int Operations, long AllocatedBytes, double ElapsedMs,
         string InitialSha256, string FinalSha256, Dictionary<string, long> Work)
     {
         public long BytesPerOperation => AllocatedBytes / Operations;
         public double MsPerOperation => ElapsedMs / Operations;
     }
-    private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+    // The comparison report matches base and head states by these.
+    private static string Hash(byte[] bytes) => StateDigests.Of(bytes);
     private static byte[] Save(MixedSessionState state) => SaveCodec.Write(state);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -78,7 +77,7 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         return (bytes, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
 
-    private void ReportAndCheckState(Measurement result)
+    private void ReportAndCheckState(Measurement result, params (string Name, byte[] Save)[] states)
     {
         // Performance numbers are informational. Only deterministic behavior
         // determines pass/fail; write measurements even when a state check fails.
@@ -89,13 +88,7 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
             Directory.CreateDirectory(directory);
             File.WriteAllText(Path.Combine(directory, result.Name + ".json"), text + "\n");
         }
-        var path = Path.Combine(AppContext.BaseDirectory, "Performance", "backend-expectations.json");
-        var expectations = JsonSerializer.Deserialize<Expectations>(File.ReadAllText(path), Json)!;
-        Assert.Equal(2, expectations.SchemaVersion);
-        var expected = expectations.Cases[result.Name];
-        Assert.Equal(expected.Operations, result.Operations);
-        Assert.Equal(expected.InitialSha256, result.InitialSha256);
-        Assert.Equal(expected.FinalSha256, result.FinalSha256);
+        Assert.All(states, s => StateDigests.Check("backend/" + s.Name, s.Save));
     }
 
     [Theory]
@@ -143,14 +136,13 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
             Assert.Contains(pending.Where(a => a.HandlerId.StartsWith("city/construction/", StringComparison.Ordinal)),
                 before => !state.Clock.Capture().Pending.Contains(before));
 
-        // This checks reopening as well as the pinned pre-optimization hash.
         var reopened = SaveCodec.ReadWorld(final, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
         Assert.True(final.AsSpan().SequenceEqual(Save(reopened)), "Exact save round trip changed.");
         for (var i = 0; i < 4; i++) { state.AdvanceOneMinute(); reopened.AdvanceOneMinute(); }
         Assert.True(Save(state).AsSpan().SequenceEqual(Save(reopened)), "Reopened continuation diverged.");
         ReportAndCheckState(new("minutes-" + scene, minutes, measured.Bytes, measured.Ms, Hash(initial), Hash(final), new() {
             ["naturalOwners"] = owners, ["minutes"] = minutes,
-            ["trainMoves"] = measuredMoves }));
+            ["trainMoves"] = measuredMoves }), (scene, initial), (scene + "-minutes", final));
     }
 
     [Theory]
@@ -174,8 +166,9 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         var successor = new MixedSessionState(new(candidate, state.Construction.Accounts), state.Provenance,
             clock: state.Clock.Capture(), random: state.Random.Capture(), revision: state.Revision + 1);
         Assert.True(initial.AsSpan().SequenceEqual(Save(state)), "Replacement mutated the predecessor.");
-        ReportAndCheckState(new("replace-" + scene, replacements, measured.Bytes, measured.Ms, Hash(initial), Hash(Save(successor)),
-            new() { ["naturalOwners"] = world.Terrain.Spatial.Entities.Length }));
+        var final = Save(successor);
+        ReportAndCheckState(new("replace-" + scene, replacements, measured.Bytes, measured.Ms, Hash(initial), Hash(final),
+            new() { ["naturalOwners"] = world.Terrain.Spatial.Entities.Length }), (scene, initial), (scene + "-replaced", final));
     }
 
     [Theory]
@@ -262,6 +255,8 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         ReportAndCheckState(new($"{(running ? "publish" : "paused")}-{peerCount}-peer{(peerCount == 1 ? "" : "s")}",
             ticks, measured.Bytes, measured.Ms, Hash(initial), Hash(final), new() {
                 ["peers"] = peerCount, ["deltas"] = received.Sum(), ["compactDeltas"] = compactDeltas,
-                ["wireBytes"] = wireBytes, ["maxDeltaBytes"] = maxDeltaBytes }));
+                ["wireBytes"] = wireBytes, ["maxDeltaBytes"] = maxDeltaBytes }),
+            // The peer count never changes the state, and a paused world does not change at all.
+            ("large", initial), (running ? "large-published" : "large", final));
     }
 }

@@ -3,7 +3,6 @@ using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Simulation;
 using Xunit;
-using Xunit.Abstractions;
 namespace FreeTrain.Online.Tests;
 
 // P8-26: the economy capacity probe on the small EXAV-CITY scene (the medium and
@@ -11,14 +10,10 @@ namespace FreeTrain.Online.Tests;
 // The accepted P7-32 small city is loaded with a stadium, counter and explicit-term bank
 // instruments and stock holdings, run through the production minute to Y1-01-21 12:00 with a
 // reopened twin, and read through the production SessionHost quotes and commands.
-// The hashes pin the economy load: the filled world and the end of the run.
-// STRETCH-WEATHER re-pinned FilledSha256 and FinalSha256 for the always-active
-// deterministic weather state and 10% discretionary demand dip.
-public class EconomyCapacityTests(ITestOutputHelper output)
+// The state digests cover the economy load: the filled world and the end of the run.
+[Trait("Category", "StateDigests")]
+public class EconomyCapacityTests
 {
-    const string FilledSha256 = "6c3dece0dcf63a1265cd7d54bb7f87effbf219508af16e6b906cbdc8c909e6a3";
-    const string FinalSha256 = "ab229d7d15d572edb8cfe883f2d426ea5799ebc9252d5043486b984fc0c282f0";
-
     [Fact]
     public async Task P8_26_small_city_carries_the_economy_load_and_continues_exactly()
     {
@@ -29,14 +24,13 @@ public class EconomyCapacityTests(ITestOutputHelper output)
             await EconomyCapacity.Run("small", directory, 12 * GameTime.Day + 12 * GameTime.Hour, scale: false);
             using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(directory, "measurement.json")));
             var r = doc.RootElement;
-            output.WriteLine($"filled {r.GetProperty("filledSha256").GetString()} final {r.GetProperty("finalSha256").GetString()}");
             var fill = r.GetProperty("fill"); var census = fill.GetProperty("census");
             Assert.True(fill.GetProperty("placed").GetInt32() >= 1);
             Assert.Equal(8 + 64, census.GetProperty("loans").GetInt32());
             Assert.Equal(8 + 64, census.GetProperty("deposits").GetInt32());
             Assert.Equal(16, census.GetProperty("held").GetInt32());
-            CapacitySaveValidation.AssertSmallCitySave(Path.Combine(directory, "filled.json"), FilledSha256);
-            CapacitySaveValidation.AssertSmallCitySave(Path.Combine(directory, "world.json"), FinalSha256);
+            CapacitySaveValidation.CheckSmallCity("capacity/economy", Path.Combine(directory, "filled.json"));
+            CapacitySaveValidation.CheckSmallCity("capacity/economy-final", Path.Combine(directory, "world.json"));
             var final = r.GetProperty("final").GetProperty("census");
             Assert.Equal(fill.GetProperty("placed").GetInt32(), final.GetProperty("stadiums").GetInt32());
             // Production quotes and commands on the loaded city all succeed.

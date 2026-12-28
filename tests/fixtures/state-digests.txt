@@ -1,0 +1,34 @@
+# Expected digests of deterministic game states: <name> <SHA-256 of the state>.
+# A digest ignores the save format version and the content pack versions. If one changes, the same
+# scenario now plays out differently: find out why before you accept it.
+#
+# Accept an intended change (also writes each state as readable JSON to TestResults/state-digests):
+#   FREETRAIN_UPDATE_STATE_DIGESTS=1 dotnet test tests/FreeTrain.Online.Tests -c Release --filter Category=StateDigests
+# See what changed: run that in the old and the new checkout and diff the two TestResults/state-digests.
+
+# Seeded city (CityConstructionGuardTests): construction, passenger service and development.
+city/constructed 566fa4082082ec3bc553f4c8938168b98b49eda3e7aeab172316e225ad4783ab
+city/fixed-complete 933edfe405dd2f7e479d56e0ad8e42f22f123ba76db115b5d6d602ea8b220193
+city/variable-complete d1a900ffa5585ff0f6c21a1b7a5fc448546452aa3eacf48aaf60f70829649286
+city/rotation ff4896a940f530b961abdd8e2b45f2cba6e20c14b6e8694febb1a9481e66bd55
+city/site cbd57bbf9c0268295ae139122bcea3adfe5652a2b31d69b11aeb2dfa91e18a4c
+city/completed 0fca059e2ef11246a2e0a63d9fbe47c23238ffb308cf0d31b6b7188295d6803b
+city/horizon 9ea58598b791f5506c387981c361a60bed862d8c0eec088970587c7247231044
+
+# Small capacity city (CityCapacityTests) and the same city with loans, deposits, stocks and a stadium
+# (EconomyCapacityTests), each before and after a long run.
+capacity/city fff42cad841beb7131c2cb4817dfbdd4b56e91404c8c96b06518f9d67de126b0
+capacity/city-after-7-days ea3bf7ce4e3fc298bc49047b7a410886f5d84ad5fb9e4767bb5b043d341a4124
+capacity/economy a338c881ef8c2af25a713e8755007d98f030d9350ea0807050275daf6416fb91
+capacity/economy-final fae6ff948b1a5a5f6651417f2f4f17cd2c41d445953a24c3e5141a876e04cc35
+
+# Backend benchmark scenes (BackendPerformanceTests), before and after the measured work.
+backend/small 9599a5850cfc655d177fe63d7f1622dc42144237b6d439d852dd015a1d744402
+backend/large 2835a6a3d857b8375ff1e381eaafe87e076637f19c43268f7aac7c541e038cee
+backend/midnight 5e0a4cdadbbf2055e2f3ec5ef4faa8d2aa790316aa0361fc1974df4f2edd4d23
+backend/small-minutes 03b7961b7e32c3b19aef7aee1279929fe3a9c62b56a47baead91d11c066af2cb
+backend/large-minutes 2ef4efff7bbeab1bfc3eecf3f7de0ac27eb379add40df78017edf606558a9a55
+backend/midnight-minutes f718866dc1b94ade8c2f2c622fde92e9e9f95effffd771595def5f5529a99591
+backend/small-replaced 2df4a816b0ccec0815dc40c44c33aeaa06e71d96d47cbf31ff22ae9b625b6d5c
+backend/large-replaced 9dd5616c38f93c04c7846c4eb04a2cd3fe342607b99fbba5496fb60986631126
+backend/large-published c2d52b4cc6062757ba9b907905c714d7822d2c69d56ca2a6121848297bee912d

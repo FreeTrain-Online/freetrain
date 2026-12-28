@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using Xunit;
@@ -7,7 +6,7 @@ namespace FreeTrain.Online.Tests;
 
 internal static class CapacitySaveValidation
 {
-    public static void AssertSmallCitySave(string path, string expectedSha256)
+    public static void CheckSmallCity(string name, string path)
     {
         var save = JsonNode.Parse(File.ReadAllBytes(path))!;
         var stations = save["mixed"]!["stationGraph"]!["buildings"]!.AsArray();
@@ -22,7 +21,6 @@ internal static class CapacitySaveValidation
         Assert.Equal(expectedAverage, imports["lastWeekPerDay"]!.GetValue<double>(), precision: 2);
         imports["lastWeekPerDay"] = expectedAverage;
 
-        var digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(save.ToJsonString())));
-        Assert.Equal(expectedSha256, digest);
+        StateDigests.Check(name, Encoding.UTF8.GetBytes(save.ToJsonString()));
     }
 }

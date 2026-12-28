@@ -4,7 +4,6 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
 
 spec = importlib.util.spec_from_file_location("benchmark_backend", Path(__file__).resolve().parents[1] / "benchmark-backend.py")
 benchmark = importlib.util.module_from_spec(spec)
@@ -23,21 +22,14 @@ class BackendBenchmarkTests(unittest.TestCase):
                 '<Project><ItemGroup><PackageReference Include="KeepBaseDependency" Version="1.2.3" /></ItemGroup></Project>')
         for relative in benchmark.HARNESS:
             (self.head / relative).parent.mkdir(parents=True, exist_ok=True)
-            (self.head / relative).write_text('{}' if relative.suffix == '.json' else '// benchmark harness')
+            (self.head / relative).write_text('// benchmark harness')
 
-    def test_install_into_old_base_preserves_its_project_dependencies(self):
+    def test_install_into_old_base_leaves_its_project_alone(self):
+        project = (self.base / benchmark.PROJECT).read_bytes()
         benchmark.install_harness(self.head, self.base)
-        root = ET.parse(self.base / benchmark.PROJECT).getroot()
-        self.assertEqual(root.find('.//PackageReference').get('Version'), '1.2.3')
-        self.assertEqual(root.find('.//None').get('Link'), 'Performance/backend-expectations.json')
+        self.assertEqual((self.base / benchmark.PROJECT).read_bytes(), project)
         for relative in benchmark.HARNESS:
             self.assertEqual((self.head / relative).read_bytes(), (self.base / relative).read_bytes())
-
-    def test_existing_resource_glob_is_not_duplicated(self):
-        (self.base / benchmark.PROJECT).write_text(
-            '<Project><ItemGroup><None Include="../fixtures/performance/*" Link="Performance/%(Filename)%(Extension)" /></ItemGroup></Project>')
-        benchmark.install_harness(self.head, self.base)
-        self.assertEqual(len(ET.parse(self.base / benchmark.PROJECT).findall('.//None')), 1)
 
     def run_fake(self, fail_base=False):
         order = []
