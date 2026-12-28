@@ -144,7 +144,6 @@
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.cityPick}</button>
  </fieldset>
- <p class="hint">{text.cityHelp}</p>{#if action==='remove'}<p class="hint">{text.removalHoverHelp}</p>{/if}
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="city-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.cityMissing:result?result.legal?text.cityLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.cityPick}</p>

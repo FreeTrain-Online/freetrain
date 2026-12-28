@@ -52,7 +52,6 @@
   </div>
   <h3>{company?companyLabel(company.id,view.locale):rows.length?text.sharesSelectCompany:text.sharesChart}</h3>
   <StockChart {company} locale={view.locale} minute={read?.tick??'0'} testid="shares-holdings-chart"/>
-  <p class="hint">{text.sharesHoldingsHelp}</p>
  {/if}
 </section>
 <style>

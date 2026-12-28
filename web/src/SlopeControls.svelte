@@ -75,7 +75,7 @@
   $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();onpoints([]);});
 </script>
 <section class="tool-card track-task slope-task" use:primaryAction aria-label={text.slopeTask}>
-  <h2>{text.slopeTask}</h2><p class="hint">{text.slopeHelp}</p><p class="hint">{text[action==='lay'?'placementHoverHelp':'removalHoverHelp']}</p>
+  <h2>{text.slopeTask}</h2><p class="hint">{text.slopeHelp}</p>
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     <div class="form-actions">
       <label>{text.railAction}<select aria-label={text.railAction} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text.railLay}</option><option value="remove">{text.railRemove}</option></select></label>

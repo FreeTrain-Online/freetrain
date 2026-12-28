@@ -179,7 +179,6 @@
    </section>
   {/if}
   <p role="status" data-testid="market-status">{statusText}</p>
-  <p class="hint">{text.marketHelp}</p>
  {/if}
 </section>
 <style>

@@ -134,7 +134,7 @@ test('signal inspector edits a selected shared controller at its location withou
  await expect(canvas).toHaveAttribute('data-camera',`${q.x.toFixed(1)},${q.y.toFixed(1)}`);
  await expect(canvas).toHaveAttribute('data-presentation','ready');
  const click=await canvas.evaluate((el,q)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return{x:r.x+r.width/2+(q.x-x)*z,y:r.y+r.height/2+(q.y-y)*z};},q);await page.mouse.click(click.x,click.y);
- const inspector=page.locator('.primary-panel');await expect(inspector).toContainText(en.signalSharedController);
+ const inspector=page.locator('.primary-panel');await expect(inspector).toContainText(en.controllerSharedHelp);
  await inspector.getByRole('combobox',{name:en.controllerManager,exact:true}).selectOption(c.id);
  const before=await(await page.request.get('/api/saves/download')).body();
  await inspector.getByRole('button',{name:en.controllerConfigure,exact:true}).click();dialog=page.getByRole('dialog',{name:en.controllerConfigure,exact:true});

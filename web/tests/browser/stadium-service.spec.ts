@@ -88,7 +88,6 @@ test('P8-20 stadium passenger service: EN Owner and JA narrow Observer watch two
   const listener=s.mixed.stationGraph.listeners.find((l:{provider?:{input:string}})=>l.provider?.input==='city-stadium');
   expect(listener.stations).toEqual([ids.A]);
   await stationPanel(page,ids.A,'en');
-  await expect(page.getByText(texts[0].stationSupplyHelp,{exact:true})).toBeVisible();
   const before=rows.get(minute(game1.riseAt)-60);
   await expect(page.getByTestId('station-demand')).toHaveText('10');
   await expect(page.getByTestId('station-waiting')).toHaveText(fmt(before.A[7],'en'));
@@ -127,7 +126,6 @@ test('P8-20 stadium passenger service: EN Owner and JA narrow Observer watch two
   await stationPanel(peer,ids.B,'ja');
   await expect(peer.getByTestId('station-alighted-today')).toHaveText(fmt(rows.get(minute(away.at)).B[0],'ja'));
   await expect(peer.getByTestId('station-demand')).toHaveText('0');
-  await expect(peer.getByText(texts[1].stationSupplyHelp,{exact:true})).toBeAttached();
   await expect(page.getByTestId('station-average-boarded')).toHaveText(fmt(average(rows.get(minute(away.at)).A[4]),'en'));
   await openPanel(page,'accounts');
   await expect(page.locator(`[data-testid="account-table"] tr[data-genre="${rail}"] [data-column="sales"]`))

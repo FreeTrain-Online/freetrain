@@ -74,7 +74,7 @@ P9-08 18, P9-12 16, P9-05 2 and P9-09 2. The 597 without a consumer split into 5
 | Mountain2Contribution, TerraceContributionImpl | the two descriptions | catalogMountainDescription, catalogTerraceDescription (exact) |
 | Mountain2Controller | the "[x:y] - …" status fragments | rectangleHelp: the rectangle is reviewed first and skipped cells are listed |
 | LoadDialog | 全ての画像 (*.bmp;*.gif;*.png;*.jpg) | heightmapHelp (PNG, JPEG, BMP or GIF) |
-| NewWorldDialog (empty world) | 30, 30, 6 | emptyWorldHelp (states the source 30 × 30 × 6 and the stored 30 × 42 × 6) |
+| NewWorldDialog (empty world) | 30, 30, 6 | emptyWorldHelp (states the size limits; the form starts at the stored 30 × 42 × 6) |
 | AboutDialog | Version：, About FreeTrain EX Av, &OK | aboutBuild, menuAbout, messageOk |
 | ErrorMessageBox(Partial) | エラー, エラーが発生しました, &OK, the detail line breaks | errorTitle, errorOccurred (exact), messageOk, errorDetailsLabel |
 | PluginListDialog | title and six columns, &OK | installedPluginsTitle, pluginColumn* (プラグインディレクトリ → the content set column), messageOk |

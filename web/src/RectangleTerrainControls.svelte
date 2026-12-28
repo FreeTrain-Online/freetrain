@@ -80,7 +80,7 @@
   $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview(undefined);});
 </script>
 <section aria-label={terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}>
-  <h2>{terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}</h2><p class="hint">{terrace?text.terraceBatchHelp:authoring?text.authoringDecorationsHelp:text.rectangleHelp}</p><p class="hint">{text.selectionAnchorHelp}</p>
+  <h2>{terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}</h2><p class="hint">{terrace?text.terraceBatchHelp:authoring?text.authoringDecorationsHelp:text.rectangleHelp}</p>
   <form onsubmit={event=>{event.preventDefault();anchor=undefined;void check();}}>
     {#if terrace}<p>{text.placeTerrace}</p>{:else}<label>{text.cornerAction}<select aria-label={text.cornerAction} bind:value={action} disabled={blocked} onchange={clear}>{#if authoring}<option value="plantForest">{text.plantForest}</option><option value="placeCreek">{text.placeCreek}</option>{:else}<option value="raise">{text.rectangleRaise}</option><option value="lower">{text.rectangleLower}</option><option value="repair">{text.rectangleRepair}</option>{/if}</select></label>{/if}
     {#if authoring&&action==='plantForest'}

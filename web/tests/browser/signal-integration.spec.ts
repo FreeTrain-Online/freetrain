@@ -38,7 +38,7 @@ for(const [locale,suffix] of [['en','three'],['ja','shunting']] as const)test(`$
  let controls=await manager();await controls.getByRole('combobox',{name:text.controllerManager,exact:true}).selectOption(second.id);
  await controls.getByRole('button',{name:text.controllerConfigure,exact:true}).click();let dialog=page.getByRole('dialog',{name:text.controllerConfigure,exact:true});
  await dialog.getByLabel(text.controllerMinutes,{exact:true}).fill('30');await dialog.getByRole('button',{name:text.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
- controls=await pickSignal(page,await state(page));await expect(controls).toContainText(text.signalSharedController);
+ controls=await pickSignal(page,await state(page));await expect(controls).toContainText(text.controllerSharedHelp);
  await controls.getByRole('combobox',{name:text.controllerManager,exact:true}).selectOption(second.id);
  const before=await(await page.request.get('/api/saves/download')).body();
  await controls.getByRole('button',{name:text.controllerConfigure,exact:true}).click();dialog=page.getByRole('dialog',{name:text.controllerConfigure,exact:true});

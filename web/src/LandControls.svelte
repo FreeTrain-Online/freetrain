@@ -33,7 +33,7 @@
  const pickLabel=$derived(fenceLine?text.fencePick:selectedGround?.handler==='creek'?text.creekPick:text.landPick);
  const groundAction=$derived(action==='cover'||action==='removeCover'||action==='bulldoze'||editingFence);
  const help=$derived(editingFence?(fenceLine?text.fenceLineHelp:text.fenceRectangleHelp):action==='bulldoze'?text.groundBulldozeHelp:selectedGround?.handler==='creek'?text.creekLandHelp:selectedGround?.handler==='vinyl'?text.vinylLandHelp:
-  selectedGround?.handler==='rice'?text.ricefieldHelp:action==='cover'||action==='removeCover'?`${text.groundHelp} ${text.forestPlantHelp}`:text.landHelp);
+  selectedGround?.handler==='rice'?text.ricefieldHelp:action==='removeCover'?text.groundRemoveHelp:action==='cover'?text.groundHelp:text.landHelp);
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
  function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();result=undefined;status='idle';fence=undefined;onpreview();}
  export function cancelDraft(){const had=status!=='idle'||!!first;reset();first=undefined;return had;}
@@ -114,7 +114,7 @@
  <label>{text.landLevel}<input aria-label={text.landLevel} type="number" bind:value={level} oninput={()=>{autoLevel=false;cancelDraft();}}/></label>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={cancelDraft}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{cancelDraft();onpick();}}>{pickLabel}</button>
- </fieldset><p class="hint">{help}</p><p class="hint">{text[action==='buy'||action==='cover'||editingFence?'placementAnchorHelp':'selectionAnchorHelp']}</p>{#if coordinateFields}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>{/if}
+ </fieldset><p class="hint">{help}</p>{#if coordinateFields}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>{/if}
  </form>
  <p role="status" data-testid="land-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text[editingFence?'fenceReviewReady':groundAction?'groundReviewReady':'cityLegal']:result.reason==='noEligibleCells'?text.landNoCells:result.reason==='moneyLimit'?text.moneyLimit:text.cityInvalid:pickLabel}</p>
  {#if result}<details><summary>{text.landSkipped}: {skipped.length}</summary><ul>{#each skipped as c}<li>{c.position.x}, {c.position.y}, {c.position.z} · {text[editingFence&&c.status==='notCover'?'fenceEmpty':skipReasons[c.status as keyof typeof skipReasons]??'landNotProperty']}</li>{/each}</ul></details>

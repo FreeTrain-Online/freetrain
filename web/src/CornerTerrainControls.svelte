@@ -112,7 +112,6 @@
 <div class="tool-card" use:primaryAction>
 <section aria-label={text.authoringMode}>
   <h2>{text.authoringMode}</h2><p role="status" data-testid="authoring-mode">{activeMode?text.authoringOn:text.authoringOff}</p>
-  <p class="hint">{text.authoringHelp}</p>
   {#if view.role==='owner'}
     {#if modeReview}
       <p>{activeMode?text.authoringExitReview:text.authoringEnterReview}</p>
@@ -133,7 +132,6 @@
 {:else}
 <section aria-label={text.terrainTool}>
   <h2>{scope==='paint'?text.terrainPaint:scope==='terrace'?text.terraceTool:text.terrainTool}</h2>
-  <p class="hint">{scope==='paint'?text.terrainPaintHelp:text.terraceHelp}</p>{#if scope==='terrace'}<p class="hint">{text.cornerClickHelp}</p>{/if}
   {#if scope==='paint'}
     <div class="form-actions">
       {#each ['raise','lower'] as direction}

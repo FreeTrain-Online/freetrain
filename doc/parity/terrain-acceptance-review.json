@@ -428,7 +428,7 @@
     {
       "sourceText": "TERRAIN-TEXT-044",
       "runtimeKeys": [
-        "terraceHelp"
+        "terraceTool"
       ],
       "disposition": "delivered/adapted",
       "note": "Owner extension permits bare ground as well as Mountains; original Mountain-only message is intentionally superseded."

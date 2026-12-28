@@ -14,10 +14,10 @@ platforms connected to the same station select the same entry. Another station
 has its own entry in the same instance. This edits shared configuration; trains
 continue to use their actual train/group assignment on every callback.
 
-The new `stationSharedController` EN/JA text is source-derived workflow guidance
-from the location-key/host contract, not an original XML title or historical
-English donor. Japanese harbor help now says the connected platform’s station
-rather than a garage, matching the actual yard/host operation.
+The inspector and the settings dialog show one EN/JA line, `controllerSharedHelp`:
+the settings affect every train using the controller. The longer workflow guidance
+from the location-key/host contract moved to the manual (Set a service pattern) on
+28 December 2026.
 
 The inspector uses the existing cycle-safe `resolvedPlatformStation` query, so a
 disconnected or removed host exposes no station configuration. Changing the

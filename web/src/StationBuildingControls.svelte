@@ -67,7 +67,6 @@
  const reasons={...railwayReasons,stationGround:'stationGround',stationNotFound:'stationNotFound',unavailableStationBinding:'railBinding'} as const;
 </script>
 <section class="station-building-task" use:primaryAction aria-label={text.stationTask}>
- <p class="hint">{text.stationServicePending}</p>
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <p data-testid="catalog-selection">{text.stationBuildingType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>
@@ -77,7 +76,6 @@
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.stationPick}</button>
  </fieldset>
- <p class="hint">{text.stationBuildingHelp}</p>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="station-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stationNotFound:result?result.legal?text.stationLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.stationPick}</p>

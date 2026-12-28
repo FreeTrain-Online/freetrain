@@ -153,7 +153,6 @@
       {#if !palette.length}<p role="status">{text.forestUnavailable}</p>{/if}
     {/if}
     <label class="field">{text.startingArea}<input type="number" min="0" max={Math.floor((h??0)*(v??0)/4)} step="1" bind:value={startingArea}/></label>
-    <p class="hint">{text.forestHelp}</p>
   {/if}
   <label class="field">{text.worldName}<input maxlength="128" bind:value={name} placeholder={text.unnamedWorld}/></label>
   <label class="field">{text.worldH}<input type="number" min={source==='generated'?16:1} max={maxSide} step="1" disabled={!!provider} bind:value={h}/></label>
@@ -187,7 +186,6 @@
     </figure>
     <p data-testid="overview-metrics">{interpolate(text.realizedCoverage,{water:(100*metrics.wetCells/metrics.cells).toFixed(1),forest:(100*metrics.forestCells/metrics.cells).toFixed(1),min:metrics.minimumQuarterHeight/4,max:metrics.maximumQuarterHeight/4})}</p>
     <p data-testid="buildable-metrics">{interpolate(text.realizedBuildable,{flat:metrics.clearFlatCells.toLocaleString(locale),connected:metrics.largestBuildableArea.toLocaleString(locale)})}</p>
-    <p class="hint">{text.buildableHelp}</p>
     <p>{candidate.name} · {candidate.dimensions.h} × {candidate.dimensions.v} × {candidate.dimensions.z}</p>
     <p>{text.worldWater}: {candidate.waterLevel} · {source==='empty'?text.zeroRails:text.noRails}</p>
     {#if candidate.geography}<p data-testid="geography-metrics">{interpolate(text.coastMetrics,{water:candidate.geography.metrics.waterPercent.toFixed(1),land:candidate.geography.metrics.landCells.toLocaleString(locale),seas:candidate.geography.metrics.seaComponents})}</p><p data-testid="water-metrics">{interpolate(text.waterMetrics,{lakes:candidate.geography.metrics.lakeComponents,lakeCells:candidate.geography.metrics.lakeCells,rivers:candidate.geography.metrics.riverCount})}</p>{/if}

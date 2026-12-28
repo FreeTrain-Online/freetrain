@@ -55,7 +55,6 @@
    {/each}</tbody>
   </table>
   {#if movable}<button onclick={()=>onmove(station.id)}>{text.stationMove}</button>{/if}
-  <p class="hint">{text.stationSupplyHelp}</p>
  {/if}
  <h4>{text.stationDiagnosis}</h4>
  {#if !platformId}<label class="field">{text.stationDiagnosisPlatform}<select aria-label={text.stationDiagnosisPlatform} value={platform?.id??''} onchange={e=>{chosenPlatform=e.currentTarget.value;}}>
@@ -74,7 +73,6 @@
   {#if info.controllerId}<p>{text.effectiveController}: {read?.mixed?.fleet?.controllers.find(c=>c.id===info.controllerId)?.name} · #{info.controllerId}</p>{/if}
   {#if info.waitMinutes>0}<p>{text.controllerMinutes}: {fmt(info.waitMinutes)}</p>{/if}
  {:else}<p role="status">{failed?text.stationInformationUnavailable:text.stationInformationLoading}</p>{#if failed}<button onclick={()=>retry++}>{text.retryNow}</button>{/if}{/if}
- <p class="hint">{text.stationDiagnosisHelp}</p>
 </section>
 <style>
  .station-logs{width:100%;border-collapse:collapse;margin:1em 0;font-variant-numeric:tabular-nums;}

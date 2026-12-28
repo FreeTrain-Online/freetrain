@@ -78,10 +78,10 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(peer,'replacementFactor')).toBeInViewport();
   const width=await peerPanel.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
   expect(width.scroll).toBeLessThanOrEqual(width.client);
-  // One column on a phone, where the tooltip text is shown instead.
+  // One column on a phone. The tooltip text is only for screen readers there.
   expect((await box(peer,'[data-group="price"]')).x).toBe((await box(peer,'[data-group="landValue"]')).x);
   const tip=(await peerPanel.getByText(ja.developmentTipReplacementFactor,{exact:true}).boundingBox())!;
-  expect(tip.height).toBeGreaterThan(10);
+  expect(tip.height).toBeLessThanOrEqual(1);
   await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/development-settings-ja-observer.png`});
 
   // A draft based on values another Owner command replaced is a conflict.

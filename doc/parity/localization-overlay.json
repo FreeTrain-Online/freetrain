@@ -88,7 +88,7 @@
       "id": "P08",
       "class": "presentation",
       "count": 3,
-      "note": "The empty world defaults 30 × 30 × 6: the help states the source display and the port's stored 30 × 42 × 6.",
+      "note": "The empty world defaults 30 × 30 × 6: the form starts at the port's stored 30 × 42 × 6, and the help states the size limits.",
       "match": "adapted"
     },
     {
@@ -456,8 +456,7 @@
         "demand"
       ],
       "keys": [
-        "stationDemand",
-        "stationSupplyHelp"
+        "stationDemand"
       ],
       "source": "P0 action glossary",
       "decision": "需要 = demand."
@@ -1324,10 +1323,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
+        "H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1."
       ],
       "ja": [
-        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
+        "H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。"
       ]
     },
     {
@@ -1350,10 +1349,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
+        "H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1."
       ],
       "ja": [
-        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
+        "H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。"
       ]
     },
     {
@@ -1408,10 +1407,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Create flat ground at the global water level, with no rails or decorations. Defaults store 30 × 42 × 6 cells (the source dialog displays 30 × 30 × 6). Custom H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1. Preview does not pause shared time; any world change invalidates it."
+        "H/V: 1–2048, up to {cells} stored cells; Z: 1–64; water: 0–Z−1."
       ],
       "ja": [
-        "線路や装飾のない平地を海面の高さに作成。初期値の格納サイズは30 × 42 × 6（原作の表示は30 × 30 × 6）。H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。プレビューでは共有時間は停止せず、世界が変化すると無効になる。"
+        "H/Vは1～2048、格納セル数は{cells}以下、Zは1～64、海面は0～Z−1。"
       ]
     },
     {
@@ -5696,10 +5695,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
+        "Select up to 64 cells. Skipped cells are listed before the change applies."
       ],
       "ja": [
-        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "最大64セルを選択します。スキップするセルは反映前に一覧表示します。"
       ]
     },
     {
@@ -5714,10 +5713,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
+        "Select up to 64 cells. Skipped cells are listed before the change applies."
       ],
       "ja": [
-        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "最大64セルを選択します。スキップするセルは反映前に一覧表示します。"
       ]
     },
     {
@@ -5732,10 +5731,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
+        "Select up to 64 cells. Skipped cells are listed before the change applies."
       ],
       "ja": [
-        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "最大64セルを選択します。スキップするセルは反映前に一覧表示します。"
       ]
     },
     {
@@ -5750,10 +5749,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
+        "Select up to 64 cells. Skipped cells are listed before the change applies."
       ],
       "ja": [
-        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "最大64セルを選択します。スキップするセルは反映前に一覧表示します。"
       ]
     },
     {
@@ -7822,10 +7821,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Import an opaque, single-frame PNG, JPEG, BMP or GIF (up to 8 MiB, 4096 pixels per side and 4 million pixels). Stored H/V: 1–2048, up to {cells} stored cells. Brightness sets height; steep steps are lowered and slopes smoothed. Water uses one global level."
+        "Opaque, single-frame PNG, JPEG, BMP or GIF, up to 8 MiB, 4096 pixels per side and 4 million pixels. H/V: 1–2048, up to {cells} stored cells."
       ],
       "ja": [
-        "不透明な静止画像（PNG・JPEG・BMP・GIF、8 MiB以下、各辺4096ピクセル以下、合計約400万ピクセル以下）を読み込む。格納H/Vは1～2048、格納セル数は{cells}以下。明るさから高さを計算し、急な段差を下げて斜面を滑らかにする。水面は世界共通の高さ。"
+        "不透明な静止画像（PNG・JPEG・BMP・GIF、8 MiB以下、各辺4096ピクセル以下、合計約400万ピクセル以下）。H/Vは1～2048、格納セル数は{cells}以下。"
       ]
     },
     {
@@ -8188,7 +8187,7 @@
     },
     {
       "path": "web/src/locales/glossary.json",
-      "sha256": "baba7c06e8bbc75419b20e28150ad2908cd7f5cc80d0312c299c34b0b252d331"
+      "sha256": "1c0ee49fea306bbf9f56d7efb5f93390bc4e51f5d0f22be738574890554c194d"
     }
   ]
 }

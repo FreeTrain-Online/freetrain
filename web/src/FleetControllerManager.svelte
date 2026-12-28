@@ -73,7 +73,7 @@
  }
 </script>
 <section class="fleet-controller-manager" aria-label={text.controllerManager}>
- {#if location}<p class="hint">{station?text.stationSharedController:text.signalSharedController}</p>{/if}
+ {#if location}<p class="hint">{text.controllerSharedHelp}</p>{/if}
  <label class="field">{text.controllerManager}<select aria-label={text.controllerManager} bind:value={selectedId} disabled={view.pending}>
   <option value="">{text.controllerChoose}</option>
   {#each instances as c}<option value={c.id}>{c.name} · {text.controllerTimetable} · #{c.id}</option>{/each}
@@ -114,11 +114,10 @@
   {:else if draft.action==='cleanJunctions'}
    <p>{text.controllerCleanJunctionsHelp}</p><ul>{#each missing as j}<li>{j.location.x}, {j.location.y}, {j.location.z}</li>{/each}</ul>
   {:else if draft.action==='configure'}
-   <p class="hint">{text.controllerSharedHelp}</p>
+   {#if !location}<p class="hint">{text.controllerSharedHelp}</p>{/if}
    <label class="field">{text.controllerSettingType}<select aria-label={text.controllerSettingType} bind:value={configurationKind} disabled={changed||!!location} onchange={changeKind}>
     <option value="harbor">{text.controllerHarbor}</option><option value="junction">{text.controllerJunction}</option>
    </select></label>
-   <p class="hint">{configurationKind==='junction'?text.controllerJunctionHelp:text.controllerHarborHelp}</p>
    <div class="form-actions">
     {#each ['x','y','z'] as axis}<label>{axis.toUpperCase()}<input aria-label={axis.toUpperCase()} type="number" step="1" value={axis==='x'?x:axis==='y'?y:z} disabled={blocked||changed||!!location} oninput={event=>{const n=Number(event.currentTarget.value);if(axis==='x')x=n;else if(axis==='y')y=n;else z=n;}}/></label>{/each}
     <button disabled={blocked||changed||(configurationKind==='harbor'?draft.harbors:draft.junctions).length>=8192&&!(configurationKind==='harbor'?draft.harbors:draft.junctions).some(h=>h.location.x===x&&h.location.y===y&&h.location.z===z)} onclick={add}>{text.controllerLocation}</button>

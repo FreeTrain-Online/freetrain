@@ -46,7 +46,6 @@
    {#if tab==='loans'}<BankInstrumentTable kind="loans" rows={loanRows(read)} locale={view.locale} testid="bankbook-loans"/>
    {:else}<BankInstrumentTable kind="deposits" rows={depositRows(read)} locale={view.locale} testid="bankbook-deposits"/>{/if}
   </div>
-  <p class="hint">{text.bankbookHelp}</p>
  {/if}
 </section>
 <style>

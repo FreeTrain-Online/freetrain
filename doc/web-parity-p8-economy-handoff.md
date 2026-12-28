@@ -52,11 +52,11 @@ already bind to these destinations in [the delivery bindings](parity/economy-del
 - **Bundled audio:** `train.wav`, `construction.wav` and `vehiclePurchase.wav`.
   BGM stays deferred (OWNER-AUDIO-2026-10-27).
 - **Help panel.** The in-game Help panel has no economy section today. Economy
-  help lives inside each panel (`marketHelp`, `bankHelp`, `bankbookHelp`, `sharesHelp`,
-  `sharesHoldingsHelp`, `stadiumHelp`, `stadiumRemoveHelp`, `stadiumNamesHelp`,
+  help lives inside each panel (`bankHelp`, `sharesHelp`, `stadiumHelp`, `stadiumRemoveHelp`, `stadiumNamesHelp`,
   `bankruptcyIncrementHelp`, `bankruptcyMessageHelp`, plus the Observer hints).
   Keep these in-panel hints. (The balance sheet's and the sales report's were
-  moved to the manual on 27 December 2026.) P9-HELP-04 replaces the Help panel with the manual
+  moved to the manual on 27 December 2026, and those of subsidiary trading, stock
+  holdings and the bankbook on 28 December.) P9-HELP-04 replaces the Help panel with the manual
   dialog.
 - **Cosmetic:** the P7 EN inspector "Owner" label still wraps.
 

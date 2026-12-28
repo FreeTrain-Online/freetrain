@@ -66,7 +66,6 @@
  $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
 </script>
 <section class="passage-task" use:primaryAction aria-label={text.passageTab}>
- <p class="hint">{part==='stairs'?text.stairSummary:text.passageSummary}</p>
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={blocked}>
  <label>{text.passagePart}<select aria-label={text.passagePart} bind:value={part} onchange={edit}><option value="passage">{text.passageType}</option><option value="stairs">{text.stairType}</option></select></label>
@@ -83,7 +82,6 @@
  {#if coordinateFields}<button disabled={checking}>{text.stationCheck}</button>{/if}
  </fieldset>
  </form>
- <p class="hint">{text[action==='place'?(part==='stairs'?'placementHoverHelp':'placementAnchorHelp'):part==='stairs'?'removalHoverHelp':'removalAnchorHelp']}</p>
  <details><summary>{text.help}</summary><p class="hint">{text.passageHelp}</p></details>
  <p role="status" data-testid="passage-status">{checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:result.reason==='moneyLimit'?text.moneyLimit:text.passageGeometry:anchor?text.passagePickEnd:part==='stairs'?text.stairPick:text.passagePick}</p>
  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}

@@ -73,14 +73,14 @@
    {@const issue=validation.issues[field]}
    {@const serverIssue=rejected?.fields.includes(field)}
    {@const id=`development-${field}`}
-   <!-- The source shows the tip as a tooltip on the label, the hint bar and the box. -->
+   <!-- The source shows the tip as a tooltip on the label, the hint bar and the box; it stays in the page for screen readers. -->
    <div class="setting" title={text[`developmentTip${cap(field)}`]}>
     <label for={id}>{text[`developmentField${cap(field)}`]}:</label>
     <span class="effect" id={`${id}-effect`}>{text[`developmentEffect${cap(field)}`]}</span>
     <input {id} data-field={field} inputmode={field==='updateFrequencyHours'?'numeric':'decimal'} autocomplete="off" spellcheck="false"
      value={texts[field]} aria-invalid={!!issue||serverIssue} aria-describedby={`${id}-tip ${id}-effect${issue?` ${id}-error`:''}`}
      oninput={e=>edit(field,e.currentTarget.value)}/>
-    <span class="tip hint" id={`${id}-tip`}>{text[`developmentTip${cap(field)}`]}</span>
+    <span class="sr-only" id={`${id}-tip`}>{text[`developmentTip${cap(field)}`]}</span>
     {#if issue}<p class="field-error" id={`${id}-error`} data-testid={`${id}-error`}>{reasonText(issue)}</p>{/if}
    </div>
   {/each}
@@ -141,12 +141,10 @@
  .effect{grid-row:2;align-self:start;padding:1px 4px;background:var(--ui-button-primary);color:#fff;font-size:12px;text-align:center;overflow-wrap:normal}
  .setting input{grid-column:2;grid-row:1/3;font-variant-numeric:tabular-nums}
  .setting input[aria-invalid="true"]{outline:2px solid var(--danger,#b3261e)}
- .tip,.field-error{grid-column:1/-1}
+ .field-error{grid-column:1/-1}
  .field-error{color:var(--danger,#b3261e);margin:4px 0 0;text-align:end}
  .decide{display:flex;gap:4px;margin-inline-start:auto}
  .form-actions button{min-width:7em}
- /* With a mouse the tip is a tooltip, as in the source; touch screens have none, so they show it. */
- @media (hover:hover){.tip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
  @container (min-width:600px){
   .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .column{display:block}

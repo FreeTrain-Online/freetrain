@@ -78,7 +78,7 @@ RULES = [
       note='The image filter is the heightmap import\'s accepted formats (PNG, JPEG, BMP or GIF; P3 terrain import).',
       bind=['heightmapHelp'], match='adapted'),
     R('P08', 'presentation', r'core/contributions/others/NewWorldDialog\.cs$', r'^literal:this\.size[XYZ]\.Text =',
-      note='The empty world defaults 30 × 30 × 6: the help states the source display and the port\'s stored 30 × 42 × 6.',
+      note='The empty world defaults 30 × 30 × 6: the form starts at the port\'s stored 30 × 42 × 6, and the help states the size limits.',
       bind=['emptyWorldHelp'], match='adapted'),
     R('P09', 'presentation', r'core/framework/AboutDialog\.cs$', r'^literal:this\.label2\.Text =',
       note='Version： is About\'s Version row.', bind=['aboutBuild'], match='adapted'),

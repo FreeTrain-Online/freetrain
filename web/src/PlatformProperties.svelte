@@ -56,7 +56,6 @@
  <p data-testid="platform-proposed-station">{text.platformResolvedStation}: {proposedStation?memberName(proposedStation):text.platformNoHost}</p>
  <BellControls locale={view.locale} selected={bell} fallback={defaultBellId(view.read)} disabled={disabled||stale} onchange={value=>{dirty=true;bell=value;}}/>
  </fieldset>
- <p class="hint">{text.platformPropertiesHelp}</p>
  {#if loading}<p role="status">{text.checkingGeometry}</p>{/if}
  {#if failed}<p role="status">{text.geometryFailed}</p>{/if}
  {#if stale}<p role="alert">{text.draftConflict}</p>{/if}

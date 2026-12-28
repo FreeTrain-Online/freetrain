@@ -84,7 +84,7 @@
  {#if action==='place'}<label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;reset();}}/>{text.railAutoLevel}</label>{/if}
  <button type="button" onclick={()=>{reset();onpick();}}>{action==='place'?text.stadiumPick:text.stadiumPickRemove}</button>
  </fieldset>
- <p class="hint">{action==='place'?text.stadiumHelp:text.stadiumRemoveHelp}</p>{#if action==='remove'}<p class="hint">{text.removalHoverHelp}</p>{/if}
+ <p class="hint">{action==='place'?text.stadiumHelp:text.stadiumRemoveHelp}</p>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="stadium-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stadiumMissing:result?result.legal?(action==='place'?text.stadiumLegal:text.stadiumRemovalLegal):text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:action==='place'?text.stadiumPick:text.stadiumPickRemove}</p>

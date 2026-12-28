@@ -790,13 +790,12 @@
               <span class="menu-check" aria-hidden="true">{checked ? '✓' : ''}</span><span class="menu-label">{text[item.labelKey]}</span>{#if item.kind === 'rate'}<span class="menu-rate" aria-hidden="true">{clockRateText(item.rate)}</span>{/if}
             </button>
           {/each}
-          <p>{text.gameSpeedHint}</p>
         {:else if menu === 'list'}
           <button class="overflow-session" aria-controls="primary-panel" onclick={() => openPanel('session', gameLauncher)}><span class="menu-label">{presenceLabel}</span></button>
           {#each menuBar as group (group.id)}
             <button data-menu-open={group.id} aria-haspopup="true" onclick={() => openSubmenu(group.id)}><span class="menu-label">{text[group.labelKey]}</span><span aria-hidden="true">▸</span></button>
           {/each}
-        {#if reference}<p data-testid="menu-game-time">{formatStatusClock(read!.tick,view.locale)}</p><p>{worldHint}</p>{:else}<p>{text.tick} {new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))} · {text.cash} {new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</p>{/if}
+        {#if reference}<p data-testid="menu-game-time">{formatStatusClock(read!.tick,view.locale)}</p>{:else}<p>{text.tick} {new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))} · {text.cash} {new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</p>{/if}
         {:else}
           {@const entry = menuBar.find(g => g.id === menu)!}
           {#if menuLauncher === gameLauncher}<button class="menu-back" onclick={() => backToGame(entry.id)}><span aria-hidden="true">◂</span> {text.menu}</button>{/if}

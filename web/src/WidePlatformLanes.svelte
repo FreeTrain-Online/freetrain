@@ -33,7 +33,6 @@
 </script>
 <fieldset class="platform-lanes" disabled={blocked}>
  <legend>{text.platformLaneControls}</legend>
- <p class="hint">{text.platformLaneHelp}</p>
  <button type="button" aria-label={text.platformLaneRight} disabled={checking} onclick={()=>void check(0)}>{text.platformLaneRight}: {platform?.lane0?text.platformLaneRemove:text.platformLaneAdd}</button>
  <button type="button" aria-label={text.platformLaneLeft} disabled={checking} onclick={()=>void check(1)}>{text.platformLaneLeft}: {platform?.lane1?text.platformLaneRemove:text.platformLaneAdd}</button>
  {#if checking}<p role="status">{text.checkingGeometry}</p>{/if}

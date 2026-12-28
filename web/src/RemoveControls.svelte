@@ -120,7 +120,6 @@
 <section class="tool-card track-task remove-task" use:primaryAction aria-label={text.removeTool}>
   <h2>{text.removeTool}</h2>
   <label>{text.removeMode}<select aria-label={text.removeMode} bind:value={mode} disabled={view.pending} onchange={cancelDraft}><option value="single">{text.removeSingle}</option><option value="line">{text.removeLine}</option></select></label>
-  <p class="hint">{text[mode==='line'?'removeLineHelp':'removeHelp']}</p><p class="hint">{text[mode==='line'?'removalAnchorHelp':'removalHoverHelp']}</p>
   <form onsubmit={event=>{event.preventDefault();void check();held=true;}}>
     <div class="form-actions">
       <label>{text.removeLevel}<input aria-label={text.removeLevel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;edit();}}/></label>

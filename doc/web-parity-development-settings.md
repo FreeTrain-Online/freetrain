@@ -49,7 +49,7 @@ value (地価) is on the left with the note under it; Development strength (発�
 Building price (建物価格) are on the right. Each label is right-aligned beside its
 box, with the hint in a bar under the label. The bar was the Windows highlight color; the
 port uses the color scheme's `primaryButton` surface. The source tooltip is a tooltip on
-the row; touch screens show it as text. Save settings and Load settings are at the
+the row; touch screens do not show it, and the manual explains the settings. Save settings and Load settings are at the
 lower left, Apply and Cancel at the lower right. The window is 880 px wide. A narrow
 panel stacks the groups in the same order.
 
