@@ -78,9 +78,9 @@ public sealed record CityDevelopmentSettings(double StrengthDiffusion = 0.2, dou
     bool CityRoads = false, bool BalancedGrowth = false)
 {
     // CityRoads and BalancedGrowth (not ExAV, see CityRoads and CityChoice) are
-    // off by default, so ExAV behaviour, imports and saves from before them are
-    // unchanged. A city that first becomes active in a live world starts with
-    // both on.
+    // off by default, so ExAV behaviour and saves from before them are unchanged.
+    // A city that first becomes active in a live world, and the city of an
+    // imported ExAV world, start with both on.
     public static CityDevelopmentSettings NewCity { get; } = new(CityRoads: true, BalancedGrowth: true);
     public void Validate()
     {

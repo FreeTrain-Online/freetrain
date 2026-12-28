@@ -251,6 +251,10 @@ public sealed class LegacyPortWorldTests
         Assert.DoesNotContain(imported.Notes, n => n.Detail.StartsWith("stadium", StringComparison.Ordinal));
         Assert.Empty(analysis.Report.Unreviewed);
 
+        // Not ExAV: an imported city starts with the same rules as a new one, and the save keeps them.
+        Assert.Equal(CityDevelopmentSettings.NewCity, imported.State.World.City!.State.Settings);
+        Assert.Equal(CityDevelopmentSettings.NewCity, LegacyPortWorldBuilder.Admit(imported.Save!, RailwayProfiles.Bundled).World.City!.State.Settings);
+
         // The placed structure is the bundled stadium at the source location.
         var placed = Assert.Single(imported.State.World.City!.State.Structures, s => s.Id == stadium.OwnerId);
         Assert.Equal(new Location(35, 29, 2), placed.Location);

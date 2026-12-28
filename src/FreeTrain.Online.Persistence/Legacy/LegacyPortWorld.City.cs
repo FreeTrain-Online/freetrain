@@ -128,7 +128,9 @@ public static partial class LegacyPortWorldBuilder
             if (lv.H != w.Size.X || lv.V != w.Size.Y || lv.Width != lv.H + 2 || lv.Height != lv.V + 2)
                 throw new ArgumentException($"land value field {lv.Width}×{lv.Height} does not fit the world");
             var heat = new CityHeatState(lv.H, lv.V, [.. lv.Q], [.. lv.Back], [.. lv.Rho]);
-            var settings = new CityDevelopmentSettings();
+            // ExAV's development values (never saved in its worlds) with the port's city
+            // roads and building choice on, as in a new city (owner decision, 2026-12-28).
+            var settings = CityDevelopmentSettings.NewCity;
             var heatTimer = TimersOf(lv.SourceId, "next").Select(t => RepeatedById(t.SourceId, CityHandlers.Heat, 60L * settings.UpdateFrequencyHours)).FirstOrDefault(a => a is not null)
                 ?? Register(CityHandlers.Heat, now + 60L * settings.UpdateFrequencyHours, 60L * settings.UpdateFrequencyHours, lv.SourceId, "ExAV had no land value timer queued");
             var developmentTimer = TimersOf(w.Development.SourceId, "handleClock").Select(t => RepeatedById(t.SourceId, CityHandlers.Development, 60)).FirstOrDefault(a => a is not null);

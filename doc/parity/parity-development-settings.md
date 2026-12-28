@@ -226,8 +226,9 @@ selected building has no place beside one. While the rule is on:
 
 While it is off, development is unchanged from before the switch.
 
-- Default: on when a world's city first becomes active, off in imported ExAV worlds and
-  in saves whose city predates the switch. An older save that has no city yet therefore
+- Default: on when a world's city first becomes active and, since 28 December 2026 (owner
+  decision), in newly imported ExAV worlds. Off in saves whose city predates the switch,
+  worlds imported before then included. An older save that has no city yet therefore
   also starts with it on.
 - Wire: optional `cityRoads` in `CitySettings` and `CitySettingsValues`. Absent means off,
   and snapshots and saves write it only as `true`. The browser always sends it.
