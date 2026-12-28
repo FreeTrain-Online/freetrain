@@ -310,6 +310,133 @@ public sealed class MultiPackContentTests : IDisposable
         Assert.Equal(SaveCodec.Write(reopened), SaveCodec.Write(SaveCodec.ReadWorld(SaveCodec.Write(reopened), Terrain, Railway).Mixed!));
     }
 
+    // The AdditionalPluginSet replaces original plugins with GenericStructure conversions under the same
+    // pack ID, and need not change its version.
+    private const string AdditionalPack = "exav-additional-v2-nonfree";
+    private const string RetiredOffice = "{D50BA778-25F4-465B-8A73-4\\6C15F-building0002}";
+    private const string RetiredTower = "{0290147F-5B99-463B-978A-E4900510D64E}";
+    private const string RetiredSecondTower = "{131FA597-1242-44A8-9AFE-5BF09AC94C6B}";
+
+    private static string RetiredPlugin(bool converted)
+    {
+        static string Tower(int x) => $"""
+            <pictures>
+              <top origin="{x},0" offset="16"><picture ref="{"{GS-PICTURE}"}" /></top>
+              <middle origin="{x},0" offset="16"><picture ref="{"{GS-PICTURE}"}" /></middle>
+              <bottom origin="{x},0" offset="16"><picture ref="{"{GS-PICTURE}"}" /></bottom>
+            </pictures>
+            """;
+        static string Building(string type, string id, string fields, string population, string art) => $"""
+            <contribution type="{type}" id="{id}">
+              <group>Offices</group><name>Office</name><price>32000000</price>{fields}
+              <population><class name="freetrain.contributions.population.{population}" /><base>600</base></population>
+              {art}
+              <category byid="1101" />
+            </contribution>
+            """;
+        const string office = "<size>2,1</size><height>3</height>";
+        const string tower = "<size>1,1</size><minHeight>3</minHeight><maxHeight>10</maxHeight>";
+        const string sprite = """<sprite origin="0,0" offset="32"><picture ref="{GS-PICTURE}" /></sprite>""";
+        return GenericPlugin(converted
+            // Like the real pair, the conversion corrects the office's population.
+            ? Building("GenericStructure", RetiredOffice + "-gs", office, "OfficePopulation", sprite) +
+              Building("GenericStructure", RetiredTower + "-gs", tower, "OfficePopulation", Tower(0) + Tower(32))
+            : Building("commercial", RetiredOffice, office, "ResidentialPopulation", sprite) +
+              Building("varHeightBuilding", RetiredTower, tower, "OfficePopulation", Tower(0)) +
+              Building("varHeightBuilding", RetiredSecondTower, tower, "OfficePopulation", Tower(32)));
+    }
+
+    private static MixedSessionState Load(byte[] save, RailwayProfile profile) => SaveCodec.ReadWorld(save,
+        (r, c, p) => profile.Terrain.Covers(r, c, p) ? profile.Terrain : null,
+        (r, c, p) => r == RailwayProfile.Ruleset && c == RailwayProfile.ContentVersion &&
+            profile.Terrain.Covers(TerrainProfile.Ruleset, TerrainProfile.ContentVersion, p) ? profile : null).Mixed!;
+
+    // A completed office and tower by a station, and an unfinished tower, saved while the set had the originals.
+    private byte[] SaveWithRetiredBuildings()
+    {
+        var originals = OptionalPluginRegistry.Load([Prepare(AdditionalPack, RetiredPlugin(converted: false)).CacheDirectory]).Profile;
+        var s = Load(SaveCodec.Write(CityPersistenceTests.Fixture(callbacks: false)), originals);
+        MixedSessionState Build(MixedSessionState at, string id, Location site, int height) => FixedCityConstruction.Commit(at,
+            FixedCityConstruction.Preview(new(at.Construction, at.Clock.Capture(), at.Random.Capture()), site, new(AdditionalPack, id, id), selectedHeight: height));
+        s = Build(s, RetiredOffice, new(15, 15, 2), 3);
+        s = Build(s, RetiredSecondTower, new(12, 16, 2), 5);
+        for (var i = 0; i < 20000 && s.World.City!.State.Structures.Any(b => b.Definition.PackId == AdditionalPack && !b.Construction.IsEmpty); i++)
+            s.AdvanceOneMinute();
+        s = Build(s, RetiredTower, new(18, 14, 2), 4);
+        return SaveCodec.Write(s);
+    }
+
+    private static void AssertConverted(MixedSessionState old, MixedSessionState loaded)
+    {
+        var expected = new Dictionary<string, string>
+        {
+            [RetiredOffice] = RetiredOffice + "-gs-0:0",
+            [RetiredTower] = RetiredTower + "-gs-0:0",
+            [RetiredSecondTower] = RetiredTower + "-gs-0:1",
+        };
+        var city = loaded.World.City!;
+        var retired = old.World.City!.State.Structures.Where(b => b.Definition.PackId == AdditionalPack).ToArray();
+        Assert.Equal(3, retired.Length);
+        foreach (var before in retired)
+        {
+            var child = expected[before.Definition.ContributionId];
+            var after = city.Structure(before.Id);
+            Assert.Equal(new(AdditionalPack, child, child), after.Definition);
+            Assert.Equal((before.Location, before.Height, before.Owned, before.Construction.Length),
+                (after.Location, after.Height, after.Owned, after.Construction.Length));
+            Assert.Equal(after.Definition, loaded.World.Spatial.Entities.Single(e => e.Id == before.Id).Definition);
+        }
+        // The listener follows the installed building's population and keeps its stations and land value.
+        var office = retired.Single(b => b.Definition.ContributionId == RetiredOffice).Id;
+        var was = old.World.Stations!.Listeners.Single(l => l.ProviderId == office);
+        var now = loaded.World.Stations!.Listeners.Single(l => l.ProviderId == office);
+        Assert.NotEmpty(now.Stations);
+        Assert.Equal(was.Stations.ToArray(), now.Stations.ToArray());
+        Assert.Equal(("ResidentialPopulation", "OfficePopulation", was.Provider!.LandValue),
+            (was.Provider.Population.Kind, now.Provider!.Population.Kind, now.Provider.LandValue));
+        // Saving again writes only installed IDs, and the unfinished tower keeps building.
+        var saved = SaveCodec.Write(loaded);
+        Assert.Equal(saved, SaveCodec.Write(Load(saved, loaded.World.Profile)));
+        Assert.DoesNotContain(city.State.Structures, b => expected.ContainsKey(b.Definition.ContributionId));
+        for (var i = 0; i < 20000 && loaded.World.City!.State.Structures.Any(b => b.Definition.PackId == AdditionalPack && !b.Construction.IsEmpty); i++)
+            loaded.AdvanceOneMinute();
+        Assert.All(loaded.World.City!.State.Structures.Where(b => b.Definition.PackId == AdditionalPack), b => Assert.Empty(b.Construction));
+    }
+
+    [Fact]
+    public void A_save_with_retired_originals_loads_when_the_pack_version_is_unchanged()
+    {
+        var bytes = SaveWithRetiredBuildings();
+        var old = Load(bytes, OptionalPluginRegistry.Load([Prepare(AdditionalPack, RetiredPlugin(converted: false)).CacheDirectory]).Profile);
+        var converted = OptionalPluginRegistry.Load([Prepare(AdditionalPack, RetiredPlugin(converted: true)).CacheDirectory]).Profile;
+        AssertConverted(old, Load(bytes, converted));
+    }
+
+    [Fact]
+    public void A_save_with_retired_originals_rebinds_to_a_revised_pack()
+    {
+        var current = SaveWithRetiredBuildings();
+        var old = Load(current, OptionalPluginRegistry.Load([Prepare(AdditionalPack, RetiredPlugin(converted: false)).CacheDirectory]).Profile);
+        var bytes = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(current).Replace("\"version\":\"1.0.0\"", "\"version\":\"0.9.0\""));
+        var converted = OptionalPluginRegistry.Load([Prepare(AdditionalPack, RetiredPlugin(converted: true)).CacheDirectory]);
+        // The server's lookup (NetworkEndpoints.KnownContribution).
+        bool Known(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
+            PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null || converted.Rules.Any(r => r.FindDefinition(pack, id) != null);
+        Assert.False(Known(AdditionalPack, RetiredOffice));
+
+        var analysis = SaveRebind.Analyse(bytes, "old.json", converted.Profile.Terrain.Packs, Known);
+        Assert.Equal(SaveRebindStatus.Revised, analysis.Packs.Single(p => p.Id == AdditionalPack).Status);
+        Assert.Empty(analysis.Missing);
+        Assert.Empty(analysis.Removed);
+        Assert.Equal(current, analysis.Rebound); // only the pack version is rewritten; the load binds the new IDs
+        AssertConverted(old, Load(analysis.Rebound!, converted.Profile));
+
+        // Without the converted building the original is still reported and blocks the load.
+        var blocked = SaveRebind.Analyse(bytes, "old.json", converted.Profile.Terrain.Packs, (pack, id) => id != RetiredTower + "-gs-0:1" && Known(pack, id));
+        Assert.Equal([RetiredSecondTower], blocked.Missing.Select(m => m.ContributionId).Distinct());
+        Assert.False(blocked.Importable);
+    }
+
     [Fact]
     public void City_profile_admits_a_composed_binding_count_beyond_the_old_cap()
     {

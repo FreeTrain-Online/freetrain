@@ -64,6 +64,11 @@ public static class StationWire
         return data;
     }
 
+    /// <summary>Replaces what the listeners of <paramref name="owners"/> recorded of their building with
+    /// <paramref name="provider"/>'s answer for the saved land value.</summary>
+    internal static StationGraphRead? RebindProviders(StationGraphRead? g, IReadOnlySet<long> owners, Func<long, int, StationProvider> provider) =>
+        g == null || owners.Count == 0 ? g : g with { Listeners = g.Listeners.Select(l => l.Provider is { } saved && owners.Contains(l.ProviderId)
+            ? l with { Provider = P(provider(l.ProviderId, saved.LandValue)) } : l).ToArray() };
     public static StationGraph? Restore(StationGraphRead? g, StationProfile? profile)
     {
         if (g == null) return null;

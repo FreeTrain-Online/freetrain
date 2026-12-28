@@ -1,4 +1,5 @@
 using System.Globalization;
+using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Persistence;
 
@@ -24,6 +25,14 @@ internal static class StructureContributionAliases
     public static string? GeneratedChild(string id) => children.GetValueOrDefault(id);
 
     public static string? Replacement(string id) => replacements.GetValueOrDefault(id);
+
+    /// <summary>The installed child that took over a saved building reference: in the reference's own pack
+    /// (AdditionalPluginSet converts its plugins in place), else in another of <paramref name="packs"/>
+    /// (a building since ported to the bundled pack). Null when the ID has no alias or no child is installed.</summary>
+    public static DefinitionReference? InstalledChild(DefinitionReference saved, IEnumerable<string> packs, Func<DefinitionReference, bool> installed) =>
+        saved.ContributionId == saved.RecipeId && GeneratedChild(saved.ContributionId) is { } child
+            ? packs.Prepend(saved.PackId).Select(pack => new DefinitionReference(pack, child, child)).FirstOrDefault(installed)
+            : null;
 
     private static Dictionary<string, string> CreateAliases()
     {

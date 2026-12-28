@@ -28,6 +28,7 @@ The owner chose the D4 scope on 17 December 2026: **rebind and verify**. Since t
 - Format 15 and a known ruleset (mixed, or terrain-only) are required. Anything else, or a save whose packs already match, stays a plain `incompatibleSave`.
 - Each saved pack is classed as the same, revised (same ID, other version or catalog hash) or absent.
 - Every contribution reference (`packId`, `contributionId`, `recipeId`) into a revised pack is checked by ID against the installed catalog. Port-defined IDs (`system:`, `geometry:`) need no catalog entry. A reference into an absent pack is missing.
+- A building reference whose ID was replaced counts as found when its converted child is installed (`StructureContributionAliases.InstalledChild`). The rebound document keeps the saved ID. Every load, including one whose packs already match, then binds the child in the structure, its producer, a pending plan and the spatial entity, and its station listener takes the installed population.
 - With nothing missing, `requiredPacks` is replaced by the installed set, and every pack-pinned train binding takes the installed version and catalog hash. Nothing else changes: rebinding a document whose hash was the only change gives back the current bytes exactly.
 - The analysis then runs the load admission as a dry run (`ValidateSave`). A refusal is reported and the save is not loadable.
 
@@ -60,6 +61,7 @@ The recorded P10-08 budget is the 0.4 city in under 10 s and under 1 GiB of resi
 - C#: six conversion fixtures pass admission and byte determinism.
 - C#: the legacy HTTP tests cover analyse, wrong digest, confirm, replay and the streamed phases. The D4 HTTP test covers matching packs (refused), streamed analysis, wrong digest and confirmation.
 - C#: four `SaveRebindTests` cover exact rebinding, an unknown contribution, absent packs, and other formats.
+- C#: two `MultiPackContentTests` load buildings saved from retired original plugins, with the pack version unchanged and revised.
 - C#: a cancelled final load keeps the world.
 - Browser: four `legacy-import.spec.ts` tests and five persistence tests pass.
 

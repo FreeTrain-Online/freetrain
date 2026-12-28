@@ -13,7 +13,9 @@ namespace FreeTrain.Online.Persistence;
 //  - A pack this server has under the same ID is "revised": every reference into it is checked by
 //    contribution ID (and recipe ID) against the installed catalog, as ExAV matches plugin contributions
 //    by ID only (Contribution+ReferenceImpl.GetRealObject). Port-defined IDs (system:, geometry:) are
-//    the port's own and need no catalog entry; the load admission is the final check.
+//    the port's own and need no catalog entry; the load admission is the final check. A building whose
+//    ID was replaced (StructureContributionAliases) is found when its converted child is installed;
+//    the load binds it, so the rebound document keeps the saved ID.
 //  - A pack this server lacks is "absent": every reference into it is missing.
 //  - With nothing missing, the save is rebound: requiredPacks becomes the installed set and every
 //    pack-pinned content binding takes the installed version and catalog hash. Nothing else changes.
@@ -141,9 +143,9 @@ public static class SaveRebind
             var found = status.TryGetValue(r.PackId, out var s) ? s switch
             {
                 SaveRebindStatus.Same => true,
-                SaveRebindStatus.Revised => Known(r.PackId, r.ContributionId) && (r.RecipeId is null || Known(r.PackId, r.RecipeId)),
+                SaveRebindStatus.Revised => Installed(r),
                 _ => false,
-            } : byId.ContainsKey(r.PackId) && Known(r.PackId, r.ContributionId) && (r.RecipeId is null || Known(r.PackId, r.RecipeId));
+            } : byId.ContainsKey(r.PackId) && Installed(r);
             var family = r.Family;
             if (found) { if (family != null) kept[family] = kept.GetValueOrDefault(family) + 1; continue; }
             removed[family ?? "definitions"] = removed.GetValueOrDefault(family ?? "definitions") + 1;
@@ -178,10 +180,17 @@ public static class SaveRebind
             Rebound = rebound,
         };
 
+        bool Installed(Reference r) => Known(r.PackId, r.ContributionId) && (r.RecipeId is null || Known(r.PackId, r.RecipeId)) ||
+            r.RecipeId is { } recipe && BuildingPaths.Contains(r.Path) && StructureContributionAliases.InstalledChild(
+                new(r.PackId, r.ContributionId, recipe), byId.Keys, d => known(d.PackId, d.ContributionId)) is not null;
         bool Known(string pack, string id) => id.StartsWith("system:", StringComparison.Ordinal) || id.StartsWith("geometry:", StringComparison.Ordinal) || known(pack, id);
         static SaveRebindCount[] Counts(Dictionary<string, int> counts) =>
             counts.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => new SaveRebindCount(c.Key, c.Value)).ToArray();
     }
+
+    // Where a save records a building's definition: the references the load binds to a converted child.
+    private static readonly HashSet<string> BuildingPaths = ["mixed.city.structures.definition", "mixed.city.producers.initialDefinition",
+        "mixed.city.plans.selected.definition", "spatial.entities.definition"];
 
     private static byte[] Splice(byte[] data, List<(int Start, int Length, string Json)> edits)
     {

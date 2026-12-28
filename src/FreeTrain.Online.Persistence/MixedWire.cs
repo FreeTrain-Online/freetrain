@@ -166,11 +166,14 @@ public static class MixedWire
                 ? new(definition, a.Direction, a.Color ?? 0) : throw new ArgumentException("Invalid accessory colour.");
         }
         static ImmutableArray<Location> Locations(PositionRead[] list) => list.Length<=ProtocolIdentity.MaximumRailwayVoxels ? list.Select(p=>new Location(p.X,p.Y,p.Z)).ToImmutableArray() : throw new ArgumentException("Speed-limit list limit.");
-        var spatial = TerrainWire.Spatial(data.NextEntityId,railwayEntities);
+        // Buildings whose contribution ID was replaced take the installed definition everywhere they are recorded.
+        var city = CityWire.Restore(data.City,profile.City);
+        var stations = StationWire.RebindProviders(data.StationGraph,CityWire.ReboundProducers(data.City,city),(id,landValue) => city!.Provider(id,landValue));
+        var spatial = TerrainWire.Spatial(data.NextEntityId,CityWire.RebindEntities(railwayEntities,data.City,city));
         var world = new MixedWorld(profile,terrain,spatial with { Entities = terrain.Spatial.Entities.AddRange(spatial.Entities) },voxels,
             data.Slopes.Select(s => new SlopeOwnership(s.EntityId,new(s.Climb))),data.GeometryRevision,
             data.SpeedLimits is {} limits ? new SpeedLimits(Locations(limits.Low),Locations(limits.Medium),Locations(limits.Fast)) : null,
-            FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(data.StationGraph, profile.Stations), CityWire.Restore(data.City,profile.City),
+            FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(stations, profile.Stations), city,
             EconomyWire.Restore(data.Economy));
         var accounts = ConstructionAccounts.Restore(new(data.Accounts.InitialCash,new(data.Accounts.BankruptcyIncrement,data.Accounts.HardBankruptcy ?? false),
             data.Accounts.Transactions.Select(RestoreTransaction).ToImmutableArray(),RestoreBaseline(data.Accounts.Baseline)));

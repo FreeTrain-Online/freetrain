@@ -83,14 +83,9 @@ public static class CityWire
         DefinitionReference RestoreDefinition(DefinitionReference saved)
         {
             var bundled = profile.PropertyDefinition.PackId;
-            if (saved.ContributionId != saved.RecipeId ||
-                (saved.PackId != bundled && saved.PackId != "exav-additional-v2-nonfree") ||
-                StructureContributionAliases.GeneratedChild(saved.ContributionId) is not { } childId ||
-                profile.HasStructure(saved))
+            if ((saved.PackId != bundled && saved.PackId != "exav-additional-v2-nonfree") || profile.HasStructure(saved))
                 return saved;
-
-            var target = new DefinitionReference(bundled, childId, childId);
-            return profile.HasStructure(target) ? target : saved;
+            return StructureContributionAliases.InstalledChild(saved, [bundled], profile.HasStructure) ?? saved;
         }
 
         CityStructure RestoreStructure(CityStructureRead row)
@@ -118,6 +113,22 @@ public static class CityWire
             var price = profile.Structure(definition).Price(selected.Height);
             return plan with { Selected = selected with { Definition = definition, Value = price, FinalPrice = price } };
         }
+    }
+    /// <summary>Gives the spatial entities of the buildings <see cref="Restore"/> rebound their new definition and
+    /// its value. An entity that did not match its saved building is left for the world validation to reject.</summary>
+    internal static SpatialEntityRead[] RebindEntities(SpatialEntityRead[] entities, CityRead? data, CityGraph? city)
+    {
+        if (data == null || city == null) return entities;
+        var rebound = data.Structures.Where(s => D(city.Structure(s.Id).Definition) != s.Definition).ToDictionary(s => s.Id, s => s.Definition);
+        return rebound.Count == 0 ? entities : entities.Select(e => rebound.TryGetValue(e.Id, out var saved) && e.Definition == saved &&
+            city.SpatialOwner(e.Id) is var owner ? e with { Definition = D(owner.Definition), Value = owner.Value } : e).ToArray();
+    }
+    /// <summary>The producers <see cref="Restore"/> rebound. Their station listeners take the installed building's population.</summary>
+    internal static IReadOnlySet<long> ReboundProducers(CityRead? data, CityGraph? city)
+    {
+        if (data == null || city == null) return new HashSet<long>();
+        var installed = city.State.Producers.ToDictionary(p => p.OwnerId, p => D(p.InitialDefinition));
+        return data.Producers.Where(p => installed[p.OwnerId] != p.InitialDefinition).Select(p => p.OwnerId).ToHashSet();
     }
     public static IEnumerable<MixedActionRead> Timers(CityRead? c) => c == null ? [] :
         c.Structures.SelectMany(s=>s.Construction.Select(v=>v.Callback).Append(s.Subsidiary?.Callback))
