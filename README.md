@@ -23,6 +23,7 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 - Create new maps with terrain and tree coverage procedurally
 - Automatic checkpoint saves
 - Optional hard bankruptcy mode, where running out of funds ends the game
+- Rebalanced organic city growth around stations, with added road growth simulation
 - Dynamic weather effects that influence traffic
 - Passengers waiting on the platforms, based on actual rider demand
 - BGM recorded with free and open-source sound banks from midi originals

@@ -196,6 +196,12 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     [InlineData("{23BCFE49-F037-47DF-8D24-9D89749762B7}-3", "{23BCFE49-F037-47DF-8D24-9D89749762B7}-2gs", 1, 1, 0, 0)] // renumbered selector
     [InlineData("{D0D3AF45-5948-4258-939F-BBA961F597C8}", "{E28FF253-365D-49A8-9905-86701E25A1C8}-gs", 1, 4, 0, 1)] // another facing
     [InlineData("{943DFED0-5663-47D6-B99A-F40E1CD7A5C9}", "{9350804F-6BF4-41B1-8DBE-2DF5F209D433}-gs", 1, 4, 0, 1)] // variable height
+    [InlineData("{351E5A00-B2E8-4920-BA2B-F943A0597B90}", "{351E5A00-B2E8-4920-BA2B-F943A0597B90}-gs", 1, 1, 0, 0)] // variable height, not merged with its neighbours
+    [InlineData("{6C9498F6-839C-464F-B824-26DFA4154ED7}", "{6C9498F6-839C-464F-B824-26DFA4154ED7}-gs", 1, 1, 0, 0)] // variable height, one variant
+    [InlineData("{C44CF4C8-F4EE-4375-B04A-10C06BDD3E44}", "{0290147F-5B99-463B-978A-E4900510D64E}-gs", 1, 4, 0, 3)] // last of four
+    [InlineData("{95D1C7A1-0818-44BB-9469-3167E9E1213B}", "{2DECFAE6-7B81-4B07-9C1C-1E419DF7FAB8}-gs", 1, 2, 0, 1)] // third selector of a mixed plugin
+    [InlineData("{138ED158-FCC1-4FC0-8060-C768FF6F32FB}", "{D4ED7A69-2849-49BC-8A72-05B334E2D7B3}-gs", 1, 4, 0, 2)] // third of four
+    [InlineData("{D50BA778-25F4-465B-8A73-4\\6C15F-building0002}", "{D50BA778-25F4-465B-8A73-4\\6C15F-building0002}-gs", 1, 1, 0, 0)] // literal backslash in the ID
     [InlineData("{7EDDCD3E-C592-4692-CDR2-9603E8E6CF18}-B", "{7EDDCD3E-C592-4692-CDR1-9603E8E6CF18}-Ags", 4, 2, 1, 1)] // color and facing
     [InlineData("{rk-miato-n002}-0:0", "{rk-minato-n001}-gs", 1, 2, 0, 1)] // the original was a GenericStructure too
     [InlineData("{rk-miato-n009}", "{rk-minato-n010}-gs", 1, 2, 0, 0)] // and a commercial building in earlier sets

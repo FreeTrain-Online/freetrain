@@ -222,6 +222,57 @@ internal static class StructureContributionAliases
         // FreeTrain.structure.piugin.2.shino
         AddConverted("{AE49208E-BEB2-4319-8477-F20E0BF1F1BB}-gs", 1, "{AE49208E-BEB2-4319-8477-F20E0BF1F1BB}");
 
+        // FreeTrain.structure.piugin.3.shino
+        AddConverted("{0CB3458F-F256-443E-90E0-ABD10EE737DE}-gs", 1, "{0CB3458F-F256-443E-90E0-ABD10EE737DE}");
+        AddConverted("{351E5A00-B2E8-4920-BA2B-F943A0597B90}-gs", 1, "{351E5A00-B2E8-4920-BA2B-F943A0597B90}");
+        AddConverted("{7580EF7F-56A4-41F5-B966-8ABF20B36771}-gs", 1, "{7580EF7F-56A4-41F5-B966-8ABF20B36771}");
+        AddConverted("{4FA243FA-EB96-4F2B-949D-B353CFBF922E}-gs", 1, "{4FA243FA-EB96-4F2B-949D-B353CFBF922E}");
+
+        // FreeTrain.structure.piugin.4.shino
+        AddConverted("{6C9498F6-839C-464F-B824-26DFA4154ED7}-gs", 1, "{6C9498F6-839C-464F-B824-26DFA4154ED7}");
+
+        // FreeTrain.structure.piugin.5.shino
+        AddConverted("{0290147F-5B99-463B-978A-E4900510D64E}-gs", 4,
+            "{0290147F-5B99-463B-978A-E4900510D64E}",
+            "{131FA597-1242-44A8-9AFE-5BF09AC94C6B}",
+            "{3AE6CDFF-187C-4603-A8AA-6B1D720803F3}",
+            "{C44CF4C8-F4EE-4375-B04A-10C06BDD3E44}");
+
+        // FreeTrain.structure.piugin.6.shino
+        AddConverted("{839D3127-4BB0-4E62-A014-5286DC362A21}-gs", 2,
+            "{839D3127-4BB0-4E62-A014-5286DC362A21}",
+            "{C77698B4-A388-4461-A61F-D4B113B5E470}");
+        AddConverted("{683D1CB6-5726-4B5D-9087-3858B7DEC20C}-gs", 4,
+            "{683D1CB6-5726-4B5D-9087-3858B7DEC20C}",
+            "{32255C46-93EE-46A7-A539-DDEDF486205A}",
+            "{62AB9A74-9C2B-4D68-A9EE-2D2BB707CF74}",
+            "{3BAAFAD2-F764-4804-A52E-F5C1CE82C79F}");
+        AddConverted("{2DECFAE6-7B81-4B07-9C1C-1E419DF7FAB8}-gs", 2,
+            "{2DECFAE6-7B81-4B07-9C1C-1E419DF7FAB8}",
+            "{95D1C7A1-0818-44BB-9469-3167E9E1213B}");
+        AddConverted("{E102FC0C-6DDD-430C-A3E1-1AF80C83FACA}-gs", 4,
+            "{E102FC0C-6DDD-430C-A3E1-1AF80C83FACA}",
+            "{4147F53A-98ED-44EF-ADF8-C405372AEE1A}",
+            "{BB16D01A-8231-4B02-AEAE-1F17CF43CF89}",
+            "{4F944FE5-7024-4E0D-B7FC-A14062CA3D77}");
+
+        // FreeTrain.structure.piugin.7.shino
+        AddConverted("{21ECC7D2-E865-493D-9FBD-3E945EB219D9}-gs", 4,
+            "{21ECC7D2-E865-493D-9FBD-3E945EB219D9}",
+            "{C7CF36F1-0E8E-4846-BDE3-147779C776B4}",
+            "{8D8A3E10-5A2A-4948-83AB-EC566D0416DD}",
+            "{74F83902-D791-4468-8AEC-0E4A66B613A0}");
+        AddConverted("{F6519424-C47C-4281-B06E-12D21CDAF121}-gs", 4,
+            "{F6519424-C47C-4281-B06E-12D21CDAF121}",
+            "{2E2DA89B-9847-468A-B457-8302D7728194}",
+            "{235025D1-9B10-4BDE-AFD9-AB998451D42B}",
+            "{6C559D81-7CCF-4D6E-8DC7-F9F49E2F0674}");
+        AddConverted("{D4ED7A69-2849-49BC-8A72-05B334E2D7B3}-gs", 4,
+            "{D4ED7A69-2849-49BC-8A72-05B334E2D7B3}",
+            "{035F693E-70F6-4CD5-B60E-29623097612D}",
+            "{138ED158-FCC1-4FC0-8060-C768FF6F32FB}",
+            "{98E66816-638B-4699-A88B-EF2818D56D17}");
+
         // FreeTrain.structure.piugin.8.shino
         AddConverted("{E28FF253-365D-49A8-9905-86701E25A1C8}-gs", 4,
             "{46E71BFC-ECCA-4EB7-8D83-EE20B291319B}",
@@ -243,6 +294,9 @@ internal static class StructureContributionAliases
             "{3F1B550E-9A53-487E-BEAF-72A19CDC1AA0}",
             "{ED1A8223-9C48-4D4C-AD15-F9AC558CB26A}",
             "{7F170CC2-9BED-4F65-AF20-B5E323819DA8}");
+
+        // Train's plugin Office0002
+        AddConverted("{D50BA778-25F4-465B-8A73-4\\6C15F-building0002}-gs", 1, "{D50BA778-25F4-465B-8A73-4\\6C15F-building0002}");
 
         // com.wakwak.bast.freetrain.underpath
         AddConverted("{nekoneko-nyanyanya-underpath-1}-gs", 4,
