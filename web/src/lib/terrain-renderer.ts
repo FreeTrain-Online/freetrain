@@ -108,6 +108,8 @@ export class TerrainScene {
   private viewKey='';
   private cellCache=new Map<number,CachedCell>();
   private cacheIdentity='';
+  /** Whether this scene shows the night artwork. */
+  night=false;
   private gridMasks?:(index:number)=>readonly GridEntry[];
   private read?:Snapshot;
   private space?:WorldSpace;
@@ -226,6 +228,7 @@ export class TerrainScene {
       t.waterLevel===previous.read.terrain!.waterLevel&&terrainChangedColumns(previous.read,read as Snapshot)?.length===0;
     const cellCache=new Map<number,CachedCell>();
     const finish=(scene:TerrainScene)=>{
+      scene.night=variant.night;
       // Only lazy or terrain-only scenes need bucket comparisons. A complete
       // mixed scene already has the exact mask dependencies of every column.
       scene.gridBuckets=gridBuckets;

@@ -124,3 +124,61 @@ test('STRETCH-WEATHER: programmatic rain/snow overlays, Display toggle, HUD indi
   expect(errors).toEqual([]);
  }finally{await reducedContext.close();}
 });
+
+for(const renderer of ['canvas2d','webgl2'] as const)test.describe(renderer,()=>{
+ test.use({renderer});
+ test('STRETCH-WEATHER: the daytime rain shade stays until the night artwork is on screen',async({page,sessions})=>{
+  test.setTimeout(120000);
+  // Keep the WebGL2 picture readable after the frame that painted it.
+  await page.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext as (this:HTMLCanvasElement,type:string,options?:object)=>RenderingContext|null;
+   HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,options?:object){
+    return original.call(this,type,type==='webgl2'?{...options,preserveDrawingBuffer:true}:options);
+   } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  const owner=await sessions.observe(page,'owner');
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('/');await ready(page);
+  await sessions.replaceSave(owner,citySaveWithWeather('rain',4,9),'STRETCH-WEATHER rain at nightfall');
+  await settled(page);
+  await expect(canvas(page)).toHaveAttribute('data-renderer',renderer);
+  const choose=async(label:string,variant:string)=>{
+   await page.getByLabel(en.dayNight,{exact:true}).selectOption({label});
+   await expect(canvas(page)).toHaveAttribute('data-terrain-variant',variant);
+   await settled(page);
+  };
+  await openPanel(page,'view');
+  await page.getByLabel(en.season,{exact:true}).selectOption({label:en.seasonSpring});
+  await choose(en.dayNightAlwaysDay,'spring/day');
+  await page.waitForTimeout(1400);// The rain fades in over 1200 ms.
+  // The mean brightness of the whole map, as composited, in every animation frame.
+  await page.evaluate(()=>{
+   const samples:number[]=[];Object.assign(globalThis,{weatherSamples:samples});
+   const probe=document.createElement('canvas');probe.width=64;probe.height=40;
+   const ctx=probe.getContext('2d',{willReadFrequently:true})!;
+   const sample=()=>{
+    for(const name of ['canvas.world-canvas-gl','canvas.world-canvas']){
+     const layer=document.querySelector<HTMLCanvasElement>(name);
+     if(layer?.width)ctx.drawImage(layer,0,0,64,40);
+    }
+    const {data}=ctx.getImageData(0,0,64,40);let sum=0;
+    for(let i=0;i<data.length;i+=4)sum+=data[i]*.299+data[i+1]*.587+data[i+2]*.114;
+    samples.push(sum/(64*40));requestAnimationFrame(sample);
+   };
+   requestAnimationFrame(sample);
+  });
+  const take=()=>page.evaluate(()=>(globalThis as unknown as {weatherSamples:number[]}).weatherSamples.splice(0));
+  await page.waitForTimeout(300);
+  const day=await take();
+  await choose(en.dayNightAlwaysNight,'spring/night');await page.waitForTimeout(300);
+  const nightfall=await take();
+  await choose(en.dayNightAlwaysDay,'spring/day');await page.waitForTimeout(300);
+  const daybreak=await take();
+  const shaded=Math.max(...day),dark=nightfall.at(-1)!;
+  expect(dark).toBeLessThan(shaded/2);
+  // Streaks move, so allow a little noise. An unshaded day is some 40 levels brighter.
+  expect(Math.max(...nightfall),'no bright flash before night').toBeLessThan(shaded+6);
+  expect(Math.min(...daybreak),'no extra dark flash before day').toBeGreaterThan(dark-6);
+  expect(daybreak.at(-1)!).toBeGreaterThan(shaded-6);
+ });
+});

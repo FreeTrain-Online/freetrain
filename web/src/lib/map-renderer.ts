@@ -349,7 +349,9 @@ export class MapRenderer {
       const weatherEffects=options.weatherEffects??'changing';
       const displayedWeather=resolveDisplayedWeather(weatherKind,weatherEffects);
       const weatherEnabled=!landValues&&weatherEffects!=='alwaysSunny';
-      const weatherResult=this.weatherOverlay.draw(ctx,{kind:displayedWeather,enabled:weatherEnabled,night:options.night,reducedMotion:options.reducedMotion===true,now:options.motionTime??start,camera,width,height});
+      // Follow the artwork on screen, not the requested time of day: the scene for
+      // nightfall takes some frames to prepare, and the shade must last until it shows.
+      const weatherResult=this.weatherOverlay.draw(ctx,{kind:displayedWeather,enabled:weatherEnabled,night:completed.scene.night,reducedMotion:options.reducedMotion===true,now:options.motionTime??start,camera,width,height});
       this.needsFrame ||= weatherResult.animating;
       this.canvas.dataset.weather=weatherKind;
       this.canvas.dataset.weatherRendered=weatherResult.rendered;

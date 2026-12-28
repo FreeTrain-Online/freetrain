@@ -22,6 +22,10 @@ export interface WeatherDrawOptions {
 const FAR_TILE = 384;
 const NEAR_TILE = 512;
 const FADE_MS = 1200;
+// Daytime rain dims the whole map to an overcast slate. Without it the pale streaks
+// disappear against bright ground and only lighten the picture. Night art is dark already.
+const DAY_RAIN_SHADE_RGB = '40, 54, 74';
+const DAY_RAIN_SHADE_ALPHA = 0.34;
 
 interface RainDrop {
   u: number;
@@ -232,7 +236,12 @@ function paintRain(
   const slants = [-0.045, -0.065] as const;
   const parallaxes = [0.22, 0.42] as const;
   const alphas = night ? [0.22, 0.34, 0.48] : [0.34, 0.50, 0.66];
-  const rgb = night ? '182, 212, 238' : '246, 251, 255';
+  const rgb = night ? '182, 212, 238' : '232, 242, 252';
+
+  if (!night) {
+    ctx.fillStyle = `rgba(${DAY_RAIN_SHADE_RGB}, ${(DAY_RAIN_SHADE_ALPHA * opacity).toFixed(3)})`;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   ctx.lineWidth = 1;
   ctx.lineCap = 'round';

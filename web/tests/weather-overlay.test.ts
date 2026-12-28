@@ -64,6 +64,7 @@ Deno.test('WeatherOverlayPlayer paints programmatic rain and snow and respects D
   assert.equal(r.rendered, 'rain');
   assert.equal(m.stats().strokes, 3);
   assert(m.stats().lines > 50, 'expected visible rain streaks');
+  assert.equal(m.stats().fills, 1, 'expected one overcast shade under daytime rain');
 
   // Display toggle off suppresses all drawing and animation frames immediately.
   m = mockContext();
@@ -78,6 +79,29 @@ Deno.test('WeatherOverlayPlayer paints programmatic rain and snow and respects D
   assert.deepEqual(r, { animating: false, rendered: 'snow', opacity: 1 });
   assert.equal(m.stats().strokes, 4);
   assert(m.stats().lines > 100, 'expected static stylized snowflake crystals under reduced motion');
+});
+
+Deno.test('daytime rain darkens the whole map in step with the fade; night rain and snow add no shade', () => {
+  const camera = { x: 0, y: 0, zoom: 1 };
+  const shade = (kind: 'rain' | 'snow', night: boolean, opacity = 1) => {
+    const player = new WeatherOverlayPlayer();
+    const options = { enabled: true, night, reducedMotion: false, camera, width: 640, height: 480 };
+    player.draw(mockContext().ctx, { ...options, kind: 'clear', now: 0 });
+    // Frame steps are capped at 250 ms, so the 1200 ms fade needs several frames.
+    const frames = Math.ceil(opacity * 1200 / 100);
+    for (let i = 1; i < frames; i++) player.draw(mockContext().ctx, { ...options, kind, now: i * 100 });
+    const m = mockContext();
+    player.draw(m.ctx, { ...options, kind, now: frames * 100 });
+    return { fills: m.stats().fills, style: String(m.ctx.fillStyle) };
+  };
+  const alpha = (style: string) => Number(style.match(/, ([\d.]+)\)$/)?.[1]);
+  const full = shade('rain', false), half = shade('rain', false, 0.5);
+  assert.equal(full.fills, 1);
+  assert(alpha(full.style) > 0.2 && alpha(full.style) < 0.5, full.style);
+  assert(Math.abs(alpha(half.style) - alpha(full.style) / 2) < 0.002, `${half.style} vs ${full.style}`);
+  assert.equal(shade('rain', true).fills, 0);
+  assert.equal(shade('snow', false).fills, 0);
+  assert.equal(shade('snow', true).fills, 0);
 });
 
 Deno.test('patchMixed updates and clears live weather field patches', () => {
