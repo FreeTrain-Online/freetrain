@@ -11,6 +11,9 @@ compiler (`FreeTrain.Online.Plugins.Cli`) and the web client:
   `typelist.xml`, `companies.xml`, `events.xml`).
 - `localization/fto-bundled/` — reviewed localization overlays for
   bundled content, stock market, and stadium strings.
+- `schemas/*.rnc` — RELAX NG Compact schemas for `plugin.xml` and
+  `plugin-set.xml`, for validation in plugin authors' XML editors. They are not
+  game content: the game never loads them and they are not deployed.
 
 Bundled plugins and their attribution live in [`../plugins/`](../plugins/).
 To validate or prepare the bundled pack into

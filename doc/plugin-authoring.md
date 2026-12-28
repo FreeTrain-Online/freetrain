@@ -408,8 +408,8 @@ dotnet run --project src/FreeTrain.Online.Server -- --plugin-dir /path/to/my-plu
 ```
 
 Formal RELAX NG Compact schemas for editor validation live in
-[`doc/plugin.rnc`](plugin.rnc) (`plugin.xml`) and
-[`doc/plugin-set.rnc`](plugin-set.rnc) (`plugin-set.xml`), kept in sync with
+[`content/schemas/plugin.rnc`](../content/schemas/plugin.rnc) (`plugin.xml`) and
+[`content/schemas/plugin-set.rnc`](../content/schemas/plugin-set.rnc) (`plugin-set.xml`), kept in sync with
 the loader by `tests/FreeTrain.Online.Tests/PluginSchemaSyncTests.cs`.
 
 In development, `--watch-plugins` watches the bundled `plugins/` directory and

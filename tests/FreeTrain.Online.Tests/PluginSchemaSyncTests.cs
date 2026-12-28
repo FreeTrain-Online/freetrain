@@ -5,7 +5,7 @@ using Xunit;
 namespace FreeTrain.Online.Tests;
 
 /// <summary>
-/// Keeps doc/plugin.rnc and doc/plugin-set.rnc strictly synchronized with
+/// Keeps content/schemas/plugin.rnc and content/schemas/plugin-set.rnc strictly synchronized with
 /// PluginXmlParser's authoritative allowlists and sets (zero schema drift).
 /// </summary>
 public sealed class PluginSchemaSyncTests
@@ -50,8 +50,8 @@ public sealed class PluginSchemaSyncTests
     [Fact]
     public void Plugin_rnc_matches_loader_category_reserved_localization_and_class_selector_sets()
     {
-        var rncPath = Path.Combine(RepoRoot(), "doc/plugin.rnc");
-        Assert.True(File.Exists(rncPath), "doc/plugin.rnc must exist");
+        var rncPath = Path.Combine(RepoRoot(), "content/schemas/plugin.rnc");
+        Assert.True(File.Exists(rncPath), "content/schemas/plugin.rnc must exist");
         var rnc = File.ReadAllText(rncPath);
 
         var schemaCategoryTypes = ExtractRncEnum(rnc, "categoryRequiredType");
@@ -73,8 +73,8 @@ public sealed class PluginSchemaSyncTests
     [Fact]
     public void Plugin_set_rnc_exists_and_declares_required_elements()
     {
-        var rncPath = Path.Combine(RepoRoot(), "doc/plugin-set.rnc");
-        Assert.True(File.Exists(rncPath), "doc/plugin-set.rnc must exist");
+        var rncPath = Path.Combine(RepoRoot(), "content/schemas/plugin-set.rnc");
+        Assert.True(File.Exists(rncPath), "content/schemas/plugin-set.rnc must exist");
         var rnc = File.ReadAllText(rncPath);
 
         foreach (var token in new[] { "element plugin-set", "attribute schemaVersion", "element plugins", "element exclude", "element credits", "element notice" })
