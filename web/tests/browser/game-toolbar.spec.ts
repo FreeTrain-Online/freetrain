@@ -57,34 +57,41 @@ test('a strip group opens its first task and a toolbar of its tasks, which close
   await page.goto('/'); await ready(page);
   const map = page.locator('canvas.world-canvas'), flyout = toolFlyout(page), heading = page.locator('.tool-card h2');
   expect(await page.locator('.tool-strip button').evaluateAll(b => b.map(e => e.getAttribute('data-strip') ?? 'trains:' + e.getAttribute('data-fleet-tab')))).toEqual(
-    ['inspect', 'trains:owned', 'trains:purchase', 'trains:controllers', 'build', 'road', 'station', 'land', 'city', 'terrain', 'remove']);
-  const track = stripButton(page, 'build'), pressed = flyout.locator('button[aria-pressed="true"]');
+    ['inspect', 'trains:owned', 'trains:purchase', 'trains:controllers', 'build', 'stationary', 'road', 'station', 'land', 'city', 'terrain', 'remove']);
+  const track = stripButton(page, 'build'), accessories = stripButton(page, 'stationary'), pressed = flyout.locator('button[aria-pressed="true"]');
   await expect(track).toHaveAttribute('aria-expanded', 'false');
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await track.click(); await expectTask(page, 'build');
     await expect(track).toHaveAttribute('aria-expanded', 'true'); await expect(pressed).toHaveAccessibleName('Track');
     // Icons only: the names are for tooltips and assistive technology.
-    expect(await flyout.getByRole('button').allInnerTexts()).toEqual(Array(10).fill(''));
-    expect(await flyout.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(['Track', 'Slope', 'Bridge', 'Girder viaduct', 'Tunnel', 'Train garage', 'Signals', 'Speed limits', 'Electric poles', 'Railway accessories']);
+    expect(await flyout.getByRole('button').allInnerTexts()).toEqual(Array(6).fill(''));
+    expect(await flyout.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(['Track', 'Slope', 'Bridge', 'Girder viaduct', 'Tunnel', 'Train garage']);
     // Every choice is on screen, and the toolbar lines up with its button.
     const box = (await flyout.boundingBox())!, first = (await pressed.boundingBox())!, origin = (await track.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
     if (width === 1280) expect(Math.abs(first.y - origin.y)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: testInfo.outputPath(`track-group-${width}.png`) });
+    await flyout.getByRole('button', { name: 'Tunnel', exact: true }).click();
+    await expect(flyout).toHaveCount(0); await expectTask(page, 'tunnel'); await expect(heading).toHaveText('Tunnel');
+    // Railway accessories is a group of its own.
+    await accessories.click(); await expectTask(page, 'stationary'); await expect(pressed).toHaveAccessibleName('Railway accessories');
+    await expect(track).toHaveAttribute('aria-pressed', 'false');
+    expect(await flyout.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(['Railway accessories', 'Signals', 'Speed limits', 'Electric poles']);
+    await page.screenshot({ path: testInfo.outputPath(`accessory-group-${width}.png`) });
     await flyout.getByRole('button', { name: 'Speed limits', exact: true }).click();
     await expect(flyout).toHaveCount(0); await expectTask(page, 'speed'); await expect(heading).toHaveText('Speed limits');
     await expect(page.locator('.tool-card [data-task-preview="speed"] img')).toBeVisible();
     // The group's button reopens the toolbar and keeps the task; pressed again it closes both.
-    await track.click(); await expectTask(page, 'speed'); await expect(pressed).toHaveAccessibleName('Speed limits');
-    await track.click(); await expect(flyout).toHaveCount(0); await expectTask(page, 'inspect');
+    await accessories.click(); await expectTask(page, 'speed'); await expect(pressed).toHaveAccessibleName('Speed limits');
+    await accessories.click(); await expect(flyout).toHaveCount(0); await expectTask(page, 'inspect');
   }
   // On a narrow screen the toolbar hangs below its button.
   await stripButton(page, 'road').click();
   expect(Math.abs((await pressed.boundingBox())!.x - (await stripButton(page, 'road').boundingBox())!.x)).toBeLessThanOrEqual(1);
   await stripButton(page, 'road').click();
   await page.setViewportSize({ width: 1280, height: 844 });
-  for (const id of ['road', 'station', 'land', 'city'] as const) {
+  for (const id of ['stationary', 'road', 'station', 'land', 'city'] as const) {
     await stripButton(page, id).click();
     expect(Math.abs((await pressed.boundingBox())!.y - (await stripButton(page, id).boundingBox())!.y)).toBeLessThanOrEqual(1);
     await stripButton(page, id).click(); await expect(flyout).toHaveCount(0);
@@ -117,7 +124,7 @@ test('the keyboard moves through a strip group and back to its button', async ({
   await page.keyboard.press('ArrowRight'); await expect(flyout.getByRole('button', { name: 'Slope', exact: true })).toBeFocused();
   await page.keyboard.press('Escape'); await expect(flyout).toHaveCount(0); await expect(track).toBeFocused(); await expectTask(page, 'build');
   await page.keyboard.press('Enter'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
-  await expect(flyout).toHaveCount(0); await expectTask(page, 'stationary');
+  await expect(flyout).toHaveCount(0); await expectTask(page, 'garage');
   // Every letter opens exactly its own task, without the toolbar.
   for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed'], ['h', 'garage'], ['p', 'car'], ['k', 'stadium']] as const) {
     await page.locator('canvas.world-canvas').press(letter);

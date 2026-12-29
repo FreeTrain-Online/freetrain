@@ -253,11 +253,12 @@ const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
 
 // Owner direction 29 December 2026: the tool strip holds groups. A group's button opens its
 // first task and a horizontal toolbar of the group's tasks, and choosing one of them closes
-// that toolbar. The groups follow ExAV's menus: Track holds the Rail menu's construction items
-// (signals, speed limits, poles and the special rails were menu-only plugins there), Road the Road
-// menu's, and Station, Land and Buildings the pages and designs their tasks combine. Every task's
-// letter shortcut still opens that exact task. The bundled plugins declare no road accessory, so
-// that task shows only while an enabled optional pack supplies one.
+// that toolbar. The groups follow ExAV's menus: Track and Railway accessories share the Rail
+// menu's construction items (signals, speed limits, poles and the special rails were menu-only
+// plugins there), Road the Road menu's, and Station, Land and Buildings the pages and designs
+// their tasks combine. Every task's letter shortcut still opens that exact task. The bundled
+// plugins declare no road accessory, so that task shows only while an enabled optional pack
+// supplies one.
 // P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
 // ダイアグラム設定; toolbar order) sit after Inspect and open the Trains panel on the page
 // their Rail menu items open (Owned trains, Buy trains, Diagrams).
@@ -277,7 +278,8 @@ const strip = (...items: StripItem[]): StripButton => {
 };
 export const toolStrip: readonly StripButton[] = [
   strip(item('inspect')),
-  strip(item('build'), item('slope'), item('bridge'), item('girder'), item('tunnel'), item('garage'), item('signal'), item('speed'), item('pole'), item('stationary')),
+  strip(item('build'), item('slope'), item('bridge'), item('girder'), item('tunnel'), item('garage')),
+  strip(item('stationary'), item('signal'), item('speed'), item('pole')),
   strip(item('road'), item('accessory'), item('car')),
   strip({ ...item('station'), label: 'stationBuildingTab' },
     { id: 'platform', tool: 'station', label: 'platformTab', icon: 'platform', entry: { tool: 'station', tab: 'platform' } },

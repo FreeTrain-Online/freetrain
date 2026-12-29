@@ -33,8 +33,8 @@ long content scrolls inside the panel or session dialog.
 The tool strip holds groups (`toolStrip` in `game-ui.ts`). A group's button opens its
 first task and a horizontal toolbar of the group's tasks; choosing one closes the
 toolbar, and so do Escape, a letter shortcut and a press anywhere else. The open
-group's button returns to Inspect. Track holds the special rails, signals, speed
-limits, poles and accessories; Road the road accessories and cars; Stations the platforms and passages;
+group's button returns to Inspect. Track holds the slopes, special
+rails and garage; Railway accessories the signals, speed limits and poles; Road the road accessories and cars; Stations the platforms and passages;
 Land the ground cover and fences; City buildings the stadium. Letter shortcuts and
 menu items open an exact task without the toolbar. Road accessories (X) is left out of
 the strip and the menu unless an enabled pack supplies some. The toolbar shows icons only, always

@@ -97,7 +97,7 @@ Deno.test('every task has a menu item opening the same task (MAN-A01)', () => {
 Deno.test('the tool strip groups every task, and a group opens with its first task', () => {
   same(toolStrip.map(b => [b.id, ...b.items.slice(1).map(i => i.id)]), [
     ['inspect'],
-    ['build', 'slope', 'bridge', 'girder', 'tunnel', 'garage', 'signal', 'speed', 'pole', 'stationary'],
+    ['build', 'slope', 'bridge', 'girder', 'tunnel', 'garage'], ['stationary', 'signal', 'speed', 'pole'],
     ['road', 'accessory', 'car'], ['station', 'platform', 'passage'], ['land', 'cover', 'fence'], ['city', 'stadium'], ['terrain'], ['remove'],
   ], 'strip groups');
   const held = toolStrip.flatMap(b => b.members);
@@ -122,7 +122,7 @@ Deno.test('the tool strip groups every task, and a group opens with its first ta
 
 Deno.test('a group shows the open task, or the open page of a task with several', () => {
   const group = (id: string) => toolStrip.find(b => b.id === id)!;
-  same(activeStripItem(group('build'), 'signal')?.id, 'signal', 'task');
+  same(activeStripItem(group('stationary'), 'signal')?.id, 'signal', 'task');
   same(activeStripItem(group('build'), 'road'), undefined, 'foreign task');
   for (const [page, id] of [['building', 'station'], ['platform', 'platform'], ['passage', 'passage'], [undefined, 'station']] as const)
     same(activeStripItem(group('station'), 'station', page)?.id, id, `station ${page}`);
