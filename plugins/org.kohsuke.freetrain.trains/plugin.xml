@@ -101,8 +101,8 @@
 		<speed>fast</speed>
 		<author>477</author>
 		<type>485 Series</type>
-		<company>JR East</company>
-		<description>Description wanted.</description>
+		<company>JR West</company>
+		<description>Developed and manufactured by Japanese National Railways, the 485 Series was put into use on a large scale between 1968 and 1979.</description>
 		<fare>750</fare>
 		<amenity>120</amenity>
 		<triprange>long</triprange>
@@ -157,7 +157,7 @@
 		<author>477</author>
 		<type>E3 Series</type>
 		<company>JR East</company>
-		<description>Description wanted.</description>
+		<description>Komachi is the limited express service running on the Akita Shinkansen, and the line's sole service.</description>
 		<fare>1000</fare>
 		<amenity>140</amenity>
 		<triprange>long</triprange>
@@ -184,12 +184,12 @@
       <text contribution="{F7134C8E-6B63-4780-AF16-90D33131CD07}" field="description" source="This is a fictional train">架空の列車です</text>
       <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="name" source="Raicho">雷鳥</text>
       <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="type" source="485 Series">485系</text>
-      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="company" source="JR East">JR東日本</text>
-      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="description" source="Description wanted.">説明募集中</text>
+      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="company" source="JR West">JR西日本</text>
+      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="description" source="Developed and manufactured by Japanese National Railways, the 485 Series was put into use on a large scale between 1968 and 1979.">485系は国鉄が開発・製造した特急形電車で、1968年から1979年にかけて大量に投入された。</text>
       <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="name" source="Komachi">こまち</text>
       <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="type" source="E3 Series">E3系</text>
       <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="company" source="JR East">JR東日本</text>
-      <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="description" source="Description wanted.">説明募集中</text>
+      <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="description" source="Komachi is the limited express service running on the Akita Shinkansen, and the line's sole service.">「こまち」は秋田新幹線を走る特急列車で、同線で運行される唯一の列車である。</text>
     </locale>
   </localizations>
 </plug-in>

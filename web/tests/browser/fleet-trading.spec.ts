@@ -81,12 +81,12 @@ test('purchase, duplicate clicks, rename and resale publish once to two peers an
     const before=await state(page);
     const company=page.getByLabel('Company',{exact:true}),type=page.getByLabel('Type',{exact:true});
     await expect(type).toBeDisabled();
-    expect(await company.locator('option').allTextContents()).toEqual(['All','FreeTrain','JR East']);
+    expect(await company.locator('option').allTextContents()).toEqual(['All','FreeTrain','JR East','JR West']);
     await expect(page.getByPlaceholder('Search',{exact:true})).toBeVisible();
-    await company.selectOption('JR East');await expect(type).toBeEnabled();
-    expect(await type.locator('option').allTextContents()).toEqual(['All','485 Series','E3 Series']);await expect(page.locator('.fleet-catalog li')).toHaveCount(2);
+    await company.selectOption('JR West');await expect(type).toBeEnabled();
+    expect(await type.locator('option').allTextContents()).toEqual(['All','485 Series']);await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
     await page.getByLabel('Type',{exact:true}).selectOption('485 Series');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
-    await page.getByRole('button',{name:/JR East.*485 Series.*Raicho/}).click();
+    await page.getByRole('button',{name:/JR West.*485 Series.*Raicho/}).click();
     await page.getByLabel('Search catalog',{exact:true}).fill('no-such-stock');await expect(page.getByText('No rolling stock matches these filters.')).toBeVisible();
     await page.getByLabel('Search catalog',{exact:true}).fill('Raicho');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
     await chooseTrainLength(page,3);await page.getByLabel('Quantity (trains)',{exact:true}).fill('2');

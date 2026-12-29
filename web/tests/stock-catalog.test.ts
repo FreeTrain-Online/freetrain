@@ -39,7 +39,7 @@ Deno.test('stock catalog retains six exact identities, source labels and permitt
   assertEquals(new Set(stocks.map(s=>s.id)).size,6);
   const raicho=stocks.find(s=>s.name==='Raicho')!;
   assertEquals(stockText(raicho,'name','en'),'Raicho');assertEquals(stockText(raicho,'name','ja'),'雷鳥');
-  assertEquals(stockText(raicho,'company','en'),'JR East');
+  assertEquals(stockText(raicho,'company','en'),'JR West');assertEquals(stockText(raicho,'company','ja'),'JR西日本');
   assertEquals(stockText({...raicho,name:'changed'},'name','en'),'changed');
   assertEquals(formationCars(raicho,1),['{3983B298-ADB1-4905-94E5-03B7AAE5A221}-t']);
   assertEquals(formationCars(raicho,3),['{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h','{3983B298-ADB1-4905-94E5-03B7AAE5A221}-m','{3983B298-ADB1-4905-94E5-03B7AAE5A221}-t']);

@@ -79,8 +79,10 @@ test('train description: a bar for a long text, none for a short one, as the sel
  const evidence=await evidenceDirectory('scroll-frame');await page.setViewportSize({width:1280,height:900});await page.goto('/');await ready(page);
  await openPanel(page,'fleet');
  const text=page.locator('.stock-description'),choose=async(name:string)=>{await page.locator('.fleet-catalog .catalog-item-main').filter({hasText:name}).click();};
- await choose('Raicho');expect(await barFits(text)).toBe(false);
- // The bundled descriptions are one line each; optional sets have long ones. A long text at the real size:
+ await choose('Raicho');await expect(text).toContainText('Japanese National Railways');await barFits(text);await page.screenshot({path:`${evidence}/description-raicho.png`});
+ await choose('Komachi');await expect(text).toContainText('Akita Shinkansen');await barFits(text);await page.screenshot({path:`${evidence}/description-komachi.png`});
+ await choose('FT1');expect(await barFits(text)).toBe(false);
+ // Optional sets have longer descriptions than the bundled ones. A long text at the real size:
  await text.evaluate(e=>{(e.firstChild as Text).data='A limited express with a long history on the main lines. '.repeat(12);});
  await expect(barOf(text)).toBeVisible();expect(await barFits(text)).toBe(true);await thumbEnds(text);
  await page.screenshot({path:`${evidence}/description.png`});
@@ -88,6 +90,6 @@ test('train description: a bar for a long text, none for a short one, as the sel
  await page.addStyleTag({content:'.scroll-frame:has(> .stock-description){width:170px}.scroll-frame > .stock-description{height:1.5em}'});
  for(let i=0;i<2;i++){
   await choose('Test train');await expect(barOf(text)).toBeVisible();
-  await choose('Komachi');await expect(text).toHaveText('Description wanted.');await expect(barOf(text)).toHaveCount(0);
+  await choose('FT1');await expect(text).toHaveText('This is a fictional train');await expect(barOf(text)).toHaveCount(0);
  }
 });
