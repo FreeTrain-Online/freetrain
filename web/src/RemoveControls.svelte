@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollFrame from './ScrollFrame.svelte';
   import TaskPreview from './TaskPreview.svelte';
   import TaskReview from './TaskReview.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
@@ -147,7 +148,7 @@
     {#if stationResult}<p data-testid="station-cost">{text.cornerCost}: ¥{BigInt(stationResult.cost).toLocaleString(view.locale)} · {text.stationCells}: {stationResult.positions.length}</p>{/if}
     {#if hasA&&(preview||coordinateFields)}<p data-testid="remove-target">{cityResult?text.cityTask:stationResult?text.stationBuildingTab:result?text[kinds[result.objectKind]]:text[mode==='line'?'removeLine':'removeSingle']}{#if coordinateFields}{' · '}{ax}, {ay}, {level}{#if mode==='line'&&hasB} → {bx}, {by}, {level}{/if}{:else if preview?.positions.length}{' · '}{text.removeAffected}: {preview.positions.length}{/if}</p>{/if}
     {#if coordinateFields&&preview?.positions.length}
-      <details class="rail-losses"><summary>{text.removeAffected} ({preview.positions.length})</summary><ul>{#each preview.positions as p}<li>{p.x}, {p.y}, {p.z}</li>{/each}</ul></details>
+      <details><summary>{text.removeAffected} ({preview.positions.length})</summary><ScrollFrame style="margin-block:1em"><ul class="rail-losses">{#each preview.positions as p}<li>{p.x}, {p.y}, {p.z}</li>{/each}</ul></ScrollFrame></details>
     {/if}
     {#if !coordinateFields&&result?.skipped.length}
       <p>{text.removeSkipped}: {result.skipped.length} · {[...new Set(result.skipped.map(s=>text[reasons[s.reason as keyof typeof reasons]??'removeUnavailable']))].join(' ')}</p>

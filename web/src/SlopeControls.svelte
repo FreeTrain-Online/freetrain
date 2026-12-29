@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollFrame from './ScrollFrame.svelte';
   import DirectionPictures from './DirectionPictures.svelte';
   import TaskReview from './TaskReview.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
@@ -101,8 +102,8 @@
     {#if result}<p data-testid="slope-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.members.length} · {text.railPiers}: {result.addedPiers.length} · {text.railLosses}: {result.losses.length}</p>{/if}
     {#if result}
       {#if coordinateFields}<p data-testid="slope-base">{text.slopeBase}: {result.base.x}, {result.base.y}, {result.base.z} → {result.base.z+1}</p>{/if}
-      {#if coordinateFields}<details><summary>{text.slopeFootprint} ({result.members.length})</summary><ul class="rail-losses">{#each result.members as member}<li>{member.position.x}, {member.position.y}, {member.position.z} · {text[member.kind==='traffic'?'slopeRail':member.kind==='slopefiller'?'slopeInvisible':member.kind==='slopewall'?'slopeWall':'slopeSupport']}</li>{/each}</ul></details>{/if}
-      {#if coordinateFields}{#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses" data-testid="slope-losses">{#each result.losses as loss}<li>{text[loss.kind==='pier'?'railPierLoss':'railAccessoryLoss']}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId}{' · '}{text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}{/if}
+      {#if coordinateFields}<details><summary>{text.slopeFootprint} ({result.members.length})</summary><ScrollFrame style="margin-block:1em"><ul class="rail-losses">{#each result.members as member}<li>{member.position.x}, {member.position.y}, {member.position.z} · {text[member.kind==='traffic'?'slopeRail':member.kind==='slopefiller'?'slopeInvisible':member.kind==='slopewall'?'slopeWall':'slopeSupport']}</li>{/each}</ul></ScrollFrame></details>{/if}
+      {#if coordinateFields}{#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ScrollFrame style="margin-block:1em"><ul class="rail-losses" data-testid="slope-losses">{#each result.losses as loss}<li>{text[loss.kind==='pier'?'railPierLoss':'railAccessoryLoss']}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId}{' · '}{text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></ScrollFrame></details>{/if}{/if}
     {/if}
     {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.slopeConfirm}</button><button disabled={view.pending||(!hasTarget&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button>{/snippet}
   </TaskReview>

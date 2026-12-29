@@ -1,4 +1,5 @@
 <script lang="ts">
+ import ScrollFrame from './ScrollFrame.svelte';
  import {onDestroy,tick} from 'svelte';
  import FleetRuleEditor from './FleetRuleEditor.svelte';
  import DecisionModal from './DecisionModal.svelte';
@@ -134,7 +135,7 @@
   <!-- ExAV TrainControllerDialog: a full-row-select list with its buttons at the end edge. Its 種類 column
        tells TAT from manual driving; TAT is the only type here, so the column counts assignments instead. -->
   <div class="diagrams">
-   <div class="diagram-list">
+   <ScrollFrame><div class="diagram-list">
     <table>
      <caption class="visually-hidden">{text.controllerManager}</caption>
      <thead><tr><th scope="col">{text.diagramColumnName}</th><th scope="col" class="count">{text.diagramColumnUses}</th></tr></thead>
@@ -151,7 +152,7 @@
      </tbody>
     </table>
     {#if !instances.length}<p class="hint">{text.diagramEmpty}</p>{/if}
-   </div>
+   </div></ScrollFrame>
    <div class="diagram-actions" role="group" aria-label={text.controllerManager}>
     <button disabled={blocked||!view.read||full} onclick={()=>open('create')}>{text.diagramNew}</button>
     <button bind:this={settingsButton} disabled={!selected||view.pending} onclick={openMap}>{text.diagramConfigure}</button>

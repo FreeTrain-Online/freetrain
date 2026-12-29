@@ -5,6 +5,7 @@
   // read-only, scrollable log of earlier messages, newest first. It sits to the left of the map controls
   // and is a local Settings switch (default on). It is not a live region: the hidden announcement and
   // persistent messages already announce each message once.
+  import ScrollFrame from './ScrollFrame.svelte';
   import { tickerLog } from './lib/messages.ts';
   let { lines, latestKind, text }: {
     /** Newest first. */
@@ -23,8 +24,8 @@
 <div class="news-ticker" class:expanded data-testid="news-ticker" role="group" aria-label={text.newsTicker}>
   {#if expanded}
     <div class="news-ticker-log">
-      <textarea bind:this={log} readonly rows="8" aria-label={text.newsTickerLog} data-testid="news-ticker-log" value={tickerLog(lines.length ? lines : [text.newsTickerEmpty])}
-        onkeydown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); collapse(); } }}></textarea>
+      <ScrollFrame watch={lines}><textarea bind:this={log} readonly rows="8" aria-label={text.newsTickerLog} data-testid="news-ticker-log" value={tickerLog(lines.length ? lines : [text.newsTickerEmpty])}
+        onkeydown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); collapse(); } }}></textarea></ScrollFrame>
     </div>
   {/if}
   <button bind:this={toggle} type="button" class="news-ticker-latest" class:error={latestKind === 'error'} aria-expanded={expanded} title={expanded ? text.newsTickerCollapse : text.newsTickerExpand}

@@ -7,6 +7,7 @@
  // genre is always shown (owner direction 27 December 2026), so the source's
  // GenreSelectorDialog is not shipped, nor are its graph and font menu items; the dead
  // Close items become this panel's close control and the histories' Back (or Escape).
+ import ScrollFrame from './ScrollFrame.svelte';
  import {messages} from './lib/localization.ts';
  import {formatGameTime} from './lib/game-time.ts';
  import {isMixedWorld} from './lib/world-identity.ts';
@@ -115,7 +116,7 @@
     <button type="button" id="account-open-months" data-testid="account-open-months" onclick={()=>openHistory('months')}>{text.accountPast12Months}</button>
    </div>
   </div>
-  <div class="account-list" id="account-table" role="tabpanel" aria-labelledby={`account-period-${period}`} aria-busy={!current}>
+  <ScrollFrame><div class="account-list" id="account-table" role="tabpanel" aria-labelledby={`account-period-${period}`} aria-busy={!current}>
    <table data-testid="account-table" data-period={period}>
     <thead><tr><th scope="col">{text.accountCategory}</th><th scope="col">{text.accountSales}</th><th scope="col">{text.accountExpenditures}</th><th scope="col">{text.accountBalance}</th></tr></thead>
     <tbody>
@@ -129,7 +130,7 @@
      {/each}
     </tbody>
    </table>
-  </div>
+  </div></ScrollFrame>
   <div class="account-periods" role="tablist" aria-label={text.accountPeriod}>
    {#each accountPeriods as p (p)}
     <button type="button" role="tab" id={`account-period-${p}`} data-period={p} aria-selected={period===p} aria-controls="account-table"
@@ -154,7 +155,7 @@
   </fieldset>
   <!-- Transposed from the source list view (genres as rows, 31/12 columns): one row per
        closed day or month and one column per genre reads in a narrow panel. -->
-  <div class="account-list history-scroll" aria-busy={!current}>
+  <ScrollFrame><div class="account-list history-scroll" aria-busy={!current}>
    <table data-testid="account-history-table" data-window={historyWindow} data-mode={mode} aria-labelledby="account-history-title">
     <thead><tr><th scope="col">{text.accountPeriod}</th>
      {#each historyRows as row (row.genre)}<th scope="col" data-genre={row.genre}>{text[accountGenreLabels[row.genre]]}</th>{/each}
@@ -170,7 +171,7 @@
      {/if}
     </tbody>
    </table>
-  </div>
+  </div></ScrollFrame>
   </section>
   {/if}
   {#if observed}<p class="hint" data-testid="account-observed" data-minute={observed.observedMinute}>{text.accountObservedAt}: {formatGameTime(observed.observedMinute,view.locale,true)}</p>{/if}

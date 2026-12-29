@@ -1,4 +1,5 @@
 <script lang="ts">
+ import ScrollFrame from './ScrollFrame.svelte';
  import {onDestroy} from 'svelte';
  import {readRuleFile,writeRuleFile,encodeAppendRules,maximumRuleFileBytes} from './lib/fleet-rule-file.ts';
  import DecisionModal from './DecisionModal.svelte';
@@ -103,7 +104,7 @@
   <p>{text.ruleFilePreview} · {imported.name} · {imported.format==='legacy'?text.ruleFileLegacy:text.ruleFilePortable}</p>
   <p>{text.ruleFileCount}: {rules.length} + {imported.rules.length} → {rules.length+imported.rules.length}</p>
   <p class="hint">{text.ruleFileAppendHelp}</p>
-  <ol class="import-rules" aria-label={text.ruleFilePreview} start={rules.length+1}>{#each imported.rules as r}<li>{show(r)}</li>{/each}</ol>
+  <ScrollFrame style="margin-block:1em"><ol class="import-rules" aria-label={text.ruleFilePreview} start={rules.length+1}>{#each imported.rules as r}<li>{show(r)}</li>{/each}</ol></ScrollFrame>
   {#if !importFits}<p role="alert">{text.ruleFileCapacity}</p>{/if}
  {/if}
  {#if draft}

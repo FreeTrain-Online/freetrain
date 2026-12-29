@@ -214,6 +214,7 @@ policy, including list/download, even if service permissions are broader.
 | `recolor` / MapView | View switch | Local appearance only; decorative water/fence/slope explanation in Help |
 | `zoom-in`, `zoom-out`, `reset-camera` / MapView | Map corner cluster and View actions | All live roles; wheel zoom at pointer, buttons at unobscured map center; reset explicit |
 | `minimap`, `minimap-toggle`, `minimap-centre` / MapView | View switch Show minimap; folded-map button beside the zoom controls; the minimap above them (P9-07) | All live roles; per-browser `localStorage` (`freetrain-online.minimap.v1`), default on; starts collapsed under 640 px; click/tap/drag or arrows/Home centre the map at the unobscured centre and release train following |
+| `train-strip`, `train-strip-choice`, `train-strip-follow` / MapView → TrainStrip | Above the minimap, in its window and as wide as it: one numbered button per train in train-selector order, with group names when more than one group has trains; three rows (two under 640 px), then scrolling with the shared scroll bar. A line below names the chosen train and its state, with Follow and Train information; with no choice it counts each state. View sub-option Display train control strip under Show minimap (STRETCH-TRAIN-STRIP; from FreeTrainSDL, no ExAV counterpart) | All live roles, no command. Per-browser `localStorage` (`freetrain-online.train-strip.v1`), default on; collapses with the minimap. State by color and mark: moving, waiting, stopped at a signal, emergency stop, unplaced. A click chooses or clears and rings the train on the minimap without moving the map; a double click chooses and follows it (an unplaced train is only chosen). One tab stop: arrows, Home/End, Enter/Space; Escape clears. The choice is world epoch + stable train ID: kept over a reconnection, dropped on sale or replacement |
 | `train-selection`, `train-move`, `train-follow` / App → TrainInformation | Train information panel (View → Train information, which also carries the map window's 列車追跡; P9-07, P9-03-A14) | Local; Move frames once and ends following; Follow survives reconnection to the same world, stops on pan, unplacement, removal or replacement |
 | `find-train` / MapView | Selected-train inspector and View → selected train | Frame selected stable ID, avoid panel occlusion; absent selection explains “Select a train”; no first-train fallback |
 | `message-style`, `news-ticker` / App → MessageSettings, NewsTicker | Settings → Game message display: Show news ticker, then news ticker or message box; the ticker first in the map controls (P9-08) | All roles; per-browser `localStorage` (`freetrain-online.messages.v1`), news ticker style and ticker on by default, per-field fallback (a stored `status` style reads as the ticker); silent; never world state |
@@ -414,6 +415,19 @@ production CSS in UX1. Maintain focus contrast and readable Japanese text.
 | `--accent`, `--focus`, `--danger` | `#184f45`, `#005bd1`, `#8d2920`; active label + inset/aria-pressed, visible 2px focus outline with 2px offset; danger uses text/icon and crossed preview |
 | Typography | system sans-serif with Japanese fallback, 13px/1.45 normal, 14px form text, 12px secondary; text zoom allowed; tabular numeric summaries |
 | Layers | canvas 0, feedback/navigation 10, tool card 20, primary panel 30, menu/popover 40, modal scrim/dialog 50/51, notifications 60 (not over modal/actions) |
+
+### Scrolling lists
+
+Every list, table or log that scrolls vertically inside its own frame, and the train description in
+Trains → Buy trains, is wrapped in `ScrollFrame`, which
+draws a 14 px bar in a column of its own whenever the content is taller than the frame. The bar never
+fades; native bars do on macOS, iOS and Firefox. Scrolling itself stays native, so wheel, touch and
+keyboard work as usual, and the bar adds no tab stop. The scrolling element keeps its own height limit,
+border and `overflow` rule; its outer margin and its place in a flex or grid parent go on `ScrollFrame`'s
+`style`. Pass `watch` when content changes without resizing an element, such as a textarea's value.
+
+Whole panels, tool cards, menus, toolbars, dialogs and short running text keep native scrolling.
+`tests/scroll-bar.test.ts` lists both kinds and fails on a new scrolling frame that is in neither.
 
 ### Selectable UI color schemes
 

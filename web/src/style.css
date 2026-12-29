@@ -130,6 +130,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .with-catalog .tool-card { width: min(320px, calc(100% - var(--panel) - var(--strip) - 32px)); }
 .map-options { display: grid; gap: 8px; }
 .map-options label { display: flex; gap: 4px; align-items: center; }
+.map-options .sub-option { padding-inline-start: 20px; }
 .map-options input[type="range"] { width: 120px; }
 .tool-card { position: absolute; inset-block-end: 60px; inset-inline-start: calc(var(--strip) + 8px); width: min(320px, calc(100% - var(--strip) - 16px)); max-height: calc(100% - 76px); overflow: auto; overscroll-behavior: contain; padding: 8px; z-index: 20; }
 /* The map navigation and minimap stay put when a panel or the building catalog opens; those
@@ -137,10 +138,45 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
    from it covers the minimap. */
 .map-navigation { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; display: flex; gap: 4px; z-index: 11; }
 /* P9-07 minimap (P9-D002): above the map navigation. */
-.map-overview { position: absolute; inset-block-end: calc(var(--target) + 16px); inset-inline-end: 8px; display: flex; align-items: flex-end; gap: 4px; padding: 2px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 10; }
-.map-overview-plan { position: relative; overflow: hidden; touch-action: none; cursor: crosshair; background: #d8e5d9; }
+.map-overview { position: absolute; inset-block-end: calc(var(--target) + 16px); inset-inline-end: 8px; display: grid; grid-template: "strip" auto "caption" auto "map" auto / auto; justify-items: end; padding: 2px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 10; }
+.map-overview-plan { grid-area: map; position: relative; overflow: hidden; touch-action: none; cursor: crosshair; background: #d8e5d9; }
 .map-overview-plan img { display: block; image-rendering: pixelated; pointer-events: none; user-select: none; }
 .map-overview-viewport { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 1px #17241e, inset 0 0 0 1px #17241e; pointer-events: none; }
+/* A ring rather than a dot, so the rail or station under the train stays visible. */
+.map-overview-train { position: absolute; box-sizing: border-box; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 3px solid #ffe14a; border-radius: 50%; outline: 1px solid #17241e; box-shadow: inset 0 0 0 1px #17241e; pointer-events: none; }
+/* ScrollFrame.svelte: a scrolling list and its own bar, in a column that exists only while there is more to scroll. */
+.scroll-frame { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.scroll-frame > :first-child { margin: 0; }
+.scroll-frame > :first-child::-webkit-scrollbar { width: 0; height: 12px; }
+.scroll-frame > :first-child::-webkit-scrollbar-track { background: var(--scroll-track); }
+.scroll-frame > :first-child::-webkit-scrollbar-thumb { background: #b9c0b8; border: 1px solid var(--border); }
+@supports not selector(::-webkit-scrollbar) { .scroll-frame > :first-child:not([data-scrolls-sideways]) { scrollbar-width: none; } }
+.scroll-frame { --scroll-track: #e6e9e4; }
+.scroll-bar { box-sizing: border-box; width: 14px; min-height: 0; overflow: hidden; background: var(--scroll-track); border: 1px solid var(--border); touch-action: none; user-select: none; }
+.scroll-thumb { background: #b9c0b8; border-block: 1px solid var(--border); box-shadow: inset 1px 1px #fff, inset -1px -1px #7d877f; }
+.scroll-bar:hover .scroll-thumb { background: #a4ada4; }
+/* STRETCH-TRAIN-STRIP: above the minimap and as wide as it (a tall world's narrow minimap is widened to
+   180px), so the minimap keeps its place. Up to three rows and a group name show; the rest scrolls. */
+.map-overview > .scroll-frame { grid-area: strip; width: 180px; min-width: 100%; }
+.train-strip-cells { max-height: calc(3 * (var(--target) + 2px) + 14px); overflow: hidden auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--target), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 2px; }
+.train-strip-group { grid-column: 1 / -1; padding-inline: 2px; font-size: 11px; line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.train-strip-cells button { display: grid; place-items: center; align-content: center; gap: 1px; padding: 0; touch-action: manipulation; font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: none; }
+.train-strip-cells button:focus-visible { outline-offset: -2px; }
+.train-strip-cells [data-state], .train-strip-mark { --state: #e6e9e4; --state-ink: #404c46; background: var(--state); color: var(--state-ink); }
+.train-strip-cells [data-state="unplaced"] { border-style: dashed; }
+.train-strip-cells [data-state="moving"], [data-state="moving"] .train-strip-mark { --state: #24713c; --state-ink: #fff; }
+.train-strip-cells [data-state="waiting"], [data-state="waiting"] .train-strip-mark { --state: #2b5c9e; --state-ink: #fff; }
+.train-strip-cells [data-state="signal"], [data-state="signal"] .train-strip-mark { --state: #f0b429; --state-ink: #17241e; }
+.train-strip-cells [data-state="emergency"], [data-state="emergency"] .train-strip-mark { --state: #b3261e; --state-ink: #fff; }
+.train-strip-cells button[aria-pressed="true"] { border: 2px solid #17241e; box-shadow: inset 0 0 0 2px #ffe14a; }
+.train-strip-cells button.following span { text-decoration: underline; text-decoration-thickness: 2px; }
+.train-strip-caption { grid-area: caption; display: flex; align-items: center; gap: 4px; width: 180px; min-width: 100%; height: calc(var(--target) + 4px); padding-block: 2px; }
+.train-strip-name { flex: 1; display: grid; padding-inline: 2px; font-size: 12px; line-height: 15px; }
+.train-strip-name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.train-strip-count { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.train-strip-mark { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--border); }
+/* Four 44 px targets fit the narrow layout's 180 px minimap (three beside a scroll bar); the map keeps more of a short screen. */
+@media (max-width: 639px) { .train-strip-cells { column-gap: 1px; max-height: calc(2 * (var(--target) + 2px) + 16px); } }
 /* Above open panels (30), below the command bar and game menu (40). */
 .bankruptcy-notices { position: absolute; inset-block-end: 32px; inset-inline-start: calc(var(--strip) + 8px); max-width: min(480px, calc(100% - var(--strip) - 16px)); display: grid; gap: 4px; z-index: 35; }
 .bankruptcy-notice { margin: 0; display: flex; gap: 4px; align-items: start; padding: 2px 4px; background: var(--ui-notice-background); border: 1px solid var(--border); font-size: 12px; }
@@ -350,8 +386,10 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 @container (min-width: 600px) {
   .fleet-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 16px; }
   .fleet-sidebar, .fleet-details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px; }
-  .fleet-sidebar { border-inline-end: 1px solid var(--border); padding-inline-end: 12px; }
-  .fleet-sidebar .catalog { max-height: none; overflow: visible; }
+  .fleet-sidebar { display: flex; flex-direction: column; border-inline-end: 1px solid var(--border); padding-inline-end: 12px; }
+  /* The list scrolls under its filters. A very low panel scrolls the whole column instead. */
+  .fleet-sidebar > .scroll-frame { min-height: 120px; }
+  .fleet-sidebar .catalog { max-height: none; }
 }
 /* P9-08 messages (P9-D005, P9-D017): the error icon carries the cue (silent); its CSS alt text names it
    for screen readers without changing the status line's text. */

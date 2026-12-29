@@ -48,6 +48,8 @@ export const browserSpecs = {
     'map-view-options.spec.ts',
     'weather.spec.ts',
     'map-overview.spec.ts',
+    'train-strip.spec.ts',
+    'scroll-frame.spec.ts',
     'registered-contributions.spec.ts',
     'integrated-economy.spec.ts',
     'economy-multiplayer.spec.ts',

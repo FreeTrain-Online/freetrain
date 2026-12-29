@@ -9,6 +9,7 @@
  // rather than re-clamps (ECON-F004). ECON-D038: trades are admitted only while the
  // market is open; the panel opens at any time and shows the status and the next
  // opening.
+ import ScrollFrame from './ScrollFrame.svelte';
  import {tick,untrack} from 'svelte';
  import StockChart from './StockChart.svelte';
  import StockTable,{type StockColumn} from './StockTable.svelte';
@@ -156,7 +157,7 @@
   </dl>{#if market}<p class="hint">{text.sharesUnitsNote}</p>{/if}</div>
   {#if !market}<p role="status" data-testid="shares-not-opened">{text.sharesNotOpened}</p>
   {:else}
-   <div class="shares-list"><StockTable companies={market.companies} {columns} locale={view.locale} caption={text.sharesMarket} testid="shares-companies" rowTestid="shares-company" {selected} onselect={select}/></div>
+   <ScrollFrame><div class="shares-list"><StockTable companies={market.companies} {columns} locale={view.locale} caption={text.sharesMarket} testid="shares-companies" rowTestid="shares-company" {selected} onselect={select}/></div></ScrollFrame>
    <section id="shares-detail" class="shares-detail" aria-labelledby="shares-detail-title" data-testid="shares-detail" data-id={company?.id}>
     <h3 id="shares-detail-title">{#if company}{companyLabel(company.id,view.locale)} <small>{sector(company.id)}</small>{:else}{text.sharesSelectCompany}{/if}</h3>
     {#if review}

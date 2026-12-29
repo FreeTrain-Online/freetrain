@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollFrame from './ScrollFrame.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import {bundledProfiles} from './lib/content-profiles.ts';
   const stationaryTypes = bundledProfiles.stationaryTypes;
@@ -323,7 +324,7 @@
     {#if result}
       {#if coordinateFields}<p data-testid="rail-route">{result.cells[0]?.position.x??result.query.from.x}, {result.cells[0]?.position.y??result.query.from.y}, {result.cells[0]?.position.z??level} → {routeEnd?.x??result.query.to.x}, {routeEnd?.y??result.query.to.y}, {routeEnd?.z??level}{#if infrastructure==='normal'}{' · '}{result.reverseBend?text.railAlternate:text.railSource}{/if}</p>{/if}
       {#if result.cells.some(c=>c.protectedByCar)}<p>{text[infrastructure==='road'?'roadProtected':'railProtected']}</p>{/if}
-      {#if coordinateFields}{#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId}{' · '}{text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}{/if}
+      {#if coordinateFields}{#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ScrollFrame style="margin-block:1em"><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId}{' · '}{text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></ScrollFrame></details>{/if}{/if}
     {/if}
     {#if multiNode&&coordinateFields}<p class="hint" data-testid="rail-nodes">{text.railNodes}: {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
     {#if coordinateFields}<p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>{/if}

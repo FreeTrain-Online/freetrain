@@ -3,6 +3,7 @@
   // ExAV lists every loaded plugin (名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ) in a ListView
   // sorted by a column click. The browser shows the localized titles of the server's content sets,
   // then every plugin with the set holding it and its dependencies.
+  import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { baseCatalog } from './lib/bundled-catalog.ts';
@@ -56,7 +57,7 @@
     {:else}
       <!-- Keyboard focus lets readers scroll the wide table sideways on narrow screens. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="plugin-list-title">
+      <ScrollFrame><div class="table-scroll" tabindex="0" role="region" aria-labelledby="plugin-list-title">
         <table class="plugin-list" data-testid="plugin-list">
           <thead><tr>
             {#each pluginColumns as column}
@@ -79,7 +80,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </div></ScrollFrame>
     {/if}
   </section>
   {#if missing.length}
@@ -87,7 +88,7 @@
       <h3 id="missing-assets-title">{text.pluginsMissingHeading.replace('{count}', missing.length.toLocaleString(locale))}</h3>
       <p class="hint">{text.pluginsMissingHint}</p>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="missing-assets-title">
+      <ScrollFrame><div class="table-scroll" tabindex="0" role="region" aria-labelledby="missing-assets-title">
         <table>
           <thead><tr>
             <th scope="col">{text.pluginsMissingKind}</th><th scope="col">{text.pluginColumnSet}</th><th scope="col">{text.pluginColumnId}</th>
@@ -106,7 +107,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </div></ScrollFrame>
     </section>
   {/if}
   {#snippet actions()}

@@ -4,6 +4,7 @@
  // 満期日/預金額/利率/預入日/備考 (元利継続 or 満期日解約). The browser adds each
  // instrument's current amount (amountToday) and maturity amount (amountDue).
  // The hidden ID column is the row's data attribute.
+ import ScrollFrame from './ScrollFrame.svelte';
  import {messages,type Locale} from './lib/localization.ts';
  import {formatMoney} from './lib/account-report.ts';
  import {formatBankDate,formatListRate,type DepositRow,type LoanRow} from './lib/bank-counter.ts';
@@ -14,7 +15,8 @@
  const money=(v:bigint)=>formatMoney(v,locale);
  const isDeposit=(r:LoanRow|DepositRow):r is DepositRow=>'renew' in r;
 </script>
-<div class="table-scroll" class:fill>
+<!-- The counter's list takes the rest of its page and scrolls under its headings. -->
+<ScrollFrame style={fill ? 'flex:1 1 0;min-height:160px' : undefined}><div class="table-scroll">
  <table data-testid={testid} data-kind={kind}>
   <caption class="visually-hidden">{loans?text.bankLoans:text.bankDeposits}</caption>
   <thead><tr>
@@ -44,11 +46,9 @@
   </tbody>
  </table>
  {#if !rows.length}<p class="hint" data-testid={`${testid}-empty`}>{loans?text.bankNoLoans:text.bankNoDeposits}</p>{/if}
-</div>
+</div></ScrollFrame>
 <style>
  .table-scroll{max-width:100%;overflow:auto;border:1px solid var(--border);background:#fff}
- /* The counter's list takes the rest of its page and scrolls under its headings. */
- .fill{flex:1 1 0;min-height:160px}
  table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
  th,td{padding:4px 6px;text-align:end;white-space:nowrap;border-block-end:1px solid #d9ddd8}
  th:not(:last-child),td:not(:last-child){border-inline-end:1px solid #d9ddd8}

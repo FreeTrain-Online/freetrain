@@ -2,6 +2,7 @@
   // P9-11: CategoryTreeWnd (建物類別一覧) as the catalog's category tree
   // (OWNER-CATEGORY-TREE-2026-12-08). A WinForms TreeView selects on arrow keys
   // (AfterSelect), so selection follows focus on every node.
+  import ScrollFrame from './ScrollFrame.svelte';
   import { tick, untrack } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { catalogNodePath, type CatalogTreeNode } from './lib/building-catalog.ts';
@@ -123,11 +124,11 @@
     <strong data-testid="catalog-tree-path">{path.map(n => n.label).join(' › ')}</strong>
   </button>
   {#if open}
-    <div id="catalog-tree" class="catalog-tree-region">
+    <ScrollFrame><div id="catalog-tree" class="catalog-tree-region">
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <ul class="catalog-tree" role="tree" aria-label={text.catalogCategory} bind:this={root} onkeydown={keydown}>
         {#each tree as node (node.id)}{@render item(node, 1)}{/each}
       </ul>
-    </div>
+    </div></ScrollFrame>
   {/if}
 </div>

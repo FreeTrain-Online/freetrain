@@ -8,6 +8,7 @@
  // empty grid is shown, as in the source. Bounded: at most the 31 ring slots.
  // Accessible: the SVG is one labelled image with a text summary, and the same
  // candles are available as a table.
+ import ScrollFrame from './ScrollFrame.svelte';
  import {messages,type Locale} from './lib/localization.ts';
  import {chartCandles,chartRange,companyLabel,slotDate,type ChartScale,type StockCompany} from './lib/stock-market.ts';
  let {company,locale,minute,testid='shares-chart'}:{company?:StockCompany;locale:Locale;minute:string;testid?:string}=$props();
@@ -70,7 +71,7 @@
  </div>
  {#if candles.length}<details>
   <summary>{text.sharesChartTable}</summary>
-  <div class="prices"><table data-testid={`${testid}-table`}>
+  <ScrollFrame><div class="prices"><table data-testid={`${testid}-table`}>
     <thead><tr><th scope="col">{text.sharesChartPeriod}</th><th scope="col">{text.sharesChartOpen}</th><th scope="col">{text.sharesChartHigh}</th>
      <th scope="col">{text.sharesChartLow}</th><th scope="col">{text.sharesChartClose}</th></tr></thead>
     <tbody>
@@ -78,7 +79,7 @@
       <tr data-age={k.age}><th scope="row">{label(k.age)}</th><td>{number(k.start)}</td><td>{number(k.high)}</td><td>{number(k.low)}</td><td>{number(k.end)}</td></tr>
      {/each}
     </tbody>
-   </table></div>
+   </table></div></ScrollFrame>
  </details>{/if}
 </figure>
 <style>

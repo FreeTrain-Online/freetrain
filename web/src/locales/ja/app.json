@@ -217,6 +217,8 @@
   "frameRateMeter": "{fps} fps・描画 {paint} ms・最長フレーム {worst} ms",
   "frameMeter": "フレームレート",
   "showMinimap": "ミニマップを表示",
+  "showTrainStrip": "列車コントロールストリップを表示",
+  "trainStrip": "列車コントロールストリップ",
   "minimap": "ミニマップ",
   "minimapHint": "ミニマップをクリック・タップ・ドラッグすると、その地点を地図の中央に表示します。ミニマップにフォーカスして矢印キーを押すとワールドの16分の1(Shiftで4分の1)ずつ移動し、Homeで中央に戻ります。白い枠は地図の表示範囲です。ここで移動すると列車の追跡を停止します。",
   "minimapPosition": "表示の中央：横{x}%、縦{y}%",

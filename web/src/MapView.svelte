@@ -47,15 +47,17 @@
   import ToolIcon, { isToolIconName } from './ToolIcon.svelte';
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
+  import TrainStrip from './TrainStrip.svelte';
+  import { loadTrainStripPreference, saveTrainStripPreference, trainStripGroups } from './lib/train-strip.ts';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,ondeploymentpick,ondeploymenthover,placementOutline,junctionArrows,ondiagrampick,directionTrainId,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+  let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,ondeploymentpick,ondeploymenthover,placementOutline,junctionArrows,ondiagrampick,directionTrainId,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, ontraininformation, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
     {followingTrainId?:string; model: ShellModel; view: ShellState; live: boolean; smoothTrains: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;ondeploymentpick:(p:Position|undefined,trainId?:string)=>void;/** The rail or ground under a mouse while deploymentPicking; undefined off the map. */ondeploymenthover?:(p?:Position)=>void;placementOutline?:import('./lib/map-renderer.ts').PlacementOutline;/** A diagram is being set up on the map (TATModalController): its default routes, and where a click goes. */junctionArrows?:readonly import('./lib/diagram-map.ts').JunctionArrow[];ondiagrampick?:(picked:Selection|undefined,location:Position|undefined)=>void;/** The placed train whose direction the white arrow shows. */directionTrainId?:string;
     /** P9-12: the Land value inspection panel (LandValueInspector) is open; hover, click or tap reports the pointed ground. */
     landProbe?:boolean;onlandprobe?:(p:Position)=>void;
     /** The ground last reported to the Land value inspection panel, outlined on its heatmap. */
     landProbeAt?:Position;
     /** P9-12: a right click in Inspect (MapView → Voxel.onRightClick). */
-    onsecondary?:(selection:Selection|undefined)=>void; ontool:(tool:Tool,entry?:ToolEntry,toggle?:boolean)=>void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
+    onsecondary?:(selection:Selection|undefined)=>void; ontool:(tool:Tool,entry?:ToolEntry,toggle?:boolean)=>void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; ontraininformation: (id: string, source: HTMLElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
     /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
     ticker?: import('svelte').Snippet } = $props();
   const text = $derived(messages[view.locale]);
@@ -96,6 +98,16 @@
   // collapses from the map navigation; it starts open on wide screens and behind its button on narrow ones.
   let overviewPreference=$state(loadOverviewPreference());
   $effect(()=>{recordPreferenceWrite('minimap','view',saveOverviewPreference({...overviewPreference}));});
+  // STRETCH-TRAIN-STRIP: the strip shares the minimap's window and collapses with it. The choice
+  // names its world, and is read through the live fleet, so a sold train or another world leaves none behind.
+  let trainStripPreference=$state(loadTrainStripPreference());
+  $effect(()=>{recordPreferenceWrite('train-strip','view',saveTrainStripPreference({...trainStripPreference}));});
+  let stripChoice=$state<{epoch:string;id:string}>();
+  const stripFleet=$derived(view.read?.mixed?.fleet);
+  const stripGroups=$derived.by(()=>{void stripFleet;const rootLabel=text.groupRoot;return untrack(()=>view.read?trainStripGroups(view.read,rootLabel):[]);});
+  const stripTrain=$derived(stripChoice&&stripChoice.epoch===view.read?.worldEpoch&&stripFleet?.trains.some(t=>t.id===stripChoice!.id)?stripChoice.id:undefined);
+  const stripShown=$derived(trainStripPreference.visible&&stripGroups.length>0);
+  function followFromStrip(id:string|undefined){if(!live||inputSuspended)return;followingTrainId=id;if(id)focusTrain(id);}
   let overviewOpen=$state<boolean>();
   let overview=$state<MapOverview>();
   $effect(()=>{void overview;dirty=true;});
@@ -855,9 +867,9 @@
     {#if overviewPreference.visible && view.read && liveScene}<button class="minimap-toggle" aria-label={text.minimap} title={text.minimap} aria-expanded={overviewExpanded} aria-controls="map-overview" onclick={()=>{overviewOpen=!overviewExpanded;}}><ToolIcon name="minimap" /></button>{/if}
   </div>
   {#if overviewPreference.visible && view.read && liveScene && overviewExpanded}
-    <!-- The STRETCH-TRAIN-STRIP would sit beside the minimap in this group. -->
     <div id="map-overview" class="map-overview" role="group" aria-label={text.minimap}>
-      <MapOverview bind:this={overview} read={view.read} {text} {narrow} worldCentre={visibleWorldCentre} oncentre={centreOverview}/>
+      {#if stripShown}<TrainStrip groups={stripGroups} selected={stripTrain} following={followingTrainId} {text} onselect={id=>{stripChoice=id?{epoch:view.read!.worldEpoch,id}:undefined;}} onfollow={followFromStrip} oninformation={ontraininformation}/>{/if}
+      <MapOverview bind:this={overview} read={view.read} {text} {narrow} highlight={stripShown?stripTrain:undefined} worldCentre={visibleWorldCentre} oncentre={centreOverview}/>
     </div>
   {/if}
   {#if panel === 'view'}
@@ -869,6 +881,7 @@
         <label><input type="checkbox" checked={!mapViewOptions.hideTrees} onchange={e=>{mapViewOptions.hideTrees=!e.currentTarget.checked;}}/>{text.showTrees}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.showPassengers}/>{text.showPassengers}</label>
         <label><input type="checkbox" bind:checked={overviewPreference.visible}/>{text.showMinimap}</label>
+        <label class="sub-option"><input type="checkbox" bind:checked={trainStripPreference.visible} disabled={!overviewPreference.visible}/>{text.showTrainStrip}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.frameRate}/>{text.frameRate}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>

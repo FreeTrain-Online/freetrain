@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { downloadSave, importRequest, listSaveSlots, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportKind, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
@@ -206,8 +207,8 @@
       <p>{candidate.name}</p>
       {#if candidate.kind === 'partial'}<p>{text.changedContentHint}</p>{/if}
       {#if candidate.analysis.importable}<p>{text.legacyImportWarning}</p>{:else}<p role="alert">{text.changedContentBlocked}</p>{/if}
-      <div class="legacy-counts"><h3>{text.legacyKept}</h3><ul>{#each candidate.analysis.kept as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div>
-      <div class="legacy-counts"><h3>{text.legacyOmitted}</h3><ul>{#each candidate.analysis.removed as item}<li>{countName(item.key)}: {item.count}</li>{:else}<li>{text.legacyNothingOmitted}</li>{/each}</ul></div>
+      <ScrollFrame><div class="legacy-counts"><h3>{text.legacyKept}</h3><ul>{#each candidate.analysis.kept as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div></ScrollFrame>
+      <ScrollFrame><div class="legacy-counts"><h3>{text.legacyOmitted}</h3><ul>{#each candidate.analysis.removed as item}<li>{countName(item.key)}: {item.count}</li>{:else}<li>{text.legacyNothingOmitted}</li>{/each}</ul></div></ScrollFrame>
       {#snippet actions()}
         {#if candidate.analysis.importable}
           <button class="primary" disabled={busy || disabled || epoch !== legacyEpoch} onclick={importLegacy}>{candidate.kind === 'legacy' ? text.legacyImport : text.confirmLoad}</button>

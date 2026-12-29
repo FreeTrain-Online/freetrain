@@ -8,6 +8,7 @@
  // message and sends only on Confirm. The source window waits for opening time
  // (営業開始までお待ちください); this panel opens at any time and shows the status
  // and the next opening, with transactions disabled until the counter opens.
+ import ScrollFrame from './ScrollFrame.svelte';
  import {untrack} from 'svelte';
  import BankInstrumentTable from './BankInstrumentTable.svelte';
  import SteppedInput from './SteppedInput.svelte';
@@ -232,7 +233,7 @@
    <section class="bank-review" aria-labelledby="bank-review-title" data-testid="bank-review" data-kind={r.kind}>
     <h3 id="bank-review-title">{text[actionLabels[r.kind]]}</h3>
     {#if r.clamped}<p role="alert" data-testid="bank-clamped">{r.kind==='borrow'?text.bankClampLoan:r.kind==='deposit'?text.bankClampDeposit:text.bankClampRepay}</p>{/if}
-    <dl class="details">
+    <ScrollFrame style="flex:1 1 auto"><dl class="details">
      {#if r.kind==='borrow'||r.kind==='deposit'}
       <div><dt>{r.kind==='borrow'?text.bankLoanTerm:text.bankDepositTerm}</dt><dd data-testid="bank-review-term">{text.bankYears.replace('{years}',String(r.years))}</dd></div>
       <div><dt>{text.bankRate}</dt><dd data-testid="bank-review-rate">{formatCounterRate(rate,view.locale)}</dd></div>
@@ -255,7 +256,7 @@
       {#if r.kind==='cancelNow'}<div><dt>{text.bankPayout}</dt><dd data-testid="bank-review-amount">{money(r.amount)}</dd></div>
       {:else}<p class="hint">{text.bankAtMaturityNote}</p>{/if}
      {/if}
-    </dl>
+    </dl></ScrollFrame>
     <div class="form-actions">
      <button type="button" class="primary" id="bank-confirm" data-testid="bank-confirm" disabled={blocked||submitting} onclick={confirm}>{text[confirmLabels[r.kind]]}</button>
      <button type="button" data-testid="bank-cancel" disabled={submitting} onclick={cancel}>{text.bankCancelReview}</button>
@@ -304,7 +305,7 @@
  .bank-notes p{margin:0}
  .bank-review{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--border)}
  .bank-review h3,.bank-review p{margin:0}
- .bank-review .details{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 32px;align-content:start;flex:1 1 auto;max-height:200px;margin:0;overflow-y:auto}
+ .bank-review .details{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 32px;align-content:start;max-height:200px;margin:0;overflow-y:auto}
  /* The tabs hang from the page's lower edge and stay in view while the panel scrolls. */
  .bank-tabs{position:sticky;inset-block-end:-8px;z-index:1;display:flex;gap:2px;margin-block-start:-1px;padding-inline:4px}
  .bank-tabs [role="tab"]{min-width:7em;padding-inline:10px;box-shadow:none}

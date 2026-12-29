@@ -6,6 +6,7 @@
  // published companies with units held (StockCompanyModule's retains set); book cost
  // (moneySpent) and gain (market value less book cost) are added so the window shows
  // what was paid. The chart stands under the list, not beside it, so every column fits.
+ import ScrollFrame from './ScrollFrame.svelte';
  import StockChart from './StockChart.svelte';
  import StockTable,{type StockColumn} from './StockTable.svelte';
  import {messages} from './lib/localization.ts';
@@ -46,10 +47,10 @@
    <p><span class="label">{text.sharesStatus}</span> <strong class="status" data-testid="shares-holdings-status" data-status={status}>{status==='open'?text.sharesOpen:status==='closed'?text.sharesClosed:text.sharesHoliday}</strong></p>
    <button type="button" data-testid="shares-holdings-counter" onclick={()=>onmarket(selected)}>{text.sharesTradingCounter}</button>
   </div>
-  <div class="holdings-list">
+  <ScrollFrame><div class="holdings-list">
    <StockTable companies={rows} {columns} locale={view.locale} caption={text.sharesHoldings} testid="shares-holdings-table" rowTestid="shares-holding" {selected} onselect={id=>{selected=id;}} foot={rows.length?totalRow:undefined}/>
    {#if !rows.length}<p class="hint" data-testid="shares-holdings-empty">{text.sharesNoHoldings}</p>{/if}
-  </div>
+  </div></ScrollFrame>
   <h3>{company?companyLabel(company.id,view.locale):rows.length?text.sharesSelectCompany:text.sharesChart}</h3>
   <StockChart {company} locale={view.locale} minute={read?.tick??'0'} testid="shares-holdings-chart"/>
  {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollFrame from './ScrollFrame.svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { catalogCategories, catalogBrowsableCategories, catalogItems, cityDesigns, genericVariant, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
@@ -88,7 +89,7 @@
   </div>
   <!-- The status region stays mounted while empty so screen readers announce the first search result. -->
   <p class="catalog-count" role="status">{queries[category].trim() ? text.catalogResults.replace('{count}', visible.length.toLocaleString(locale)).replace('{total}', total.toLocaleString(locale)) : ''}</p>
-  <div id="catalog-content" class="catalog-content" bind:this={list}>
+  <ScrollFrame><div id="catalog-content" class="catalog-content" bind:this={list}>
     <ul class="catalog" aria-label={text.buildings}>
       {#each shownCards as entry (`${entry.category}:${entry.item.id}`)}
         {@const item = entry.item}
@@ -171,5 +172,5 @@
     </ul>
     {#if shownCards.length < visible.length}<div bind:this={more} class="catalog-more" aria-hidden="true"></div>{/if}
     {#if !visible.length}<p>{text.catalogNoResults}</p>{/if}
-  </div>
+  </div></ScrollFrame>
 </aside>

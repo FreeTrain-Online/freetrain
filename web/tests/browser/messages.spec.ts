@@ -101,7 +101,7 @@ test('P9-08 EN desktop Owner: ticker messages, ticker log, message boxes, error 
  const dialog=page.getByRole('dialog',{name:en.errorTitle});await expect(dialog).toBeVisible();await expect(dialog).toContainText(en.errorOccurred);
  const details=await page.getByTestId('error-details').inputValue();
  expect(details).toContain('probe failure');expect(details).toMatch(/at .+/);
- for(const part of [`${en.reportBuild}: `,`${en.reportProtocol}: 19`,`${en.reportContentSet}: `,`${en.reportWorld}: `,`${en.reportRole}: owner`,`${en.reportRecent}:`,en.invalidPlacement,`${en.reportSteps}:`])expect(details).toContain(part);
+ for(const part of [`${en.reportBuild}: `,`${en.reportProtocol}: 20`,`${en.reportContentSet}: `,`${en.reportWorld}: `,`${en.reportRole}: owner`,`${en.reportRecent}:`,en.invalidPlacement,`${en.reportSteps}:`])expect(details).toContain(part);
  await dialog.getByRole('button',{name:en.errorReportCopy,exact:true}).click();
  await expect(page.getByTestId('error-details-copy')).toHaveText(en.errorReportCopied);
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(details);

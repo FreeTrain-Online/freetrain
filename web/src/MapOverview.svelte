@@ -5,11 +5,14 @@
   // viewport a positioned frame, so the map stays the page's only canvas.
   import type { ReadState } from './lib/session-client.ts';
   import type { Camera } from './lib/map-display.ts';
+  import { trainStripMarker } from './lib/train-strip.ts';
   import { overviewImage, overviewKey, overviewKeyStep, overviewPercent, overviewSize, overviewViewport, toOverview, type OverviewPlan } from './lib/map-overview.ts';
-  let { read, text, narrow, worldCentre, oncentre }: {
+  let { read, text, narrow, highlight, worldCentre, oncentre }: {
     read: ReadState;
     text: { minimap: string; minimapHint: string; minimapPosition: string };
     narrow: boolean;
+    /** The train chosen in the train control strip, ringed on the plan (STRETCH-TRAIN-STRIP). */
+    highlight?: string;
     /** The world point at the main view's unobscured centre. */
     worldCentre: () => { x: number; y: number };
     oncentre: (point: { u: number; v: number }, plan: OverviewPlan) => void;
@@ -20,6 +23,7 @@
   let view: { camera: Camera; width: number; height: number } | undefined;
   let announcement = $state('');
   const size = $derived(plan ? overviewSize(plan, narrow ? 180 : 240, narrow ? 120 : 160) : { width: 0, height: 0 });
+  const marker = $derived(plan && highlight ? trainStripMarker(plan, read, highlight) : undefined);
   // The image follows the world and its edits; ticks alone (moving trains) never rebuild it, and a busy
   // world rebuilds at most once a second.
   function build() {
@@ -99,6 +103,7 @@
   onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onlostpointercapture={up} onkeydown={keydown} oncontextmenu={event => event.preventDefault()}>
   {#if source}<img src={source} alt="" draggable="false" width={size.width} height={size.height}/>{/if}
   <div bind:this={frame} class="map-overview-viewport"></div>
+  {#if marker && plan}<div class="map-overview-train" data-testid="minimap-train" style:left={`${marker.u / plan.columns * size.width}px`} style:top={`${marker.v / plan.rows * size.height}px`}></div>{/if}
 </div>
 <span id="minimap-hint" class="sr-only">{text.minimapHint}</span>
 <span class="sr-only" aria-live="polite" data-testid="minimap-announcement">{announcement}</span>

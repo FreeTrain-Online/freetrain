@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollFrame from './ScrollFrame.svelte';
   import FleetControllerManager from './FleetControllerManager.svelte';
   import FleetControllerAssignment from './FleetControllerAssignment.svelte';
   import FleetDeploymentControls from './FleetDeploymentControls.svelte';
@@ -137,7 +138,7 @@
           <label class="field">{text.stockType}<select aria-label={text.stockType} disabled={!company} value={type} onchange={event=>model.setTrainSearch({type:event.currentTarget.value})}><option value="">{text.stockAll}</option>{#each types as t (t.value)}<option value={t.value}>{t.label}</option>{/each}</select></label>
           <label class="field catalog-search fleet-search"><input type="search" aria-label={text.catalogSearch} title={text.catalogSearch} placeholder={text.stockSearch} value={search} oninput={event=>model.setTrainSearch({query:event.currentTarget.value})}/><SearchIcon/></label>
         </div>
-        <ul class="catalog fleet-catalog" aria-label={text.stockPurchase}>
+        <ScrollFrame><ul class="catalog fleet-catalog" aria-label={text.stockPurchase}>
           {#each visible as item (item.id)}
             <li class="catalog-item" class:catalog-active={stock.id===item.id}>
               <button class="catalog-item-main" aria-pressed={stock.id===item.id} disabled={submitting} onclick={()=>selectStock(item.id)}>
@@ -146,7 +147,7 @@
               </button>
             </li>
           {/each}
-        </ul>
+        </ul></ScrollFrame>
         {#if !visible.length}<p role="status">{text.stockNoResults}</p>{/if}
       </div>
       <div class="fleet-details">
@@ -154,7 +155,7 @@
         <FormationPreview {stock} label={stockName} locale={locale}/>
         <dl class="stock-facts">
           <dt>{text.objectAuthor}</dt><dd>{stockText(stock,'author',locale)}</dd>
-          <dt>{text.stockDescription}</dt><dd class="stock-description">{stockText(stock,'description',locale)}</dd>
+          <dt>{text.stockDescription}</dt><dd><ScrollFrame watch={stockText(stock,'description',locale)}><div class="stock-description">{stockText(stock,'description',locale)}</div></ScrollFrame></dd>
           <dt>{text.stockSpeed}</dt><dd>{text[stockSpeedLabel(stock)]}</dd>
           <dt>{text.stockTripRange}</dt><dd data-testid="stock-trip-range">{tripLabel?text[tripLabel]:tripFailed?'—':'…'}</dd>
         </dl>
@@ -177,14 +178,14 @@
     <div class="fleet-layout fleet-placement">
       <div class="fleet-sidebar">
         {#if !trains.length}<p role="status">{text.stockEmpty}</p>{/if}
-        <ul class="catalog fleet-owned" aria-label={text.ownedStock}>
+        <ScrollFrame><ul class="catalog fleet-owned" aria-label={text.ownedStock}>
           {#each trains as item (item.id)}
             <li class="catalog-item" class:catalog-active={item.id===trainId}><button class="catalog-item-main" aria-pressed={item.id===trainId} disabled={submitting} onclick={()=>{if(item.id!==trainId)requestNavigation(()=>{trainId=item.id;dirty=false;failed=false;});}}>
               <CatalogPreview id={item.cars[0].definition.recipeId} unavailable={text.catalogPreviewUnavailable}/>
               <span><strong>{item.name}</strong><small>#{item.id} · {fmt(item.cars.length)} {text.stockCarsUnit} · {item.state==='unplaced'?text.stockUnplaced:text.stockPlaced}</small></span>
             </button></li>
           {/each}
-        </ul>
+        </ul></ScrollFrame>
       </div>
       <div class="fleet-details">
         {#if train}

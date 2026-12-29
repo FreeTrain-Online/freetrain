@@ -217,6 +217,8 @@
   "frameRateMeter": "{fps} fps · draw {paint} ms · longest frame {worst} ms",
   "frameMeter": "Frame rate",
   "showMinimap": "Show minimap",
+  "showTrainStrip": "Display train control strip",
+  "trainStrip": "Train control strip",
   "minimap": "Minimap",
   "minimapHint": "Click, tap or drag on the minimap to centre the map there. With the minimap focused, the arrow keys move the view by a sixteenth of the world (Shift: a quarter) and Home returns to the middle. The white frame is the map view. Centring here stops following a train.",
   "minimapPosition": "View centred {x}% across and {y}% down the world",
