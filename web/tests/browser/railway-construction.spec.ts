@@ -130,10 +130,11 @@ test('illegal topology draws red nodes and segments even without server route ce
   const response=page.waitForResponse(r=>r.url().includes('/api/railway/preview')&&r.request().postDataJSON().to.y===23);
   await click(page,34,23,1,'hover');
   const rejected=await (await response).json();expect(rejected.legal).toBe(false);expect(rejected.cells).toEqual([]);
-  await expect.poll(()=>colors([{x:34,y:23,offset:10,color:[176,0,32]},{x:34,y:25,color:[176,0,32]}])).toEqual([true,true]);
+  await expect.poll(()=>colors([{x:34,y:23,offset:5,color:[176,0,32]},{x:34,y:25,color:[176,0,32]}])).toEqual([true,true]);
   await click(page,38,23,1,'hover');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');
-  await expect.poll(()=>colors([{x:34,y:27,offset:10,color:[18,110,121]},{x:36,y:25,color:[8,126,99]}])).toEqual([true,true]);
+  // The ghost replaces the green route line; the Shift-clicked node stays marked.
+  await expect.poll(()=>colors([{x:34,y:27,offset:5,color:[18,110,121]},{x:36,y:25,color:[8,126,99]}])).toEqual([true,false]);
   await assertExact(await save(page),bytes,"await save(page)");
  }finally{await replace(page,original);}
 });

@@ -41,7 +41,7 @@
     const request=hoverRequest=new AbortController();
     try{
       const quote=await model.previewFleetDeployment(deploymentQuery('place',trainId,tail),request.signal);
-      if(hoverRequest===request)onoutline?.({legal:quote.legal,cells:quote.legal?quote.cars.map(c=>c.location):[tail]});
+      if(hoverRequest===request)onoutline?.(quote.legal?{legal:true,cells:quote.cars.map(c=>c.location),train:quote}:{legal:false,cells:[tail]});
     }catch{if(hoverRequest===request)clearHover();} // The next movement asks again.
   }
   $effect(()=>{void trainId;void read.worldEpoch;void placeable;untrack(clearHover);});

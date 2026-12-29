@@ -11,7 +11,7 @@
   import { coordinateFields } from './lib/dev-mode.ts';
   import { railwayRevision, railwayReasons, railwayStartLevel } from './lib/railway-edit.ts';
   let {model,view,picked,level=$bindable(1),onpreview,onpoints,onreveal,heightCut}:
-    {model:ShellModel;view:ShellState;picked?:Position;level?:number;onpreview:(p?:SlopePreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:(level:number)=>void;heightCut:number}=$props();
+    {model:ShellModel;view:ShellState;picked?:Position;level?:number;onpreview:(p?:SlopePreview)=>void;onpoints:(p:Position[])=>void;onreveal:(level:number)=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
   const slopeDirections=[{value:0,label:'slopeNorth'},{value:2,label:'slopeEast'},{value:4,label:'slopeSouth'},{value:6,label:'slopeWest'}] as const;
   let action=$state<'lay'|'remove'>('lay'),climb=$state<0|2|4|6>(2);
@@ -22,7 +22,11 @@
   let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
   function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
-  function points(){onpoints(hasTarget?[{position:{x,y,z:level},label:'A'}]:[]);}
+  // The quote shows the whole ramp. The picked voxel needs a mark only without one.
+  function points(){
+    const quoted=result?result.members.length>0:status==='checking'||hoverKey!==''&&status!=='failed';
+    onpoints(hasTarget&&!quoted?[{x,y,z:level}]:[]);
+  }
   function edit(){reset();points();}
   export function usesAutomaticPick(){return autoLevel||action==='remove';}
   export function cancelDraft(){const had=hasTarget||status!=='idle';reset();hasTarget=false;onpoints([]);return had;}
@@ -48,22 +52,22 @@
     if(blocked)return;const key=hoverKey;reset();hoverKey=key;const read=view.read,revision=railwayRevision(read);if(!read||revision===undefined)return;
     if(detect&&autoLevel){const z=railwayStartLevel(read,{x,y},heightCut);if(z!==undefined)level=z;}
     if(![x,y,level].every(Number.isSafeInteger)){status='failed';return;}
-    hasTarget=true;points();
+    hasTarget=true;
     const query:SlopeQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as SlopeQuery['expectedContentVersion'],position:{x,y,z:level},action,climb};
-    const id=version;fence=constructionFence(read);status='checking';request=new AbortController();
+    const id=version;fence=constructionFence(read);status='checking';points();request=new AbortController();
     try{
       const preview=await model.previewSlope(query,request.signal);
       if(id!==version||fence!==constructionFence(view.read)||blocked)return;
-      result=preview;status='ready';onpreview(preview);
+      result=preview;status='ready';onpreview(preview);points();
       if(place&&preview.legal)await commit();
-    }catch{if(id===version){status='failed';onpreview();}}
+    }catch{if(id===version){status='failed';onpreview();points();}}
   }
   async function commit(){
     if(blocked||status!=='ready'||!result?.legal||fence!==constructionFence(view.read))return;
     const id=version,query=result.query;submitting=true;
     const accepted=await model.send({kind:'editSlope',query});submitting=false;
     if(id!==version)return;
-    if(accepted){cancelDraft();void tick().then(hover.resume);}else {reset();status='stale';}
+    if(accepted){cancelDraft();void tick().then(hover.resume);}else {reset();status='stale';points();}
   }
   $effect(()=>{const p=picked;if(p)untrack(()=>{
     if(blocked)return;
@@ -72,7 +76,7 @@
   });});
   $effect(()=>{
     const current=constructionFence(view.read);
-    if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';}
+    if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';untrack(points);}
     if(view.connection!=='ready'||view.role==='observer')untrack(()=>cancelDraft());
   });
   $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();onpoints([]);});

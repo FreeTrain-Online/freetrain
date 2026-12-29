@@ -262,6 +262,21 @@ Confirm, as does a removal opened from an inspector's Remove button: the pointer
 crossing the map does not replace that quote. [placement-hover.ts](../../web/src/lib/placement-hover.ts)
 tracks the pointed target; each task owns its quote.
 
+A legal quote that places something shows its art, translucent, as ExAV's
+controllers do with `drawAlpha`: a tool with only an outline is unfinished. The
+ghost replaces the outline, route line and end marks (`MapGhost.covers`). They
+stay where the art says too little: illegal quotes, removals, skipped cells, art
+that cannot be loaded, bought land (its art can look like the ground around it)
+and the half and front of a half-voxel building. A picked start is marked until
+the first quote, and Shift-clicked nodes always, since another Shift-click takes
+one out. Crosses mark what a build destroys, except the hill a tunnel drills. [rail-ghost.ts](../../web/src/lib/rail-ghost.ts) has the rail,
+slope and train sprites, `coverPreviewLayers` in
+[land-edit.ts](../../web/src/lib/land-edit.ts) bought land and ground cover, and
+[map-ghost.ts](../../web/src/lib/map-ghost.ts) prepares and draws a ghost.
+Special rails show their own pieces, where ExAV shows plain track, and a train
+to be placed shows its cars, where ExAV shows nothing. A forest's trees are an
+example: the server scatters the real ones when it plants them.
+
 One primary panel, one optional compact tool card, one menu and one modal are
 enough. A panel may coexist with a selected construction tool, but targeting is
 suspended, its old geometry cleared, and its tool card says “Close panel to

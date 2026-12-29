@@ -136,8 +136,8 @@ for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deplo
   const withdraw=page.locator('.fleet-details').getByRole('button',{name:text.deploymentWithdraw,exact:true}),move=page.getByRole('button',{name:text.trainMove,exact:true}),reverse=page.getByRole('button',{name:text.fleetReverse,exact:true});
   // An unplaced train has the hint where its actions will be, and the pointed track shows what a click would do.
   const hint=page.getByText(text.deploymentHint,{exact:true});await expect(hint).toBeVisible();await expect(withdraw).toBeDisabled();for(const button of [reverse,move])await expect(button).toHaveCount(0);
-  await clickCell(page,28,27,1,'hover');await expect(canvas).toHaveAttribute('data-placement-outline','legal 29,27,1 28,27,1');await page.screenshot({path:`${evidence}/deployment-outline-${locale}.png`});
-  await clickCell(page,36,27,2,'hover');await expect(canvas).toHaveAttribute('data-placement-outline','illegal 36,27,2');await page.screenshot({path:`${evidence}/deployment-outline-illegal-${locale}.png`});
+  await clickCell(page,28,27,1,'hover');await expect(canvas).toHaveAttribute('data-placement-outline','legal 29,27,1 28,27,1');await expect(canvas).toHaveAttribute('data-train-ghost-sprites','2');await page.screenshot({path:`${evidence}/deployment-outline-${locale}.png`});
+  await clickCell(page,36,27,2,'hover');await expect(canvas).toHaveAttribute('data-placement-outline','illegal 36,27,2');await expect(canvas).toHaveAttribute('data-train-ghost-sprites','0');await page.screenshot({path:`${evidence}/deployment-outline-illegal-${locale}.png`});
   await clickCell(page,28,30,1,'hover');await expect(canvas).toHaveAttribute('data-placement-outline','');
   await clickCell(page,28,27,1,'hover');await expect(canvas).toHaveAttribute('data-placement-outline',/^legal/);await page.getByRole('heading',{level:2}).first().hover();await expect(canvas).toHaveAttribute('data-placement-outline','');
   await assertExact(await save(page),bought,"await save(page)");

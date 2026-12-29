@@ -4,6 +4,7 @@ import { withRecipes } from './pack-catalogs.ts';
 import { platformStyles, specialRails, type PassageMaterial, type PlatformStyle, type SignalDirection, type Speed } from './building-catalog.ts';
 import { catalogPreviewLayers, drawPreviewGround } from './catalog-preview.ts';
 import { drawDirectionArrow } from './direction-arrow.ts';
+import { coverChance, forestCellLayers } from './land-edit.ts';
 import type { CityCatalogChoice } from './fixed-city-edit.ts';
 import { landPropertyArt, landPropertyRecipe } from './land-property-art.ts';
 import { offset } from './map-geometry.ts';
@@ -157,24 +158,13 @@ function passageScene(place: Place, material: PassageMaterial, part: 'passage' |
 function coverScene(content: RenderCatalog, place: Place, id: string): TaskScene {
   const recipe = content.renderRecipes.find(r => r.id === id), focus: Vec3[] = [[0, 0, 0]];
   const fill = (cell: (x: number, y: number) => Layer[]): TaskScene => ({ layers: range(-16, 16).flatMap(x => range(Math.max(-16, -x - 26, x - 9), Math.min(16, 26 - x, x + 9)).flatMap(y => cell(x, y))), focus });
-  // The game chooses at random; the picture always makes the same choices.
-  const chance = (x: number, y: number, i = 0) => { let n = Math.imul(x + 97, 374761393) ^ Math.imul(y + 89, 668265263) ^ Math.imul(i + 1, 1274126177); n = Math.imul(n ^ n >>> 13, 1103515245); return (n ^ n >>> 16) >>> 0; };
   const mod = (n: number) => (n % 3 + 3) % 3;
   switch (recipe?.handler) {
     case 'creek': return { layers: range(-14, 14).flatMap(y => place(id, [0, y, 0], { connections: 10 })), focus };
     case 'vinyl': return fill((x, y) => place(id, [x, y, 0], { index: recipe.fields.axis === 'x' ? 2 - mod(x) : mod(y) }));
     case 'rice': return fill((x, y) => place(id, [x, y, 0], { x: mod(x), y: mod(y) }));
-    case 'random-land': { const lands = recipe.fields.lands as string[]; return fill((x, y) => place(lands[chance(x, y) % lands.length], [x, y, 0])); }
-    case 'forest': {
-      const ground = recipe.frames.find(f => f.key === 'ground'), kinds = recipe.frames.filter(f => f.key.startsWith('tree/'));
-      const density = Number(recipe.fields.density ?? 1), at = (frame: Layer['frame'], x: number, y: number, dx = 0, dy = 0): Layer =>
-        ({ entityId: `${x}/${y}`, recipeId: id, position: [x, y, 0], frame: { ...frame, cell: [0, 0, 0], anchor: [frame.anchor![0] - dx, frame.anchor![1] - dy] } });
-      // ForestBuilder: up to twice the density of trees, each somewhere on the voxel.
-      return fill((x, y) => [...(ground ? [at(ground, x, y)] : []), ...range(1, 1 + chance(x, y) % Math.max(1, 2 * density)).map(i => {
-        const r = chance(x, y, i), a = r % 16, b = (r >>> 4) % 16;
-        return { dx: a + b, dy: (b - a >> 1) + 10, kind: kinds[(r >>> 8) % kinds.length] };
-      }).sort((a, b) => a.dy - b.dy).map(t => at(t.kind, x, y, t.dx, t.dy))]);
-    }
+    case 'random-land': { const lands = recipe.fields.lands as string[]; return fill((x, y) => place(lands[coverChance(x, y) % lands.length], [x, y, 0])); }
+    case 'forest': return fill((x, y) => forestCellLayers(recipe, [x, y, 0]));
     default: return fill((x, y) => place(id, [x, y, 0]));
   }
 }

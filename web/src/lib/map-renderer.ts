@@ -49,7 +49,11 @@ import type { RailwayPickPolicy } from './railway-renderer.ts';
 import type { TerrainOperationIndex } from './terrain-operation-index.ts';
 import {stationNamePositions,type StationLabels} from './station-labels.ts';
 import {labelFont,labelPixels} from './name-labels.ts';
-import {creekPreviewLayers} from './land-edit.ts';
+import {coverPreviewLayers,creekPreviewLayers} from './land-edit.ts';
+import {landPropertyArt} from './land-property-art.ts';
+import {railPreviewLayers,railPreviewRecipes,slopePreviewLayers,trainPreviewLayers} from './rail-ghost.ts';
+import {speedLimitCatalog} from './speed-limit-display.ts';
+import {MapGhost,previewId} from './map-ghost.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
 import {PlatformCrowds} from './platform-passengers.ts';
@@ -83,13 +87,13 @@ function sameVisuals(a:ReadState,b:ReadState):boolean {
 }
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
 /** The cells a click would fill with a train or, when it cannot stand there, the pointed track. */
-export interface PlacementOutline {legal:boolean;cells:Position[]}
+export interface PlacementOutline {legal:boolean;cells:Position[];/** The quote of a train that can stand there. */train?:import('../generated/contracts.ts').FleetDeploymentPreview}
 export interface MapOptions {
   /** Land value inspection heatmap: terrain only, ground faces colored by band (P9-12 extension). */
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; /** Picked points of a route that nothing else on the map shows. */railPoints?:Position[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
@@ -102,12 +106,12 @@ export class MapRenderer {
   private lastMoving=new Map<string,MovingCar>();
   private compositor=new TrainCompositor();
   private renderCatalog?:RenderCatalog;
-  private stationGhostKey='';
-  private stationGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
-  private landGhostKey='';
-  private landGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
-  private roadGhostKey='';
-  private roadGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
+  private stationGhost=new MapGhost(()=>this.invalidate());
+  private landGhost=new MapGhost(()=>this.invalidate());
+  private roadGhost=new MapGhost(()=>this.invalidate());
+  private railGhost=new MapGhost(()=>this.invalidate());
+  private slopeGhost=new MapGhost(()=>this.invalidate());
+  private trainGhost=new MapGhost(()=>this.invalidate());
   private motionPainted=false;
   resetTrainMotion() {this.motion.reset();this.lastMoving.clear();this.motionPainted=false;}
   resumeTrainMotion(now:number) {this.motion.resume(now);this.motionPainted=false;}
@@ -382,34 +386,32 @@ export class MapRenderer {
         ctx.fillStyle='#ffeaa0aa';ctx.fill();ctx.strokeStyle='#126e79';ctx.lineWidth=2;ctx.stroke();
         ctx.beginPath();ctx.arc(x,y,2*camera.zoom,0,2*Math.PI);ctx.fillStyle='#126e79';ctx.fill();
       }
+      const land=options.landPreview;
+      const water=options.heightCut>=read.map.levels-1?read.terrain!.waterLevel:0;
+      // The ghosts of the tools below: the art each quote would build, in place of an outline
+      // where the art can be prepared. Illegal work and removals have only the outline.
+      const ghostCatalog=this.renderCatalog,ghostCenterX=Math.trunc((read.map.height-1)/2);
+      const quoteKey=(preview:object|undefined)=>preview&&ghostCatalog?JSON.stringify([read.worldEpoch,previewId(preview),variant,options.heightCut,water]):'';
+      const drawGhost=(ghost:MapGhost)=>ghost.draw(ctx,this.terrainView!,width,height);
+      this.landGhost.update(quoteKey(land),async()=>{
+        const needed=[land!.query.definition,...land!.cells.map(c=>c.definition)].flatMap(d=>d&&d.packId!==bundledPackId?[d.recipeId]:[]);
+        const loaded=landPropertyArt(await withRecipes(ghostCatalog!,new Set(needed)));
+        const layers=land!.query.action==='fence'?fencePreviewLayers(loaded,land!,ghostCenterX,options.heightCut,water):
+          [...creekPreviewLayers(loaded,land!,ghostCenterX,options.heightCut,water),...coverPreviewLayers(loaded,land!,ghostCenterX,options.heightCut,water)];
+        return layers.length?this.terrainCache.ready(loaded,layers,variant):undefined;
+      });
+      // Bought land keeps its tint: its art can look the same as the ground around it.
+      const landCovered=!!land&&land.query.action!=='buy'&&this.landGhost.covers;
       for(const site of options.terrainSites??[]) {
-        if(site.position.z>options.heightCut)continue;
+        if(site.position.z>options.heightCut||landCovered&&!site.skipped)continue;
         const p=toScreen(site.position,camera,width,height,this.space);ctx.strokeStyle=site.skipped?'#b00020':options.remove?'#bf4a19':'#126e79';ctx.fillStyle=site.skipped?'#b0002030':options.remove?'#bf4a1940':'#126e7940';ctx.lineWidth=2;
         ctx.beginPath();ctx.moveTo(p.x,p.y-8*camera.zoom);ctx.lineTo(p.x+16*camera.zoom,p.y);ctx.lineTo(p.x,p.y+8*camera.zoom);ctx.lineTo(p.x-16*camera.zoom,p.y);ctx.closePath();ctx.fill();ctx.stroke();
       }
-      const land=options.landPreview;
-      const water=options.heightCut>=read.map.levels-1?read.terrain!.waterLevel:0;
-      const landKey=land&&this.renderCatalog?JSON.stringify([land,variant,options.heightCut,water]):'';
-      if(landKey!==this.landGhostKey){
-        this.landGhostKey=landKey;this.landGhost=undefined;
-        if(landKey&&land&&this.renderCatalog){
-          const baseCatalog=this.renderCatalog;
-          const needed=land.query.definition&&land.query.definition.packId!==bundledPackId?[land.query.definition.recipeId]:[];
-          const previewLayers=land.query.action==='fence'?fencePreviewLayers:creekPreviewLayers;
-          void withRecipes(baseCatalog,needed).then(loaded=>{
-            const layers=previewLayers(loaded,land,Math.trunc((read.map.height-1)/2),options.heightCut,water);
-            return layers.length?this.terrainCache.ready(loaded,layers,variant):undefined;
-          }).then(ready=>{
-            if(this.landGhostKey===landKey&&ready){this.landGhost=ready;this.invalidate();}
-          }).catch(()=>{if(this.landGhostKey===landKey)this.invalidate();});
-        }
-      }
-      if(this.landGhost){
-        ctx.save();ctx.globalAlpha=.55;this.landGhost.draw(ctx,this.terrainView);ctx.restore();
-      }
-      const fencePreview=land?.query.action==='fence',ghostCount=this.landGhost?.layers.length??0;
-      this.canvas.dataset.creekGhostCells=String(fencePreview?0:ghostCount);
-      this.canvas.dataset.fenceGhostEdges=String(fencePreview?ghostCount:0);
+      drawGhost(this.landGhost);
+      const fencePreview=land?.query.action==='fence',creekPreview=land?.cells.some(c=>c.creekConnections!==undefined)===true;
+      this.canvas.dataset.creekGhostCells=String(creekPreview?this.landGhost.size:0);
+      this.canvas.dataset.fenceGhostEdges=String(fencePreview?this.landGhost.size:0);
+      this.canvas.dataset.coverGhostSprites=String(fencePreview||creekPreview?0:this.landGhost.size);
       // The ghost uses the server's exact visited cells and patterns. A height
       // cut hides the overlay at that level just as it hides constructed rail.
       ctx.save();
@@ -433,19 +435,13 @@ export class MapRenderer {
       this.canvas.dataset.stationGhostCells=String(ghost?.positions.length??0);
       const stationType=station?[...stationDefinitions,...fixedCityDefinitions.map(d=>({...d,height:d.minimumHeight}))].find(d=>d.reference.recipeId===station.query.definition?.recipeId):undefined;
       const stationCap=station&&stationType&&(!('kind' in stationType)||stationType.kind!=='half')&&options.heightCut!==read.map.levels-1&&options.heightCut<station.query.position.z+(options.cityPreview?.query.height??stationType.height);
-      const ghostKey=JSON.stringify([read.worldEpoch,read.requiredPacks,ghost,variant,options.heightCut]);
-      if(ghostKey!==this.stationGhostKey){
-        this.stationGhostKey=ghostKey;this.stationGhost=undefined;
-        if(ghost?.legal&&!stationCap&&ghost.query.action==='place'&&this.renderCatalog){
-          const baseCatalog=this.renderCatalog;
-          const entries=platform?('from' in platform.query?passageGhost(read,platform as import('../generated/contracts.ts').PassagePreview):'secondLane' in platform.query?widePlatformGhost(platform.query,platform.positions):thinPlatformGhost(platform.query,platform.positions)):[{position:station!.query.position,recipeId:station!.query.definition!.recipeId}];
-          void withRecipes(baseCatalog,entries.map(e=>e.recipeId)).then(catalog=>{
-            const layers=traversal(entries.flatMap(e=>{const recipe=catalog.renderRecipes.find(r=>r.id===e.recipeId);if(!recipe)throw new Error('Preview recipe unavailable');const p=e.position;return instantiate(recipe,'station-preview',[p.x-Math.trunc((read.map.height-1)/2),p.y,p.z],{height:options.cityPreview?.query.height,...(options.cityPreview?.query.half?{selectors:{direction:options.cityPreview.query.half.direction,side:options.cityPreview.query.half.side==='fore'?0:1,color:options.cityPreview.query.half.color}}:{})}).map(l=>'stage' in e?{...l,frame:{...l.frame,stage:e.stage as number}}:l);})).filter(l=>l.position[2]<=options.heightCut&&(options.heightCut!==read.map.levels-1||l.position[2]>=read.terrain!.waterLevel));
-            return this.terrainCache.ready(catalog,layers,variant);
-          }).then(ready=>{if(this.stationGhostKey===ghostKey){this.stationGhost=ready;this.invalidate();}}).catch(()=>{if(this.stationGhostKey===ghostKey)this.invalidate();});
-        }
-      }
-      this.canvas.dataset.stationGhostReady=ghost?.legal&&(ghost.query.action==='remove'||stationCap||this.stationGhost)?'true':'false';
+      this.stationGhost.update(quoteKey(ghost?.legal&&!stationCap&&ghost.query.action==='place'?ghost:undefined),async()=>{
+        const entries=platform?('from' in platform.query?passageGhost(read,platform as import('../generated/contracts.ts').PassagePreview):'secondLane' in platform.query?widePlatformGhost(platform.query,platform.positions):thinPlatformGhost(platform.query,platform.positions)):[{position:station!.query.position,recipeId:station!.query.definition!.recipeId}];
+        const catalog=await withRecipes(ghostCatalog!,entries.map(e=>e.recipeId));
+        const layers=traversal(entries.flatMap(e=>{const recipe=catalog.renderRecipes.find(r=>r.id===e.recipeId);if(!recipe)throw new Error('Preview recipe unavailable');const p=e.position;return instantiate(recipe,'station-preview',[p.x-Math.trunc((read.map.height-1)/2),p.y,p.z],{height:options.cityPreview?.query.height,...(options.cityPreview?.query.half?{selectors:{direction:options.cityPreview.query.half.direction,side:options.cityPreview.query.half.side==='fore'?0:1,color:options.cityPreview.query.half.color}}:{})}).map(l=>'stage' in e?{...l,frame:{...l.frame,stage:e.stage as number}}:l);})).filter(l=>l.position[2]<=options.heightCut&&(options.heightCut!==read.map.levels-1||l.position[2]>=read.terrain!.waterLevel));
+        return this.terrainCache.ready(catalog,layers,variant);
+      });
+      this.canvas.dataset.stationGhostReady=ghost?.legal&&(ghost.query.action==='remove'||stationCap||this.stationGhost.ready)?'true':'false';
       const cityHalf=options.cityPreview?.query.half;
       let halfOverlayTag='';
       if(ghost){
@@ -453,6 +449,7 @@ export class MapRenderer {
         const ghostPositions=ghost.positions.length?ghost.positions:['from' in ghost.query?ghost.query.from:ghost.query.position];
         const strokeColor=ghost.legal?(ghost.query.action==='remove'?'#bf4a19':'#087e63'):'#b00020';
         if(cityHalf){
+          // The sprite alone does not say which half or front it takes, so this cursor stays.
           // Draw the half-voxel cursor under the ghost sprite (ExAV HVControllerImpl / HVCursor parity):
           // place mode shades the active half inside the full tile diamond and marks the front edge;
           // remove mode highlights only the targeted half parallelogram.
@@ -480,13 +477,11 @@ export class MapRenderer {
               ctx.lineWidth=2;ctx.stroke();
             }
           }
-          ctx.globalAlpha=.55;
-          this.stationGhost?.draw(ctx,{x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom});ctx.globalAlpha=1;
+          drawGhost(this.stationGhost);
         }else{
-          ctx.globalAlpha=.55;
-          this.stationGhost?.draw(ctx,{x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom});ctx.globalAlpha=1;
+          drawGhost(this.stationGhost);
           ctx.strokeStyle=strokeColor;ctx.lineWidth=2;
-          for(const position of ghostPositions){
+          if(!this.stationGhost.covers)for(const position of ghostPositions){
             if(position.z>options.heightCut)continue;
             const p=toScreen(position,camera,width,height,this.space),rx=16*camera.zoom,ry=8*camera.zoom;
             ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();if(stationCap&&position.z===('from' in ghost.query?ghost.query.from:ghost.query.position).z){ctx.fillStyle='#808080';ctx.fill();}ctx.stroke();
@@ -499,36 +494,33 @@ export class MapRenderer {
       this.canvas.dataset.cityHalfOverlay=halfOverlayTag;
       const rail=options.railPreview;
       const road=rail?.legal&&(rail.query.infrastructure==='road'||(rail.query.infrastructure==='car'||rail.query.infrastructure==='accessory')&&rail.query.action==='lay')?rail:undefined;
-      const roadKey=road&&this.renderCatalog?JSON.stringify([read.worldEpoch,road,variant,options.heightCut,water]):'';
-      if(roadKey!==this.roadGhostKey){
-        this.roadGhostKey=roadKey;this.roadGhost=undefined;
-        const baseCatalog=this.renderCatalog;
-        if(roadKey&&road&&baseCatalog){
-          const needed=new Set<string>();
-          if(road.query.infrastructure==='car'&&road.query.carType)needed.add(road.query.carType);
-          if(road.query.infrastructure==='accessory'&&road.query.accessoryType)needed.add(road.query.accessoryType);
-          if(road.query.roadDefinition)needed.add(road.query.roadDefinition.recipeId);
-          for(const cell of road.cells)if(cell.afterRoad)needed.add(cell.afterRoad.definition.recipeId);
-          void withRecipes(baseCatalog,needed).then(catalog=>{
-            const centerX=Math.trunc((read.map.height-1)/2);
-            const layers=road.query.infrastructure==='car'?roadCarPreviewLayers(catalog,road,read,centerX,options.heightCut):road.query.infrastructure==='accessory'?roadAccessoryPreviewLayers(catalog,road,read,centerX,options.heightCut):roadPreviewLayers(catalog,road,centerX,options.heightCut,water);
-            return this.terrainCache.ready(catalog,layers,variant);
-          }).then(ready=>{
-            if(this.roadGhostKey===roadKey){this.roadGhost=ready;this.invalidate();}
-          }).catch(()=>{if(this.roadGhostKey===roadKey)this.invalidate();});
-        }
-      }
-      if(this.roadGhost){
-        ctx.save();ctx.globalAlpha=.55;this.roadGhost.draw(ctx,this.terrainView);ctx.restore();
-      }
-      this.canvas.dataset.roadGhostCells=String(this.roadGhost?.layers.length??0);
+      this.roadGhost.update(quoteKey(road),async()=>{
+        const {query,cells}=road!,needed=new Set<string>();
+        if(query.infrastructure==='car'&&query.carType)needed.add(query.carType);
+        if(query.infrastructure==='accessory'&&query.accessoryType)needed.add(query.accessoryType);
+        if(query.roadDefinition)needed.add(query.roadDefinition.recipeId);
+        for(const cell of cells)if(cell.afterRoad)needed.add(cell.afterRoad.definition.recipeId);
+        const catalog=await withRecipes(ghostCatalog!,needed);
+        const layers=query.infrastructure==='car'?roadCarPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut):query.infrastructure==='accessory'?roadAccessoryPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut):roadPreviewLayers(catalog,road!,ghostCenterX,options.heightCut,water);
+        return this.terrainCache.ready(catalog,layers,variant);
+      });
+      drawGhost(this.roadGhost);
+      const track=rail?.legal&&!road&&rail.query.action==='lay'?rail:undefined;
+      this.railGhost.update(quoteKey(track),async()=>{
+        const catalog=speedLimitCatalog(await withRecipes(ghostCatalog!,railPreviewRecipes(track!)));
+        return this.terrainCache.ready(catalog,railPreviewLayers(catalog,track!,ghostCenterX,options.heightCut,water),variant);
+      });
+      drawGhost(this.railGhost);
+      this.canvas.dataset.railGhostSprites=String(this.railGhost.size);
+      this.canvas.dataset.roadGhostCells=String(this.roadGhost.size);
       if(rail){
         ctx.strokeStyle=rail.legal?(rail.query.action==='remove'?'#bf4a19':'#087e63'):'#b00020';ctx.lineWidth=3;
+        const covered=rail.query.action==='lay'&&(this.railGhost.covers||this.roadGhost.covers);
         ctx.beginPath();let started=false;
         // Rejected topology can have no cells. Keep the requested segments
         // visible so the invalid route still has clear feedback on the map.
-        const route=rail.cells.length?rail.cells.map(cell=>cell.position):rail.legal?[]:[rail.query.from,...(rail.query.via??[]),rail.query.to];
-        if(rail.legal&&rail.query.via?.length&&rail.query.from.x===rail.query.to.x&&rail.query.from.y===rail.query.to.y&&rail.query.from.z===rail.query.to.z)route.push(rail.query.from);
+        const route=covered?[]:rail.cells.length?rail.cells.map(cell=>cell.position):rail.legal?[]:[rail.query.from,...(rail.query.via??[]),rail.query.to];
+        if(!covered&&rail.legal&&rail.query.via?.length&&rail.query.from.x===rail.query.to.x&&rail.query.from.y===rail.query.to.y&&rail.query.from.z===rail.query.to.z)route.push(rail.query.from);
         for(const position of route){
           if(position.z>options.heightCut)continue;
           const p=toScreen(position,camera,width,height,this.space);
@@ -536,12 +528,17 @@ export class MapRenderer {
         }
         ctx.stroke();
         for(const loss of rail.losses){
-          if(loss.position.z>options.heightCut)continue;
+          // A tunnel always takes the hill on its way: a cross on every voxel would say nothing.
+          if(loss.position.z>options.heightCut||covered&&rail.query.infrastructure==='tunnel'&&loss.kind==='reclamation')continue;
           const p=toScreen(loss.position,camera,width,height,this.space),r=5*camera.zoom;
           ctx.beginPath();ctx.moveTo(p.x-r,p.y-r);ctx.lineTo(p.x+r,p.y+r);ctx.moveTo(p.x+r,p.y-r);ctx.lineTo(p.x-r,p.y+r);ctx.stroke();
         }
       }
       const slope=options.slopePreview,space=this.space;
+      this.slopeGhost.update(quoteKey(slope?.legal&&slope.query.action==='lay'?slope:undefined),async()=>
+        this.terrainCache.ready(ghostCatalog!,slopePreviewLayers(ghostCatalog!,slope!,ghostCenterX,options.heightCut,water),variant));
+      drawGhost(this.slopeGhost);
+      this.canvas.dataset.slopeGhostSprites=String(this.slopeGhost.size);
       this.canvas.dataset.slopeGhostCells=String(slope?.members.length??0);
       if(slope){
         ctx.strokeStyle=slope.legal?(slope.query.action==='remove'?'#bf4a19':'#087e63'):'#b00020';
@@ -551,9 +548,11 @@ export class MapRenderer {
           const p=toScreen(position,camera,width,height,space),rx=14*camera.zoom,ry=7*camera.zoom;
           ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();ctx.stroke();
         };
-        for(const m of slope.members){ctx.setLineDash(m.kind==='traffic'?[]:[5,3]);diamond(m.position);}
-        ctx.setLineDash([1,3]);for(const p of slope.addedPiers)diamond(p);
-        ctx.setLineDash([]);
+        if(!this.slopeGhost.covers){
+          for(const m of slope.members){ctx.setLineDash(m.kind==='traffic'?[]:[5,3]);diamond(m.position);}
+          ctx.setLineDash([1,3]);for(const p of slope.addedPiers)diamond(p);
+          ctx.setLineDash([]);
+        }
         for(const loss of slope.losses){
           if(loss.position.z>options.heightCut)continue;
           const p=toScreen(loss.position,camera,width,height,this.space),r=5*camera.zoom;
@@ -561,8 +560,12 @@ export class MapRenderer {
         }
       }
       const outline=options.placementOutline;
+      this.trainGhost.update(quoteKey(outline?.legal?outline.train:undefined),async()=>
+        this.terrainCache.ready(ghostCatalog!,trainPreviewLayers(ghostCatalog!,read,outline!.train!,variant,ghostCenterX,options.heightCut),variant));
+      drawGhost(this.trainGhost);
+      this.canvas.dataset.trainGhostSprites=String(this.trainGhost.size);
       this.canvas.dataset.placementOutline=outline?`${outline.legal?'legal':'illegal'} ${outline.cells.map(c=>`${c.x},${c.y},${c.z}`).join(' ')}`:'';
-      if(outline){
+      if(outline&&!this.trainGhost.covers){
         ctx.strokeStyle=outline.legal?'#087e63':'#b00020';ctx.fillStyle=outline.legal?'#0c9c8840':'#b0002040';ctx.lineWidth=2;
         for(const cell of outline.cells){
           if(cell.z>options.heightCut)continue;
@@ -579,12 +582,12 @@ export class MapRenderer {
         drawnArrows.push(`${position.x},${position.y},${position.z}:${heading}${ruled?':rules':''}`);
       }
       this.canvas.dataset.junctionArrows=drawnArrows.join(' ');
+      this.canvas.dataset.railPoints=(options.railPoints??[]).map(p=>`${p.x},${p.y},${p.z}`).join(' ');
       const illegalRoute=rail?.legal===false||slope?.legal===false;
-      for(const {position,label} of options.railPoints??[]){
+      for(const position of options.railPoints??[]){
         if(position.z>options.heightCut)continue;
         const p=toScreen(position,camera,width,height,this.space);
-        ctx.fillStyle=illegalRoute?'#ffe3e8':'#fff';ctx.strokeStyle=illegalRoute?'#b00020':'#126e79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.fillStyle=illegalRoute?'#b00020':'#174b50';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,p.x,p.y);
+        ctx.fillStyle=illegalRoute?'#ffe3e8':'#fff';ctx.strokeStyle=illegalRoute?'#b00020':'#126e79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.stroke();
       }
       ctx.restore();
       if(options.preview && options.rectangleEnd && options.preview.z<=options.heightCut){

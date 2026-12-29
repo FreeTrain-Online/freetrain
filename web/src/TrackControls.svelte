@@ -25,7 +25,7 @@
   import DirectionPictures from './DirectionPictures.svelte';
   import type { TaskSubject } from './lib/task-preview.ts';
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
-    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'car'|'accessory'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number}=$props();
+    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'car'|'accessory'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:Position[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
   let catalog=$state<RenderCatalog>();
   $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;}).catch(()=>{});return()=>{active=false;};});
@@ -113,7 +113,15 @@
   let version=0,request:AbortController|undefined;
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
   function reset(){clearTimeout(hoverTimer);hoverKey='';requestRejected=false;version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
-  function points(){if(pointTool){onpoints(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]);return;}onpoints([...(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]),...via.map((p,i)=>({position:{...p,z:level},label:String.fromCharCode(66+i)})),...((hasB||hovering)&&!(hasA&&bx===ax&&by===ay)?[{position:{x:bx,y:by,z:level},label:String.fromCharCode(66+via.length)}]:[])]);}
+  // The ghost shows a legal route, or is about to. The start and end need a mark only without it.
+  function ghosted(){return action==='lay'&&(result?result.legal:status==='checking'||hoverKey!==''&&status!=='failed');}
+  function points(){
+    // Shift-clicked nodes always show: another Shift-click on one takes it out.
+    const nodes=via.map(p=>({...p,z:level})),end=(hasB||hovering)&&!(hasA&&bx===ax&&by===ay);
+    if(ghosted())onpoints(pointTool?[]:nodes);
+    else if(pointTool)onpoints(hasA?[{x:ax,y:ay,z:level}]:[]);
+    else onpoints([...(hasA?[{x:ax,y:ay,z:level}]:[]),...nodes,...(end?[{x:bx,y:by,z:level}]:[])]);
+  }
   function edit(){reset();points();}
   function changeAction(value:string){
     action=value==='remove'?'remove':'lay';
@@ -144,19 +152,19 @@
     // Each automatic tunnel quote starts from the selected column again. The
     // last resolved display level must not accumulate one-level adjustments.
     if(infrastructure==='tunnel'&&action==='lay'&&autoLevel)level=startLevel({x:ax,y:ay,z:level})??level;
-    if(![ax,ay,bx,by,level].every(Number.isSafeInteger)){status='failed';return;}
+    if(![ax,ay,bx,by,level].every(Number.isSafeInteger)){status='failed';points();return;}
     if(pointTool){bx=ax;by=ay;}
-    hasA=true;if(!live){hasB=true;hovering=false;}points();
+    hasA=true;if(!live){hasB=true;hovering=false;}
     const routeVia=via.at(-1)?.x===bx&&via.at(-1)?.y===by?via.slice(0,-1):via;
     const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(multiNode&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='car'&&action==='lay'&&car?roadCarQuery(car,carColor):{}),...(infrastructure==='accessory'&&action==='lay'&&accessory?{accessoryType:accessory.reference.contributionId}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
-    const id=version;fence=constructionFence(read);status='checking';request=new AbortController();
+    const id=version;fence=constructionFence(read);status='checking';points();request=new AbortController();
     try{
       const preview=await model.previewRailway(query,request.signal);
       if(id!==version||fence!==constructionFence(view.read)||blocked)return;
       result=preview;status='ready';if(infrastructure==='tunnel'&&action==='lay'&&autoLevel&&preview.legal&&preview.cells.length)level=preview.cells[0].position.z;onpreview(preview);
-      if(infrastructure!=='normal'&&!pointTool&&!(layingRoad&&via.length)&&preview.cells.length)onpoints([{position:preview.cells[0].position,label:'A'},{position:preview.cells.at(-1)!.position,label:'B'}]);
+      if(!ghosted()&&infrastructure!=='normal'&&!pointTool&&!(layingRoad&&via.length)&&preview.cells.length)onpoints([preview.cells[0].position,preview.cells.at(-1)!.position]);else points();
       if(place&&preview.legal)await commit();
-    }catch(error){if(id===version){requestRejected=error instanceof RailwayPreviewRequestError;status='failed';onpreview();}}
+    }catch(error){if(id===version){requestRejected=error instanceof RailwayPreviewRequestError;status='failed';onpreview();points();}}
   }
   async function commit(){
     if(blocked||hovering||!hasB||status!=='ready'||!result?.legal||fence!==constructionFence(view.read))return;
@@ -164,7 +172,7 @@
     const accepted=await model.send({kind:'editRailway',query});submitting=false;
     if(id!==version)return;
     if(accepted){cancelDraft();if(pointTool)void tick().then(placement.resume);}
-    else {reset();status='stale';}
+    else {reset();status='stale';points();}
   }
   // ExAV's one-voxel rail controllers (accessories, signals, poles, slope speed
   // markers) follow the mouse and place or remove on click. With a mouse, the
@@ -174,7 +182,7 @@
     clear:cancelDraft,
     quote:(p,key,place)=>{
       reset();via=[];hovering=false;if(autoLevel)level=p.z;
-      ax=bx=p.x;ay=by=p.y;hasA=hasB=true;autoCoordinates=false;point='from';points();hoverKey=key;
+      ax=bx=p.x;ay=by=p.y;hasA=hasB=true;autoCoordinates=false;point='from';hoverKey=key;points();
       if(place)void check(true,true);else hoverTimer=setTimeout(()=>{void check(true);},40);
     },
     ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
@@ -243,7 +251,7 @@
   $effect(()=>{const p=picked;if(p)untrack(()=>pickPosition(p));});
   $effect(()=>{
     const current=constructionFence(view.read);
-    if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();autoCoordinates=true;status='stale';}
+    if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();autoCoordinates=true;status='stale';untrack(points);}
     if(view.connection!=='ready'||view.role==='observer')untrack(()=>cancelDraft());
   });
   // Changing the catalog variant or direction invalidates an outstanding quote,

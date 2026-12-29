@@ -160,7 +160,7 @@
   let removeControls=$state<{cancelDraft:()=>boolean;pickMode:()=> 'object'|'auto'|'level';hoverPlacement:(target?:Selection|Position)=>void;placeAt:(target:Selection|Position)=>boolean}>(),removePicked=$state<Selection|Position>();
   let removeLevel=$state(1),removalPath=$state<Position[]>([]);
   let railPicked=$state<Position>(),railPreview=$state<RailwayPreview>(),slopePreview=$state<SlopePreview>();
-  let railPoints=$state<{position:Position;label:string}[]>([]),railLevel=$state(1);
+  let railPoints=$state<Position[]>([]),railLevel=$state(1);
   let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void;enter:(scope:'paint'|'rectangle'|'terrace')=>void;hoverPlacement:(target?:CornerTarget)=>void;placeAt:(target:CornerTarget)=>boolean}>();
   let rectangleMode=false;
   let cornerSelection=$state<Position>();
@@ -901,7 +901,7 @@
     {#key cornerGeneration}<RemoveControls oncitypreview={p=>{cityPreview=p;dirty=true;}} onstationpreview={p=>{stationPreview=p;dirty=true;}} bind:this={removeControls} {model} {view} picked={removePicked} bind:level={removeLevel} {heightCut} onpreview={p=>{terrainSites=[...(p?.positions??[]).map(position=>({position,skipped:false})),...(p?.skipped??[]).map(s=>({position:s.position,skipped:true}))];removalPath=p?.path??[];dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreset={()=>{removePicked=undefined;}} onreveal={()=>{heightCut=removeLevel;}}/>{/key}
   {/if}
   {#if railway && tool==='land' && !panel}
-    {#key cornerGeneration}<LandControls {oncatalog} bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.legal&&(p.query.action==='fence'||p.cells.some(c=>c.creekConnections!==undefined))?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
+    {#key cornerGeneration}<LandControls {oncatalog} bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.legal&&['fence','cover','buy'].includes(p.query.action)?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
   {/if}
   {#if railway && tool==='city' && !panel}
     {#key cornerGeneration}<FixedCityControls bind:this={cityControls} {model} {view} picked={cityPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onreveal={()=>{heightCut=view.read!.map.levels-1;}} {oncatalog}/>{/key}

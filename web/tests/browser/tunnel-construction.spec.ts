@@ -74,6 +74,8 @@ test('four cardinal routes, both removal orders, mixed ordinary rail and exact s
    const before=await mountains(page,[[30,27],[x,y]]),terrainBefore=(await state(page)).terrain;
    await selectTunnel(page);await target(page,[30,27],[x,y]);
    await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('60,000,000');
+   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-rail-ghost-sprites',/^[1-9]\d*$/);
+   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/tunnel-${x}-${y}-ghost.png`});
    await assertExact(await save(page),before,"await save(page)");await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
    await target(page,[30,27],[x,y]);await confirm(page);const s=await state(page);
    expect(s.mixed.voxels).toHaveLength(5);expect(s.mixed.voxels.filter((v:any)=>v.traffic.rail.definition.recipeId===tunnel)).toHaveLength(2);

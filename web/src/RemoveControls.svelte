@@ -15,7 +15,7 @@
   import type { Selection } from './lib/map-renderer.ts';
   import type { Position, RemovalPreview, RemovalQuery, StationBuildingPreview } from './generated/contracts.ts';
   let {model,view,picked,level=$bindable(1),heightCut,onpreview,onstationpreview,oncitypreview,onpoints,onreset,onreveal}:
-    {model:ShellModel;view:ShellState;picked?:Selection|Position;level?:number;heightCut:number;onpreview:(preview?:RemovalPreview)=>void;onstationpreview:(preview?:StationBuildingPreview)=>void;oncitypreview:(preview?:import('./generated/contracts.ts').FixedCityPreview)=>void;onpoints:(points:{position:Position;label:string}[])=>void;onreset:()=>void;onreveal:()=>void}=$props();
+    {model:ShellModel;view:ShellState;picked?:Selection|Position;level?:number;heightCut:number;onpreview:(preview?:RemovalPreview)=>void;onstationpreview:(preview?:StationBuildingPreview)=>void;oncitypreview:(preview?:import('./generated/contracts.ts').FixedCityPreview)=>void;onpoints:(points:Position[])=>void;onreset:()=>void;onreveal:()=>void}=$props();
   const text=$derived(messages[view.locale]);
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
   let mode=$state<'single'|'line'>('single'),point=$state<'from'|'to'>('from');
@@ -35,7 +35,7 @@
   const kinds={terrain:'terrain',forest:'removeForest',creek:'removeCreek',terrace:'removeTerraceObject',slope:'removeSlope',pier:'removePier',railway:'railway',line:'removeLine',groundCover:'groundRemove'} as const;
   const reasons={...railwayReasons,terrainRequired:'removeTerrainHelp',noRailway:'removeNoRailway',nothingRemovable:'removeNothing',operationUnavailable:'removeUnavailable',stationNotFound:'stationNotFound',unavailableStationBinding:'railBinding'} as const;
   function reset(){clearTimeout(hoverTimer);hoverKey='';held=false;version++;request?.abort();result=undefined;stationResult=undefined;cityResult=undefined;oncitypreview();fence=undefined;status='idle';onpreview();onstationpreview();}
-  function points(){onpoints([...(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]),...(mode==='line'&&hasB?[{position:{x:bx,y:by,z:level},label:'B'}]:[])]);}
+  function points(){onpoints([...(hasA?[{x:ax,y:ay,z:level}]:[]),...(mode==='line'&&hasB?[{x:bx,y:by,z:level}]:[])]);}
   function edit(){reset();points();}
   function detectLevel(){if(autoLevel&&autoCoordinates&&view.read){const z=railwayStartLevel(view.read,{x:ax,y:ay},heightCut);if(z!==undefined){level=z;autoCoordinates=false;}}}
   function editStart(){hasA=true;autoCoordinates=true;edit();}
