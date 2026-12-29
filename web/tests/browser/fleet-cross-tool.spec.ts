@@ -94,7 +94,8 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  await button(p,text.referenceInspect).click();
  for(const event of ['blur','visibilitychange','pointercancel']){
   const box=(await canvas.boundingBox())!;await p.mouse.move(box.x+box.width*.6,box.y+box.height*.3);await p.mouse.down({button:'middle'});await p.mouse.move(box.x+box.width*.6+20,box.y+box.height*.3+10);
-  await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas.world-canvas')!:window).dispatchEvent(new Event(event));},event);
+  // A cancel names the pointer it ends; the map ignores one for any other pointer. Chromium's mouse is pointer 1.
+  await p.evaluate(event=>{if(event==='pointercancel')document.querySelector('canvas.world-canvas')!.dispatchEvent(new PointerEvent(event,{pointerId:1,pointerType:'mouse',bubbles:true}));else(event==='visibilitychange'?document:window).dispatchEvent(new Event(event));},event);
   const camera=await canvas.getAttribute('data-camera');await p.mouse.move(box.x+box.width*.6+70,box.y+box.height*.3+30);await p.mouse.up({button:'middle'});await expect(canvas).toHaveAttribute('data-camera',camera!);
  }
  await p.locator('.transport button').first().click();await expect.poll(async()=>(await state(p)).paused).toBe(true);

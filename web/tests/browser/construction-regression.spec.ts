@@ -113,7 +113,8 @@ test('running shared time survives every construction task, held-input reset and
   // Lost pointer capture, blur and hidden-tab transitions must end a held pan.
   for(const event of ['blur','visibilitychange','pointercancel']){
    const b=(await canvas.boundingBox())!;await p.mouse.move(b.x+b.width*.6,b.y+b.height*.3);await p.mouse.down({button:'middle'});await p.mouse.move(b.x+b.width*.6+20,b.y+b.height*.3+10);
-   await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas.world-canvas')!:window).dispatchEvent(new Event(event));},event);
+   // A cancel names the pointer it ends; the map ignores one for any other pointer. Chromium's mouse is pointer 1.
+   await p.evaluate(event=>{if(event==='pointercancel')document.querySelector('canvas.world-canvas')!.dispatchEvent(new PointerEvent(event,{pointerId:1,pointerType:'mouse',bubbles:true}));else(event==='visibilitychange'?document:window).dispatchEvent(new Event(event));},event);
    const camera=await canvas.getAttribute('data-camera');await p.mouse.move(b.x+b.width*.6+70,b.y+b.height*.3+30);await p.mouse.up({button:'middle'});await expect(canvas).toHaveAttribute('data-camera',camera!);
   }
   await openTask(p,'build');await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();

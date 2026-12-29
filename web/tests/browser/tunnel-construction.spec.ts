@@ -177,7 +177,7 @@ test('an older server rejecting the route request gives actionable feedback and 
  try{
   await slopedRidge(page);const before=await save(page);await selectTunnel(page);
   await page.route('**/api/railway/preview?**',route=>route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({code:'invalidInput'})}));
-  await target(page,[30,27],[43,27],6);await expect(page.getByTestId('rail-status')).toContainText('restart the server');await expect(page.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeDisabled();await assertExact(await save(page),before,"await save(page)");
+  await target(page,[30,27],[43,27],6);await expect(page.getByTestId('rail-status')).toContainText('Restart the server');await expect(page.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeDisabled();await assertExact(await save(page),before,"await save(page)");
   await page.unroute('**/api/railway/preview?**');await page.getByRole('button',{name:'Preview route',exact:true}).click();await expect(page.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeEnabled();
   await assertExact(await save(page),before,"await save(page)");
  }finally{await replace(page,original);}
