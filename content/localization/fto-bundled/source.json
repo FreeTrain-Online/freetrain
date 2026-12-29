@@ -2359,6 +2359,7 @@
       "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
       "sourceKey": "plug-in/contribution:{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}/group[0]/text()",
       "sourceSha256": "ceeeec90a9cf0113dd309774800a252c3a49a3efd205856ccbaf238c97284db7",
+      "localizedText": "超高層ビル(黒)",
       "originalText": "新宿三井ビル",
       "originalTextSha256": "46f68206bcb5c2d20669a42abde61742aa22afedbecbe187ea04dd2ae7186998"
     },
@@ -2402,6 +2403,7 @@
       "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
       "sourceKey": "plug-in/contribution:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}/group[0]/text()",
       "sourceSha256": "ceeeec90a9cf0113dd309774800a252c3a49a3efd205856ccbaf238c97284db7",
+      "localizedText": "超高層ビル(三角)",
       "originalText": "新宿住友ビル",
       "originalTextSha256": "ff2eee07949d1355c40503d51c56a27f3632e4c28ff2112e7fbc81879ecc03fc"
     },

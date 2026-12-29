@@ -6,7 +6,6 @@
 
 	<contribution type="GenericStructure" id="{B83A15E9-9284-4569-A1BF-266DF9B1560A}">
 		<name>Bento Shop</name>
-		<design>Hokka Hokka Tei</design>
 		<price>2100000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -43,7 +42,6 @@
       <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="Sonota no Nanashi">その他の名無しさん</text>
       <text contribution="{B83A15E9-9284-4569-A1BF-266DF9B1560A}" field="name" source="Bento Shop">弁当屋</text>
-      <text contribution="{B83A15E9-9284-4569-A1BF-266DF9B1560A}" field="design" source="Hokka Hokka Tei">ほっかほっか亭</text>
       <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="name" source="Apartment Building (4×2)">マンション(4x2)</text>
       <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="design" source="Luxury condo">高級マンション</text>
     </locale>

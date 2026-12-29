@@ -4,9 +4,10 @@
 	<author>Miha</author>
 	<homepage>http://www5.ocn.ne.jp/~mihata/</homepage>
 
+	<!-- Modeled after Maxis Towers Urban Duo in Hachioji -->
 	<contribution type="GenericStructure" id="{551BB418-4604-4fca-88AC-5F71068FE04A}">
 		<group>Condominium (1×3)</group>
-		<design>Maxis Tower</design>
+		<design>Tower condominium</design>
 		<!-- ExAV prices are ten times as high. The other bundled buildings were already
 		     brought down to a tenth of them. -->
 		<price>24000000</price>
@@ -203,7 +204,7 @@
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="Miha">ミハさん</text>
       <text contribution="{551BB418-4604-4fca-88AC-5F71068FE04A}" field="group" source="Condominium (1×3)">分譲マンション(1x3)</text>
-      <text contribution="{551BB418-4604-4fca-88AC-5F71068FE04A}" field="design" source="Maxis Tower">マクシスタワー</text>
+      <text contribution="{551BB418-4604-4fca-88AC-5F71068FE04A}" field="design" source="Tower condominium">タワーマンション</text>
       <text contribution="{8BC1629A-BD98-462c-985A-CCD03F1B8C22}" field="group" source="Condominium (2×2)">分譲マンション(2x2)</text>
       <text contribution="{8BC1629A-BD98-462c-985A-CCD03F1B8C22}" field="design" source="Hachioji Urban Renewal Building">八王子再開発ビル</text>
       <text contribution="{C7536844-7CD0-49e0-8982-2819F5792B32}" field="group" source="Apartment Building (1×1)">マンション(1x1)</text>

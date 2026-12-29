@@ -6,7 +6,6 @@
 
 	<contribution type="GenericStructure" id="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}">
 		<name>Burger Shop</name>
-		<design>McDonald's</design>
 		<price>1900000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -24,7 +23,6 @@
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="ima">imaさん</text>
       <text contribution="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}" field="name" source="Burger Shop">ハンバーガーショップ</text>
-      <text contribution="{594D6A74-2678-4a35-9FE6-E2FFA90C207A}" field="design" source="McDonald's">マクドナルド</text>
     </locale>
   </localizations>
 </plug-in>

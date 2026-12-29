@@ -6,7 +6,6 @@
 
 	<contribution type="GenericStructure" id="{BC43CE38-601A-42c7-992A-6049CCD29B94}">
 		<group>Residence with Convenience Store</group>
-		<design>7-Eleven</design>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -227,8 +226,9 @@
 		</picture>
 	</contribution>
 
+	<!-- Modeled after the Shinjuku Mitsui Building -->
 	<contribution type="GenericStructure" id="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}">
-		<group>Shinjuku Mitsui Building</group>
+		<group>Skyscraper (dark glass)</group>
 		<price>390000000</price>
 		<minHeight>3</minHeight>
 		<maxHeight>10</maxHeight>
@@ -299,8 +299,9 @@
 		<picture src="bldgVH04.png" />
 	</contribution>
 
+	<!-- Modeled after the Shinjuku Sumitomo Building -->
 	<contribution type="GenericStructure" id="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}">
-		<group>Shinjuku Sumitomo Building</group>
+		<group>Skyscraper (triangular)</group>
 		<price>300000000</price>
 		<size>5,5</size>
 		<minHeight>3</minHeight>
@@ -555,7 +556,6 @@
       <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="C477@2-ryome">C477@２両目</text>
       <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="group" source="Residence with Convenience Store">住居兼コンビニ</text>
-      <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="design" source="7-Eleven">セブンイレブン</text>
       <text contribution="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}" field="name" source="Old-fashioned department store">老舗百貨店</text>
       <text contribution="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}" field="name" source="Condominium (2×2)">分譲マンション(2x2)</text>
       <text contribution="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}" field="design" source="Built-in">組込</text>
@@ -563,8 +563,8 @@
       <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
       <text contribution="{442C7E12-A3BA-4c25-9129-C3803EA760BC}" field="group" source="Office building (A)">貸しビル(A)</text>
       <text contribution="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}" field="group" source="Office building with heliport">貸しビル(ヘリポート付)</text>
-      <text contribution="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>
-      <text contribution="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}" field="group" source="Shinjuku Sumitomo Building">新宿住友ビル</text>
+      <text contribution="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}" field="group" source="Skyscraper (dark glass)">超高層ビル(黒)</text>
+      <text contribution="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}" field="group" source="Skyscraper (triangular)">超高層ビル(三角)</text>
       <text contribution="{1F81CA6C-4D44-418B-A242-A9E4104648D3}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}" field="name" source="Small mixed-use building">小規模雑居ビル</text>
       <text contribution="{736F1D68-3796-43F7-8495-11AE63F86F8E}" field="name" source="Small mixed-use building">小規模雑居ビル</text>

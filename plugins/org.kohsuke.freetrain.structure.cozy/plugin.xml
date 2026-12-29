@@ -5,8 +5,8 @@
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 	<contribution type="GenericStructure" id="{487900B6-EBCA-4c98-9E28-194050E9706D}">
-		<group>Convenience stores</group>
-		<design>FamilyMart</design>
+		<group>Convenience Store</group>
+		<design>Roadside</design>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -22,7 +22,7 @@
 
 	<contribution type="GenericStructure" id="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}">
 		<group>Consumer Electronics Store</group>
-		<design>Yamada Denki</design>
+		<design>Large</design>
 		<price>16000000</price>
 		<size>2,2</size>
 		<height>2</height>
@@ -40,10 +40,10 @@
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="cozy@E.G.R.">cozy@E.G.R.さん</text>
-      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="group" source="Convenience stores">コンビニ</text>
-      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="design" source="FamilyMart">ファミリーマート</text>
+      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="group" source="Convenience Store">コンビニ</text>
+      <text contribution="{487900B6-EBCA-4c98-9E28-194050E9706D}" field="design" source="Roadside">ロードサイド型</text>
       <text contribution="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}" field="group" source="Consumer Electronics Store">家電量販店</text>
-      <text contribution="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}" field="design" source="Yamada Denki">ヤマダ電機</text>
+      <text contribution="{D6DED1EF-FA6F-4734-A4CA-46D217A1EC1F}" field="design" source="Large">大型店</text>
     </locale>
   </localizations>
 </plug-in>

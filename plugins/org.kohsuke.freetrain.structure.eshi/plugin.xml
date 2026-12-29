@@ -6,7 +6,7 @@
 
 	<contribution type="GenericStructure" id="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}">
 		<group>Beef Bowl Restaurant</group>
-		<design>Yoshinoya (multi-tenant building)</design>
+		<design>Multi-tenant building</design>
 		<price>2500000</price>
 		<size>1,1</size>
 		<height>2</height>
@@ -23,7 +23,7 @@
 
 	<contribution type="GenericStructure" id="{19F42929-9606-4cfb-A2F0-EFE323487DC6}">
 		<group>Beef Bowl Restaurant</group>
-		<design>Yoshinoya (suburban)</design>
+		<design>Suburban</design>
 		<price>4000000</price>
 		<size>1,2</size>
 		<height>1</height>
@@ -43,9 +43,9 @@
       <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="EshiMinarai">絵師見習いさん</text>
       <text contribution="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}" field="group" source="Beef Bowl Restaurant">牛丼屋</text>
-      <text contribution="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}" field="design" source="Yoshinoya (multi-tenant building)">吉野家(雑居ビル)</text>
+      <text contribution="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}" field="design" source="Multi-tenant building">雑居ビル</text>
       <text contribution="{19F42929-9606-4cfb-A2F0-EFE323487DC6}" field="group" source="Beef Bowl Restaurant">牛丼屋</text>
-      <text contribution="{19F42929-9606-4cfb-A2F0-EFE323487DC6}" field="design" source="Yoshinoya (suburban)">吉野家(郊外型)</text>
+      <text contribution="{19F42929-9606-4cfb-A2F0-EFE323487DC6}" field="design" source="Suburban">郊外型</text>
     </locale>
   </localizations>
 </plug-in>
