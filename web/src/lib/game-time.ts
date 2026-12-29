@@ -18,9 +18,14 @@ export function formatGameTime(absoluteMinute:string,locale:Locale,exactMinute=f
 }
 // P9-04 status clock (ExAV statusBar_Time). Time.displayString:
 // "{0}年{1}月{2}日({3}) {4,2:d}時{5,1:d}0分" — the hour right-aligned
-// in two characters and the minutes truncated to ten. English keeps its P1 wording.
+// in two characters and the minutes truncated to ten. A language may use {hour} and {minute}, or {time}.
 export function formatStatusClock(absoluteMinute: string, locale: Locale): string {
-  if (locale !== 'ja') return formatGameTime(absoluteMinute, locale);
-  const d = gameDate(absoluteMinute);
-  return `${d.year}年${d.month}月${d.day}日(${locales.ja.formats.weekdays[d.weekday]}) ${String(d.hour).padStart(2, ' ')}時${Math.floor(d.minute / 10)}0分`;
+  const date = gameDate(absoluteMinute), { formats } = locales[locale], minute = `${Math.floor(date.minute / 10)}0`;
+  return interpolate(formats.statusClock, { ...date, weekday: formats.weekdays[date.weekday], hour: String(date.hour).padStart(2, ' '), minute,
+    time: `${String(date.hour).padStart(2, '0')}:${minute}` });
+}
+/** A date without its year, such as a match day (ExAV Game.createListItem: `month/day`). */
+export function formatMonthDay(absoluteMinute: string, locale: Locale): string {
+  const { month, day } = gameDate(absoluteMinute);
+  return interpolate(locales[locale].formats.monthDay, { month, day });
 }

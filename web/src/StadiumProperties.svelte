@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {formatMonthDay} from './lib/game-time.ts';
  // P8-19 stadium properties: ExAV StadiumPropertyDialog (サッカースタジアム), opened by
  // StadiumStructure.onClick. Source order: stadium and team names, 最近の対戦成績
  // (date, opponent, score, attendance), 今後の対戦予定 (date, opponent), チーム運営
@@ -12,7 +13,7 @@
  import {messages,interpolate} from './lib/localization.ts';
  import {formatMoney} from './lib/account-report.ts';
  import {economyQuery,currentEconomyDraft} from './lib/economy-edit.ts';
- import {gameDay,gameScore,investedLevel,maximumStadiumName,nameBasis,opponentName,publishedStadium,recentGames,renameCommand,
+ import {gameScore,investedLevel,maximumStadiumName,nameBasis,opponentName,publishedStadium,recentGames,renameCommand,
   sameBasis,seasonRecord,stadiumNameValue,upcomingGames,type NameBasis} from './lib/stadium-properties.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {EconomyPreview} from './generated/contracts.ts';
@@ -129,7 +130,7 @@
  {#if recent.length}
  <table class="stadium-games" aria-labelledby="stadium-recent" data-testid="stadium-recent">
   <thead><tr><th scope="col">{text.stadiumDate}</th><th scope="col">{text.stadiumOpponent}</th><th scope="col">{text.stadiumScore}</th><th scope="col" class="number">{text.stadiumAttendance}</th></tr></thead>
-  <tbody>{#each recent as g (g.id)}<tr data-game={g.id}><td>{gameDay(g.dateMinute)}</td><td>{opponentName(g.opponent,view.locale)}</td><td class="score">{gameScore(g)}</td><td class="number">{number(g.result!.audience)}</td></tr>{/each}</tbody>
+  <tbody>{#each recent as g (g.id)}<tr data-game={g.id}><td>{formatMonthDay(g.dateMinute,view.locale)}</td><td>{opponentName(g.opponent,view.locale)}</td><td class="score">{gameScore(g)}</td><td class="number">{number(g.result!.audience)}</td></tr>{/each}</tbody>
  </table>
  {:else}<p data-testid="stadium-recent-empty">{text.stadiumNoResults}</p>{/if}
 
@@ -137,7 +138,7 @@
  {#if upcoming.length}
  <table class="stadium-games" aria-labelledby="stadium-upcoming" data-testid="stadium-upcoming">
   <thead><tr><th scope="col">{text.stadiumDate}</th><th scope="col">{text.stadiumOpponent}</th></tr></thead>
-  <tbody>{#each upcoming as g (g.id)}<tr data-game={g.id}><td>{gameDay(g.dateMinute)}</td><td>{opponentName(g.opponent,view.locale)}</td></tr>{/each}</tbody>
+  <tbody>{#each upcoming as g (g.id)}<tr data-game={g.id}><td>{formatMonthDay(g.dateMinute,view.locale)}</td><td>{opponentName(g.opponent,view.locale)}</td></tr>{/each}</tbody>
  </table>
  {:else}<p data-testid="stadium-upcoming-empty">{text.stadiumNoUpcoming}</p>{/if}
 

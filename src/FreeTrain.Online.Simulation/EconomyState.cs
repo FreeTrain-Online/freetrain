@@ -177,7 +177,7 @@ public sealed record StockMarketState(StockMarketTrend BusinessTrend, ImmutableA
 // the owner's approval of the design; the owner approved this one on 5 December
 // 2026: the newest 16 fired events are saved with the world, each with the game
 // minute and one line per executed action that has a description. A line keeps
-// the description key (the P8-13 overlay key without "/description") and its
+// the description key (the names.json key without "/description") and its
 // target names as tokens, so every browser renders its own locale: a name refers
 // to the economy, a business type or a company; And and Others are the source's
 // と and など connectors (ArrayedTarget.getTargetNames).

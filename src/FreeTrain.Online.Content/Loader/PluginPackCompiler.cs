@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/22";
+    public const string LoaderVersion = "freetrain-plugin-loader/24";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
@@ -1067,14 +1067,6 @@ public static partial class PluginPackCompiler
         var recipeById = recipes.ToDictionary(r => r.Id, StringComparer.Ordinal);
         var pluginById = ordered.ToDictionary(p => p.Id, StringComparer.Ordinal);
 
-        string LocalizedJa(string pluginId, string contribId, string field, string? fallback)
-        {
-            if (pluginById.TryGetValue(pluginId, out var pl) && pl.Localizations?.Locales.TryGetValue("ja", out var ja) == true &&
-                ja.TryGetValue($"{contribId}/{field}", out var entry))
-                return entry.Text;
-            return fallback ?? "";
-        }
-
         // 1. terrain-profile
         var terrainDefs = new List<object>
         {
@@ -1131,12 +1123,11 @@ public static partial class PluginPackCompiler
         var stationaryTypes = new List<object>();
         foreach (var st in contribs.OfType<RailStationaryContributionRecord>())
         {
-            var groupEn = st.Group ?? "";
-            var groupJa = LocalizedJa(st.PluginId, st.Id, "group", groupEn);
-            var variant = groupCounts[groupEn] = groupCounts.GetValueOrDefault(groupEn) + 1;
+            var group = st.Group ?? "";
+            var variant = groupCounts[group] = groupCounts.GetValueOrDefault(group) + 1;
             var dims = new { sizeX = st.SizeX, sizeY = st.SizeY, height = st.Height, price = st.Price };
             railBindings.Add(new { reference = Def(st.Id), handler = "stationary", variant = -1, stationary = dims });
-            stationaryTypes.Add(new { id = st.Id, pluginId = st.PluginId, groupJa, groupEn, variant, sizeX = st.SizeX, sizeY = st.SizeY, height = st.Height, price = st.Price });
+            stationaryTypes.Add(new { id = st.Id, pluginId = st.PluginId, group, translations = Translations(pluginById, st.PluginId, st.Id, "group"), variant, sizeX = st.SizeX, sizeY = st.SizeY, height = st.Height, price = st.Price });
         }
         foreach (var r in recipes.Where(r => r.Id.StartsWith("system:construction/", StringComparison.Ordinal)))
             AddRail(r.Id, "constructionart");
@@ -1158,7 +1149,8 @@ public static partial class PluginPackCompiler
                 }
             }
             railBindings.Add(new { reference = Def(dc.Id), handler = "dummycar", variant = -1, colors });
-            roadCars.Add(new { reference = Def(dc.Id), pluginId = dc.PluginId, original = dc.PluginId.StartsWith("online.freetrain.", StringComparison.Ordinal), name = dc.Name, colors, swatches });
+            roadCars.Add(new { reference = Def(dc.Id), pluginId = dc.PluginId, original = dc.PluginId.StartsWith("online.freetrain.", StringComparison.Ordinal), name = dc.Name,
+                translations = Translations(pluginById, dc.PluginId, dc.Id, "name"), colors, swatches });
         }
         // Road accessories (RoadAccessoryContribution): a name and two orientations, no colours or price.
         var roadAccessories = new List<object>();
@@ -1199,11 +1191,7 @@ public static partial class PluginPackCompiler
             {
                 id = tr.Id, pluginId = tr.PluginId, binding = bind,
                 company = tr.Company, type = tr.TrainType, name = tr.Name, author = tr.Author, description = tr.Description,
-                companyJa = LocalizedJa(tr.PluginId, tr.Id, "company", tr.Company),
-                typeJa = LocalizedJa(tr.PluginId, tr.Id, "type", tr.TrainType),
-                nameJa = LocalizedJa(tr.PluginId, tr.Id, "name", tr.Name),
-                authorJa = LocalizedJa(tr.PluginId, tr.Id, "author", tr.Author),
-                descriptionJa = LocalizedJa(tr.PluginId, tr.Id, "description", tr.Description),
+                translations = Translations(pluginById, tr.PluginId, tr.Id, "company", "type", "name", "author", "description"),
                 minutes, fare = tr.Fare, amenity = Math.Clamp(tr.Amenity, 50, 200), lengths
             });
         }
@@ -1227,28 +1215,28 @@ public static partial class PluginPackCompiler
         if (stockMarket != null)
         {
             var m = stockMarket.Market;
-            static IEnumerable<object> Descs(string prefix, ImmutableArray<PreparedStockAction> rows)
+            static IEnumerable<string> News(string prefix, ImmutableArray<PreparedStockAction> rows)
             {
                 for (var k = 0; k < rows.Length; k++)
                 {
                     if (rows[k] is PreparedSingleAction sa)
                     {
-                        if (sa.Description != null) yield return new { key = $"{prefix}/{k}/description", text = sa.Description };
+                        if (sa.News) yield return $"{prefix}/{k}/description";
                     }
                     else if (rows[k] is PreparedRandomAction ra)
                     {
                         for (var i = 0; i < ra.Branches.Length; i++)
-                            foreach (var d in Descs($"{prefix}/{k}/branches/{i}/actions", ra.Branches[i].Items))
-                                yield return d;
+                            foreach (var key in News($"{prefix}/{k}/branches/{i}/actions", ra.Branches[i].Items))
+                                yield return key;
                     }
                 }
             }
             stockMarketOut = new
             {
                 binding = requiredPacks[0],
-                businessTypes = m.BusinessTypes.Select(t => new { id = t.Id, name = t.Name }).ToArray(),
-                companies = m.Companies.Select(c => new { id = c.Id, name = c.Name, type = c.Type }).ToArray(),
-                events = m.Events.Select(e => new { id = e.Id, frequency = e.Frequency, descriptions = Descs($"event/{e.Id}/actions", e.Actions).ToArray() }).ToArray()
+                businessTypes = m.BusinessTypes.Select(t => new { id = t.Id }).ToArray(),
+                companies = m.Companies.Select(c => new { id = c.Id, type = c.Type }).ToArray(),
+                events = m.Events.Select(e => new { id = e.Id, frequency = e.Frequency, news = News($"event/{e.Id}/actions", e.Actions).ToArray() }).ToArray()
             };
         }
 
@@ -1418,7 +1406,7 @@ public static partial class PluginPackCompiler
         // 8. Category tree & plugin manifests
         var categoryTreeOut = categories.Nodes.Select(n => new
         {
-            id = n.Id, en = n.NameEn, ja = n.NameJa,
+            id = n.Id, names = n.Names,
             icon = n.Icon != null ? new { src = n.Icon.Src, index = n.Icon.Index } : null
         }).ToArray();
 
@@ -1448,17 +1436,34 @@ public static partial class PluginPackCompiler
             ["crossingArt"] = crossingArt,
             ["categoryTree"] = categoryTreeOut,
             ["pluginManifests"] = pluginManifests,
-            ["colorSchemes"] = ColorSchemeRows(contribs, LocalizedJa, tileUrls),
+            ["colorSchemes"] = ColorSchemeRows(contribs, pluginById, tileUrls),
         };
         return JsonSerializer.SerializeToUtf8Bytes(bundle, CompactJson);
     }
 
+    /// <summary>A contribution's translated fields by language tag, from its plugin's localizations block. The row
+    /// itself has the English source text; a language or field without a translation is absent.</summary>
+    private static SortedDictionary<string, Dictionary<string, string>> Translations(
+        IReadOnlyDictionary<string, ParsedPluginManifest> pluginById, string pluginId, string contributionId, params string[] fields)
+    {
+        var result = new SortedDictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        if (!pluginById.TryGetValue(pluginId, out var plugin) || plugin.Localizations is not { } localizations) return result;
+        foreach (var (locale, entries) in localizations.Locales)
+        {
+            var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var field in fields)
+                if (entries.TryGetValue($"{contributionId}/{field}", out var entry)) texts[field] = entry.Text;
+            if (texts.Count > 0) result[locale] = texts;
+        }
+        return result;
+    }
+
     /// <summary>The browser's color scheme choices, in registration order. Bundled and optional packs share this row shape.</summary>
-    private static object[] ColorSchemeRows(IEnumerable<TypedContribution> contribs, Func<string, string, string, string?, string> localizedJa,
+    private static object[] ColorSchemeRows(IEnumerable<TypedContribution> contribs, IReadOnlyDictionary<string, ParsedPluginManifest> pluginById,
         IReadOnlyDictionary<(string PluginId, string Src), string> tileUrls) =>
         contribs.OfType<ColorSchemeContributionRecord>().Select(s => (object)new
         {
-            id = s.Id, name = s.Name, nameJa = localizedJa(s.PluginId, s.Id, "name", s.Name), colors = s.Colors,
+            id = s.Id, name = s.Name, translations = Translations(pluginById, s.PluginId, s.Id, "name"), colors = s.Colors,
             tiles = s.Tiles.ToDictionary(t => t.Key, t => tileUrls[(s.PluginId, t.Value)], StringComparer.Ordinal)
         }).ToArray();
 
@@ -1647,7 +1652,7 @@ public static partial class PluginPackCompiler
         };
         static object SerAction(PreparedStockAction a) => a switch
         {
-            PreparedSingleAction s => new { kind = "action", targets = s.Targets.Select(SerTarget).ToArray(), effects = s.Effects.Select(SerEffect).ToArray(), description = s.Description },
+            PreparedSingleAction s => new { kind = "action", targets = s.Targets.Select(SerTarget).ToArray(), effects = s.Effects.Select(SerEffect).ToArray(), news = s.News },
             PreparedRandomAction r => new { kind = "randomAction", branches = r.Branches.Select(b => new { weight = b.Weight, actions = b.Items.Select(SerAction).ToArray() }).ToArray() },
             _ => throw new InvalidOperationException()
         };
@@ -1665,8 +1670,8 @@ public static partial class PluginPackCompiler
             dataFiles = m.DataFiles.Select(f => new { file = f.File, path = f.Path, sourceSha256 = f.SourceSha256, encoding = f.Encoding, root = f.Root, businessTypes = f.BusinessTypes, companies = f.Companies, events = f.Events }).ToArray(),
             excludedFiles = res.ExcludedFiles.Select(e => new { path = e.Path, sourceSha256 = e.Sha256 }).ToArray(),
             counts = new { businessTypes = m.BusinessTypes.Length, companies = m.Companies.Length, events = m.Events.Length },
-            businessTypes = m.BusinessTypes.Select(b => new { id = b.Id, name = b.Name, file = b.File, accountFixed = b.AccountFixed, marketScale = b.MarketScale, cycle = b.Cycle, amplitude = b.Amplitude, exDependency = b.ExDependency, progressivity = b.Progressivity, weights = new { brand = b.WeightBrand, marketing = b.WeightMarketing, quality = b.WeightQuality } }).ToArray(),
-            companies = m.Companies.Select(c => new { id = c.Id, name = c.Name, type = c.Type, file = c.File, capital = c.Capital, sales = c.Sales, capacity = new { brand = c.Brand, marketing = c.Marketing, quality = c.Quality, rationality = c.Rationality, development = c.Development }, stock = new { total = c.StockTotal, share = c.StockShare } }).ToArray(),
+            businessTypes = m.BusinessTypes.Select(b => new { id = b.Id, file = b.File, accountFixed = b.AccountFixed, marketScale = b.MarketScale, cycle = b.Cycle, amplitude = b.Amplitude, exDependency = b.ExDependency, progressivity = b.Progressivity, weights = new { brand = b.WeightBrand, marketing = b.WeightMarketing, quality = b.WeightQuality } }).ToArray(),
+            companies = m.Companies.Select(c => new { id = c.Id, type = c.Type, file = c.File, capital = c.Capital, sales = c.Sales, capacity = new { brand = c.Brand, marketing = c.Marketing, quality = c.Quality, rationality = c.Rationality, development = c.Development }, stock = new { total = c.StockTotal, share = c.StockShare } }).ToArray(),
             events = m.Events.Select(e => new { id = e.Id, file = e.File, frequency = e.Frequency, actions = e.Actions.Select(SerAction).ToArray(), followEvents = e.FollowEvents?.Select(SerAction).ToArray() }).ToArray()
         };
     }

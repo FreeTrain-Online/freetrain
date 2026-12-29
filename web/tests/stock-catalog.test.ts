@@ -26,7 +26,7 @@ Deno.test('the sale price falls with each completed year and is nothing without 
   assertEquals(resaleValue(raicho,0,'100','100'),undefined);
 });
 Deno.test('filter choices sort by the shown name',()=>{
-  const row=(company:string,companyJa:string)=>({...stocks[0],company,companyJa});
+  const row=(company:string,companyJa:string)=>({...stocks[0],company,translations:{ja:{company:companyJa}}});
   const rows=[row('Tokyo','東京'),row('Series 10','いろは'),row('Series 9','あいう'),row('JNR','国鉄'),row('JNR','国鉄')];
   assertEquals(stockChoices(rows,'company','en').map(c=>c.label),['JNR','Series 9','Series 10','Tokyo']);
   const ja=stockChoices(rows,'company','ja');

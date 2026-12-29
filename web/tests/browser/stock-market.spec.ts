@@ -22,13 +22,11 @@ const expected:{held:string;other:string;cash:string;closeMinute:number;nextOpen
  JSON.parse(readFileSync('tests/fixtures/stock-market-v16.json.expected.json','utf8'));
 // Names and messages as the reviewed catalog gives them (ECON-T007, ECON-D039).
 const catalog=bundledProfilesData().stockMarket;
-const overlay=JSON.parse(readFileSync('../content/localization/fto-bundled/stock-market-en.json','utf8')).entries;
-const sourceName=(kind:'company'|'business',id:string)=>(kind==='company'?catalog.companies:catalog.businessTypes).find((x:{id:string})=>x.id===id).name.trim();
-const name=(kind:'company'|'business',id:string,l:'en'|'ja')=>l==='ja'?sourceName(kind,id):overlay[`${kind}/${id}/name`].text;
+const names=Object.fromEntries(['en','ja'].map(l=>[l,JSON.parse(readFileSync(`src/locales/${l}/names.json`,'utf8'))])) as Record<'en'|'ja',Record<string,string>>;
+const name=(kind:'company'|'business',id:string,l:'en'|'ja')=>names[l][`${kind}/${id}/name`];
 const newsText=(n:News,l:'en'|'ja')=>n.lines.map(line=>{
- const key=`${line.key}/description`,original=catalog.events.flatMap((e:{descriptions:{key:string;text:string}[]})=>e.descriptions).find((d:{key:string})=>d.key===key).text;
- const names=line.names.map(x=>x.kind==='economy'?(l==='ja'?'経済':'Economy'):x.kind==='and'?(l==='ja'?'と':' and '):x.kind==='others'?(l==='ja'?'など':' and others'):name(x.kind as 'company'|'business',x.id!,l)).join('');
- return (l==='ja'?original:overlay[key].text).replace('%target%',names);
+ const targets=line.names.map(x=>x.kind==='economy'?(l==='ja'?'経済':'Economy'):x.kind==='and'?(l==='ja'?'と':' and '):x.kind==='others'?(l==='ja'?'など':' and others'):name(x.kind as 'company'|'business',x.id!,l)).join('');
+ return names[l][`${line.key}/description`].replace('%target%',targets);
 });
 const money=(v:string|bigint|number)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const change=(v:number)=>`${v>0?'+':''}${v.toLocaleString('en-US')}`;

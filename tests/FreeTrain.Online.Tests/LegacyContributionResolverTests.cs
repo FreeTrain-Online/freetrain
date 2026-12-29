@@ -282,7 +282,7 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
         // An ID in no suite.
         Assert.Empty(index.Find(UnknownId));
         Assert.Equal("unknown plugin " + UnknownId, index.Name(UnknownId));
-        Assert.Equal("不明なプラグイン " + UnknownId, index.Name(UnknownId, japanese: true));
+        Assert.Equal("不明なプラグイン " + UnknownId, index.Name(UnknownId, "ja"));
     }
 
     [Theory]

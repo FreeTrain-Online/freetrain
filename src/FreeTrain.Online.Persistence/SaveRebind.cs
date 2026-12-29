@@ -52,57 +52,40 @@ public sealed class SaveRebindAnalysis
     public string? AdmissionFailure { get; set; }
     public bool Importable => Rebound != null && AdmissionFailure == null;
 
-    public string ToText(bool japanese = false)
+    /// <summary>The report as plain text in a registered language; English for others.</summary>
+    public string ToText(string locale = "en")
     {
-        string L(string en, string ja) => japanese ? ja : en;
-        var n = CultureInfo.InvariantCulture;
+        var t = ReportText.For(locale);
         var b = new StringBuilder();
-        b.AppendLine(L("Save with changed content — report", "コンテンツが変わったセーブ — レポート"));
+        b.AppendLine(t["changed/title"]);
         b.AppendLine();
-        b.AppendLine(L("File: ", "ファイル: ") + (FileName ?? L("(server slot)", "（サーバーのスロット）")));
-        b.AppendLine(L("Size: ", "サイズ: ") + Bytes.ToString("N0", n) + L(" bytes", " バイト"));
+        b.AppendLine(t.Format("changed/file", ("name", FileName ?? t["changed/serverSlot"])));
+        b.AppendLine(t.Format("changed/size", ("bytes", Bytes)));
         b.AppendLine("SHA-256: " + Sha256);
-        b.AppendLine(L("Save format: ", "セーブ形式: ") + SaveCodec.Version.ToString(n) + " · " + Ruleset + " · " + ContentVersion);
+        b.AppendLine(t.Format("changed/format", ("version", SaveCodec.Version.ToString(CultureInfo.InvariantCulture)), ("ruleset", Ruleset), ("content", ContentVersion)));
         b.AppendLine();
-        b.AppendLine(L("Content packs", "コンテンツパック"));
+        b.AppendLine(t["changed/packs"]);
         foreach (var p in Packs)
-        {
-            var saved = $"{p.Id} {p.Version}";
-            b.AppendLine("  " + saved + ": " + p.Status switch
+            b.AppendLine($"  {p.Id} {p.Version}: " + p.Status switch
             {
-                SaveRebindStatus.Same => L("installed", "インストール済み"),
-                SaveRebindStatus.Revised => L($"revised on this server: {p.InstalledVersion}",
-                    $"このサーバーでは改訂版: {p.InstalledVersion}"),
-                _ => L("not installed", "インストールされていない"),
+                SaveRebindStatus.Same => t["changed/packInstalled"],
+                SaveRebindStatus.Revised => t.Format("changed/packRevised", ("version", p.InstalledVersion ?? "")),
+                _ => t["changed/packMissing"],
             });
-        }
         b.AppendLine();
-        var found = References - Missing.Sum(m => m.Instances);
-        b.AppendLine(L($"Contribution references: {References.ToString("N0", n)} checked by ID, {found.ToString("N0", n)} found.",
-            $"コントリビューション参照: {References.ToString("N0", n)} 件を ID で確認、{found.ToString("N0", n)} 件あり。"));
+        b.AppendLine(t.Format("changed/references", ("references", References), ("found", References - Missing.Sum(m => m.Instances))));
+        b.AppendLine();
         if (Missing.Count > 0)
         {
-            b.AppendLine();
-            b.AppendLine(L($"Missing contributions ({Missing.Count.ToString(n)})", $"見つからないコントリビューション（{Missing.Count.ToString(n)}）"));
+            b.AppendLine(t.Format("changed/missing", ("count", Missing.Count.ToString(CultureInfo.InvariantCulture))));
             foreach (var m in Missing)
                 b.AppendLine($"  {m.PackId} {m.ContributionId}{(m.RecipeId is { } r && r != m.ContributionId ? " / " + r : "")}: " +
-                    L($"{m.Instances.ToString("N0", n)} in {m.Path}", $"{m.Path} に {m.Instances.ToString("N0", n)} 件"));
+                    t.Format("changed/missingAt", ("count", m.Instances), ("path", m.Path)));
             b.AppendLine();
-            b.AppendLine(L("This save cannot be loaded: the contributions above are not installed. Loading a current-format save without them is not supported yet.",
-                "このセーブは読み込めません。上記のコントリビューションがインストールされていません。現在の形式のセーブを、それらなしで読み込むことはまだできません。"));
+            b.AppendLine(t["changed/missingHelp"]);
         }
-        else if (AdmissionFailure != null)
-        {
-            b.AppendLine();
-            b.AppendLine(L("This save cannot be loaded: the revised content no longer fits it (", "このセーブは読み込めません。改訂されたコンテンツと合いません（") +
-                AdmissionFailure + L(").", "）。"));
-        }
-        else
-        {
-            b.AppendLine();
-            b.AppendLine(L("Every object keeps its saved placement. Revised contributions are matched by ID, as ExAV matches plugins; their new pictures and sounds apply.",
-                "すべてのオブジェクトは保存された配置のままです。改訂されたコントリビューションは ExAV と同じく ID で対応付けられ、新しい画像と音が使われます。"));
-        }
+        else if (AdmissionFailure != null) b.AppendLine(t.Format("changed/refused", ("reason", AdmissionFailure)));
+        else b.AppendLine(t["changed/complete"]);
         return b.ToString();
     }
 }

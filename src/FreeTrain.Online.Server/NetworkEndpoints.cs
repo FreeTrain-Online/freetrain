@@ -793,13 +793,13 @@ public static class NetworkEndpoints
             session.Limits.Require(new(analysis.Plan.World.Size.X, analysis.Plan.World.Size.Y, analysis.Plan.World.Size.Z));
             if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
             var digest = analysis.Report.Source.Sha256;
-            var japanese = context.Request.Query["locale"] == "ja";
-            if (!confirm) return new { report = analysis.Report, text = analysis.Report.ToText(japanese), digest,
+            var locale = context.Request.Query["locale"].ToString();
+            if (!confirm) return new { report = analysis.Report, text = analysis.Report.ToText(locale), digest,
                 kept = analysis.Report.Kept, removed = analysis.Report.Removed, epoch, importable = true };
             var converted = await Task.Run(() => LegacyPortWorldBuilder.Build(analysis.Plan, catalog,
                 profile, digest, token, progress.Report, admit: false), token);
             await session.LoadSave(converted.Save, epoch, participant, token, progress.Report);
-            return new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(japanese), notes = converted.Notes };
+            return new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(locale), notes = converted.Notes };
         }
         app.MapPost("/api/saves/legacy/analyse", async Task<IResult> (HttpContext context) => await ImportOperation(context, false,
             ImportProgress.LegacyAnalyse, (b, e, p, r, t) => Legacy(context, false, b, e, p, r, t), LegacyInput));
@@ -821,7 +821,7 @@ public static class NetworkEndpoints
             session.Limits.RequireSave(bytes);
             var fileName = context.Request.Query["slot"].Count == 1 ? null : context.Request.Query["fileName"].ToString();
             var analysis = await Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, KnownContribution, token), token);
-            var japanese = context.Request.Query["locale"] == "ja";
+            var locale = context.Request.Query["locale"].ToString();
             if (!confirm)
             {
                 if (analysis.Rebound is { } candidate)
@@ -831,12 +831,12 @@ public static class NetworkEndpoints
                     catch (InvalidDataException ex) when (ex.Message is "incompatibleSave" or "invalidSave" or "saveTooLarge")
                     { analysis.AdmissionFailure = ex.Message + (ex.InnerException is { } inner ? ": " + inner.Message : ""); }
                 }
-                return new { text = analysis.ToText(japanese), digest = analysis.Sha256, kept = analysis.Kept, removed = analysis.Removed,
+                return new { text = analysis.ToText(locale), digest = analysis.Sha256, kept = analysis.Kept, removed = analysis.Removed,
                     epoch, importable = analysis.Importable, packs = analysis.Packs, missing = analysis.Missing };
             }
             if (analysis.Rebound is not { } rebound) throw new InvalidDataException("incompatibleSave");
             await session.LoadSave(rebound, epoch, participant, token, progress.Report);
-            return new { status = "confirmed", text = analysis.ToText(japanese) };
+            return new { status = "confirmed", text = analysis.ToText(locale) };
         }
         app.MapPost("/api/saves/partial/analyse", async Task<IResult> (HttpContext context) => await ImportOperation(context, false,
             ImportProgress.PartialAnalyse, (b, e, p, r, t) => Partial(context, false, b, e, p, r, t), PartialInput));

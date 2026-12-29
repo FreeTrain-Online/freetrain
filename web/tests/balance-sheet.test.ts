@@ -67,8 +67,7 @@ Deno.test('every row and count has EN and JA text',()=>{
  for(const locale of ['en','ja'] as const){
   const t=messages[locale];
   for(const k of ['balanceSheet','balanceAssets','balanceLiabilities','balanceNet','balanceCash','balanceDeposits',
-   'balanceSecurities','balanceSubsidiaries','balanceLand','balanceTrains','balanceLoans','balanceCountInstruments',
-   'balanceCountCompanies','balanceCountParcels','balanceCountTrains','balanceUnavailable'] as const)
+   'balanceSecurities','balanceSubsidiaries','balanceLand','balanceTrains','balanceLoans','balanceUnavailable'] as const)
    assert.ok(t[k]?.length,`${locale} ${k}`);
  }
  assert.equal(messages.ja.balanceSheet,'バランスシート');

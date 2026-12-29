@@ -1,19 +1,17 @@
 <script lang="ts">
   import logoUrl from '../../public/ui/freetrain-online-logo.svg?url';
-  import { attribution, chapters, type Locale } from './content.ts';
+  import { manual } from './content.ts';
+  import { manualLanguages, type Locale } from './languages.ts';
   const parts = location.pathname.split('/').filter(Boolean);
-  const locale: Locale = parts.at(-2) === 'ja' ? 'ja' : 'en';
+  const languages = Object.entries(manualLanguages) as [Locale, (typeof manualLanguages)[Locale]][];
+  const locale: Locale = languages.find(([id]) => id === parts.at(-2))?.[0] ?? 'en';
+  const { labels, attribution, chapters: list } = manual[locale];
   const requested = parts.at(-1)?.replace(/\.html$/, '');
-  const list = chapters[locale];
   const chapter = list.find(item => item.id === requested) ?? list[0];
   const index = list.indexOf(chapter);
-  const other: Locale = locale === 'en' ? 'ja' : 'en';
   let anchor = $state(location.hash);
   const updateAnchor = () => { anchor = location.hash; };
   const href = (language: Locale, id: string, anchor = '') => `${import.meta.env.BASE_URL}${language}/${id}.html${anchor}`;
-  const labels = locale === 'en'
-    ? { contents: 'Chapters', inChapter: 'On this page', related: 'Related chapters', previous: 'Previous', next: 'Next', home: 'Manual home', skip: 'Skip to content', language: 'Language' }
-    : { contents: '章', inChapter: 'このページ', related: '関連する章', previous: '前へ', next: '次へ', home: 'マニュアルのトップ', skip: '本文へ移動', language: '言語' };
 </script>
 
 <svelte:head>
@@ -24,10 +22,9 @@
 <svelte:window onhashchange={updateAnchor}/>
 <a class="skip" href="#content">{labels.skip}</a>
 <header class="site-header">
-  <a class="brand" href={href(locale, 'interface')} aria-label={labels.home}><img class="brand-logo" src={logoUrl} width="72" height="54" alt=""/><span>FreeTrain <strong>Online</strong><small>{locale === 'en' ? 'Player manual' : 'プレイヤーマニュアル'}</small></span></a>
+  <a class="brand" href={href(locale, 'interface')} aria-label={labels.home}><img class="brand-logo" src={logoUrl} width="72" height="54" alt=""/><span>FreeTrain <strong>Online</strong><small>{labels.playerManual}</small></span></a>
   <nav class="language" aria-label={labels.language}>
-    <a href={href('en', chapter.id, anchor)} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>English</a>
-    <a href={href('ja', chapter.id, anchor)} lang="ja" aria-current={locale === 'ja' ? 'page' : undefined}>日本語</a>
+    {#each languages as [id, { label, direction }] (id)}<a href={href(id, chapter.id, anchor)} lang={id} dir={direction} aria-current={id === locale ? 'page' : undefined}>{label}</a>{/each}
   </nav>
 </header>
 <div class="layout">
@@ -36,13 +33,13 @@
     <ol>{#each list as item, i}<li><a href={href(locale, item.id)} aria-current={item.id === chapter.id ? 'page' : undefined}><span class="number">{String(i + 1).padStart(2, '0')}</span>{item.title}</a></li>{/each}</ol>
   </nav>
   <main id="content" tabindex="-1">
-    <p class="eyebrow">{locale === 'en' ? `Chapter ${index + 1}` : `第${index + 1}章`}</p>
+    <p class="eyebrow">{labels.chapterNumber.replace('{number}', String(index + 1))}</p>
     <h1>{chapter.title}</h1>
     <p class="intro">{chapter.intro}</p>
     {#if chapter.id === 'stations'}
-      <figure class="service-flow" aria-label={locale === 'en' ? 'Passenger service connection' : '旅客運行のつながり'}>
-        <div><span>{locale === 'en' ? 'Track' : '線路'}</span><b aria-hidden="true">→</b><span>{locale === 'en' ? 'Platform' : 'ホーム'}</span><b aria-hidden="true">→</b><span>{locale === 'en' ? 'Station' : '駅'}</span><b aria-hidden="true">→</b><span>{locale === 'en' ? 'Stopping train' : '停車する列車'}</span></div>
-        <figcaption>{locale === 'en' ? 'Check each connection when passengers cannot board.' : '乗客が乗れない場合は各接続を確認します。'}</figcaption>
+      <figure class="service-flow" aria-label={labels.passengerFlow}>
+        <div><span>{labels.flowTrack}</span><b aria-hidden="true">→</b><span>{labels.flowPlatform}</span><b aria-hidden="true">→</b><span>{labels.flowStation}</span><b aria-hidden="true">→</b><span>{labels.flowTrain}</span></div>
+        <figcaption>{labels.flowHelp}</figcaption>
       </figure>
     {/if}
     <nav class="sections" aria-label={labels.inChapter}>
@@ -69,6 +66,6 @@
       {#if index > 0}<a href={href(locale, list[index - 1].id)}><span>{labels.previous}</span>{list[index - 1].title}</a>{/if}
       {#if index < list.length - 1}<a class="next" href={href(locale, list[index + 1].id)}><span>{labels.next}</span>{list[index + 1].title}</a>{/if}
     </nav>
-    <footer>{attribution[locale]}</footer>
+    <footer>{attribution}</footer>
   </main>
 </div>

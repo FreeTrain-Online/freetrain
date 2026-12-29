@@ -130,15 +130,13 @@ Deno.test('ECON-D039 news text: the source description with its %target% names i
  assert.deepEqual(newsLines(entry(1,'s009',[{kind:'company',id:someCompany}]),'ja'),['大製建設の事故・醜聞']);
  // ArrayedTarget: と / など.
  const pair=[{kind:'company',id:someCompany},{kind:'and',id:null},{kind:'company',id:other}] as const;
- assert.deepEqual([newsNames(pair,'ja'),newsNames(pair,'en')],[`大製建設と${stockMarket.companies[1].name}`,`Daisei Construction and ${newsNames([pair[2]],'en')}`]);
+ assert.deepEqual([newsNames(pair,'ja'),newsNames(pair,'en')],[`大製建設と${newsNames([pair[2]],'ja')}`,`Daisei Construction and ${newsNames([pair[2]],'en')}`]);
  assert.deepEqual([newsNames([{kind:'company',id:someCompany},{kind:'others',id:null}],'ja'),newsNames([{kind:'company',id:someCompany},{kind:'others',id:null}],'en')],
   ['大製建設など','Daisei Construction and others']);
  // Each company name is its own part, so the panel links it; the joined parts are the line.
  const two=newsNames([pair[2]],'en');
  assert.deepEqual(newsParts(entry(1,'s008',[...pair]),'en'),[[{text:'Daisei Construction',company:someCompany},{text:' and ',company:undefined},{text:two,company:other},{text:': going through an internal reform'}]]);
  assert.deepEqual(newsParts(entry(1,'s009',[{kind:'company',id:someCompany}]),'ja'),[[{text:'大製建設',company:someCompany},{text:'の事故・醜聞'}]]);
- // ` ＮＮＴ` is trimmed for display.
- assert.equal(newsNames([{kind:'company',id:'9432'}],'ja'),'ＮＮＴ');
 });
 
 Deno.test('market news: history is silent; later news enters the ticker once and notifies when it names a held company or the economy',()=>{

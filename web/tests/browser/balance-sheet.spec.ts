@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {openPanel,ready,stepClock} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
+const phrases=new Map(['en','ja'].map((l,i)=>[texts[i],JSON.parse(readFileSync(`src/locales/${l}/formats.json`,'utf8')).counts]));
 // BalanceSheetTests writes the mixed-economy world (FREETRAIN_BALANCE_SHEET_OUTPUT):
 // funds, one deposit, holdings in 1801 and 1802, owned subsidiaries 1 (fixed) and 3
 // (half), four land parcels, two 3-car trains and one loan, at Monday 12:59 with the
@@ -15,8 +16,8 @@ const record:{sheets:{open:Sheet;stepped:Sheet}}=JSON.parse(readFileSync('../doc
 const money=(v:string)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const assets=['deposits','securities','subsidiaries','land','trains'] as const;
 const labels={deposits:'balanceDeposits',securities:'balanceSecurities',subsidiaries:'balanceSubsidiaries',land:'balanceLand',trains:'balanceTrains'} as const;
-const counts={deposits:'balanceCountInstruments',securities:'balanceCountCompanies',subsidiaries:'balanceCountCompanies',land:'balanceCountParcels',trains:'balanceCountTrains'} as const;
-const count=(t:Record<string,string>,key:string,n:number)=>t[key].replace('{count}',String(n));
+const counts={deposits:'instruments',securities:'companies',subsidiaries:'companies',land:'parcels',trains:'trains'} as const;
+const count=(t:Record<string,string>,key:string,n:number)=>((n===1&&phrases.get(t)[key].one)||phrases.get(t)[key].other).replace('{count}',String(n));
 
 async function expectSheet(p:Page,t:Record<string,string>,s:Sheet){
  const panel=p.getByTestId('balance-sheet');
@@ -36,7 +37,7 @@ async function expectSheet(p:Page,t:Record<string,string>,s:Sheet){
  const l=p.getByTestId('balance-liabilities');
  await expect(l.locator('thead th')).toHaveText(t.balanceLiabilities);
  await expect(p.getByTestId('balance-total-liabilities')).toHaveText(money(s.liabilities));
- await expect(l.locator('tr[data-line="loans"] th')).toHaveText(t.balanceLoans+count(t,'balanceCountInstruments',s.loans.count));
+ await expect(l.locator('tr[data-line="loans"] th')).toHaveText(t.balanceLoans+count(t,'instruments',s.loans.count));
  await expect(l.locator('tr[data-line="loans"] td')).toHaveText(money(s.loans.amount));
  await expect(p.getByTestId('balance-net')).toHaveText(money(s.net));
 }

@@ -9,6 +9,9 @@
 import type { ContentBinding, Definition, RequiredPack } from '../generated/contracts.ts';
 import type { PluginPack } from './optional-content.ts';
 
+/** A row's translated fields by language tag. The row's own fields are the English source text. */
+export type Translations<Field extends string> = Record<string, Partial<Record<Field, string>>>;
+
 export interface MediaRef { url: string; sha256: string; bytes: number }
 export interface SurfaceBinding { image: MediaRef; width: number; height: number; sourcePath: string }
 
@@ -44,12 +47,12 @@ export interface RailwayProfileData {
 }
 
 export interface StationaryTypeData {
-  id: string; pluginId: string; groupJa: string; groupEn: string; variant: number;
+  id: string; pluginId: string; group: string; translations: Translations<'group'>; variant: number;
   sizeX: number; sizeY: number; height: number; price: number;
 }
 
 export interface RoadCarData {
-  reference: Definition; pluginId: string; original: boolean; name: string; colors: number; swatches: (number[] | null)[];
+  reference: Definition; pluginId: string; original: boolean; name: string; translations: Translations<'name'>; colors: number; swatches: (number[] | null)[];
 }
 
 export interface RoadAccessoryData { reference: Definition; pluginId: string; name: string }
@@ -69,15 +72,16 @@ export interface FleetProfileData {
 export interface StockCatalogEntry {
   id: string; pluginId: string; binding: ContentBinding;
   company: string; type: string; name: string; author: string; description: string;
-  companyJa?: string; typeJa?: string; nameJa?: string; authorJa?: string; descriptionJa?: string;
+  translations: Translations<'company' | 'type' | 'name' | 'author' | 'description'>;
   minutes: number; fare: number; amenity: number; lengths: number[];
 }
 
 export interface StockMarketData {
   binding: RequiredPack;
-  businessTypes: { id: string; name: string }[];
-  companies: { id: string; name: string; type: string }[];
-  events: { id: string; frequency: number; descriptions: { key: string; text: string }[] }[];
+  /** Names are in each language's names.json; `news` lists the names.json keys of an event's messages. */
+  businessTypes: { id: string }[];
+  companies: { id: string; type: string }[];
+  events: { id: string; frequency: number; news: string[] }[];
 }
 
 export interface StationProfileData {
@@ -128,7 +132,7 @@ export interface CrossingArtData {
 }
 
 export interface CategoryTreeNode {
-  id: string; en: string; ja: string; icon: { src: string; index: number } | null;
+  id: string; names: Record<string, string>; icon: { src: string; index: number } | null;
 }
 
 export interface PluginManifestsData {
@@ -149,7 +153,7 @@ export interface GenericStructureData {
 export type ColorSchemeRole = 'menuBar' | 'windowBackground' | 'primaryButton' | 'alternativeButton' | 'inactiveButton' | 'titleBar';
 /** A colorScheme contribution: CSS colors for the web UI's surface roles, and image URLs for the roles that repeat a bitmap. */
 export interface ColorSchemeData {
-  id: string; name: string; nameJa: string;
+  id: string; name: string; translations: Translations<'name'>;
   colors: Record<ColorSchemeRole, string>;
   tiles: Partial<Record<ColorSchemeRole, string>>;
 }

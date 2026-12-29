@@ -25,7 +25,8 @@ export function stationBuildingQuery(read:ReadState,position:Position,definition
 // footprint or infer another contribution's heading from its dimensions.
 export function stationCatalog(catalog:RenderCatalog,locale:string){return stationDefinitions.map(d=>{
  const contribution=catalogContribution(catalog,d.reference.contributionId)!;
- const field=(tag:string)=>{const direct=(contribution as Record<string,unknown>)[tag];return typeof direct==='string'?direct:contribution.declaration?.children.find(c=>c.tag===tag)?.text??'';};
+ // <type> names an authored orientation; the contribution's own `type` is its kind ("station").
+ const field=(tag:string)=>{const direct=tag==='type'?undefined:(contribution as Record<string,unknown>)[tag];return typeof direct==='string'?direct:contribution.declaration?.children.find(c=>c.tag===tag)?.text??'';};
  const localized=(tag:string)=>contentText(catalog,contribution,tag,field(tag),locale);
  // The typed row carries price and upkeep; an optional pack's recipe loads with its shard only when drawn.
  const number=(tag:'price'|'operationCost')=>{const direct=(contribution as Record<string,unknown>)[tag];

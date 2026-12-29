@@ -320,12 +320,13 @@
   .terms{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .term{min-width:0;padding-inline:4px}
   .terms .value{text-align:center}
-  .entry{grid-template-columns:auto minmax(0,1fr) auto}
+  /* A long label wraps before it squeezes the amount. */
+  .entry{grid-template-columns:fit-content(50%) minmax(0,1fr) auto}
   /* The amount's label takes its own row, so the longest amounts fit between the step buttons. */
   .entry>label{grid-column:1/-1}
   .entry>:global(.stepped){grid-column:1/3}
   .acts{grid-auto-flow:column;margin:0}
   .bank-tabs{padding-inline:0}
-  .bank-tabs [role="tab"]{flex:1 1 auto;min-width:0;padding-inline:4px}
+  .bank-tabs [role="tab"]{flex:1 1 auto;min-width:min-content;padding-inline:4px;overflow-wrap:normal}
  }
 </style>

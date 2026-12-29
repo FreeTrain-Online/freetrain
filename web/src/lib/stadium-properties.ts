@@ -1,8 +1,6 @@
 // Stable ExAV soccerStadium StadiumPropertyDialog, Game.createListItem and
 // OpponentTeam. Original authors, LGPL-2.1-or-later. P8-19.
-import overlay from '../../../content/localization/fto-bundled/stadium-en.json' with {type:'json'};
-import {gameDate} from './game-time.ts';
-import type {Locale} from './localization.ts';
+import {nameText,type Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';
 import type {RenameStadium} from '../generated/contracts.ts';
 
@@ -10,19 +8,15 @@ import type {RenameStadium} from '../generated/contracts.ts';
 export type Stadium=NonNullable<NonNullable<ReadState['mixed']>['economy']>['stadiums'][number];
 export type StadiumGame=Stadium['games'][number];
 
-type Entry={original:string;text:string;status:string};
-const entries=overlay.entries as Record<string,Entry>;
 /** OpponentTeam.OPPONENTS has 18 teams; games store the index (P8-04). */
 export const opponentCount=18;
-/** Fictional proper nouns: the source name in Japanese; in English a parody with the real city (ECON-T010). */
+/** Fictional proper nouns from the language's names.json: the source name in Japanese, a parody with the real
+ * city in English (ECON-T010). */
 export function opponentName(index:number,locale:Locale):string {
- const e=entries[`opponent/${index}`];
- if(!Number.isInteger(index)||!e)throw new RangeError('Unknown opponent');
- return locale==='en'&&e.status==='wording-reviewed'?e.text:e.original;
+ if(!Number.isInteger(index)||index<0||index>=opponentCount)throw new RangeError('Unknown opponent');
+ return nameText(locale,`opponent/${index}`);
 }
 export const publishedStadium=(read:ReadState|undefined,id:string):Stadium|undefined=>read?.mixed?.economy?.stadiums.find(s=>s.ownerId===id);
-/** Game.createListItem: `date.month+"/"+date.day`. */
-export function gameDay(minute:string):string {const d=gameDate(minute);return `${d.month}/${d.day}`;}
 /** pastGames: the record list, earliest first; each game leaves it 28 days after it was played. */
 export function recentGames(s:Stadium):readonly StadiumGame[] {const games=new Map(s.games.map(g=>[g.id,g]));return s.past.map(id=>games.get(id)!);}
 /** futureGames: the unplayed games in scheduling order (ECON-D034, StadiumState.Future). */

@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
 using FreeTrain.Online.Simulation;
 using Xunit;
@@ -121,7 +122,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
             ["partial"] = report.Partial,
             ["valid"] = report.Valid,
             ["digest"] = report.Digest(),
-            ["textSha256"] = new JsonObject { ["en"] = Sha(report.ToText()), ["ja"] = Sha(report.ToText(japanese: true)) },
+            ["textSha256"] = new JsonObject { ["en"] = Sha(report.ToText()), ["ja"] = Sha(report.ToText("ja")) },
         };
     }
 
@@ -131,6 +132,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     public void RecordAndVocabularyCoverTheContract()
     {
         var record = Record();
+        var en = ReportText.For("en");
         Assert.Equal("P10-07", record.GetProperty("slice").GetString());
         Assert.Equal(LegacyImportReport.SchemaVersion, record.GetProperty("reportSchemaVersion").GetInt32());
         Assert.Equal(LegacyImportReport.SampleLocations, record.GetProperty("sampleLocations").GetInt32());
@@ -139,23 +141,42 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         var families = contract.GetProperty("families").EnumerateArray()
             .Where(f => f.GetProperty("outcome").GetString() is "omit" or "substitute-default-bell").Select(f => f.GetProperty("id").GetString()!)
             .Append(LegacyImportReport.PopulationFamily).Order(StringComparer.Ordinal).ToArray();
-        Assert.Equal(families, LegacyImportReport.Text.Families.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(families, Named(en, "family"));
         Assert.Equal(families, record.GetProperty("families").EnumerateArray().Select(f => f.GetProperty("id").GetString()!).Order(StringComparer.Ordinal));
         foreach (var f in record.GetProperty("families").EnumerateArray())
-            Assert.Equal(LegacyImportReport.Text.Families[f.GetProperty("id").GetString()!],
-                (f.GetProperty("en").GetString()!, f.GetProperty("ja").GetString()!));
+            Assert.Equal((f.GetProperty("en").GetString()!, f.GetProperty("ja").GetString()!),
+                (en["family/" + f.GetProperty("id").GetString()], ReportText.For("ja")["family/" + f.GetProperty("id").GetString()]));
         // Every object kind, adjustment, other reason and continuation limit has EN/JA text.
-        Assert.Equal(Enum.GetValues<LegacyObjectKind>(), LegacyImportReport.Text.Kinds.Keys.Order());
-        Assert.Equal(Enum.GetValues<LegacyAdjustmentKind>(), LegacyImportReport.Text.Adjustments.Keys.Order());
-        Assert.Equal([LegacyRemovalReason.Detached, LegacyRemovalReason.NoCompletion, LegacyRemovalReason.UnknownPlacedType, LegacyRemovalReason.UnexpectedLayout],
-            LegacyImportReport.Text.Reasons.Keys.Order());
-        Assert.Equal(LegacyWorldMapper.Limits.Select(l => l.Id).Order(StringComparer.Ordinal), LegacyImportReport.Text.Limits.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(Enum.GetNames<LegacyObjectKind>().Order(StringComparer.Ordinal), Named(en, "kind"));
+        Assert.Equal(Enum.GetNames<LegacyAdjustmentKind>().Order(StringComparer.Ordinal), Named(en, "adjustment"));
+        Assert.Equal([nameof(LegacyRemovalReason.Detached), nameof(LegacyRemovalReason.NoCompletion), nameof(LegacyRemovalReason.UnexpectedLayout), nameof(LegacyRemovalReason.UnknownPlacedType)],
+            Named(en, "reason"));
+        Assert.Equal(Enum.GetNames<LegacyReportOutcome>().Order(StringComparer.Ordinal), Named(en, "outcome"));
+        Assert.Equal(LegacyWorldMapper.Limits.Select(l => l.Id).Order(StringComparer.Ordinal), Named(en, "limit"));
         Assert.Equal(LegacyWorldMapper.Limits.Select(l => l.Id).Order(StringComparer.Ordinal),
             record.GetProperty("continuationLimits").EnumerateArray().Select(l => l.GetProperty("id").GetString()!).Order(StringComparer.Ordinal));
-        Assert.All(LegacyImportReport.Text.Families.Values.Concat(LegacyImportReport.Text.Kinds.Values).Concat(LegacyImportReport.Text.Adjustments.Values)
-            .Concat(LegacyImportReport.Text.Reasons.Values).Concat(LegacyImportReport.Text.Limits.Values).Concat(LegacyImportReport.Text.KeptNames.Values),
-            pair => Assert.True(pair.En.Length > 0 && pair.Ja.Length > 0 && pair.En != pair.Ja));
+        // Every embedded catalog has the same keys, all with wording.
+        Assert.Superset(new HashSet<string> { "en", "ja" }, ReportText.Locales.ToHashSet());
+        foreach (var t in ReportText.Locales.Select(ReportText.For))
+        {
+            Assert.Equal(en.Keys.Order(StringComparer.Ordinal), t.Keys.Order(StringComparer.Ordinal));
+            Assert.All(t.Keys, key => Assert.False(string.IsNullOrWhiteSpace(t[key]), $"{t.Locale}: {key}"));
+        }
         Assert.Equal(Enum.GetNames<LegacyReportOutcome>(), record.GetProperty("outcomes").EnumerateArray().Select(o => o.GetProperty("id").GetString()!));
+    }
+
+    private static IEnumerable<string> Named(ReportText text, string group) =>
+        text.Keys.Where(k => k.StartsWith(group + "/", StringComparison.Ordinal)).Select(k => k[(group.Length + 1)..]).Order(StringComparer.Ordinal);
+
+    [Fact]
+    public void ReportLanguageFollowsTheTagItsParentsThenEnglish()
+    {
+        Assert.Equal("ja", ReportText.For("ja-JP").Locale);
+        Assert.Equal("ja", ReportText.For("JA").Locale);
+        foreach (var other in new[] { null, "", "qaa", "qaa-Latn-JP", "-", "not a tag" }) Assert.Equal("en", ReportText.For(other).Locale);
+        // Each placeholder is filled once: a file name that looks like one stays as it is.
+        Assert.Equal("File: {bytes} (1,234 bytes)", ReportText.For("en").Format("import/file", ("name", "{bytes}"), ("bytes", 1234)));
+        Assert.Throws<InvalidOperationException>(() => ReportText.For("en").Format("import/file", ("name", "x")));
     }
 
     // ------------------------------------------------------------------ samples
@@ -176,7 +197,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
             {
                 Directory.CreateDirectory(directory);
                 File.WriteAllText(Path.Combine(directory, Path.GetFileName(path) + ".en.txt"), report.ToText());
-                File.WriteAllText(Path.Combine(directory, Path.GetFileName(path) + ".ja.txt"), report.ToText(japanese: true));
+                File.WriteAllText(Path.Combine(directory, Path.GetFileName(path) + ".ja.txt"), report.ToText("ja"));
             }
             var row = expected.SingleOrDefault(s => s.GetProperty("sampleSha256").GetString() == report.Source.Sha256);
             if (row.ValueKind != JsonValueKind.Object || !JsonNode.DeepEquals(JsonNode.Parse(row.GetRawText()), actual)) mismatches.Add(path);
@@ -199,7 +220,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
             var text = report.ToText();
             Assert.Contains("Every object of the save is imported.", text);
             Assert.DoesNotContain("Plugins not imported", text);
-            Assert.Contains("セーブのすべてのオブジェクトを読み込みます。", report.ToText(japanese: true));
+            Assert.Contains("セーブのすべてのオブジェクトを読み込みます。", report.ToText("ja"));
             output.WriteLine($"{path}: {report.Totals.Ids} IDs, all imported");
         }
     }
@@ -240,7 +261,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
             Assert.Equal(1, report.OldEdge!.Tracks);
             Assert.Equal([at], report.OldEdge.Locations);
             Assert.Contains($"{notice}1, at {at}\n", report.ToText());
-            Assert.Contains($"ExAV のマップの端で終わる線路: 1（位置: {at}）", report.ToText(japanese: true));
+            Assert.Contains($"ExAV のマップの端で終わる線路: 1（位置: {at}）", report.ToText("ja"));
         }
         // Short of ExAV's edge it turned trains back there too; at the actual edge they leave here.
         foreach (var length in new[] { old, row.Count })
@@ -254,7 +275,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     private static void AssertGolden(LegacyImportReport report, string name)
     {
         Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, name + ".en.txt")), report.ToText());
-        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, name + ".ja.txt")), report.ToText(japanese: true));
+        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, name + ".ja.txt")), report.ToText("ja"));
     }
 
     [Fact]
@@ -372,7 +393,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         Assert.Contains("Incompatible definition — Stations: 1 instance", en);
         Assert.Contains("Installed in: " + PreparedContentCatalog.BundledPackId, en);
         Assert.Contains("Platforms left without a station: ", en);
-        var ja = report.ToText(japanese: true);
+        var ja = report.ToText("ja");
         Assert.Contains("置き換え — 発車ベル: 1 件", ja);
         Assert.Contains("定義が非互換 — 駅: 1 件", ja);
         Assert.Contains("駅がなくなったホーム: ", ja);
@@ -387,7 +408,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         Assert.NotEmpty(ids);
         Assert.All(ids, i => Assert.Equal("exav-optional-v2", i.DisabledPackId));
         Assert.Contains("Provided by the optional set \"exav-optional-v2\", which is installed but not enabled for this world.", report.ToText());
-        Assert.Contains("追加コンテンツ「exav-optional-v2」に含まれています。", report.ToText(japanese: true));
+        Assert.Contains("追加コンテンツ「exav-optional-v2」に含まれています。", report.ToText("ja"));
         // Without it, no entry names a set.
         Assert.All(Analyse(Buildings).Report.Plugins.SelectMany(p => p.Entries).SelectMany(e => e.Ids), i => Assert.Null(i.DisabledPackId));
     }
@@ -407,7 +428,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         Assert.Contains("Not imported (not world content)", text);
         Assert.Contains("City growth: enabled", text);
         foreach (var id in report.ContinuationLimits) Assert.Contains(id + ": ", text);
-        Assert.Contains("形式: ExAV 2.1.1.12（FreeTrain.Core 2.1.1.12）、バイナリ", report.ToText(japanese: true));
+        Assert.Contains("形式: ExAV 2.1.1.12（FreeTrain.Core 2.1.1.12）、バイナリ", report.ToText("ja"));
         // A misnamed file: ExAV would pick the other formatter (IMPORT-F03); the report says so.
         var misnamed = LegacyImportAnalysis.Run(data, "renamed.ftgt", baseOnly.Value, bundled.Value).Report;
         Assert.True(misnamed.Source.FormatterFromContent);
@@ -424,7 +445,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
             var b = Analyse(path).Report;
             Assert.Equal(a.CanonicalBytes(), b.CanonicalBytes());
             Assert.Equal(a.ToText(), b.ToText());
-            Assert.Equal(a.ToText(japanese: true), b.ToText(japanese: true));
+            Assert.Equal(a.ToText("ja"), b.ToText("ja"));
         }
     }
 }

@@ -9,7 +9,29 @@
     "土"
   ],
   "gameTime": "{year}年{month}月{day}日({weekday}) {time}",
-  "frameCount": {
-    "other": "{count}コマ"
+  "statusClock": "{year}年{month}月{day}日({weekday}) {hour}時{minute}分",
+  "monthDay": "{month}/{day}",
+  "counts": {
+    "frames": {
+      "other": "{count}コマ"
+    },
+    "daysAgo": {
+      "other": "{count}日前"
+    },
+    "monthsAgo": {
+      "other": "{count}ヶ月前"
+    },
+    "instruments": {
+      "other": "{count}件"
+    },
+    "companies": {
+      "other": "{count}社"
+    },
+    "parcels": {
+      "other": "{count}区画"
+    },
+    "trains": {
+      "other": "{count}編成"
+    }
   }
 }

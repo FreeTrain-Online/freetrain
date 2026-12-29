@@ -12,7 +12,7 @@ a:focus-visible { outline: 3px solid #dd8a2b; outline-offset: 3px; border-radius
 .brand { display: flex; align-items: center; gap: .65rem; line-height: 1.1; text-decoration: none; font-size: 1.05rem; }
 .brand small { display: block; font-size: .73rem; font-weight: 400; opacity: .8; margin-top: .2rem; }
 .brand-logo { display: block; width: 4.5rem; height: 3.375rem; object-fit: contain; flex: none; background: white; border-radius: .3rem; padding: .15rem; }
-.language { display: flex; gap: .15rem; flex-shrink: 0; font-size: .86rem; }
+.language { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .15rem; font-size: .86rem; }
 .language a { padding: .4rem .55rem; border-radius: .35rem; text-decoration: none; }
 .language [aria-current] { background: #356957; font-weight: 700; }
 .layout { max-width: 1200px; margin: auto; display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); padding: 1.7rem 1rem 4rem; }

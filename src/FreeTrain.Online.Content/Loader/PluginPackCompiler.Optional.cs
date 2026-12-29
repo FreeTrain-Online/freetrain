@@ -152,9 +152,6 @@ public static partial class PluginPackCompiler
         object StockBind(string id) => new { packId, version = set.Version, contributionId = id };
         var recipeById = recipes.ToDictionary(r => r.Id, StringComparer.Ordinal);
         var pluginById = ordered.ToDictionary(p => p.Id, StringComparer.Ordinal);
-        string LocalizedJa(string pluginId, string contribId, string field, string? fallback) =>
-            pluginById.TryGetValue(pluginId, out var pl) && pl.Localizations?.Locales.TryGetValue("ja", out var ja) == true &&
-            ja.TryGetValue($"{contribId}/{field}", out var entry) ? entry.Text : fallback ?? "";
 
         var terrainDefs = recipes.Where(r => r.Handler is "forest" or "terrace" or "creek").Select(r => (object)new
         {
@@ -185,12 +182,11 @@ public static partial class PluginPackCompiler
         var stationaryTypes = new List<object>();
         foreach (var st in contribs.OfType<RailStationaryContributionRecord>())
         {
-            var groupEn = st.Group ?? "";
-            var groupJa = LocalizedJa(st.PluginId, st.Id, "group", groupEn);
-            var variant = groupCounts[groupEn] = groupCounts.GetValueOrDefault(groupEn) + 1;
+            var group = st.Group ?? "";
+            var variant = groupCounts[group] = groupCounts.GetValueOrDefault(group) + 1;
             railBindings.Add(new { reference = Def(st.Id), handler = "stationary", variant = -1,
                 stationary = new { sizeX = st.SizeX, sizeY = st.SizeY, height = st.Height, price = st.Price } });
-            stationaryTypes.Add(new { id = st.Id, pluginId = st.PluginId, groupJa, groupEn, variant, sizeX = st.SizeX, sizeY = st.SizeY, height = st.Height, price = st.Price });
+            stationaryTypes.Add(new { id = st.Id, pluginId = st.PluginId, group, translations = Translations(pluginById, st.PluginId, st.Id, "group"), variant, sizeX = st.SizeX, sizeY = st.SizeY, height = st.Height, price = st.Price });
         }
         var roadCars = new List<object>();
         foreach (var dc in contribs.OfType<DummyCarContributionRecord>())
@@ -209,7 +205,8 @@ public static partial class PluginPackCompiler
                 }
             }
             railBindings.Add(new { reference = Def(dc.Id), handler = "dummycar", variant = -1, colors });
-            roadCars.Add(new { reference = Def(dc.Id), pluginId = dc.PluginId, original = dc.PluginId.StartsWith("online.freetrain.", StringComparison.Ordinal), name = dc.Name, colors, swatches });
+            roadCars.Add(new { reference = Def(dc.Id), pluginId = dc.PluginId, original = dc.PluginId.StartsWith("online.freetrain.", StringComparison.Ordinal), name = dc.Name,
+                translations = Translations(pluginById, dc.PluginId, dc.Id, "name"), colors, swatches });
         }
 
         // Road accessories (RoadAccessoryContribution): a name and two orientations, no colours or price.
@@ -242,11 +239,7 @@ public static partial class PluginPackCompiler
             {
                 id = tr.Id, pluginId = tr.PluginId, binding = bind,
                 company = tr.Company, type = tr.TrainType, name = tr.Name, author = tr.Author, description = tr.Description,
-                companyJa = LocalizedJa(tr.PluginId, tr.Id, "company", tr.Company),
-                typeJa = LocalizedJa(tr.PluginId, tr.Id, "type", tr.TrainType),
-                nameJa = LocalizedJa(tr.PluginId, tr.Id, "name", tr.Name),
-                authorJa = LocalizedJa(tr.PluginId, tr.Id, "author", tr.Author),
-                descriptionJa = LocalizedJa(tr.PluginId, tr.Id, "description", tr.Description),
+                translations = Translations(pluginById, tr.PluginId, tr.Id, "company", "type", "name", "author", "description"),
                 minutes, fare = tr.Fare, amenity = Math.Clamp(tr.Amenity, 50, 200), lengths
             });
         }
@@ -334,7 +327,7 @@ public static partial class PluginPackCompiler
             ["stationProfile"] = stationProfile,
             ["cityProfile"] = cityProfile,
             ["genericStructures"] = genericStructures,
-            ["colorSchemes"] = ColorSchemeRows(contribs, LocalizedJa, tileUrls),
+            ["colorSchemes"] = ColorSchemeRows(contribs, pluginById, tileUrls),
             ["pluginManifests"] = new
             {
                 packId, version = set.Version, sourceRevision = set.Version, engineVersion = "2.1.1.12",

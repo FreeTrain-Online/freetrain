@@ -2,6 +2,7 @@
 import type {FleetColorTest} from '../generated/contracts.ts';
 import {type RenderCatalog,type Recipe,RecipeImageCache,missingArtRecipes,runtimeSurfaces} from './content-recipes.ts';
 import {catalogHasPack} from './catalog-index.ts';
+import {contentText} from './content-localization.ts';
 import {bundledProfiles} from './content-profiles.ts';
 import {failureReason,missingAssets} from './missing-assets.ts';
 export const colorTestCarId='{6E5E12DD-69CB-4DF2-B4F0-2BCDA703CBB0}';
@@ -25,12 +26,11 @@ export function colorMapXML(c:FleetColorTest){
  const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  return `<colorMap picture="${escape(c.template.contributionId)}" base="${rgb(c.body).join(',')}" line1="${rgb(c.line1).join(',')}" line2="${rgb(c.line2).join(',')}" line3="${rgb(c.line3).join(',')}" />`;
 }
-export function colorTemplates(c:RenderCatalog){
+export function colorTemplates(c:RenderCatalog,locale:string){
  const packs=new Map(bundledProfiles.fleetProfile.colorTemplates.map(t=>[t.contributionId,t.packId]));
  return (c.contributions??[]).filter(d=>d.type==='colorMapTrainPicture').map(d=>{
-  const en=d.name??d.declaration?.children.find(x=>x.tag==='name')?.text??d.id;
-  const ja=c.localizations?.[d.pluginId]?.locales?.ja?.[`${d.id}/name`]?.text??en;
-  return {id:d.id,packId:packs.get(d.id)??c.packId,ja,en};
+  const name=d.name??d.declaration?.children.find(x=>x.tag==='name')?.text??d.id;
+  return {id:d.id,packId:packs.get(d.id)??c.packId,name:contentText(c,d,'name',name,locale)};
  });
 }
 /** One cached derived catalog per consumer, with verified raw template decodes

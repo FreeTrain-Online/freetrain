@@ -7,7 +7,8 @@ using System.Xml.Linq;
 namespace FreeTrain.Online.Content.Loader;
 
 public sealed record CategoryIcon(string Src, int Index);
-public sealed record CategoryNode(string Id, string? ParentId, string NameEn, string NameJa, CategoryIcon? Icon);
+/// <param name="Names">The name by language tag: <c>en</c> (the element without lang) and each &lt;name lang="…"&gt;.</param>
+public sealed record CategoryNode(string Id, string? ParentId, IReadOnlyDictionary<string, string> Names, CategoryIcon? Icon);
 
 public sealed class CategoryTree
 {
@@ -39,11 +40,14 @@ public sealed class CategoryTree
                 var id = (child.Attribute("id")?.Value ?? "").Trim();
                 if (string.IsNullOrEmpty(id) || !seen.Add(id))
                     throw new InvalidDataException($"{xmlPath}: missing or duplicate category id '{id}'.");
-                var enEl = child.Elements("name").FirstOrDefault(e => e.Attribute("lang") is null);
-                var jaEl = child.Elements("name").FirstOrDefault(e => e.Attribute("lang")?.Value == "ja");
-                var en = (enEl?.Value ?? "").Trim();
-                var ja = (jaEl?.Value ?? "").Trim();
-                if (string.IsNullOrEmpty(ja)) ja = en;
+                var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
+                foreach (var name in child.Elements("name"))
+                {
+                    var lang = name.Attribute("lang")?.Value ?? "en";
+                    if (!PluginXmlParser.IsLocaleTag(lang) || name.Value.Trim() is not { Length: > 0 } text || !names.TryAdd(lang, text))
+                        throw new InvalidDataException($"{xmlPath}: category '{id}' has an empty, duplicate or invalid name for '{lang}'.");
+                }
+                if (!names.ContainsKey("en")) throw new InvalidDataException($"{xmlPath}: category '{id}' has no English name.");
                 CategoryIcon? icon = null;
                 var iconEl = child.Element("icon");
                 if (iconEl != null)
@@ -52,7 +56,7 @@ public sealed class CategoryTree
                     var idx = int.Parse((iconEl.Attribute("index")?.Value ?? "0").Trim(), CultureInfo.InvariantCulture);
                     icon = new CategoryIcon(src, idx);
                 }
-                nodes.Add(new CategoryNode(id, parentId, en, ja, icon));
+                nodes.Add(new CategoryNode(id, parentId, names, icon));
                 Walk(child, id);
             }
         }

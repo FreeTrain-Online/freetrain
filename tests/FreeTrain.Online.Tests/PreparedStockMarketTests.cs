@@ -38,8 +38,8 @@ public class PreparedStockMarketTests
         Assert.Equal((39, 0, 0), (m.DataFiles[0].BusinessTypes, m.DataFiles[0].Companies, m.DataFiles[0].Events));
         Assert.Equal((0, 71, 0), (m.DataFiles[1].BusinessTypes, m.DataFiles[1].Companies, m.DataFiles[1].Events));
         Assert.Equal((0, 0, 9), (m.DataFiles[2].BusinessTypes, m.DataFiles[2].Companies, m.DataFiles[2].Events));
-        Assert.Equal("水産・林業", m.FindBusinessType("010")!.Name);
-        Assert.Equal(" ＮＮＴ", m.FindCompany("9432")!.Name);           // attribute-normalized tab, kept exactly
+        Assert.NotNull(m.FindBusinessType("010"));
+        Assert.NotNull(m.FindCompany("9432"));
         Assert.Null(m.FindCompany("9998"));                              // sample.xml stays inert (ECON-D021)
         Assert.Null(m.FindBusinessType("999"));
         Assert.DoesNotContain("jp.co.tripod.chiname.financial.stockmarket", PreparedContentCatalog.Bundled.PluginOrder);
@@ -57,13 +57,13 @@ public class PreparedStockMarketTests
         foreach (var file in Market.DataFiles)
             Assert.Equal(64, file.SourceSha256.Length);
         var types = records.Where(r => r.GetProperty("kind").GetString() == "business").ToArray();
-        Assert.Equal(types.Select(r => (r.GetProperty("id").GetString(), r.GetProperty("name").GetString(),
+        Assert.Equal(types.Select(r => (r.GetProperty("id").GetString(),
                 r.GetProperty("cycle").GetInt32(), r.GetProperty("amplitude").GetInt32())),
-            Market.BusinessTypes.Select(t => ((string?)t.Id, (string?)t.Name, t.Cycle, t.Amplitude)));
+            Market.BusinessTypes.Select(t => ((string?)t.Id, t.Cycle, t.Amplitude)));
         var companies = records.Where(r => r.GetProperty("kind").GetString() == "company").ToArray();
-        Assert.Equal(companies.Select(r => (r.GetProperty("id").GetString(), r.GetProperty("name").GetString(),
+        Assert.Equal(companies.Select(r => (r.GetProperty("id").GetString(),
                 r.GetProperty("type").GetString(), r.GetProperty("total").GetInt32(), r.GetProperty("share").GetInt32())),
-            Market.Companies.Select(c => ((string?)c.Id, (string?)c.Name, (string?)c.Type, c.StockTotal, c.StockShare)));
+            Market.Companies.Select(c => ((string?)c.Id, (string?)c.Type, c.StockTotal, c.StockShare)));
         Assert.Equal(records.Where(r => r.GetProperty("kind").GetString() == "define").Select(r => r.GetProperty("id").GetString()),
             Market.Events.Select(e => (string?)e.Id));
     }
@@ -110,9 +110,9 @@ public class PreparedStockMarketTests
         var boom = Assert.IsType<PreparedSingleAction>(Assert.Single(Market.Events[0].Actions));
         Assert.Equal(new PreparedSingleTarget(StockTargetKind.Economy, null), Assert.Single(boom.Targets));
         Assert.Equal(new PreparedSingleEffect(StockEffectField.Trend, true, 2.0, 0.5, 180), Assert.Single(boom.Effects));
-        Assert.Equal("好景気の波", boom.Description);
+        Assert.True(boom.News);
         var good = Market.Events.Single(e => e.Id == "s004").Actions.Cast<PreparedSingleAction>().ToArray();
-        Assert.Equal(["%target%好調", null, null], good.Select(a => a.Description));
+        Assert.Equal([true, false, false], good.Select(a => a.News));
         Assert.All(good, a => Assert.Equal(StockTargetKind.Business, Assert.IsType<PreparedRandomTarget>(Assert.Single(a.Targets)).ForEach));
         Assert.Equal([2.0, 1.8, 1.5], good.Select(a => ((PreparedSingleEffect)a.Effects[0]).Value));
         var reform = Assert.IsType<PreparedSingleAction>(Assert.Single(Market.Events.Single(e => e.Id == "s008").Actions));

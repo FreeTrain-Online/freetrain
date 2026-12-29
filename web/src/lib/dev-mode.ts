@@ -7,12 +7,19 @@
 //   localStorage.setItem('freetrain-online.dev.v1', '{"coordinateFields":true}')
 export const devModeStorageKey = 'freetrain-online.dev.v1';
 
-export function coordinateFieldsEnabled(dev = import.meta.env?.DEV === true,
-  storage?: Pick<Storage, 'getItem'>): boolean {
+type Reader = Pick<Storage, 'getItem'>;
+function devFlag(name: 'coordinateFields' | 'pseudoLocale', dev: boolean, storage?: Reader): boolean {
   if (dev) return true;
   // Reading localStorage itself throws in an opaque origin.
-  try { return JSON.parse((storage ?? globalThis.localStorage)?.getItem(devModeStorageKey) ?? 'null')?.coordinateFields === true; }
+  try { return JSON.parse((storage ?? globalThis.localStorage)?.getItem(devModeStorageKey) ?? 'null')?.[name] === true; }
   catch { return false; }
+}
+export function coordinateFieldsEnabled(dev = import.meta.env?.DEV === true, storage?: Reader): boolean {
+  return devFlag('coordinateFields', dev, storage);
+}
+/** Whether the generated test language is offered (pseudo-locale.ts), with the flag '{"pseudoLocale":true}'. */
+export function pseudoLocaleEnabled(dev = import.meta.env?.DEV === true, storage?: Reader): boolean {
+  return devFlag('pseudoLocale', dev, storage);
 }
 
 export const coordinateFields = coordinateFieldsEnabled();

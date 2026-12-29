@@ -16,6 +16,7 @@ public static class PluginXmlParser
     public const int MaxXmlBytes = 8 * 1024 * 1024;
     private static readonly Regex SetIdRegex = new("^[a-z0-9][a-z0-9._-]{0,95}$", RegexOptions.CultureInvariant);
     private static readonly Regex LocaleRegex = new("^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$", RegexOptions.CultureInvariant);
+    internal static bool IsLocaleTag(string tag) => LocaleRegex.IsMatch(tag);
     private static readonly Regex EncodingDeclRegex = new(@"<\?xml[^>]*encoding\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex DtdOrEntityRegex = new(@"<!\s*(?:DOCTYPE|ENTITY)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex XIncludeRegex = new(@"http://www\.w3\.org/2001/XInclude", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

@@ -102,6 +102,7 @@ export const browserSpecs = {
     'content-diagnostics.spec.ts',
     'settings-options.spec.ts',
     'localization-closure.spec.ts',
+    'pseudo-locale.spec.ts',
     'object-removal.spec.ts',
     'railway-construction.spec.ts',
     'bridge-construction.spec.ts',

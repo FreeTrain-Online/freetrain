@@ -1,7 +1,7 @@
 <script lang="ts">
   import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
-  import { messages, type Locale } from './lib/localization.ts';
+  import { messages, type Locale, type Messages } from './lib/localization.ts';
   import { downloadSave, importRequest, listSaveSlots, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportKind, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
   import { formatMoney } from './lib/account-report.ts';
@@ -9,21 +9,24 @@
   import { saveFormatVersion } from './lib/app-identity.ts';
   let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable('slot1') }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
   const text = $derived(messages[locale]);
-  const countNames: Record<string, [string, string]> = {
-    track:['track voxels','線路ボクセル'], signals:['signals','信号'], stations:['stations','駅'], platforms:['platforms','ホーム'],
-    trains:['trains','列車'], cars:['cars','車両'], roads:['road voxels','道路ボクセル'], land:['land voxels','土地ボクセル'],
-    structures:['buildings and structures','建物・構造物'], sites:['construction sites','建設現場'],
-    PlacedObject:['placed objects','配置済みオブジェクト'], Voxel:['voxels','ボクセル'], DerivedVoxel:['derived voxels','派生ボクセル'],
-    Signal:['signals','信号'], Road:['roads','道路'], Accessory:['accessories','付属物'], Land:['land','土地'], Fence:['fences','柵'],
-    Bell:['bells','発車ベル'], Station:['stations','駅'], Platform:['platforms','ホーム'], Listener:['listeners','通知先'],
-    Structure:['structures','構造物'], ConstructionSite:['construction sites','建設現場'], Subsidiary:['subsidiaries','子会社'],
-    Train:['trains','列車'], TrainController:['train controllers','列車制御器'], TransactionHistory:['transaction histories','取引履歴'],
-    Debt:['debts','負債'], BankInstrument:['bank instruments','銀行商品'], SearchPlan:['search plans','探索計画'],
-    DevelopmentPlan:['development plans','開発計画'], ClockEntry:['clock entries','予定イベント'], RepeatedTimer:['repeating timers','定期タイマー'],
-    // D4 (current-format saves): references outside the named families.
-    fleet:['fleet references','列車関連の参照'], city:['city references','街関連の参照'], definitions:['other references','その他の参照'],
-  };
-  const countName = (key: string) => countNames[key]?.[locale === 'ja' ? 1 : 0] ?? key;
+  // The object kinds the server counts in an import analysis.
+  const countNames = {
+    track:'saveCountTrack', signals:'saveCountSignals', stations:'saveCountStations', platforms:'saveCountPlatforms',
+    trains:'saveCountTrains', cars:'saveCountCars', roads:'saveCountRoads', land:'saveCountLand',
+    structures:'saveCountStructures', sites:'saveCountSites', PlacedObject:'saveCountObjectPlacedObject',
+    Voxel:'saveCountObjectVoxel', DerivedVoxel:'saveCountObjectDerivedVoxel', Signal:'saveCountObjectSignal',
+    Road:'saveCountObjectRoad', Accessory:'saveCountObjectAccessory', Land:'saveCountObjectLand',
+    Fence:'saveCountObjectFence', Bell:'saveCountObjectBell', Station:'saveCountObjectStation',
+    Platform:'saveCountObjectPlatform', Listener:'saveCountObjectListener', Structure:'saveCountObjectStructure',
+    ConstructionSite:'saveCountObjectConstructionSite', Subsidiary:'saveCountObjectSubsidiary',
+    Train:'saveCountObjectTrain', TrainController:'saveCountObjectTrainController',
+    TransactionHistory:'saveCountObjectTransactionHistory', Debt:'saveCountObjectDebt',
+    BankInstrument:'saveCountObjectBankInstrument', SearchPlan:'saveCountObjectSearchPlan',
+    DevelopmentPlan:'saveCountObjectDevelopmentPlan', ClockEntry:'saveCountObjectClockEntry',
+    RepeatedTimer:'saveCountObjectRepeatedTimer', fleet:'saveCountFleet', city:'saveCountCity',
+    definitions:'saveCountDefinitions',
+  } as const satisfies Record<string, keyof Messages>;
+  const countName = (key: string) => Object.hasOwn(countNames, key) ? text[countNames[key as keyof typeof countNames]] : key;
   let feedback = $state<SaveFeedback>('idle');
   let busy = $state(false);
   let slots = $state<SaveSlot[]>([]);

@@ -61,7 +61,7 @@ Deno.test('audio credits romanize matching plugin authors and preserve source, L
     const english = bell.pluginId === 'system' ? 'Kohsuke Kawaguchi' : '915';
     const japanese = bell.pluginId === 'system' ? '川口耕介' : '915さん';
     // Plugin text is English source: unsupported locales fall back to it, Japanese uses embedded localization.
-    for (const locale of ['en-US', 'sv-SE']) assert.equal(bellCredit(catalog, bell, locale), english);
+    for (const locale of ['en-US', 'qaa-SE']) assert.equal(bellCredit(catalog, bell, locale), english);
     for (const locale of ['ja', 'ja-JP']) assert.equal(bellCredit(catalog, bell, locale), japanese);
     assert.equal(bellCredit({...catalog, packId:'other'}, bell, 'en'), bell.author);
     assert.equal(bellCredit({...catalog, source:{revision:'changed'}}, bell, 'en'), bell.author);

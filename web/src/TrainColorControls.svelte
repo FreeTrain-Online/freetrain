@@ -2,7 +2,7 @@
  import {messages} from './lib/localization.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
  import {withRecipes} from './lib/pack-catalogs.ts';
- import {RecipeImageCache,instantiate} from './lib/content-recipes.ts';
+ import {RecipeImageCache,instantiate,type RenderCatalog} from './lib/content-recipes.ts';
  import {TrainColorCatalog,colorTestCarId,colorMapXML,colorTemplates,defaultTrainColors} from './lib/train-colors.ts';
  import type {FleetColorTest} from './generated/contracts.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
@@ -11,10 +11,11 @@
  const text=$derived(messages[view.locale]),saved=$derived(view.read?.mixed?.fleet?.colorTest);
  const configuration=$derived(draft?.configuration??saved??defaultTrainColors);
  const cache=new RecipeImageCache(),colors=new TrainColorCatalog(cache);
- let templates=$state<{id:string;packId:string;en:string;ja:string}[]>([]),preview=$state<{day:string;night:string}>(),failed=$state(false),confirming=$state(false),copyFailed=$state(false);
+ let content=$state.raw<RenderCatalog>(),preview=$state<{day:string;night:string}>(),failed=$state(false),confirming=$state(false),copyFailed=$state(false);
  const stale=$derived(!!draft&&(draft.epoch!==view.read?.worldEpoch||draft.expectedRevision!==(saved?.revision??'0')));
  const disabled=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||!view.read||!['terrain-state-1','mixed-railway-1'].includes(view.read.ruleset??''));
  const fields=['body','line1','line2','line3'] as const;
+ const templates=$derived(content?colorTemplates(content,view.locale):[]);
  const fieldLabels={body:'trainColorBody',line1:'trainColorLine1',line2:'trainColorLine2',line3:'trainColorLine3'} as const;
  function change(patch:Partial<FleetColorTest>){
   if(!draft)draft={configuration:{...configuration,template:{...configuration.template}},expectedRevision:saved?.revision??'0',epoch:view.read!.worldEpoch};
@@ -23,7 +24,7 @@
  $effect(()=>{
   const c=configuration;let active=true;failed=false;preview=undefined;
   void bundledCatalog().then(async catalog=>{
-   if(active)templates=colorTemplates(catalog);
+   if(active)content=catalog;
    const withTemplate=await withRecipes(catalog,[c.template.contributionId]);
    const derived=await colors.prepare(withTemplate,c),recipe=derived.renderRecipes.find(r=>r.id===colorTestCarId)!;
    const result={} as {day:string;night:string};
@@ -48,7 +49,7 @@
 <section class="train-color-controls" aria-label={text.trainColors}>
  <h3>{text.trainColors}</h3><p class="hint">{text.trainColorsHelp}</p>
  <label class="field">{text.trainColorTemplate}<select aria-label={text.trainColorTemplate} value={configuration.template.contributionId} onchange={e=>{const id=e.currentTarget.value;const packId=templates.find(t=>t.id===id)?.packId??'fto-bundled';change({template:{packId,contributionId:id,recipeId:id}});}}>
-  {#each templates as t}<option value={t.id}>{t[view.locale]}</option>{/each}
+  {#each templates as t}<option value={t.id}>{t.name}</option>{/each}
  </select></label>
  <div class="train-color-inputs">{#each fields as field}<label class="field">{text[fieldLabels[field]]}<input type="color" value={configuration[field]} oninput={e=>change({[field]:e.currentTarget.value})}/></label>{/each}</div>
  {#if failed}<p role="alert">{text.catalogPreviewUnavailable}</p>{:else if preview}<div class="train-color-previews"><figure><img src={preview.day} width="192" height="96" alt={text.trainColorDay}/><figcaption>{text.trainColorDay}</figcaption></figure><figure><img src={preview.night} width="192" height="96" alt={text.trainColorNight}/><figcaption>{text.trainColorNight}</figcaption></figure></div>{/if}

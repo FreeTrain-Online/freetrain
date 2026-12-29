@@ -8,11 +8,10 @@
  // GenreSelectorDialog is not shipped, nor are its graph and font menu items; the dead
  // Close items become this panel's close control and the histories' Back (or Escape).
  import ScrollFrame from './ScrollFrame.svelte';
- import {messages} from './lib/localization.ts';
+ import {messages,countText} from './lib/localization.ts';
  import {formatGameTime} from './lib/game-time.ts';
  import {isMixedWorld} from './lib/world-identity.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
- import {interpolate} from './lib/localization.ts';
  import type {AccountHistoryReport,AccountReport} from './generated/contracts.ts';
  import {accountGenreLabels,accountHistoryLengths,accountHistoryModes,accountHistoryRows,accountPeriods,accountReportKey,
   accountReportQuery,accountRows,currentAccountHistory,currentAccountReport,formatMoney,type AccountHistoryMode,type AccountHistoryWindow,
@@ -35,8 +34,7 @@
  const historyRows=$derived(shownHistory&&historyWindow?accountHistoryRows(shownHistory,historyWindow,mode):[]);
  const observed=$derived(historyWindow?shownHistory:shown);
  function agoLabel(n:number){
-  return historyWindow==='days'?n===1?text.accountOneDayAgo:interpolate(text.accountDaysAgo,{count:n}):
-   n===1?text.accountOneMonthAgo:interpolate(text.accountMonthsAgo,{count:n});
+  return countText(view.locale,historyWindow==='days'?'daysAgo':'monthsAgo',n);
  }
 
  // One request at a time; a key that changes while one is in flight asks for

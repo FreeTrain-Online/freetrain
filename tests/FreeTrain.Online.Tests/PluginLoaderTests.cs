@@ -353,7 +353,7 @@ public sealed class PluginLoaderTests : IDisposable
             schemes.Select(s => s.GetProperty("id").GetString()));
         // An omitted titleBar takes the primary button color; an authored one is kept.
         Assert.Equal("#184f45", schemes[0].GetProperty("colors").GetProperty("titleBar").GetString());
-        Assert.Equal("夕暮れ", schemes[6].GetProperty("nameJa").GetString());
+        Assert.Equal("夕暮れ", schemes[6].GetProperty("translations").GetProperty("ja").GetProperty("name").GetString());
         Assert.Empty(schemes[0].GetProperty("tiles").EnumerateObject());
         // A tile is served byte for byte, and its average color stands in until it loads.
         var tile = Assert.Single(schemes[6].GetProperty("tiles").EnumerateObject());

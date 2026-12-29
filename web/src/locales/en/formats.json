@@ -9,8 +9,35 @@
     "Sat"
   ],
   "gameTime": "Year {year} · {month}/{day} ({weekday}) {time}",
-  "frameCount": {
-    "one": "{count} frame",
-    "other": "{count} frames"
+  "statusClock": "Year {year} · {month}/{day} ({weekday}) {time}",
+  "monthDay": "{month}/{day}",
+  "counts": {
+    "frames": {
+      "one": "{count} frame",
+      "other": "{count} frames"
+    },
+    "daysAgo": {
+      "one": "{count} day ago",
+      "other": "{count} days ago"
+    },
+    "monthsAgo": {
+      "one": "{count} month ago",
+      "other": "{count} months ago"
+    },
+    "instruments": {
+      "other": "{count} held"
+    },
+    "companies": {
+      "one": "{count} company",
+      "other": "{count} companies"
+    },
+    "parcels": {
+      "one": "{count} parcel",
+      "other": "{count} parcels"
+    },
+    "trains": {
+      "one": "{count} train",
+      "other": "{count} trains"
+    }
   }
 }

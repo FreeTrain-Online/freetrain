@@ -1,3 +1,5 @@
+import { manualLanguages } from '../../manual/src/languages.ts';
+import { matchLocale } from './locale-matching.ts';
 import type { Locale } from './localization.ts';
 import type { Panel, Tool } from './game-ui.ts';
 
@@ -22,5 +24,7 @@ export function manualUrl(locale: Locale, panel?: Panel, tool?: Tool, base = man
   else if (tool === 'road' || tool === 'car' || tool === 'accessory') destination = 'railway.html#roads';
   else if (tool === 'station') destination = 'stations.html#build';
   else if (tool === 'city') destination = 'city.html#buildings';
-  return new URL(`${locale}/${destination}`, base.endsWith('/') ? base : `${base}/`).href;
+  // A game language can be added before its manual: such players get the English one.
+  const language = matchLocale(locale, Object.keys(manualLanguages)) ?? 'en';
+  return new URL(`${language}/${destination}`, base.endsWith('/') ? base : `${base}/`).href;
 }

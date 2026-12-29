@@ -4,7 +4,7 @@
  // 負債 111) and computes nothing. The server values every line (ECON-D007 with the
  // owner's ECON-D041 bank totals and ECON-D042 trains); the panel is read-only for
  // every role and keeps the sample page's two boxes, Asset Value and Liabilities.
- import {messages,interpolate} from './lib/localization.ts';
+ import {messages,countText} from './lib/localization.ts';
  import {formatGameTime} from './lib/game-time.ts';
  import {isMixedWorld} from './lib/world-identity.ts';
  import {formatMoney} from './lib/account-report.ts';
@@ -24,9 +24,9 @@
  }
  function count(row:BalanceRow):string|undefined {
   if(row.count===undefined)return undefined;
-  const k={deposits:'balanceCountInstruments',loans:'balanceCountInstruments',securities:'balanceCountCompanies',
-   subsidiaries:'balanceCountCompanies',land:'balanceCountParcels',trains:'balanceCountTrains'} as const;
-  return interpolate(text[k[row.line as keyof typeof k]],{count:row.count});
+  const k={deposits:'instruments',loans:'instruments',securities:'companies',
+   subsidiaries:'companies',land:'parcels',trains:'trains'} as const;
+  return countText(view.locale,k[row.line as keyof typeof k],row.count);
  }
 
  // One request at a time; a key that changes while one is in flight asks for one

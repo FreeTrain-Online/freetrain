@@ -190,7 +190,6 @@ public static class StockMarketLoader
     private static PreparedBusinessType ParseBusinessType(XElement node, string file)
     {
         var id = Attr(node, "id", "business");
-        var name = Attr(node, "name", "business");
         var what = "business " + id;
         foreach (var c in node.Elements())
             if (c.Name.LocalName is not ("account" or "market" or "weight"))
@@ -204,7 +203,7 @@ public static class StockMarketLoader
             throw new InvalidDataException($"Stock market content: amplitude out of range in {what}.");
         RequireNonZeroSteps(cycle / 2, what + " cycle");
         return new PreparedBusinessType(
-            id, name, file,
+            id, file,
             ParseDouble(Attr(account, "fixed", what), what + " fixed"),
             ParseSafeLong(Attr(market, "scale", what), what + " scale"),
             cycle, amplitude,
@@ -218,7 +217,6 @@ public static class StockMarketLoader
     private static PreparedStockCompany ParseCompany(XElement node, string file, HashSet<string> types)
     {
         var id = Attr(node, "id", "company");
-        var name = Attr(node, "name", "company");
         var what = "company " + id;
         var kind = Attr(node, "type", what);
         if (!types.Contains(kind)) throw new InvalidDataException($"Stock market content: unknown company type '{kind}' in {what}.");
@@ -229,7 +227,7 @@ public static class StockMarketLoader
         var cap = One(node, "capacity", what);
         var stock = One(node, "stock", what);
         return new PreparedStockCompany(
-            id, name, kind, file,
+            id, kind, file,
             ParseSafeLong(Attr(perf, "capital", what), what + " capital"),
             ParseSafeLong(Attr(perf, "sales", what), what + " sales"),
             ParseInt(Attr(cap, "brand", what), what + " brand"),
@@ -283,7 +281,7 @@ public static class StockMarketLoader
         {
             foreach (var c in node.Elements())
             {
-                if (c.Name.LocalName is not ("target" or "effect" or "randomize" or "description"))
+                if (c.Name.LocalName is not ("target" or "effect" or "randomize" or "news"))
                     throw new InvalidDataException($"Stock market content: unsupported <{c.Name.LocalName}> in action of {what}.");
                 if (c.Name.LocalName == "randomize" && c.Attribute("type")?.Value is not ("target" or "effect"))
                     throw new InvalidDataException($"Stock market content: invalid randomize type in action of {what}.");
@@ -292,9 +290,7 @@ public static class StockMarketLoader
             var effects = ParseEffects(node, what);
             var kinds = CollectTargetKinds(targets);
             CheckEffectFields(effects, kinds, what);
-            var descriptions = node.Elements("description").ToList();
-            if (descriptions.Count > 1) throw new InvalidDataException($"Stock market content: multiple descriptions in {what}.");
-            return new PreparedSingleAction(targets, effects, descriptions.Count == 1 ? descriptions[0].Value : null);
+            return new PreparedSingleAction(targets, effects, node.Element("news") != null);
         }
 
         private ImmutableArray<PreparedStockTarget> ParseTargets(XElement node, string what)

@@ -5,10 +5,10 @@
 // still reviews the server's `company` quote and sends the units clamped to the MAX;
 // the server refuses rather than re-clamps (ECON-F004).
 import type {StockCandle} from '../generated/contracts.ts';
-import type {Locale} from './localization.ts';
+import {nameText,type Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';
 import {currentQuote} from './quote-validity.ts';
-import {businessTypeName,companyName,stockMarket,stockMarketText,type StockCompany as CatalogCompany} from './stock-market-catalog.ts';
+import {businessTypeName,companyName,stockMarket} from './stock-market-catalog.ts';
 
 // The published (read-only) market as the session client holds it.
 type ReadEconomy=NonNullable<NonNullable<ReadState['mixed']>['economy']>;
@@ -80,9 +80,7 @@ export const publishedMarket=(read:ReadState|undefined):StockMarket|undefined=>r
 const catalogCompanies=new Map(stockMarket.companies.map(c=>[c.id,c]));
 const catalogTypes=new Map(stockMarket.businessTypes.map(t=>[t.id,t]));
 export const catalogCompany=(id:string)=>catalogCompanies.get(id);
-// Japanese shows the source name; ` ＮＮＴ`'s leading space (a normalized tab) is trimmed for display.
-export const displayCompanyName=(c:CatalogCompany|undefined,id:string,locale:Locale)=>c?companyName(c,locale).trim():id;
-export function companyLabel(id:string,locale:Locale):string {return displayCompanyName(catalogCompany(id),id,locale);}
+export function companyLabel(id:string,locale:Locale):string {const c=catalogCompany(id);return c?companyName(c,locale):id;}
 export function businessLabel(id:string,locale:Locale):string {const t=catalogTypes.get(id);return t?businessTypeName(t,locale):id;}
 // ---- Company lists (StocksListHelper.Sorter) ----
 // The lists open in ID order, as ListViewItemSorter(0,false) leaves them. A heading sorts
@@ -138,12 +136,10 @@ export function slotDate(minute:string,scale:ChartScale,age:number):{year:number
 }
 
 // ---- Market news (ECON-D039) ----
-const descriptions=new Map(stockMarket.events.flatMap(e=>e.descriptions.map(d=>[d.key,d.text] as const)));
-const literal=(key:string,original:string,locale:Locale)=>stockMarketText(key,original,locale);
 // Target.getTargetNames: names joined with と (and) or followed by など (and others).
 export function newsNames(names:readonly StockNewsName[],locale:Locale):string {
- return names.map(n=>n.kind==='economy'?literal('literal/economy-name','経済',locale):n.kind==='business'?businessLabel(n.id!,locale):
-  n.kind==='company'?companyLabel(n.id!,locale):n.kind==='and'?literal('literal/target-and','と',locale):literal('literal/target-others','など',locale)).join('');
+ return names.map(n=>n.kind==='economy'?nameText(locale,'literal/economy-name'):n.kind==='business'?businessLabel(n.id!,locale):
+  n.kind==='company'?companyLabel(n.id!,locale):n.kind==='and'?nameText(locale,'literal/target-and'):nameText(locale,'literal/target-others')).join('');
 }
 // SingleAction.execute: the description with %target% replaced by the names. Each
 // name is its own part, so the Stock market panel can link a company's name; the
@@ -151,10 +147,10 @@ export function newsNames(names:readonly StockNewsName[],locale:Locale):string {
 export interface NewsPart {text:string;company?:string}
 export function newsParts(entry:StockNews,locale:Locale):NewsPart[][] {
  return entry.lines.map(l=>{
-  const key=`${l.key}/description`,original=descriptions.get(key);
-  if(original===undefined)return [];
+  const description=nameText(locale,`${l.key}/description`);
+  if(description===undefined)return [];
   const names=l.names.map(n=>({text:newsNames([n],locale),company:n.kind==='company'?n.id!:undefined}));
-  return stockMarketText(key,original,locale).split('%target%').flatMap((text,i)=>i?[...names,{text}]:[{text}]).filter(p=>p.text);
+  return description.split('%target%').flatMap((text,i)=>i?[...names,{text}]:[{text}]).filter(p=>p.text);
  });
 }
 export const newsLines=(entry:StockNews,locale:Locale):string[]=>newsParts(entry,locale).map(parts=>parts.map(p=>p.text).join(''));

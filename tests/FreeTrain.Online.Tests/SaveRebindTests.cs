@@ -51,7 +51,7 @@ public sealed class SaveRebindTests
         Assert.Contains(analysis.Kept, c => c.Key == "TrainController");
         Assert.NotNull(LegacyPortWorldBuilder.Admit(analysis.Rebound!, RailwayProfiles.Bundled));
         Assert.Contains("revised on this server", analysis.ToText());
-        Assert.Contains("改訂版", analysis.ToText(japanese: true));
+        Assert.Contains("改訂版", analysis.ToText("ja"));
     }
 
     [Fact]

@@ -35,7 +35,7 @@ public sealed record StockFieldEffect(StockField Field, bool ByRatio, double Val
 public sealed record StockRandomEffect(ImmutableArray<StockBranch<StockEffect>> Branches) : StockEffect;
 public abstract record StockAction;
 // SingleAction: its targets and effects. News is the key of its description
-// (the P8-13 overlay key without "/description"), null without one; ExAV writes
+// (the names.json key without "/description"), null without one; ExAV writes
 // the composed message to Debug output only, the port records it as market news
 // (ECON-D039).
 public sealed record StockTargetedAction(ImmutableArray<StockTarget> Targets, ImmutableArray<StockEffect> Effects, string? News = null) : StockAction;

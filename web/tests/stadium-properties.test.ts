@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {parseMessageValue} from '../src/lib/protocol.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
-import {gameDay,gameScore,investedLevel,nameBasis,opponentCount,opponentName,publishedStadium,recentGames,renameCommand,sameBasis,
+import {gameScore,investedLevel,nameBasis,opponentCount,opponentName,publishedStadium,recentGames,renameCommand,sameBasis,
  seasonRecord,stadiumNameValue,upcomingGames} from '../src/lib/stadium-properties.ts';
-import overlay from '../../content/localization/fto-bundled/stadium-en.json' with {type:'json'};
+import {formatMonthDay} from '../src/lib/game-time.ts';
 import en from '../src/locales/en/app.json' with {type:'json'};
 import ja from '../src/locales/ja/app.json' with {type:'json'};
 import type {Snapshot} from '../src/generated/contracts.ts';
@@ -33,9 +33,9 @@ Deno.test('the dialog lists the record (earliest first) and the unplayed fixture
  const stadium=publishedStadium(s,'3')!;
  assert.equal(publishedStadium(s,'4'),undefined);
  // Game.createListItem: month/day; the score from the stadium's side; audience.
- assert.deepEqual(recentGames(stadium).map(g=>[gameDay(g.dateMinute),opponentName(g.opponent,'ja'),gameScore(g),g.result!.audience]),
+ assert.deepEqual(recentGames(stadium).map(g=>[formatMonthDay(g.dateMinute,'en'),opponentName(g.opponent,'ja'),gameScore(g),g.result!.audience]),
   [['3/12','サソルッチェ狭島','1-0',24677],['3/19','浦和ブルース','4-2',29056],['3/26','ジュピロ磐口','4-4',24098]]);
- assert.deepEqual(upcomingGames(stadium).map(g=>[g.id,gameDay(g.dateMinute),opponentName(g.opponent,'en')]),
+ assert.deepEqual(upcomingGames(stadium).map(g=>[g.id,formatMonthDay(g.dateMinute,'en'),opponentName(g.opponent,'en')]),
   [['4','4/2','Nagoya Orcas'],['5','4/9','Osaka Gophers'],['6','4/16','Iwata Jewels'],['7','4/23','Urawa Mets']]);
  // labelwinlose: Loses = maches - wins - draws.
  assert.deepEqual(seasonRecord(stadium),{wins:2,losses:0,draws:1});
@@ -59,19 +59,4 @@ Deno.test('names follow StadiumSeason.StadiumName and the rename is fenced on th
  // Game phases change strength, entering and the record, never the basis.
  assert(sameBasis(basis,nameBasis({...stadium,entering:10,matches:4,popularity:29})));
  assert(!sameBasis(basis,nameBasis({...stadium,teamName:'Peer FC'})));
-});
-
-Deno.test('every stadium source string is presented with its reviewed English and its Japanese source wording',()=>{
- const entries=overlay.entries as Record<string,{original:string;text:string;status:string;appKey?:string;ja?:string}>;
- assert.equal(Object.keys(entries).length,40);
- const messages={en:en as Record<string,string>,ja:ja as Record<string,string>};
- for(const [key,e] of Object.entries(entries)){
-  assert.equal(e.status,'wording-reviewed',key);
-  if(key.startsWith('opponent/'))continue;
-  assert.equal(messages.en[e.appKey!],e.text,key);
-  assert.equal(messages.ja[e.appKey!],e.ja,key);
- }
- // The Japanese keeps the source text apart from mnemonics, colons and half-width kana.
- assert.equal(messages.ja.stadiumPublicize,'チームPR強化 (10,000,000)');
- assert.equal(messages.ja.stadiumCancel,'キャンセル');
 });

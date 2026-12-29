@@ -3,7 +3,8 @@ import {bundledPackId,objectOrigin} from './object-provenance.ts';
 import { stationDefinitions, stationCatalog } from './station-building-edit.ts';
 import type { RenderCatalog } from './content-recipes.ts';
 import { catalogContribution } from './catalog-index.ts';
-import { contentText } from './content-localization.ts';
+import { contentText, rowText } from './content-localization.ts';
+import { matchLocale } from './locale-matching.ts';
 import { bundledProfiles } from './content-profiles.ts';
 const stationaryTypes = bundledProfiles.stationaryTypes;
 import { messages, type Locale } from './localization.ts';
@@ -258,8 +259,8 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   for (const type of stationaryTypes) {
     // Match the sister fork's family boundary: distinct plugins, footprints,
     // heights and prices remain separate. IDs and baked orientations stay exact.
-    const key = JSON.stringify([type.pluginId, type.groupJa, type.sizeX, type.sizeY, type.height, type.price]);
-    const title = locale === 'ja' ? type.groupJa : type.groupEn;
+    const key = JSON.stringify([type.pluginId, type.group, type.sizeX, type.sizeY, type.height, type.price]);
+    const title = rowText(type, 'group', locale);
     let group = groups.get(key);
     if (!group) { group = { id: key, title, variants: [] }; groups.set(key, group); }
     group.variants.push({ id: type.id, title: `${title} · ${type.variant}`, label: type.variant.toLocaleString(locale),
@@ -414,7 +415,7 @@ export function catalogTree(locale: Locale, itemsOf: (category: CatalogCategory)
     const filter = {group:`tax:${source.id}`,subgroup:'*'};
     const members = count(filter,false);
     if (!members) continue;
-    nodes.set(source.id,{id:`tax:${source.id}`,kind:'category',label:locale==='ja'?source.ja:source.en,
+    nodes.set(source.id,{id:`tax:${source.id}`,kind:'category',label:source.names[matchLocale(locale,Object.keys(source.names)) ?? 'en'],
       count:count(filter,true),members,filter,children:[]});
   }
   const uncategorizedFilter = {group:'tax:00',subgroup:'*'};
@@ -432,7 +433,7 @@ export function catalogTree(locale: Locale, itemsOf: (category: CatalogCategory)
     return [{id,kind:'category' as const,label:text[label],count:visibleCatalogItems(items,allCatalogFilter,queries[id] ?? '',locale).length,
       members:items.length,category:id,filter:allCatalogFilter,children:[]}];
   });
-  roots.push({id:'tools',kind:'category',label:locale==='ja'?'建設ツール別':'By tool',
+  roots.push({id:'tools',kind:'category',label:text.catalogByTool,
     count:toolChildren.reduce((sum,node)=>sum+node.count,0),members:toolChildren.reduce((sum,node)=>sum+node.members,0),
     filter:allCatalogFilter,children:toolChildren});
   return roots;

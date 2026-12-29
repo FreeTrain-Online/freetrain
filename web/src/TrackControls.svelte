@@ -19,6 +19,7 @@
   import { roadStyles, roadTitle } from './lib/road-art.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import RoadExtensions from './RoadExtensions.svelte';
+  import { rowText } from './lib/content-localization.ts';
   import { roadCars, roadCar, roadCarTitle, roadCarColorLabel, clampRoadCarColor, roadCarQuery, swatchCss } from './lib/road-cars.ts';
   import { roadAccessories, roadAccessory, roadAccessoryTitle } from './lib/road-accessories.ts';
   import TaskPreview from './TaskPreview.svelte';
@@ -266,7 +267,7 @@
   {#if action==='remove'}<p class="hint">{text[wording.removal]}</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}
-      {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {view.locale==='ja'?stationary.groupJa:stationary.groupEn} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={()=>oncatalog('stationary')}>{text.chooseFromCatalog}</button></div><ObjectProvenance id={stationary.id} locale={view.locale}/>{/if}
+      {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {rowText(stationary,'group',view.locale)} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={()=>oncatalog('stationary')}>{text.chooseFromCatalog}</button></div><ObjectProvenance id={stationary.id} locale={view.locale}/>{/if}
       {#if action==='lay'}<p>{text.stationaryDimensions}: {stationary.sizeX} × {stationary.sizeY} × {stationary.height} · {text.price}: {stationary.price.toLocaleString(view.locale)}</p>{/if}
     {/if}
     {#if infrastructure==='road'&&action==='lay'}
@@ -319,7 +320,7 @@
   {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
   <TaskReview {view} drafted={hasA||hasB||!!result} oncancel={cancelDraft} idle={status==='idle'} {help} onreveal={level>heightCut?onreveal:undefined} testid="rail-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}>
     {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'}{' · '}{text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
-    {#if stationaryTarget}<p>{text.stationaryTarget}: {view.locale==='ja'?stationaryTarget.groupJa:stationaryTarget.groupEn} · {stationaryTarget.variant}</p>{/if}
+    {#if stationaryTarget}<p>{text.stationaryTarget}: {rowText(stationaryTarget,'group',view.locale)} · {stationaryTarget.variant}</p>{/if}
     {#if infrastructure==='speed'&&(result||coordinateFields)}<p data-testid="speed-membership">{text.speedMembership}: {result ? coordinateFields ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : [...new Set(result.cells.map(c=>speedNames(c.position)))].join(' · ') : text.speedMembershipHint}</p>{/if}
     {#if result}
       {#if coordinateFields}<p data-testid="rail-route">{result.cells[0]?.position.x??result.query.from.x}, {result.cells[0]?.position.y??result.query.from.y}, {result.cells[0]?.position.z??level} → {routeEnd?.x??result.query.to.x}, {routeEnd?.y??result.query.to.y}, {routeEnd?.z??level}{#if infrastructure==='normal'}{' · '}{result.reverseBend?text.railAlternate:text.railSource}{/if}</p>{/if}

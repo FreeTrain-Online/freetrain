@@ -1,13 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import DecisionModal from './DecisionModal.svelte';
-  import type { Locale } from './lib/localization.ts';
+  import { messages, type Locale } from './lib/localization.ts';
   let { locale, src, onclose }: { locale: Locale; src: string; onclose: () => void } = $props();
   let frame: HTMLIFrameElement;
   let current = $state('');
-  const label = $derived(locale === 'ja' ? 'マニュアル' : 'Manual');
-  const openLabel = $derived(locale === 'ja' ? '新しいタブで開く' : 'Open in new tab');
-  const closeLabel = $derived(locale === 'ja' ? '閉じる' : 'Close');
+  const text = $derived(messages[locale]);
   onMount(() => {
     current = src;
     const origin = new URL(src).origin;
@@ -22,11 +20,11 @@
     return () => window.removeEventListener('message', receive);
   });
 </script>
-<DecisionModal title={label} oncancel={onclose} widest>
-  <iframe bind:this={frame} title={label} {src} loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<DecisionModal title={text.manual} oncancel={onclose} widest>
+  <iframe bind:this={frame} title={text.manual} {src} loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   {#snippet actions()}
-    <a href={current} target="_blank" rel="noopener noreferrer">{openLabel}</a>
-    <button class="primary" onclick={onclose}>{closeLabel}</button>
+    <a href={current} target="_blank" rel="noopener noreferrer">{text.openInNewTab}</a>
+    <button class="primary" onclick={onclose}>{text.close}</button>
   {/snippet}
 </DecisionModal>
 <style>

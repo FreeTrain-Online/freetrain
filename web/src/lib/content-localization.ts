@@ -1,4 +1,5 @@
 import type { RenderCatalog } from './content-recipes.ts';
+import type { Translations } from './content-profiles.ts';
 import { matchLocale } from './locale-matching.ts';
 
 const languages = new WeakMap<object, Map<string, string>>();
@@ -16,6 +17,12 @@ export function localizedPluginField(catalog: Pick<RenderCatalog,'localizations'
   if (!language || language === block.sourceLocale) return original;
   const entry = block.locales[language]?.[key];
   return entry?.source === original && entry.text.trim() ? entry.text : original;
+}
+
+/** A field of a prepared profile row (stock, color scheme, …) in the best language its plugin has; English otherwise. */
+export function rowText<Field extends string>(row: Record<Field, string> & { translations?: Translations<Field> }, field: Field, locale: string): string {
+  const match = matchLocale(locale, ['en', ...Object.keys(row.translations ?? {})]);
+  return (match && row.translations?.[match]?.[field]) || row[field];
 }
 
 export function contentText(catalog: Pick<RenderCatalog,'localizations'|'packId'|'source'|'packIds'>, target: {pluginId:string;id:string},

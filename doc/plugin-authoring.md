@@ -1,14 +1,9 @@
 # Writing FreeTrain Online plugins
 
-> **Status: implemented, 19 December 2026.** This page describes how plugin
-> authoring, validation, and loading work in FreeTrain Online. The ExAV parity
-> rules still apply: bundled plugins stay faithful to ExAV 2.1.1.12.
-
 ## In short
 
 - A plugin is a directory with one `plugin.xml` and the PNG, WAV and Opus
   files the manifest names.
-- XML is the only format you write. You never write, generate or commit JSON.
 - When the game server starts, it reads your XML, checks it and builds an
   internal **prepared pack**, which it serves to browsers. The prepared pack
   is temporary. It lives in memory or in a cache, and the server rebuilds it
@@ -45,15 +40,12 @@ plugin set (authored, version-controlled)
   key that the server announces. Other clients do the same. The offline
   `check` command runs the same loader without starting a game.
 - **The bundled plugins are a set too.** The game's own `plugins/` directory is
-  loaded exactly like an external set passed with `--plugin-dir`. There is no
-  second pipeline and no committed catalog.
+  loaded exactly like an external set passed with `--plugin-dir`.
 - **The content key** is a hash of every source byte in the set plus the
   loader version. If either changes, the server builds a new key. The key
   keeps server and browser in step and names the cache entry. Saves refer to
   the set ID, the set version and contribution IDs. They do not refer to a
   hash of the generated catalog.
-- **Provenance is separate.** Archive pins, source hashes and review records
-  are audit data. They are not part of the prepared pack that the game reads.
 
 ## Plugin sets
 
@@ -234,6 +226,8 @@ block at the end:
 - A missing translation falls back to English.
 - Every player-visible string belongs in the manifest. Don't put translations
   in game code.
+
+[Localization](localization.md) covers the game's own text and adding a whole language.
 
 ### Pictures
 

@@ -453,7 +453,7 @@ public sealed class LegacySyntheticFixtureTests
     {
         var report = Fixture(id).Report;
         var en = report.ToText();
-        var ja = report.ToText(japanese: true);
+        var ja = report.ToText("ja");
         if (Environment.GetEnvironmentVariable("FREETRAIN_LEGACY_REPORT_OUTPUT") is { Length: > 0 } output)
         {
             Directory.CreateDirectory(output);

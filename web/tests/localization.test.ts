@@ -1,20 +1,30 @@
 import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
-import { locales, resolveLocale, negotiateLocale, interpolate, pluralMessage } from '../src/lib/localization.ts';
+import { countText, locales, resolveLocale, negotiateLocale, interpolate, pluralMessage, type Locale, type LocaleDefinition } from '../src/lib/localization.ts';
 import { matchLocale } from '../src/lib/locale-matching.ts';
-import { checkLocales, validateGlossary, validateMessages, type GlossaryTerm } from '../scripts/check-locales.ts';
+import { checkLocales, manualOutline, nameKeys, validateFormats, validateGlossary, validateMessages, type GlossaryTerm } from '../scripts/check-locales.ts';
+import { manual } from '../manual/src/content.ts';
+import { templateText, withoutComments } from './helpers/source-text.ts';
 import glossary from '../src/locales/glossary.json' with { type: 'json' };
-import { contentText } from '../src/lib/content-localization.ts';
+import { contentText, rowText } from '../src/lib/content-localization.ts';
+import { bundledProfiles } from '../src/lib/content-profiles.ts';
+import { pseudoLocaleEnabled } from '../src/lib/dev-mode.ts';
+import { formatMonthDay, formatStatusClock } from '../src/lib/game-time.ts';
+import { manualUrl } from '../src/lib/manual-site.ts';
+import { pseudoDefinition, pseudoLocale, pseudoText } from '../src/lib/pseudo-locale.ts';
+import { opponentName } from '../src/lib/stadium-properties.ts';
+import { stockText } from '../src/lib/stock-catalog.ts';
+import { companyName } from '../src/lib/stock-market-catalog.ts';
 import { pluginText } from '../src/lib/plugin-localization.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
 import type { RenderCatalog } from '../src/lib/content-recipes.ts';
 
-Deno.test('registered UI locales and reviewed content strings retain complete source bindings', checkLocales);
+Deno.test('registered languages have every text, name, format and manual chapter', checkLocales);
 Deno.test('BCP 47 lookup handles regions, scripts, extensions, invalid tags and ordered browser preferences', () => {
   assert.equal(resolveLocale('JA-jp'), 'ja');
   assert.equal(resolveLocale('en-US-u-nu-latn'), 'en');
-  assert.equal(resolveLocale('sv-SE'), 'en');
-  assert.equal(negotiateLocale(['sv-SE','ja-JP','en']), 'ja');
+  assert.equal(resolveLocale('qaa-SE'), 'en');
+  assert.equal(negotiateLocale(['qaa-SE','ja-JP','en']), 'ja');
   assert.equal(matchLocale('zh-Hant-TW', ['zh','zh-Hant','zh-Hans']), 'zh-Hant');
   assert.equal(matchLocale('pt-PT', ['pt-BR']), undefined);
   for (const tag of ['__proto__','constructor','en_uk','',null]) assert.equal(resolveLocale(tag), 'en');
@@ -43,9 +53,9 @@ Deno.test('the glossary binds its keys and fixes the English of exact Japanese l
   assert.equal(en.heightCutSurface, 'Surface'); assert.equal(en.menuGround, 'Ground cover');
 });
 Deno.test('plural rules accommodate languages with more categories than English', () => {
-  assert.equal(pluralMessage('en',locales.en.formats.frameCount,1),'1 frame');
-  assert.equal(pluralMessage('en',locales.en.formats.frameCount,2),'2 frames');
-  assert.equal(pluralMessage('ja',locales.ja.formats.frameCount,1),'1コマ');
+  assert.equal(pluralMessage('en',locales.en.formats.counts.frames,1),'1 frame');
+  assert.equal(pluralMessage('en',locales.en.formats.counts.frames,2),'2 frames');
+  assert.equal(pluralMessage('ja',locales.ja.formats.counts.frames,1),'1コマ');
   const forms={one:'one {count}',few:'few {count}',many:'many {count}',other:'other {count}'};
   assert.equal(pluralMessage('pl',forms,2),'few 2');assert.equal(pluralMessage('pl',forms,5),'many 5');
 });
@@ -54,7 +64,7 @@ Deno.test('embedded presentation falls back for missing languages and changed so
   const target = {pluginId:'org.kohsuke.freetrain.music',id:'{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}'};
   const translated = (locale:string, original='Pioneers') => contentText(catalog,target,'name',original,locale);
   assert.equal(translated('en-GB'), 'Pioneers');
-  assert.equal(translated('ja-JP'), '開拓'); assert.equal(translated('sv-SE'), 'Pioneers');
+  assert.equal(translated('ja-JP'), '開拓'); assert.equal(translated('qaa-SE'), 'Pioneers');
   assert.equal(translated('ja','Changed'), 'Changed');
   const empty = {...catalog,localizations:{}};
   assert.equal(contentText(empty,target,'name','Pioneers','ja'), 'Pioneers');
@@ -68,7 +78,7 @@ Deno.test('plugin titles and authors localize by owning plugin, retaining Englis
     for (const field of ['title', 'author'] as const) {
       const expected = catalog.localizations?.[plugin.id]?.locales.ja?.[field]?.text ?? plugin[field];
       assert.equal(pluginText(catalog, plugin, field, 'ja-JP'), expected);
-      for (const locale of ['en', 'en-US', 'sv-SE', 'invalid_tag'])
+      for (const locale of ['en', 'en-US', 'qaa-SE', 'invalid_tag'])
         assert.equal(pluginText(catalog, plugin, field, locale), plugin[field]);
     }
   }
@@ -98,4 +108,96 @@ Deno.test('plugin translations fall back for unknown plugins and changed fields'
   assert.equal(pluginText(pack, {...plugin, author:'Another author'}, 'author', 'ja'), 'Another author');
   assert.equal(pluginText(pack, {...plugin, title:'Changed'}, 'title', 'ja'), 'Changed');
   assert.equal(pluginText(pack, {...plugin, author:null}, 'author', 'ja'), undefined);
+});
+
+const read = (path: string) => Deno.readTextFileSync(new URL(`../${path}`, import.meta.url));
+function* sources(dir: string, pattern: RegExp): Generator<string> {
+  for (const entry of Deno.readDirSync(new URL(`../${dir}`, import.meta.url))) {
+    if (entry.isDirectory) { if (!['generated', 'locales'].includes(entry.name)) yield* sources(`${dir}/${entry.name}`, pattern); }
+    else if (pattern.test(entry.name)) yield `${dir}/${entry.name}`;
+  }
+}
+// doc/localization.md: a component shows text from the catalogs. These are the same in every language.
+Deno.test('Svelte templates have no wording of their own', () => {
+  const same = new Set(['px', 'px 0', 'url(', 'crosshair', 'Ctrl+Q', 'Ctrl+M', 'FreeTrain', 'Online', '· FreeTrain Online',
+    'GNU Lesser General Public License 2.1', '© Copyright by', 'et al,']);
+  const found = [...sources('src', /\.svelte$/), ...sources('manual/src', /\.svelte$/)]
+    .flatMap(path => templateText(read(path)).filter(t => !same.has(t.text)).map(t => `${path}:${t.line}: ${t.text}`));
+  assert.deepEqual(found, []);
+  // The check itself sees text, labels and shown literals, and not names or call arguments.
+  assert.deepEqual(templateText(`<p title="Hint" class="card">{open ? 'Yes' : text.no}</p>\n<b data-x="skip">{label('key')} Bold</b>`),
+    [{ line: 1, text: 'Hint' }, { line: 1, text: 'Yes' }, { line: 2, text: 'Bold' }]);
+});
+Deno.test('code does not branch on a language or hold Japanese wording', () => {
+  // Credits show an author's own name to everyone, and road-cars.ts reads the (前) and (後) type names of older sets.
+  const fields = new Set(['src/lib/bundled-audio.ts', 'src/lib/credits.ts', 'src/CreditsDialog.svelte', 'src/lib/localization.ts', 'manual/src/languages.ts']);
+  const japanese = new Set(['src/lib/localization.ts', 'src/lib/road-cars.ts', 'src/lib/credits.ts', 'manual/src/languages.ts']);
+  const found: string[] = [];
+  for (const path of [...sources('src', /\.(svelte|ts)$/), ...sources('manual/src', /\.(svelte|ts)$/)]) {
+    for (const [i, line] of withoutComments(read(path)).split('\n').entries()) {
+      if (/\b(locale|language|lang)\s*[!=]==?\s*['"]|['"](en|ja)['"]\s*[!=]==?/.test(line)) found.push(`${path}:${i + 1}: language branch: ${line.trim()}`);
+      if (!fields.has(path) && /\.ja\b|\bja\??:/.test(line)) found.push(`${path}:${i + 1}: a field for one language: ${line.trim()}`);
+      if (!japanese.has(path) && /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(line)) found.push(`${path}:${i + 1}: Japanese text: ${line.trim()}`);
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
+// A language that is not English or Japanese, registered for these tests only. qaa is a tag for private use, so no
+// real language that the game gets can collide with it.
+const third = 'qaa' as Locale;
+async function withThird(run: () => void | Promise<void>) {
+  const registry = locales as Record<string, LocaleDefinition>;
+  registry.qaa = { ...locales.en, label: 'Test', names: { ...locales.en.names, 'company/1801/name': 'Dajsej Bygg', 'opponent/0': 'Sendai Test' },
+    formats: { ...locales.en.formats, statusClock: 'År {year}, {day}/{month} ({weekday}) kl. {hour}.{minute}', monthDay: '{day}/{month}' } };
+  try { await run(); } finally { delete registry.qaa; }
+}
+Deno.test('a third language gets its own names and formats, and English rather than Japanese for untranslated content', () => withThird(() => {
+  assert.equal(companyName({ id: '1801' }, third), 'Dajsej Bygg');
+  assert.equal(opponentName(0, third), 'Sendai Test');
+  assert.equal(formatStatusClock('130089', third), 'År 1, 1/4 (Sat) kl.  8.00');
+  assert.equal(formatMonthDay('130089', third), '1/4');
+  assert.equal(resolveLocale('qaa-FI'), 'qaa');
+  // Prepared rows: a translated field of the best language, else the English source.
+  const row = { name: 'Dusk', translations: { ja: { name: '夕暮れ' }, 'pt-BR': { name: 'Anoitecer' } } };
+  assert.deepEqual(['en', 'ja-JP', 'pt-BR', 'pt', 'qaa'].map(l => rowText(row, 'name', l)), ['Dusk', '夕暮れ', 'Anoitecer', 'Dusk', 'Dusk']);
+  for (const stock of bundledProfiles.stockCatalog) assert.equal(stockText(stock, 'name', third), stock.name);
+  for (const scheme of bundledProfiles.colorSchemes) assert.equal(rowText(scheme, 'name', third), scheme.name);
+  // A game language without a manual opens the English manual.
+  assert.match(manualUrl(third, 'saves'), /\/en\/saves\.html#save$/);
+  assert.match(manualUrl('ja', 'saves'), /\/ja\/saves\.html#save$/);
+}));
+Deno.test('counts take the plural form of the language', () => {
+  assert.deepEqual([countText('en', 'trains', 1), countText('en', 'trains', 2), countText('en', 'daysAgo', 1)], ['1 train', '2 trains', '1 day ago']);
+  assert.deepEqual([countText('ja', 'trains', 1), countText('ja', 'monthsAgo', 12)], ['1編成', '12ヶ月前']);
+});
+Deno.test('format validation refuses unusable plural forms and clock templates', () => {
+  const formats = locales.en.formats;
+  validateFormats('en', formats);
+  const trains = (forms: Record<string, string>) => ({ ...formats, counts: { ...formats.counts, trains: forms } }) as LocaleDefinition['formats'];
+  assert.throws(() => validateFormats('sv', trains({ few: '{count} tåg', other: '{count} tåg' })), /invalid plural form trains\.few/);
+  validateFormats('pl', trains({ one: '{count} pociąg', few: '{count} pociągi', many: '{count} pociągów', other: '{count} pociągu' }));
+  assert.throws(() => validateFormats('en', trains({ one: '{count} train' })), /plural fallback required: trains/);
+  assert.throws(() => validateFormats('en', { ...formats, statusClock: '{year} {time}' }), /statusClock/);
+  assert.throws(() => validateFormats('en', { ...formats, weekdays: ['Mon'] }), /seven weekdays/);
+});
+Deno.test('names.json has exactly the stock market and stadium names', () => {
+  for (const id of ['en', 'ja'] as const) assert.deepEqual(Object.keys(locales[id].names).sort(), nameKeys().sort(), id);
+});
+Deno.test('manual languages must have the English chapters, sections and links', () => {
+  const outline = manualOutline(manual.en), [first, ...rest] = manual.ja.chapters;
+  assert.equal(manualOutline(manual.ja), outline);
+  assert.notEqual(manualOutline({ ...manual.ja, chapters: rest }), outline);
+  assert.notEqual(manualOutline({ ...manual.ja, chapters: [{ ...first, sections: first.sections.slice(1) }, ...rest] }), outline);
+});
+Deno.test('the generated test language keeps parameters and is offered only with the developer flag', () => {
+  assert.equal(pseudoText('Hi {name}'), '⟦Ĥî {name} ~~⟧');
+  const pseudo = pseudoDefinition(locales.en);
+  validateMessages(locales.en.messages, pseudo.messages, 'pseudo');
+  validateMessages(locales.en.gallery, pseudo.gallery, 'pseudo');
+  validateFormats('en', pseudo.formats);
+  assert.equal(pseudoLocale in locales, false);
+  const flag = (value: string) => ({ getItem: () => value });
+  assert.equal(pseudoLocaleEnabled(false, flag('{"pseudoLocale":true}')), true);
+  assert.equal(pseudoLocaleEnabled(false, flag('{"coordinateFields":true}')), false);
 });

@@ -7,6 +7,10 @@
   License: LGPL-2.1-or-later (see COPYING.txt).
 -->
 <!--
+  FreeTrain Online shows an action with <news/> in the market news. The wording is in
+  web/src/locales/<tag>/names.json, as event/<id>/actions/<index>/description. %target% stands for the target's name.
+-->
+<!--
 このファイルはイベントを定義します。
 記述例：
 	<comment>イベントのエントリ記述例</comment>
@@ -21,8 +25,8 @@
 			<comment>branchタグのweightは偏重度。大きいほど選ばれる確率が高い。</comment>
 			<branch weight="3">
 				<action>
-					<comment>descriptionタグ内には、表示用のイベントメッセージを記述</comment>
-					<description>景気はやや上昇中</description>
+					<comment>newsタグのあるactionは、株式ニュースに表示される</comment>
+					<news/>
 					<comment>targetタグで、イベントの影響を受ける対象を指定。(複数併記可)</comment>
 					<comment>type="economy"は全体の景気に対して影響を与える。</comment>
 					<target type="economy"/>
@@ -48,8 +52,7 @@
 					<comment>effectタグは影響の内容を記述</comment>
 					<comment>trendに対して比率で0.8(±0.1)の修正を行う。(7日で目標レベル到達。)</comment>
 					<effect on="trend" by="ratio" value="0.8" dispersion="0.1" days="7"/>
-					<comment>%target%の部分には、対象業種の名前が埋め込まれる。</comment>
-					<description>%target%業界、景気に後退感</description>
+					<news/>
 				</action>
 			</branch>
 			<branch weight="1">
@@ -58,7 +61,7 @@
 				</randomize>
 				<comment>by=absoluteは、marketscaleに2000000(±200000)加算される</comment>
 				<effect on="marketscale" by="absolute" value="2000000" dispersion="200000"/>
-				<description>%target%業界需要たかまる</description>
+				<news/>
 			</branch>
 			<branch weight="1">
 				<action>
@@ -96,8 +99,7 @@
 					<comment>type=company、ridで特定の企業を対象とする。</comment>
 					<target type="company" rid="0002"/>
 					<effect on="brand" by="ratio" value="0.5" dispersion="0"/>
-					<comment>%target%の部分には、対象企業の名前が埋め込まれる。</comment>
-					<description>%target%不祥事により消費者の信頼失う</description>
+					<news/>
 				</action>
 				<action>
 					<target type="company" rid="0003"/>
@@ -152,7 +154,7 @@
 		<action>
 			<target type="economy" />
 			<effect on="trend" by="ratio" value="2.0" dispersion="0.5" days="180" />
-			<description>好景気の波</description>
+			<news/>
 		</action>
 	</define>
 	<define type="event" id="s002">
@@ -161,7 +163,7 @@
 		<action>
 			<target type="economy" />
 			<effect on="trend" by="ratio" value="0.2" dispersion="0.1" days="15" />
-			<description>不景気の波</description>
+			<news/>
 		</action>
 	</define>
 	<define type="event" id="s003">
@@ -170,7 +172,7 @@
 		<action>
 			<target type="economy" />
 			<effect on="trend" by="ratio" value="1.2" dispersion="0.8" days="10" />
-			<description>%target%微変動</description>
+			<news/>
 		</action>
 	</define>
 	<define type="event" id="s004">
@@ -179,7 +181,7 @@
 		<action>
 			<randomize type="target" for_each="business" />
 			<effect on="trend" by="ratio" value="2.0" dispersion="0.5" days="30" />
-			<description>%target%好調</description>
+			<news/>
 		</action>
 		<action>
 			<randomize type="target" for_each="business" />
@@ -196,7 +198,7 @@
 		<action>
 			<randomize type="target" for_each="business" />
 			<effect on="trend" by="ratio" value="0.2" dispersion="0.1" days="15" />
-			<description>%target%不振</description>
+			<news/>
 		</action>
 		<action>
 			<randomize type="target" for_each="business" />
@@ -213,7 +215,7 @@
 		<action>
 			<randomize type="target" for_each="business" />
 			<effect on="trend" by="ratio" value="1.0" dispersion="0.5" days="7" />
-			<description>%target%小幅値動き</description>
+			<news/>
 		</action>
 	</define>
 	<define type="event" id="s007">
@@ -222,7 +224,7 @@
 		<action>
 			<randomize type="target" for_each="business" />
 			<effect on="trend" by="ratio" value="1.0" dispersion="0.2" days="7"/>
-			<description>%target%微動</description>
+			<news/>
 		</action>
 	</define>
 	<define type="event" id="s008">
@@ -248,7 +250,7 @@
 					<effect on="rationality" by="absolute" value="1" dispersion="1" />
 				</branch>
 			</randomize>
-			<description>%target%の社内改革</description>
+			<news/>
 		</action>
 	</define>
 	<define type="event" id="s009">
@@ -274,7 +276,7 @@
 					<effect on="rationality" by="absolute" value="-2" dispersion="1" />
 				</branch>
 			</randomize>
-			<description>%target%の事故・醜聞</description>
+			<news/>
 		</action>
 	</define>
 </events>

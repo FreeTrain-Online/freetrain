@@ -13,8 +13,6 @@
 !content/
 !content/core/
 !content/core/**
-!content/localization/
-!content/localization/**
 !protocol/
 !protocol/**
 !doc/

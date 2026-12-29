@@ -3,16 +3,17 @@
 import type { Definition, RailwayPreview, RailwayQuery } from '../generated/contracts.ts';
 import { instantiate, traversal, type Layer, type RenderCatalog } from './content-recipes.ts';
 import type { ReadState } from './session-client.ts';
-import { bundledProfiles } from './content-profiles.ts';
+import { bundledProfiles, type Translations } from './content-profiles.ts';
+import { rowText } from './content-localization.ts';
 const cars = bundledProfiles.roadCars;
 import { messages, type Locale } from './localization.ts';
 
-export interface RoadCar { reference: Definition; pluginId: string; original: boolean; name: string; colors: number; swatches: (number[] | null)[] }
+export interface RoadCar { reference: Definition; pluginId: string; original: boolean; name: string; translations?: Translations<'name'>; colors: number; swatches: (number[] | null)[] }
 export const roadCars: readonly RoadCar[] = cars;
 export const roadCar = (id: string | undefined) => roadCars.find(c => c.reference.contributionId === id);
 
-// The bundled set uses English source names; its Japanese display names are
-// declared in the plugin's localization block. Optional sets keep their names.
+// The bundled set uses English source names. A type's own name is translated in its
+// plugin's localization block; the vehicle it belongs to is an application message.
 const models = {
   Sedan: 'roadCarSedan', 'Kei car': 'roadCarKei', 'Station wagon': 'roadCarWagon', Minivan: 'roadCarMinivan',
   'Pickup truck': 'roadCarPickup', 'Box truck': 'roadCarTruck', 'City bus': 'roadCarBus',
@@ -34,9 +35,7 @@ export function roadCarModel(car: RoadCar, locale: Locale): string {
 }
 /** The type's own name in the requested language. */
 export function roadCarTitle(car: RoadCar, locale: Locale): string {
-  const p = parts(car);
-  if (locale !== 'ja' || !p || !car.original) return car.name;
-  return `${roadCarModel(car, locale)}(${p.front ? '前' : '後'})${p.otherLane ? '*' : ''}`;
+  return rowText(car, 'name', locale);
 }
 export const roadCarColorLabel = (color: number, locale: Locale) =>
   messages[locale].roadCarColor.replace('{index}', (color + 1).toLocaleString(locale));

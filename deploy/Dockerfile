@@ -5,6 +5,7 @@ COPY global.json ./
 COPY eng/ eng/
 COPY src/ src/
 COPY content/core/ content/core/
+COPY web/src/locales/ web/src/locales/
 COPY plugins/ plugins/
 COPY doc/notices/StbImageSharp/ doc/notices/StbImageSharp/
 RUN dotnet restore src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj --locked-mode \
@@ -19,7 +20,6 @@ RUN deno install --config web/deno.json --frozen
 COPY web/ web/
 COPY protocol/ protocol/
 COPY COPYING.txt ./
-COPY content/localization/ content/localization/
 COPY doc/notices/ doc/notices/
 COPY src/FreeTrain.Online.Content/reference-spatial.json src/FreeTrain.Online.Content/
 COPY --from=backend /release/plugin-cache/ .cache/prepared-content/

@@ -121,10 +121,10 @@ public sealed class LegacyIdentityIndex
 
     /// <summary>The plugin's name for the report: its title (or directory when it declares none) and
     /// directory, from the first match. A lookup failure reads "unknown plugin" followed by the ID.</summary>
-    public string Name(string id, bool japanese = false)
+    public string Name(string id, string locale = "en")
     {
         var match = Find(id).FirstOrDefault();
-        if (match is null) return (japanese ? "不明なプラグイン " : "unknown plugin ") + id;
+        if (match is null) return ReportText.For(locale).Format("import/unknownPlugin", ("id", id));
         var plugin = match.Plugin;
         return plugin.Title is null || plugin.Title == plugin.Directory ? plugin.Directory : $"{plugin.Title} ({plugin.Directory})";
     }

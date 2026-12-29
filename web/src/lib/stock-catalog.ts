@@ -1,6 +1,7 @@
 import {bundledProfiles, type StockCatalogEntry} from './content-profiles.ts';
 const stocks = bundledProfiles.stockCatalog;
 const profile = bundledProfiles.fleetProfile;
+import {rowText} from './content-localization.ts';
 import type {Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';
 import type {FleetTradeQuery} from '../generated/contracts.ts';
@@ -9,8 +10,7 @@ import {withRecipes} from './pack-catalogs.ts';
 export type Stock = StockCatalogEntry;
 export {stocks};
 export function stockText(stock:Stock,field:'company'|'type'|'name'|'author'|'description',locale:Locale):string {
-  if (locale === 'ja') return stock[`${field}Ja`] ?? stock[field];
-  return stock[field];
+  return rowText(stock,field,locale);
 }
 export function stockAvailable(stock:Stock,read:ReadState):boolean {
   return ['terrain-state-1','mixed-railway-1'].includes(read.ruleset??'') && !!read.requiredPacks?.some(p=>p.id===stock.binding.packId&&p.version===stock.binding.version);

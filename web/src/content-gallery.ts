@@ -1,4 +1,4 @@
-import { locales, messages, initialLocale, persistLocale, resolveLocale, interpolate, pluralMessage } from './lib/localization.ts';
+import { locales, messages, initialLocale, persistLocale, resolveLocale, interpolate, countText } from './lib/localization.ts';
 import { loadRenderCatalog, RecipeImageCache, instantiate, type RenderCatalog, type Variant, type ReadyScene, type DrawEffect } from './lib/content-recipes.ts';
 import {
   NEUTRAL_GALLERY_BG,
@@ -150,7 +150,7 @@ async function render() {
     canvas.dataset.recipe = recipe.id;
     canvas.dataset.variant = variantKey;
     status.textContent = interpolate(words.summary, {
-      frames: pluralMessage(locale, locales[locale].formats.frameCount, recipe.frames.length),
+      frames: countText(locale, 'frames', recipe.frames.length),
       diagnostics: recipe.frames.filter(f => f.status === 'invalid-source-crop').length,
       recipes: catalog.renderRecipes.length,
     });

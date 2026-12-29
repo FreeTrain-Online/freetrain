@@ -6,14 +6,14 @@ namespace FreeTrain.Online.Content;
 // Core stock market data loaded from content/core/stockmarket/ (stockmarket.xml,
 // typelist.xml, companies.xml and events.xml in manifest load order).
 // Derived from ExAV 2.1.1.12 jp.co.tripod.chiname.financial.stockmarket by C477@2-ryome.
-// Every index and enumeration uses this order (ECON-D020).
+// Every index and enumeration uses this order (ECON-D020). Names are presentation: web/src/locales/<tag>/names.json.
 public sealed record PreparedStockSettings(int OpenHour, int CloseHour, string? EventSpansText,
     ImmutableArray<int> EventSpans, bool Debug);
 public sealed record PreparedStockDataFile(string File, string Path, string SourceSha256, string Encoding, string Root,
     int BusinessTypes, int Companies, int Events);
-public sealed record PreparedBusinessType(string Id, string Name, string File, double AccountFixed, long MarketScale,
+public sealed record PreparedBusinessType(string Id, string File, double AccountFixed, long MarketScale,
     int Cycle, int Amplitude, int ExDependency, int Progressivity, int WeightBrand, int WeightMarketing, int WeightQuality);
-public sealed record PreparedStockCompany(string Id, string Name, string Type, string File, long Capital, long Sales,
+public sealed record PreparedStockCompany(string Id, string Type, string File, long Capital, long Sales,
     int Brand, int Marketing, int Quality, int Rationality, int Development, int StockTotal, int StockShare);
 
 public enum StockTargetKind { Economy, Business, Company }
@@ -30,8 +30,9 @@ public sealed record PreparedSingleEffect(StockEffectField Field, bool ByRatio, 
 public sealed record PreparedRandomEffect(ImmutableArray<PreparedBranch<PreparedStockEffect>> Branches) : PreparedStockEffect;
 
 public abstract record PreparedStockAction;
+/// <summary><c>News</c>: the market news announces the action.</summary>
 public sealed record PreparedSingleAction(ImmutableArray<PreparedStockTarget> Targets, ImmutableArray<PreparedStockEffect> Effects,
-    string? Description) : PreparedStockAction;
+    bool News) : PreparedStockAction;
 public sealed record PreparedRandomAction(ImmutableArray<PreparedBranch<PreparedStockAction>> Branches) : PreparedStockAction;
 
 /// <summary><c>FollowEvents</c> is null without a <c>&lt;follow_events&gt;</c> element and empty for an empty one.</summary>
@@ -88,7 +89,7 @@ public sealed class PreparedStockMarket
         BusinessTypes = [.. root.GetProperty("businessTypes").EnumerateArray().Select(b =>
         {
             var w = b.GetProperty("weights");
-            return new PreparedBusinessType(Text(b, "id"), Text(b, "name"), Text(b, "file"), b.GetProperty("accountFixed").GetDouble(),
+            return new PreparedBusinessType(Text(b, "id"), Text(b, "file"), b.GetProperty("accountFixed").GetDouble(),
                 b.GetProperty("marketScale").GetInt64(), b.GetProperty("cycle").GetInt32(), b.GetProperty("amplitude").GetInt32(),
                 b.GetProperty("exDependency").GetInt32(), b.GetProperty("progressivity").GetInt32(), w.GetProperty("brand").GetInt32(),
                 w.GetProperty("marketing").GetInt32(), w.GetProperty("quality").GetInt32());
@@ -101,7 +102,7 @@ public sealed class PreparedStockMarket
         {
             var a = c.GetProperty("capacity");
             var s = c.GetProperty("stock");
-            return new PreparedStockCompany(Text(c, "id"), Text(c, "name"), Text(c, "type"), Text(c, "file"),
+            return new PreparedStockCompany(Text(c, "id"), Text(c, "type"), Text(c, "file"),
                 c.GetProperty("capital").GetInt64(), c.GetProperty("sales").GetInt64(), a.GetProperty("brand").GetInt32(),
                 a.GetProperty("marketing").GetInt32(), a.GetProperty("quality").GetInt32(), a.GetProperty("rationality").GetInt32(),
                 a.GetProperty("development").GetInt32(), s.GetProperty("total").GetInt32(), s.GetProperty("share").GetInt32());
@@ -138,8 +139,7 @@ public sealed class PreparedStockMarket
         if (targets.Length > 1 && targets.Any(t => t is PreparedRandomTarget)) throw Invalid("target array");
         var kinds = Kinds(targets);
         if (!AllEffects(effects).All(e => kinds.All(k => Applies(e.Field, k)))) throw Invalid("effect target");
-        var description = row.GetProperty("description");
-        return new(targets, effects, description.ValueKind == JsonValueKind.Null ? null : description.GetString());
+        return new(targets, effects, row.GetProperty("news").GetBoolean());
     }
 
     private ImmutableArray<PreparedStockTarget> Targets(JsonElement rows) => [.. rows.EnumerateArray().Select(Target)];

@@ -10,11 +10,13 @@ output is `web/manual/dist`, separate from `web/dist`.
   Svelte keeps the language switch, chapter list, section links and cross-links
   in one small component. No router, SvelteKit, UI library or backend is needed
   for these fixed pages.
-- **`content.ts`** holds paired EN/JA chapters and stable IDs. The header uses
-  the game's SVG logo. Three map screenshots show terrain raising, a track
+- **`src/locales/<tag>.ts`** holds one language's chapters, with the same stable IDs
+  in each. `languages.ts` lists the languages and chapters, and `content.ts` binds
+  them. See [Localization](../../doc/localization.md) to add or change a language.
+  The header uses the game's SVG logo. Three map screenshots show terrain raising, a track
   route and platform placement. The track image is supplied by the owner; the
   other two are literal crops of browser test captures.
-- **Multi-page Vite build** emits real `en/*.html` and `ja/*.html` files, so
+- **Multi-page Vite build** emits real `<tag>/*.html` files, such as `en/city.html`, so
   direct chapter links work on GitHub Pages without SPA fallback rules.
 - **Native `<dialog>` in the game** hosts the site in an iframe. Its URL is set
   at build time; the site remains independently usable.

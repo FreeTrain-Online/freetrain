@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P8-19 checks for the soccer stadium's EN/JA text.
 
-Binds content/localization/fto-bundled/stadium-en.json to the 40
+Binds doc/parity/localization/stadium-en.json to the 40
 presentation-classified stadium strings of P8-01's economy localization review
 (OpponentTeam names, StadiumPropertyDialog labels, the ContributionImpl tool name and
 description), and every non-opponent entry to its key in web/src/locales/{en,ja}/app.json:
@@ -21,7 +21,7 @@ import sys
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
-OVERLAY = ROOT / 'content/localization/fto-bundled/stadium-en.json'
+OVERLAY = ROOT / 'doc/parity/localization/stadium-en.json'
 REVIEW = ROOT / 'doc/parity/economy-localization-review.json'
 LOCALES = {l: ROOT / f'web/src/locales/{l}/app.json' for l in ('en', 'ja')}
 PLUGIN = 'trunk/plugins/org.kohsuke.freetrain.soccerStadium/'

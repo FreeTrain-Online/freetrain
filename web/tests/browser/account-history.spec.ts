@@ -68,7 +68,7 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
   await expect(page.getByTestId('account-history-back')).toBeFocused();
   await expect(page.getByRole('radio',{name:en.accountSales,exact:true})).toBeChecked();
   await expect(table(page).locator('thead th')).toHaveText([en.accountPeriod,en.accountGenreRail,en.accountGenreRoad,en.accountGenreSubsidiaries,en.accountGenreOthers,en.accountGenreSoccerTeam]);
-  await expect(table(page).locator('tbody th')).toHaveText(Array.from({length:31},(_,i)=>i?en.accountDaysAgo.replace('{count}',String(i+1)):en.accountOneDayAgo));
+  await expect(table(page).locator('tbody th')).toHaveText(Array.from({length:31},(_,i)=>i?`${i+1} days ago`:'1 day ago'));
   // Y2-03-31 23:59 equals the 23:00 snapshot: no midnight in between.
   await expectWindow(page,before,'days','sales');
   await page.getByRole('radio',{name:en.accountBalance,exact:true}).check();
@@ -80,7 +80,7 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
   await panel.getByRole('button',{name:en.accountPast12Months,exact:true}).click();
   await expect(page.getByTestId('account-history-title')).toHaveText(en.accountMonthsTitle);
   await expect(page.getByRole('radio',{name:en.accountSales,exact:true})).toBeChecked();
-  await expect(table(page).locator('tbody th')).toHaveText(Array.from({length:12},(_,i)=>i?en.accountMonthsAgo.replace('{count}',String(i+1)):en.accountOneMonthAgo));
+  await expect(table(page).locator('tbody th')).toHaveText(Array.from({length:12},(_,i)=>i?`${i+1} months ago`:'1 month ago'));
   await expectWindow(page,before,'months','sales');
   await peerPanel.getByRole('button',{name:ja.accountPast12Months,exact:true}).click();
   await expect(peer.getByTestId('account-history-title')).toHaveText(ja.accountMonthsTitle);
@@ -101,7 +101,7 @@ test('P8-07 histories: EN owner and JA narrow observer read exact P8-02 windows 
 
   // JA observer: source labels and keyboard radios.
   await expectWindow(peer,after,'months','sales');
-  await expect(table(peer).locator('tbody th').first()).toHaveText(ja.accountOneMonthAgo);
+  await expect(table(peer).locator('tbody th').first()).toHaveText('1ヶ月前');
   await expect(table(peer).locator('tbody th').nth(11)).toHaveText('12ヶ月前');
   await peer.getByRole('radio',{name:ja.accountSales,exact:true}).focus();
   await peer.keyboard.press('ArrowRight');

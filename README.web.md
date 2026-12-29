@@ -319,7 +319,7 @@ departure bell (six bundled bells, set by the Owner). Its Music section plays th
 15 December 2026): Ambient, now and then, or one chosen track looped gaplessly, with a
 local choice and volume. The
 earlier runtime TinySynth experiment was removed after audible pops and crackles. English/Japanese text uses a shared language registry with
-separate translation files; see [adding a language](doc/parity/parity-localization.md)
+separate translation files; see [adding or updating a language](doc/localization.md)
 and [P2 acceptance evidence](doc/parity/parity-p2-acceptance.md).
 See [P1-02 clock and scheduler](doc/parity/parity-clock.md) and
 [P1-03 random streams](doc/parity/parity-random.md) and

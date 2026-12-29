@@ -1,4 +1,5 @@
 import { bundledProfiles, type ColorSchemeData, type ColorSchemeRole } from './content-profiles.ts';
+import { rowText } from './content-localization.ts';
 import type { Locale } from './localization.ts';
 
 /** Color schemes come from colorScheme plugin contributions; the bundled set's first one is the default. */
@@ -16,7 +17,7 @@ export function resolveScheme(value: unknown): string {
   return findScheme(value).id;
 }
 export function schemeName(scheme: ColorSchemeData, locale: Locale): string {
-  return locale === 'ja' ? scheme.nameJa : scheme.name;
+  return rowText(scheme, 'name', locale);
 }
 /** Content profiles must be loaded first. */
 export function initialScheme(): string {
