@@ -31,7 +31,7 @@ TEAM = re.compile(r"[A-Z][A-Za-z']*( [A-Z][A-Za-z']*)*")
 HISTORICAL = dict(revision='1f755ca6f291253b8cd5024ef53402b85d467170',
                   path='plugins/org.kohsuke.freetrain.soccerStadium/src/OpponentTeam.cs')
 HISTORICAL_SHA256 = '9dca8d5bdd6c3e1a32b3af001ac2ed9f48f29525f0a88de21c04b692a7bb242f'
-HISTORICAL_COUNT = 9
+HISTORICAL_COUNT = 8
 RECORD_PARTS = ('heading', 'wins', 'losses', 'draws')
 
 

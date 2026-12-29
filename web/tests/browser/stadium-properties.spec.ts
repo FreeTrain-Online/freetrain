@@ -52,7 +52,7 @@ test('P8-19 stadium properties: EN Owner and JA narrow Operator rename, reinforc
   await expect(page.getByTestId('city-building-name')).toHaveText('Soccer stadium');
   await expect(page.getByTestId('stadium-name')).toHaveValue('');await expect(page.getByTestId('stadium-team')).toHaveValue('');
   expect(await cells(page,'stadium-recent')).toEqual([['3/12','Sunflash Hiroshima','1-0','24,677'],['3/19','Urawa Mets','4-2','29,056']]);
-  expect(await cells(page,'stadium-upcoming')).toEqual([['3/26','Iwata Jewels'],['4/2','Nagoya Dolphins'],['4/9','Osaka Gophers'],['4/16','Iwata Jewels']]);
+  expect(await cells(page,'stadium-upcoming')).toEqual([['3/26','Iwata Jewels'],['4/2','Nagoya Orcas'],['4/9','Osaka Gophers'],['4/16','Iwata Jewels']]);
   await expect(page.getByTestId('stadium-record')).toHaveText('This season: 2 won, 0 lost, 0 drawn');
   await expect(page.getByTestId('stadium-strength')).toHaveText('26 / 100');await expect(page.getByTestId('stadium-popularity')).toHaveText('28 / 100');
   await expect(page.getByTestId('stadium-publicize')).toHaveText(en.stadiumPublicize);await expect(page.getByTestId('stadium-reinforce')).toHaveText(en.stadiumReinforce);

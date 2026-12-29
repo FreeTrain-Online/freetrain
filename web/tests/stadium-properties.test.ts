@@ -23,7 +23,7 @@ Deno.test('opponents are the 18 source teams: Japanese as written, English city 
  const english=source.map((_,i)=>opponentName(i,'en'));
  assert.deepEqual(english,['Sendai Stargazers','Yamagata Mountaineers','Kyoto Dharma','Shonan Bellevue','Niigata White Birds',
   'Omiya Squirrels','Osaka Gophers','Whistle Kobe','Yokohama Sailors','Sunflash Hiroshima','Iwata Jewels','Cerise Osaka',
-  'Kawasaki Front','Kashima Juniors','Nagoya Dolphins','Metropolitan FC','Urawa Mets','Shimizu Spurs']);
+  'Kawasaki Front','Kashima Juniors','Nagoya Orcas','Metropolitan FC','Urawa Mets','Shimizu Spurs']);
  assert.equal(new Set(english).size,english.length);
  assert.throws(()=>opponentName(18,'en'),RangeError);assert.throws(()=>opponentName(-1,'ja'),RangeError);assert.throws(()=>opponentName(1.5,'ja'),RangeError);
 });
@@ -36,7 +36,7 @@ Deno.test('the dialog lists the record (earliest first) and the unplayed fixture
  assert.deepEqual(recentGames(stadium).map(g=>[gameDay(g.dateMinute),opponentName(g.opponent,'ja'),gameScore(g),g.result!.audience]),
   [['3/12','サソルッチェ狭島','1-0',24677],['3/19','浦和ブルース','4-2',29056],['3/26','ジュピロ磐口','4-4',24098]]);
  assert.deepEqual(upcomingGames(stadium).map(g=>[g.id,gameDay(g.dateMinute),opponentName(g.opponent,'en')]),
-  [['4','4/2','Nagoya Dolphins'],['5','4/9','Osaka Gophers'],['6','4/16','Iwata Jewels'],['7','4/23','Urawa Mets']]);
+  [['4','4/2','Nagoya Orcas'],['5','4/9','Osaka Gophers'],['6','4/16','Iwata Jewels'],['7','4/23','Urawa Mets']]);
  // labelwinlose: Loses = maches - wins - draws.
  assert.deepEqual(seasonRecord(stadium),{wins:2,losses:0,draws:1});
  assert.equal(en.stadiumSeasonRecord.replace('{wins}','2').replace('{losses}','0').replace('{draws}','1'),'This season: 2 won, 0 lost, 1 drawn');

@@ -26,7 +26,7 @@ class StadiumLocalizationTest(unittest.TestCase):
             self.run_check(overlay, locales)
 
     def test_current_text_binds_all_40_strings(self):
-        self.assertEqual(self.run_check(), dict(entries=40, opponents=18, historical=9, appKeys=16, archive=None))
+        self.assertEqual(self.run_check(), dict(entries=40, opponents=18, historical=8, appKeys=16, archive=None))
 
     def test_presented_japanese_drops_only_mnemonics_colons_and_half_width_forms(self):
         self.assertEqual(check.presented_japanese('スタジアム名(&N):'), 'スタジアム名')

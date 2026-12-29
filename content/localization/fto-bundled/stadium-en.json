@@ -9,7 +9,7 @@
     {
       "id": "ECON-T010",
       "owner": "P8-19",
-      "decision": "Owner decision (6 December 2026), refining ECON-T005: Japanese shows the source opponent names. English names are fictional parodies that use the real Japanese city or region consistently (Sendai, Yamagata, Kyoto, Shonan, Niigata, Omiya, Osaka, Kobe, Yokohama, Hiroshima, Iwata, Kawasaki, Kashima, Nagoya, Urawa, Shimizu; Tokyo as Metropolitan FC). Nine are consolidated from the historical English release (original FreeTrain 1f755ca OpponentTeam.cs: Osaka Gophers, Yokohama Sailors, Sunflash Hiroshima, Iwata Jewels, Kawasaki Front, Kashima Juniors, Urawa Mets, Nagoya Dolphins, Shimizu Spurs), matched by the club they parody, not by line; the other nine are new owner-chosen parodies. Each entry records its englishOrigin. The Japanese names parody real J. League clubs and are recorded for POST-BRANDS."
+      "decision": "Owner decision (6 December 2026), refining ECON-T005: Japanese shows the source opponent names. English names are fictional parodies that use the real Japanese city or region consistently (Sendai, Yamagata, Kyoto, Shonan, Niigata, Omiya, Osaka, Kobe, Yokohama, Hiroshima, Iwata, Kawasaki, Kashima, Nagoya, Urawa, Shimizu; Tokyo as Metropolitan FC). Nine are consolidated from the historical English release (original FreeTrain 1f755ca OpponentTeam.cs: Osaka Gophers, Yokohama Sailors, Sunflash Hiroshima, Iwata Jewels, Kawasaki Front, Kashima Juniors, Urawa Mets, Nagoya Dolphins, Shimizu Spurs), matched by the club they parody, not by line; the other nine are new owner-chosen parodies. Each entry records its englishOrigin. The Japanese names parody real J. League clubs and are recorded for POST-BRANDS. Owner decision (29 December 2026): Nagoya Dolphins becomes Nagoya Orcas, a new owner parody, because Nagoya Diamond Dolphins is a real basketball club; eight names now come from the historical release. The Japanese names stay."
     }
   ],
   "entries": {
@@ -272,14 +272,10 @@
       "originalTextSha256": "7e2c8382e8cf031f5cd2ad4a6d78578a109f7c3ce20ad75102aa1f3bd7cbde24",
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nagoya Dolphins",
+      "text": "Nagoya Orcas",
       "owner": "P8-19",
       "opponent": 14,
-      "englishOrigin": {
-        "revision": "1f755ca6f291253b8cd5024ef53402b85d467170",
-        "path": "plugins/org.kohsuke.freetrain.soccerStadium/src/OpponentTeam.cs",
-        "line": 25
-      }
+      "englishOrigin": "owner-parody"
     },
     "opponent/15": {
       "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/OpponentTeam.cs",
