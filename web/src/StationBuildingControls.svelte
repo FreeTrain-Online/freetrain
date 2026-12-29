@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskReview from './TaskReview.svelte';
  import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
@@ -13,7 +14,7 @@
  import ObjectProvenance from './ObjectProvenance.svelte';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,StationBuildingPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:StationBuildingPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
+ let {model,view,picked,onpreview,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:StationBuildingPreview)=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
  const text=$derived(messages[view.locale]);
  // The shell replaces its view on every publication: derive the members the catalog list depends on, or it is
  // rebuilt several times a second. Raw state keeps its reads off a deep proxy.
@@ -79,13 +80,12 @@
  {#if selected}<p>{selected.description}</p><p>{text.stationaryDimensions}: {selected.sizeX} × {selected.sizeY} × {selected.height} · {text.price}: ¥{BigInt(selected.price).toLocaleString(view.locale)} · {text.stationUpkeep}: ¥{BigInt(selected.upkeep).toLocaleString(view.locale)}</p><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
  <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.stationX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.stationY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.stationLevel}<input aria-label={text.stationLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
- <button type="button" onclick={()=>{reset();onpick();}}>{text.stationPick}</button>
  </fieldset>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
- <p role="status" data-testid="station-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stationNotFound:result?result.legal?text.stationLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.stationPick}</p>
- {#if result}<p data-testid="station-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.stationCells}: {result.positions.length}</p>
- {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}{/if}
- {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
- <div class="form-actions"><button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.stationConfirm}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button></div>
+ <TaskReview {view} idle={status==='idle'} help={text.taskHelpStation} onreveal={level>heightCut?onreveal:undefined} testid="station-status" problem={status==='failed'||status==='stale'||status==='missing'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stationNotFound:result?result.legal?text.stationLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
+   {#if result}<p data-testid="station-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.stationCells}: {result.positions.length}{#if !coordinateFields&&result.losses.length}{' · '}{text.railLosses}: {result.losses.length}{/if}</p>{/if}
+   {#if coordinateFields&&result?.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}
+   {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.stationConfirm}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button>{/snippet}
+ </TaskReview>
 </section>

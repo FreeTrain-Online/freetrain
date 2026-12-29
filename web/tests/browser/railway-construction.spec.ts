@@ -404,7 +404,7 @@ test('Japanese narrow DPR2 keyboard controls keep the canvas and shared clock, c
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'線路の変更を確定',exact:true})).toBeDisabled();
   await target(page,[30,27],[34,27],1,true);await confirm(page,true);expect((await state(page)).tick).toBe(before.tick);
-  const bytes=await save(page);await page.reload();await ready(page,'ja');await assertExact(await save(page),bytes,"await save(page)");await openPanel(page,'help','ja');await expect(page.locator('.primary-panel')).toContainText('遠回りの探索は行いません');
+  const bytes=await save(page);await page.reload();await ready(page,'ja');await assertExact(await save(page),bytes,"await save(page)");await openPanel(page,'help','ja');await expect(page.locator('iframe[title="マニュアル"]')).toHaveAttribute('src',/\/ja\/interface\.html$/);
  }finally{await replace(page,original);await context.close();}
 });
 
@@ -428,7 +428,7 @@ test('a lost construction acknowledgement recovers the committed route without r
  }finally{await replace(page,original);}
 });
 
-// Typed X/Y fields, the Pick start/end buttons and Preview are developer aids (src/lib/dev-mode.ts);
+// Typed X/Y fields, the Pick start/end buttons, Preview and Track's status texts are developer aids (src/lib/dev-mode.ts);
 // players see the level and preview by picking on the map.
 test.describe('player view',()=>{
  test.use({coordinateFields:false});
@@ -440,9 +440,13 @@ test.describe('player view',()=>{
    for(const name of ['Start X','Start Y','End X','End Y'])await expect(page.getByLabel(name,{exact:true})).toHaveCount(0);
    await expect(page.getByLabel('Track level',{exact:true})).toBeVisible();
    for(const name of ['Pick start on map','Pick end on map','Preview route'])await expect(page.getByRole('button',{name,exact:true})).toHaveCount(0);
-   await click(page,30,27);await expect(page.getByTestId('rail-level-state')).toContainText('Detected level: 1');
-   await click(page,34,27,1,'hover');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 1 → 34, 27, 1');
-   await expect(page.getByTestId('rail-status')).toContainText('route is legal');
+   await click(page,30,27);await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('1');
+   await click(page,34,27,1,'hover');await expect(page.getByTestId('rail-cost')).toContainText('Route cells: 5');
+   // The node count, level state, prompts, coordinates and routing help are not for players; refusals are.
+   for(const id of ['rail-nodes','rail-level-state','rail-route'])await expect(page.getByTestId(id)).toHaveCount(0);
+   await expect(page.getByTestId('rail-status')).toHaveText('');
+   await click(page,30,27,1,'hover');await expect(page.getByTestId('rail-status')).toHaveText('Choose two different points.');
+   await expect(page.locator('.track-task details')).toHaveCount(0);
    await page.getByRole('button',{name:'Remove',exact:true}).click();
    await expect(page.getByLabel('Voxel X',{exact:true})).toHaveCount(0);
    await expect(page.getByRole('button',{name:'Preview removal',exact:true})).toHaveCount(0);

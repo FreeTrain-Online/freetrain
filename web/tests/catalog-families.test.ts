@@ -45,7 +45,7 @@ Deno.test('a card opens its own task and page without changing the tool command'
  assert.deepEqual(catalogTool('structure','{458C17B4-9426-4060-97B5-9A7090664175}'),{tool:'stadium'});
  assert.deepEqual(catalogTool('structure','{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}'),{tool:'terrain',entry:{tool:'terrain',scope:'terrace'}});
  for(const c of ['speed','pole','road','signal','stationary','city','station'] as const)assert.deepEqual(catalogTool(c,initialCatalogSelection[c]),{tool:c});
- assert.equal(toolCategory('stadium'),'structure');assert.equal(toolCategory('build'),undefined);assert.equal(toolCategory('land'),undefined);
+ assert.equal(toolCategory('stadium'),'structure');assert.equal(toolCategory('build'),undefined);assert.equal(toolCategory('land'),'ground');
 });
 
 Deno.test('every card shows source art or is explicitly art-free, and names its owning plugin',()=>{

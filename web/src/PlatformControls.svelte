@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskReview from './TaskReview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace,offset} from './lib/map-geometry.ts';
  import {untrack,tick} from 'svelte';
@@ -14,7 +15,7 @@
  import type {Position,Heading} from './generated/contracts.ts';
  import DirectionPictures from './DirectionPictures.svelte';
  import {platformStyles,signalDirections,type CatalogCategory} from './lib/building-catalog.ts';
- let {model,view,picked,removeTarget,onpreview,onpick,onframe,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;removeTarget?:Position;onpreview:(p?:PlatformPreview)=>void;onpick:()=>void;onframe:(positions:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ let {model,view,picked,removeTarget,onpreview,onframe,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;removeTarget?:Position;onpreview:(p?:PlatformPreview)=>void;onframe:(positions:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  let action=$state<'place'|'remove'>('place'),length=$state(4),secondLane=$state(false);
  // Platform styles and directions are built in, so they live on this task.
@@ -86,24 +87,16 @@
  {/if}
  <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.platformX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.platformY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.platformLevel}<input aria-label={text.platformLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label class="automatic"><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
- <button type="button" onclick={()=>{reset();onpick();}}>{text.platformPick}</button>
  </fieldset>
- <details><summary>{text.help}</summary><p class="hint">{wide?text.platformWideHelp:text.platformHelp}</p></details>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
- <p role="status" data-testid="platform-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.platformNotFound:status==='invalid'?text.platformGeometry:result?result.legal?text.platformLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.platformPick}</p>
- {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
- <div class="platform-confirm">
- {#if result}<p data-testid="platform-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.stationCells}: {result.positions.length}</p>
- {/if}
- {#if result?.positions.length}<button type="button" onclick={()=>onframe(result!.positions)}>{text.platformFrame}</button>{/if}
- <div class="form-actions"><button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text[action==='remove'?'confirmRemoval':wide?'platformWideConfirm':'platformConfirm']}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button></div>
- </div>
+ <TaskReview {view} idle={status==='idle'} help={text[action==='remove'?'taskHelpPlatformRemove':'taskHelpPlatform']} onreveal={level>heightCut?onreveal:undefined} testid="platform-status" problem={status==='failed'||status==='stale'||status==='missing'||status==='invalid'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.platformNotFound:status==='invalid'?text.platformGeometry:result?result.legal?text.platformLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
+   {#if result}<p data-testid="platform-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.stationCells}: {result.positions.length}</p>{/if}
+   {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text[action==='remove'?'confirmRemoval':wide?'platformWideConfirm':'platformConfirm']}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button><button type="button" disabled={!result?.positions.length} onclick={()=>onframe(result!.positions)}>{text.platformFrame}</button>{/snippet}
+ </TaskReview>
 </section>
 
 <style>
  fieldset > label {display:grid;gap:3px;margin-block:6px;}
  fieldset > label.automatic {display:flex;align-items:center;}
- .platform-confirm {position:sticky;bottom:-8px;padding-block:4px;background:var(--ui-window-background);}
- .platform-confirm p {margin-block:4px;}
 </style>

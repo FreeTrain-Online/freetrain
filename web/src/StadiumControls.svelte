@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskReview from './TaskReview.svelte';
  // Stable ExAV soccerStadium PlacementController (FixedSizeStructController):
  // place or remove mode, ground-only placement, removal of a completed stadium
  // only. Original authors, LGPL-2.1-or-later. P8-17.
@@ -18,7 +19,7 @@
  import {railwayReasons} from './lib/railway-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,FixedCityPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:'structure')=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ let {model,view,picked,onpreview,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:'structure')=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  const d=stadiumDefinition;
  let x=$state(0),y=$state(0),autoLevel=$state(true),action=$state<'place'|'remove'>('place');
@@ -84,15 +85,15 @@
  <p data-testid="stadium-facts">{text.stationaryDimensions}: {d.sizeX} × {d.sizeY} × {d.minimumHeight} · {text.price}: {formatMoney(d.unitPrice,view.locale)} · {text.stadiumCapacity}: {(d.capacity??0).toLocaleString(view.locale)}</p>
  <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.stadiumX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;reset();}}/></label><label>Y<input aria-label={text.stadiumY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;reset();}}/></label>{/if}<label>{text.cityLevel}<input aria-label={text.stadiumLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;reset();}}/></label></div>
  {#if action==='place'}<label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;reset();}}/>{text.railAutoLevel}</label>{/if}
- <button type="button" onclick={()=>{reset();onpick();}}>{action==='place'?text.stadiumPick:text.stadiumPickRemove}</button>
  </fieldset>
- <p class="hint">{action==='place'?text.stadiumHelp:text.stadiumRemoveHelp}</p>
+ {#if action==='remove'}<p class="hint">{text.stadiumRemoveHelp}</p>{/if}
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
- <p role="status" data-testid="stadium-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stadiumMissing:result?result.legal?(action==='place'?text.stadiumLegal:text.stadiumRemovalLegal):text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:action==='place'?text.stadiumPick:text.stadiumPickRemove}</p>
- {#if result?.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}
- {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
- <div class="form-actions">{#if result}<p class="stadium-cost-review" data-testid="stadium-cost">{`${text.cornerCost}: ${formatMoney(result.cost,view.locale)}${action==='place'?` · ${text.stadiumChargedAtCompletion}`:''} · ${text.cityCells}: ${result.positions.length}`}</p>{/if}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{action==='place'?text.stadiumConfirm:text.stadiumConfirmRemoval}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button></div>
+ <TaskReview {view} idle={status==='idle'} help={text[action==='remove'?'taskHelpStadiumRemove':'taskHelpStadium']} onreveal={level>heightCut?onreveal:undefined} testid="stadium-status" problem={status==='failed'||status==='stale'||status==='missing'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stadiumMissing:result?result.legal?(action==='place'?text.stadiumLegal:text.stadiumRemovalLegal):text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
+   {#if result}<p data-testid="stadium-cost">{`${text.cornerCost}: ${formatMoney(result.cost,view.locale)}${action==='place'?` · ${text.stadiumChargedAtCompletion}`:''} · ${text.cityCells}: ${result.positions.length}`}{#if !coordinateFields&&result.losses.length}{' · '}{text.railLosses}: {result.losses.length}{/if}</p>{/if}
+   {#if coordinateFields&&result?.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}
+   {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{action==='place'?text.stadiumConfirm:text.stadiumConfirmRemoval}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button>{/snippet}
+ </TaskReview>
 </section>
 
-<style>.stadium-cost-review {flex-basis:100%;margin:0 0 4px;} .mode {display:flex;gap:12px;}</style>
+<style>.mode {display:flex;gap:12px;}</style>

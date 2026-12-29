@@ -172,7 +172,7 @@ Deno.test('the bundled plugins declare no road accessory; STRETCH-ROAD-CARS bind
     assert.deepEqual(car.swatches[0], [255, 0, 0]);
   }
   for (const locale of ['en', 'ja'] as const)
-    for (const key of ['roadExtensions', 'roadAccessories', 'roadCars', 'roadExtensionNone', 'roadExtensionHelp', 'roadCarTask', 'roadCarHelp'] as const)
+    for (const key of ['roadExtensions', 'roadAccessories', 'roadCars', 'roadExtensionNone', 'roadCarTask', 'roadCarRemovalHelp'] as const)
       assert.ok(messages[locale][key].trim());
 });
 

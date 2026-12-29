@@ -98,7 +98,7 @@ Deno.test('the tool strip groups every task, and a group opens with its first ta
   same(toolStrip.map(b => [b.id, ...b.items.slice(1).map(i => i.id)]), [
     ['inspect'],
     ['build', 'slope', 'bridge', 'girder', 'tunnel', 'garage'], ['stationary', 'signal', 'speed', 'pole'],
-    ['road', 'accessory', 'car'], ['station', 'platform', 'passage'], ['land', 'cover', 'fence'], ['city', 'stadium'], ['terrain'], ['remove'],
+    ['road', 'accessory', 'car'], ['station', 'platform', 'passage'], ['land', 'fence', 'landTrade'], ['city', 'stadium'], ['terrain'], ['remove'],
   ], 'strip groups');
   const held = toolStrip.flatMap(b => b.members);
   if (new Set(held).size !== held.length) fail('A task sits under two strip buttons');
@@ -126,7 +126,7 @@ Deno.test('a group shows the open task, or the open page of a task with several'
   same(activeStripItem(group('build'), 'road'), undefined, 'foreign task');
   for (const [page, id] of [['building', 'station'], ['platform', 'platform'], ['passage', 'passage'], [undefined, 'station']] as const)
     same(activeStripItem(group('station'), 'station', page)?.id, id, `station ${page}`);
-  for (const [page, id] of [['buy', 'land'], ['sell', 'land'], ['cover', 'cover'], ['removeCover', 'cover'], ['bulldoze', 'cover'], ['fence', 'fence']] as const)
+  for (const [page, id] of [['cover', 'land'], ['removeCover', 'land'], ['bulldoze', 'land'], [undefined, 'land'], ['fence', 'fence'], ['buy', 'landTrade'], ['sell', 'landTrade']] as const)
     same(activeStripItem(group('land'), 'land', page)?.id, id, `land ${page}`);
 });
 

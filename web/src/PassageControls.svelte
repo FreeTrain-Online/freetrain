@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskReview from './TaskReview.svelte';
  import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {untrack,tick} from 'svelte';
@@ -11,7 +12,7 @@
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,PassagePreview,PassageQuery} from './generated/contracts.ts';
  import {passageMaterials,type CatalogCategory} from './lib/building-catalog.ts';
- let {model,view,picked,onpreview,onpick,onframe,oncatalog,level=$bindable(2),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:PassagePreview)=>void;onpick:()=>void;onframe:(p:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ let {model,view,picked,onpreview,onframe,oncatalog,level=$bindable(2),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:PassagePreview)=>void;onframe:(p:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  let action=$state<'place'|'remove'>('place');
  // StationPassagewayController typeCombo is a built in task choice.
@@ -80,16 +81,13 @@
  <label>{text.passageEndY}<input type="number" step="1" bind:value={endY} oninput={edit}/></label>{/if}{/if}
  <label>{part==='stairs'?text.stairLevel:text.passageLevel}<input type="number" step="1" bind:value={level} oninput={edit}/></label>
  </div>
- <button type="button" onclick={()=>{anchor=undefined;reset();onpick();}}>{part==='stairs'?text.stairPick:text.passagePick}</button>
  {#if coordinateFields}<button disabled={checking}>{text.stationCheck}</button>{/if}
  </fieldset>
  </form>
- <details><summary>{text.help}</summary><p class="hint">{text.passageHelp}</p></details>
- <p role="status" data-testid="passage-status">{checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:result.reason==='moneyLimit'||result.reason==='worldObjectLimit'?text[result.reason]:text.passageGeometry:anchor?text.passagePickEnd:part==='stairs'?text.stairPick:text.passagePick}</p>
- {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
- {#if result}<p data-testid="passage-cost">{text.cornerCost}: ¥{result.cost} · {text.stationCells}: {result.positions.length}</p>{/if}
- {#if result?.positions.length}<button type="button" onclick={()=>onframe(result!.positions)}>{text.passageFrame}</button>{/if}
- <div class="form-actions"><button class="primary" disabled={blocked||!result?.legal} onclick={commit}>{action==='remove'?text.confirmRemoval:part==='stairs'?text.stairConfirm:text.passageConfirm}</button><button disabled={view.pending||(!anchor&&!result&&!checking)} onclick={()=>{anchor=undefined;reset();}}>{text.cancelPreview}</button></div>
+ <TaskReview {view} idle={!checking&&!failed&&!stale&&!result} help={text[part==='stairs'?(action==='remove'?'taskHelpStairRemove':'taskHelpStair'):action==='remove'?'taskHelpPassageRemove':'taskHelpPassage']} onreveal={level>heightCut?onreveal:undefined} testid="passage-status" problem={failed||stale||!!result&&!result.legal} status={checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:result.reason==='moneyLimit'||result.reason==='worldObjectLimit'?text[result.reason]:text.passageGeometry:anchor?text.passagePickEnd:''}>
+   {#if result}<p data-testid="passage-cost">{text.cornerCost}: ¥{result.cost} · {text.stationCells}: {result.positions.length}</p>{/if}
+   {#snippet actions()}<button class="primary" disabled={blocked||!result?.legal} onclick={commit}>{action==='remove'?text.confirmRemoval:part==='stairs'?text.stairConfirm:text.passageConfirm}</button><button disabled={view.pending||(!anchor&&!result&&!checking)} onclick={()=>{anchor=undefined;reset();}}>{text.cancelPreview}</button><button type="button" disabled={!result?.positions.length} onclick={()=>onframe(result!.positions)}>{text.passageFrame}</button>{/snippet}
+ </TaskReview>
 </section>
 <style>
  fieldset > label {display:grid;gap:3px;margin-block:6px;}

@@ -35,7 +35,7 @@ first task and a horizontal toolbar of the group's tasks; choosing one closes th
 toolbar, and so do Escape, a letter shortcut and a press anywhere else. The open
 group's button returns to Inspect. Track holds the slopes, special
 rails and garage; Railway accessories the signals, speed limits and poles; Road the road accessories and cars; Stations the platforms and passages;
-Land the ground cover and fences; City buildings the stadium. Letter shortcuts and
+Land the ground cover, fences and land trading; City buildings the stadium. Letter shortcuts and
 menu items open an exact task without the toolbar. Road accessories (X) is left out of
 the strip and the menu unless an enabled pack supplies some. The toolbar shows icons only, always
 lines up with its button and may cover the task card; in narrow layouts it hangs below
@@ -481,8 +481,14 @@ authoritative route/cost/loss preview. Confirm is enabled only for the current
 legal query, connection, role and geometry/content identity; cancellation and
 late results cannot publish geometry. Unresolved command outcomes remain blocked
 through reconnect and are never replayed. Source removal's lower-pier loss list
-includes foreign owners. Long routing/picking help is folded, both locales ship
-with the task, and narrow controls scroll with sticky confirmation. The exact
+includes foreign owners. Routing and picking are explained in the manual. The node
+count, level state, prompts and progress show only in developer mode
+(`web/src/lib/dev-mode.ts`); players see refusals and errors. Every construction card ends
+in `TaskReview.svelte`, a review box two lines high: how to use the tool while nothing is
+previewed, then the cost or the refusal. Put anything that depends on the preview in it, so
+that the card never changes size under the pointer, and keep refusals within two lines
+(`tool-cards.spec.ts` measures them). Coordinates show only in developer mode. Both
+locales ship with the task, and narrow controls scroll with sticky confirmation. The exact
 terrain-to-mixed profile handoff preserves the same epoch, camera and canvas.
 
 

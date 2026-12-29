@@ -28,7 +28,6 @@ for(const ja of [false,true])test(`passage ${ja?'JA narrow touch':'EN'} all mate
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   await task(page,ja);const initial=await state(page),initialBytes=await save(page),confirm=page.getByRole('button',{name:ja?'通路の設置を確定':'Confirm passage',exact:true});
   await quote(page,ja);await page.getByRole('button',{name:ja?'通路のプレビューを表示':'Show passage preview',exact:true}).click();
-  await page.getByRole('button',{name:ja?'地図で通路の両端を選択':'Pick passage endpoints on map',exact:true}).click();
   // A mouse clicks the anchor and hovers the far end, whose quote follows it; touch taps both.
   for(const x of [24,27]){
    const point=await page.locator('canvas.world-canvas').evaluate((el,x)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom);return {x:r.x+r.width/2+(16*(x-19+25)+16-cx)*zoom,y:r.y+r.height/2+(8*(25-x+19)-32+8-cy)*zoom};},x);
@@ -104,7 +103,6 @@ for(const ja of [false,true])test(`stairs ${ja?'JA narrow touch':'EN'} materials
    const before=await save(page),p=await stair(material);expect(p.legal,p.reason).toBe(true);expect(p.positions).toEqual([{x:25,y:26,z:2}]);expect(p.cost).toBe('0');await assertExact(await save(page),before,"await save(page)");
    await page.getByRole('button',{name:ja?'通路のプレビューを表示':'Show passage preview',exact:true}).click();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-station-ghost-ready','true');
    if(material==='concrete'){
-    await page.getByRole('button',{name:ja?'地図で階段の位置を選択':'Pick stair location on map',exact:true}).click();
     const point=await page.locator('canvas.world-canvas').evaluate(el=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom);return {x:r.x+r.width/2+(16*(25-19+26)+16-cx)*zoom,y:r.y+r.height/2+(8*(26-25+19)-32+8-cy)*zoom};});
     // A mouse hover quotes the stairs under the pointer (a click would build); touch taps.
     const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else await page.mouse.move(exposed.x,exposed.y);

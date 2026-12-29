@@ -73,7 +73,6 @@ for(const ja of [false,true])test(`slim platforms ${ja?'JA narrow touch':'EN key
   await page.getByRole('button',{name:ja?'ホームのプレビューを表示':'Show platform preview',exact:true}).click();
   await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();
   await page.getByLabel(ja?'始点の高さを自動検出':'Auto-detect start level',{exact:true}).check();
-  await page.getByRole('button',{name:ja?'地図でホームの位置を選択':'Pick platform position on map',exact:true}).click();
   await waitForMapDraw(page);
   const tile=await page.locator('canvas.world-canvas').evaluate(el=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom);return {x:r.x+r.width/2+(16*(30-19+30)+16-cx)*zoom,y:r.y+r.height/2+(8*(30-30+19)-64+8-cy)*zoom};});
   // Touch taps, reviews and confirms; a mouse click builds at once (ExAV PlatformController.onClick).

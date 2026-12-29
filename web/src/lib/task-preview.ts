@@ -77,11 +77,12 @@ export function taskScene(content: RenderCatalog, subject: TaskSubject): TaskSce
       const id = specialRails.find(r => r.tool === subject.tool)!.id;
       if (subject.tool === 'girder') return { layers: range(-14, 14).flatMap(x => [...place('system:pier', [x, 0, 0]), ...place(id, [x, 0, 1], { index: 0 })]), focus: [[-1, 0, 0], [1, 0, 1]] };
       if (subject.tool === 'bridge') {
-        // Truss sections of three voxels, each pair meeting over a pier.
-        const pier = (key: string, x: number, z: number) => { const recipe = content.renderRecipes.find(r => r.id === id)!, frame = recipe.frames.find(f => f.key === key)!;
-          return { entityId: `pier/${x}/${z}`, recipeId: id, position: [x, 0, z] as Vec3, frame: { ...frame, cell: [0, 0, 0] as Vec3 } }; };
-        return { layers: range(-12, 11).flatMap(x => { const section = (x + 12) % 3;
-          return [...place(id, [x, 0, 1], { index: section }), ...(section === 0 ? [pier('pier/0/0', x, 0), pier('pier/0/1', x, -1)] : [])]; }), focus: [[0, 0, 0], [0, 0, 1]], ground: 'water' };
+        // BridgePreview.bmp: north–south trusses of three voxels, each pair meeting over one pier.
+        // BridgeRail.create gives the north end sprite 5, the middle 4 and the south end 3;
+        // pier/0/1 is PierTop2Impl, the pier top of a north–south bridge.
+        const top = content.renderRecipes.find(r => r.id === id)!.frames.find(f => f.key === 'pier/0/1')!;
+        return { layers: range(-12, 11).flatMap(y => { const section = (y + 12) % 3;
+          return [...place(id, [0, y, 1], { index: 5 - section }), ...(section === 0 ? [{ entityId: `pier/${y}`, recipeId: id, position: [0, y, 0] as Vec3, frame: top }] : [])]; }), focus: [[0, 0, 0], [0, 0, 1]], ground: 'water' };
       }
       // TunnelRail and TrainGarage: five voxels of the building, then open track.
       return { layers: [...range(0, 14).flatMap(x => place(id, [x, 0, 0], { index: 0 })), ...range(-14, -1).flatMap(x => place(westEast, [x, 0, 0]))], focus: [[-2, 0, 0], [2, 0, 0]] };

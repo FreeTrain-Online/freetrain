@@ -97,8 +97,13 @@ test('a strip group opens its first task and a toolbar of its tasks, which close
     await stripButton(page, id).click(); await expect(flyout).toHaveCount(0);
   }
   // Pages of one task are choices too.
-  await stripButton(page, 'land').click(); await expect(heading).toHaveText('Buy/sell land');
-  await flyout.getByRole('button', { name: 'Fences', exact: true }).click(); await expect(heading).toHaveText('Fences');
+  await stripButton(page, 'land').click(); await expect(heading).toHaveText('Ground cover');
+  await expect(stripButton(page, 'land').locator('svg')).toHaveAttribute('data-icon', 'land');
+  expect(await flyout.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(['Ground cover', 'Fences', 'Buy/sell land']);
+  for (const name of ['Fences', 'Buy/sell land', 'Ground cover']) {
+    await flyout.getByRole('button', { name, exact: true }).click(); await expect(heading).toHaveText(name);
+    await stripButton(page, 'land').click(); await expect(pressed).toHaveAccessibleName(name);
+  }
   await stripButton(page, 'station').click(); await flyout.getByRole('button', { name: 'Platforms', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Platforms', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#building-catalog')).toHaveCount(0);

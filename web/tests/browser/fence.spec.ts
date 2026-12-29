@@ -112,7 +112,6 @@ for(const locale of ['en','ja'])test(`P7-20 fences ${locale} perimeter, shared e
   await expect(canvas(page)).toHaveAttribute('data-render-revision',state.revision);
 
   await enterFence(page,t,remover,'line');
-  await button(page,t.fencePick).click();
   await selectPoint(14,12,16,6);
   await selectPoint(16,12,16,6,true);
   await expect(canvas(page)).toHaveAttribute('data-fence-ghost-edges','3');

@@ -21,6 +21,7 @@
   import { roadCars, roadCar, roadCarTitle, roadCarColorLabel, clampRoadCarColor, roadCarQuery, swatchCss } from './lib/road-cars.ts';
   import { roadAccessories, roadAccessory, roadAccessoryTitle } from './lib/road-accessories.ts';
   import TaskPreview from './TaskPreview.svelte';
+  import TaskReview from './TaskReview.svelte';
   import DirectionPictures from './DirectionPictures.svelte';
   import type { TaskSubject } from './lib/task-preview.ts';
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
@@ -40,7 +41,7 @@
   // A car or road accessory stands on a road: one point, no design when no pack supplies one.
   const onRoad=$derived(infrastructure==='car'||infrastructure==='accessory');
   const pointTool=$derived(infrastructure==='speed'&&speedSlope||infrastructure==='stationary'||infrastructure==='signal'||infrastructure==='pole'||onRoad);
-  const wording=$derived(infrastructure==='road' ? {task:'roadTask',help:'roadHelp',rules:'roadRules',removal:'roadRemovalHelp',confirm:'confirmRoad'} as const : infrastructure==='car' ? {task:'roadCarTask',help:'roadCarHelp',rules:'roadCarRules',removal:'roadCarRemovalHelp',confirm:'confirmRoadCar'} as const : infrastructure==='accessory' ? {task:'roadAccessories',help:'roadAccessoryHelp',rules:'roadAccessoryRules',removal:'roadAccessoryRemovalHelp',confirm:'confirmRoadAccessory'} as const : infrastructure==='speed' ? {task:'speedTask',help:'speedHelp',rules:'speedRules',removal:'speedRemovalHelp',confirm:'confirmSpeed'} as const : infrastructure==='stationary' ? {task:'stationaryTask',help:'stationaryHelp',rules:'stationaryRules',removal:'stationaryRemovalHelp',confirm:'confirmStationary'} as const : infrastructure==='pole' ? {task:'poleTask',help:'poleHelp',rules:'poleRules',removal:'poleRemovalHelp',confirm:'confirmPole'} as const : infrastructure==='signal' ? {task:'signalTask',help:'signalHelp',rules:'signalRules',removal:'signalRemovalHelp',confirm:'confirmSignal'} as const : infrastructure==='garage' ? {task:'garageTask',help:'garageHelp',rules:'garageRules',removal:'garageRemovalHelp',confirm:'confirmGarage'} as const : infrastructure==='tunnel' ? {task:'tunnelTask',help:'tunnelHelp',rules:'tunnelRules',removal:'tunnelRemovalHelp',confirm:'confirmTunnel'} as const : infrastructure==='girder' ? {task:'girderTask',help:'girderHelp',rules:'girderRules',removal:'girderRemovalHelp',confirm:'confirmGirder'} as const : infrastructure==='bridge' ? {task:'bridgeTask',help:'bridgeHelp',rules:'bridgeRules',removal:'bridgeRemovalHelp',confirm:'confirmBridge'} as const : {task:'trackTask',help:'railHelp',rules:'railHeuristicHelp',removal:'railRemovalHelp',confirm:'confirmTrack'} as const);
+  const wording=$derived(infrastructure==='road' ? {task:'roadTask',removal:'roadRemovalHelp',confirm:'confirmRoad'} as const : infrastructure==='car' ? {task:'roadCarTask',removal:'roadCarRemovalHelp',confirm:'confirmRoadCar'} as const : infrastructure==='accessory' ? {task:'roadAccessories',removal:'roadAccessoryRemovalHelp',confirm:'confirmRoadAccessory'} as const : infrastructure==='speed' ? {task:'speedTask',removal:'speedRemovalHelp',confirm:'confirmSpeed'} as const : infrastructure==='stationary' ? {task:'stationaryTask',removal:'stationaryRemovalHelp',confirm:'confirmStationary'} as const : infrastructure==='pole' ? {task:'poleTask',removal:'poleRemovalHelp',confirm:'confirmPole'} as const : infrastructure==='signal' ? {task:'signalTask',removal:'signalRemovalHelp',confirm:'confirmSignal'} as const : infrastructure==='garage' ? {task:'garageTask',removal:'garageRemovalHelp',confirm:'confirmGarage'} as const : infrastructure==='tunnel' ? {task:'tunnelTask',removal:'tunnelRemovalHelp',confirm:'confirmTunnel'} as const : infrastructure==='girder' ? {task:'girderTask',removal:'girderRemovalHelp',confirm:'confirmGirder'} as const : infrastructure==='bridge' ? {task:'bridgeTask',removal:'bridgeRemovalHelp',confirm:'confirmBridge'} as const : {task:'trackTask',removal:'railRemovalHelp',confirm:'confirmTrack'} as const);
   const stationaryType=$derived(view.catalogSelections.stationary);
   const stationary=$derived(stationaryTypes.find(t=>t.id===stationaryType)!);
   const signalType=$derived(view.catalogSelections.signal as SignalType);
@@ -77,6 +78,9 @@
   // east-west or north-south line through the previous node, as the server does.
   const layingRoad=$derived(infrastructure==='road'&&action==='lay');
   const multiNode=$derived(layingTrack||layingRoad);
+  // What to do on the map, by the tool's shape: a route, a slope or one point.
+  const help=$derived(text[infrastructure==='speed'&&speedSlope?(action==='remove'?'taskHelpSlopeRemove':'taskHelpSlope'):!pointTool?(action==='remove'?'taskHelpLineRemove':multiNode?'taskHelpRoute':'taskHelpLine'):
+    action==='remove'?'removePick':infrastructure==='signal'?'taskHelpSignal':infrastructure==='pole'?'taskHelpPole':onRoad?'taskHelpRoad':'taskHelpGround']);
   // Where the X tie-break would reverse onto the previous leg, use the other
   // axis: a pointer moved straight down or across the screen is an exact tie.
   function snap(previous:Pick<Position,'x'|'y'>,p:Position,before?:Pick<Position,'x'|'y'>):Position{
@@ -104,7 +108,6 @@
   let result=$state<RailwayPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'>('idle');
   const routeEnd=$derived(result&&infrastructure==='normal'&&result.query.from.x===result.query.to.x&&result.query.from.y===result.query.to.y&&result.query.from.z===result.query.to.z?result.query.to:result?.cells.at(-1)?.position??result?.query.to);
   const stationaryTarget=$derived(action==='remove'&&result?.legal?stationaryTypes.find(t=>t.id===view.read?.mixed?.voxels.find(v=>v.position.x===result?.cells[0]?.position.x&&v.position.y===result?.cells[0]?.position.y&&v.position.z===result?.cells[0]?.position.z)?.definition?.contributionId):undefined);
-  const shownStationary=$derived(action==='remove'?stationaryTarget:stationary);
   let requestRejected=$state(false);
   let fence=$state<string>(),submitting=$state(false);
   let version=0,request:AbortController|undefined;
@@ -251,15 +254,11 @@
 <section class="tool-card track-task" use:primaryAction aria-label={text[wording.task]}>
   <h2>{text[wording.task]}</h2>
   {#if pictured}<TaskPreview subject={pictured} unavailable={text.catalogPreviewUnavailable} alt={infrastructure==='car'&&car?`${roadCarTitle(car,view.locale)} · ${roadCarColorLabel(carColor,view.locale)}`:infrastructure==='accessory'&&accessory?roadAccessoryTitle(accessory,view.locale,catalog):''}/>{/if}
-  <p class="hint">{text[action==='remove'?wording.removal:wording.help]}</p>
-  {#if multiNode}<p class="hint" data-testid="rail-nodes">{text.railNodes}: {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
+  {#if action==='remove'}<p class="hint">{text[wording.removal]}</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}
       {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {view.locale==='ja'?stationary.groupJa:stationary.groupEn} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={()=>oncatalog('stationary')}>{text.chooseFromCatalog}</button></div><ObjectProvenance id={stationary.id} locale={view.locale}/>{/if}
-      {#if shownStationary}
-      {#if action==='remove'}<p>{text.stationaryTarget}: {view.locale==='ja'?shownStationary.groupJa:shownStationary.groupEn} · {shownStationary.variant}</p>{/if}
-      <p>{text.stationaryDimensions}: {shownStationary.sizeX} × {shownStationary.sizeY} × {shownStationary.height}{#if action==='lay'} · {text.price}: {shownStationary.price.toLocaleString(view.locale)}{/if}</p>
-      {/if}
+      {#if action==='lay'}<p>{text.stationaryDimensions}: {stationary.sizeX} × {stationary.sizeY} × {stationary.height} · {text.price}: {stationary.price.toLocaleString(view.locale)}</p>{/if}
     {/if}
     {#if infrastructure==='road'&&action==='lay'}
       <p data-testid="catalog-selection">{text.roadStyle}: {roadTitle(road,view.locale,catalog)}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('road')}>{text.chooseFromCatalog}</button><ObjectProvenance id={roadStyle} locale={view.locale}/>
@@ -269,7 +268,6 @@
       <label>{text.speedSection}<select aria-label={text.speedSection} bind:value={speedSlope} disabled={view.pending} onchange={()=>{cancelDraft();}}><option value={false}>{text.speedFlat}</option><option value={true}>{text.speedSlope}</option></select></label>
       {#if action==='lay'}<label>{text.speedValue}<select aria-label={text.speedValue} value={speedType.id} disabled={view.pending} onchange={event=>model.selectCatalogItem('speed',event.currentTarget.value)}>{#each speedTypes as option}<option value={option.id}>{text[option.label]}</option>{/each}</select></label>{/if}
       {#if speedSlope}<DirectionPictures label={text.slopeDirection} options={directionOptions} value={speedClimb} subject={climb=>({kind:'slope',climb,speed})} disabled={view.pending} unavailable={text.catalogPreviewUnavailable} onchoose={d=>{speedClimb=d;edit();}}/>{/if}
-      <p data-testid="speed-membership">{text.speedMembership}: {result ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : text.speedMembershipHint}</p>
     {/if}
     {#if infrastructure==='car'&&action==='lay'}
       {#if car}
@@ -295,7 +293,6 @@
       <label>{levelLabel}<input aria-label={levelLabel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
-    <p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>
     {#if coordinateFields}<fieldset disabled={view.pending}><legend>{text.railFrom}</legend><div class="form-actions">
       <label>X<input aria-label={text.railFromX} type="number" step="1" bind:value={ax} oninput={editStart}/></label>
       <label>Y<input aria-label={text.railFromY} type="number" step="1" bind:value={ay} oninput={editStart}/></label>
@@ -310,18 +307,18 @@
     {#if infrastructure==='normal'}<label>{text.railRouting}<select aria-label={text.railRouting} bind:value={routing} disabled={view.pending} onchange={edit}>{#if layingTrack}<option value="closest">{text.railClosest}</option>{/if}<option value="source">{text.railSource}</option><option value="alternate">{text.railAlternate}</option></select></label>{/if}
     {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.railCheck}</button>{/if}
   </form>
-  <p role="status" data-testid="rail-status">{status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}</p>
-  {#if result}
-    <p data-testid="rail-route">{result.cells[0]?.position.x??result.query.from.x}, {result.cells[0]?.position.y??result.query.from.y}, {result.cells[0]?.position.z??level} → {routeEnd?.x??result.query.to.x}, {routeEnd?.y??result.query.to.y}, {routeEnd?.z??level}{#if infrastructure==='normal'} · {result.reverseBend?text.railAlternate:text.railSource}{/if}</p>
-    {#if result.cells.some(c=>c.protectedByCar)}<p>{text[infrastructure==='road'?'roadProtected':'railProtected']}</p>{/if}
-    {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
-  {/if}
-  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
   {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
-  <details><summary>{text.railRoutingHelp}</summary>{#if !removingTrack}<p class="hint">{text[wording.rules]}</p>{/if}<p class="hint">{text[infrastructure==='road'||onRoad?'roadCutHelp':'railCutHelp']}</p></details>
-  {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
-  <div class="track-confirm">
-    {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'} · {text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
-  <div class="form-actions"><button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal||missingDesign} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button></div>
-  </div>
+  <TaskReview {view} idle={status==='idle'} {help} onreveal={level>heightCut?onreveal:undefined} testid="rail-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}>
+    {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'}{' · '}{text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
+    {#if stationaryTarget}<p>{text.stationaryTarget}: {view.locale==='ja'?stationaryTarget.groupJa:stationaryTarget.groupEn} · {stationaryTarget.variant}</p>{/if}
+    {#if infrastructure==='speed'&&(result||coordinateFields)}<p data-testid="speed-membership">{text.speedMembership}: {result ? coordinateFields ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : [...new Set(result.cells.map(c=>speedNames(c.position)))].join(' · ') : text.speedMembershipHint}</p>{/if}
+    {#if result}
+      {#if coordinateFields}<p data-testid="rail-route">{result.cells[0]?.position.x??result.query.from.x}, {result.cells[0]?.position.y??result.query.from.y}, {result.cells[0]?.position.z??level} → {routeEnd?.x??result.query.to.x}, {routeEnd?.y??result.query.to.y}, {routeEnd?.z??level}{#if infrastructure==='normal'}{' · '}{result.reverseBend?text.railAlternate:text.railSource}{/if}</p>{/if}
+      {#if result.cells.some(c=>c.protectedByCar)}<p>{text[infrastructure==='road'?'roadProtected':'railProtected']}</p>{/if}
+      {#if coordinateFields}{#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId}{' · '}{text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}{/if}
+    {/if}
+    {#if multiNode&&coordinateFields}<p class="hint" data-testid="rail-nodes">{text.railNodes}: {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
+    {#if coordinateFields}<p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>{/if}
+    {#snippet actions()}<button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal||missingDesign} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button>{/snippet}
+  </TaskReview>
 </section>

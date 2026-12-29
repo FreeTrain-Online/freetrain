@@ -6,7 +6,7 @@
  import {messages} from './lib/localization.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,StationBuildingPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onplatformpreview,onpick,onframe,oncatalog,onpassage,level=$bindable(1),heightCut,onreveal}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:StationBuildingPreview)=>void;onplatformpreview:(p?:StationAccessoryPreview)=>void;onpick:()=>void;onframe:(positions:Position[])=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void;onpassage:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ let {model,view,picked,onpreview,onplatformpreview,onclearpick,onframe,oncatalog,onpassage,level=$bindable(1),heightCut,onreveal}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:StationBuildingPreview)=>void;onplatformpreview:(p?:StationAccessoryPreview)=>void;onclearpick:()=>void;onframe:(positions:Position[])=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void;onpassage:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  let tab=$state<'building'|'platform'|'passage'>('building');
  let building=$state<StationBuildingControls>(),platform=$state<PlatformControls>(),passage=$state<PassageControls>();
@@ -22,7 +22,7 @@
  // platform and passage cards open their pages too.
  export function enter(value:'building'|'platform'|'passage'){if(tab!==value)select(value);}
  export function page(){return tab;}
- function select(value:'building'|'platform'|'passage'){cancelDraft();onpick();tab=value;if(value==='passage')onpassage();}
+ function select(value:'building'|'platform'|'passage'){cancelDraft();onclearpick();tab=value;if(value==='passage')onpassage();}
 </script>
 <section class="tool-card track-task station-task" aria-label={text.stationTask}>
  <h2>{text.stationTask}</h2>
@@ -31,7 +31,7 @@
   <button role="tab" aria-selected={tab==='platform'} tabindex={tab==='platform'?0:-1} onclick={()=>select('platform')}>{text.platformTab}</button>
   <button role="tab" aria-selected={tab==='passage'} tabindex={tab==='passage'?0:-1} onclick={()=>select('passage')}>{text.passageTab}</button>
  </div>
- {#if tab==='building'}<StationBuildingControls {oncatalog} bind:this={building} {model} {view} {picked} {onpreview} {onpick} bind:level {heightCut} {onreveal}/>
- {:else if tab==='passage'}<PassageControls {oncatalog} bind:this={passage} {model} {view} {picked} onpreview={onplatformpreview} {onpick} {onframe} bind:level {heightCut} {onreveal}/>
- {:else}<PlatformControls {oncatalog} bind:this={platform} {model} {view} {picked} onpreview={onplatformpreview} {onpick} {onframe} bind:level {heightCut} {onreveal}/>{/if}
+ {#if tab==='building'}<StationBuildingControls {oncatalog} bind:this={building} {model} {view} {picked} {onpreview} bind:level {heightCut} {onreveal}/>
+ {:else if tab==='passage'}<PassageControls {oncatalog} bind:this={passage} {model} {view} {picked} onpreview={onplatformpreview} {onframe} bind:level {heightCut} {onreveal}/>
+ {:else}<PlatformControls {oncatalog} bind:this={platform} {model} {view} {picked} onpreview={onplatformpreview} {onframe} bind:level {heightCut} {onreveal}/>{/if}
 </section>

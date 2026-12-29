@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TaskReview from './TaskReview.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import { railwayRevision } from './lib/railway-edit.ts';
   import { untrack } from 'svelte';
@@ -80,13 +81,12 @@
   $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview(undefined);});
 </script>
 <section aria-label={terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}>
-  <h2>{terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}</h2><p class="hint">{terrace?text.terraceBatchHelp:authoring?text.authoringDecorationsHelp:text.rectangleHelp}</p>
+  <h2>{terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}</h2>
   <form onsubmit={event=>{event.preventDefault();anchor=undefined;void check();}}>
     {#if terrace}<p>{text.placeTerrace}</p>{:else}<label>{text.cornerAction}<select aria-label={text.cornerAction} bind:value={action} disabled={blocked} onchange={clear}>{#if authoring}<option value="plantForest">{text.plantForest}</option><option value="placeCreek">{text.placeCreek}</option>{:else}<option value="raise">{text.rectangleRaise}</option><option value="lower">{text.rectangleLower}</option><option value="repair">{text.rectangleRepair}</option>{/if}</select></label>{/if}
     {#if authoring&&action==='plantForest'}
       <label>{text.authoringSpecies}<select aria-label={text.authoringSpecies} bind:value={species} disabled={blocked} onchange={reset}>{#each Object.entries(speciesLabels) as [id,label]}<option value={id}>{text[label]}</option>{/each}</select></label>
       <label>{text.forestGround}<select aria-label={text.forestGround} bind:value={variant} disabled={blocked} onchange={reset}><option value="natural">{text.forestNatural}</option><option value="mountain">{text.forestMountain}</option><option value="grass">{text.forestGrass}</option></select></label>
-      {#if !selectedForest}<p role="status">{text.forestUnavailable}</p>{/if}
     {/if}
     <div class="form-actions">
       {#if coordinateFields}<label>X<input aria-label={text.cornerX} type="number" step="1" bind:value={x} oninput={clear} disabled={blocked}/></label>
@@ -98,16 +98,19 @@
     {#if !authoring&&!terrace}<label><input type="checkbox" bind:checked={soft} disabled={blocked||action!=='raise'} onchange={reset}/>{text.rectangleSoft}</label>{/if}
     {#if coordinateFields}<button disabled={blocked||status==='checking'||authoring&&action==='plantForest'&&!selectedForest}>{terrace?text.terraceCheck:authoring?text.previewDecorations:text.rectangleCheck}</button>{/if}
   </form>
-  <p role="status" data-testid="rectangle-status">{status==='checking'?text.checkingGeometry:status==='failed'?(terrace?text.terraceBatchInvalid:authoring?text.authoringInvalid:text.rectangleInvalid):status==='stale'?text.cornerStale:result?result.legal?(terrace?text.terraceBatchReady:authoring?text.authoringLegal:text.cornerLegal):text[terrainReasons[result.reason??'invalidInput']]:anchor?text.rectanglePickEnd:text.pickTile}</p>
-  {#if result}
-    <p data-testid="rectangle-position">{x}, {y}, {z} → {endX}, {endY}, {z} · {result.action==='placeTerrace'?text.placeTerrace:result.action==='plantForest'?text.plantForest:result.action==='placeCreek'?text.placeCreek:result.action==='repair'?text.rectangleRepair:result.action==='raise'?text.rectangleRaise:text.rectangleLower}</p>
-    <p>{text.cornerCost}: {result.cost}</p>
-    {#if terrace}<p data-testid="terrace-batch-count">{text.terraceBatchCount}: {result.changes.length}</p>{/if}
-    {#if result.skipped.length}<p>{text.cornerSkipped}: {result.skipped.length}</p><ul>{#each result.skipped as skipped}<li>{skipped.position.x}, {skipped.position.y}, {skipped.position.z}: {text[terrainReasons[skipped.reason]]}</li>{/each}</ul>{/if}
-    {#if result.decorations}<p data-testid="authoring-result">{text.authoringCells}: {result.decorations.length} · {text.authoringTrees}: {result.decorations.reduce((n,d)=>n+(d.forest?.trees.length??0),0)}</p>
-    <ul>{#each result.decorations as d}<li>{d.position.x}, {d.position.y}, {d.position.z}: {#if d.forest}{text.authoringTrees}: {d.forest.trees.length}{:else}{text.creekConnections}: {[[8,text.headingNorth],[4,text.headingEast],[2,text.headingSouth],[1,text.headingWest]].filter(([bit])=>(d.creekConnections&Number(bit))!==0).map(([,label])=>label).join(' · ')||text.creekIsolated}{/if}</li>{/each}</ul>{/if}
-    <ul class="corner-changes">{#each result.changes as c}<li>{c.position.x}, {c.position.y}: {c.beforeGround} [{c.beforeNE},{c.beforeSE},{c.beforeSW},{c.beforeNW}] → {c.afterGround} [{c.afterNE},{c.afterSE},{c.afterSW},{c.afterNW}]{#if c.losesForest} · {text.cornerForestLoss}{/if}{#if c.losesOwnership} · {text.cornerOwnershipLoss}{/if}</li>{/each}</ul>
-  {/if}
-  {#if !['idle','waiting','accepted'].includes(view.feedback)}<p>{text[view.feedback]}</p>{/if}
-  <div class="form-actions"><button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.confirmTerrain}</button><button disabled={view.pending||(!anchor&&!result)} onclick={()=>{clear();onreset();}}>{text.cancelPreview}</button></div>
+  <TaskReview {view} idle={status==='idle'&&!(authoring&&action==='plantForest'&&!selectedForest)} help={text[authoring&&action==='placeCreek'?'taskHelpCreek':'taskHelpArea']} testid="rectangle-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?(terrace?text.terraceBatchInvalid:authoring?text.authoringInvalid:text.rectangleInvalid):status==='stale'?text.cornerStale:result?result.legal?(terrace?text.terraceBatchReady:authoring?text.authoringLegal:text.cornerLegal):text[terrainReasons[result.reason??'invalidInput']]:anchor?text.rectanglePickEnd:text.pickTile}>
+    {#if authoring&&action==='plantForest'&&!selectedForest}<p role="status" class="problem">{text.forestUnavailable}</p>{/if}
+    {#if result}
+      {#if !coordinateFields}<p>{text.cornerCost}: {result.cost}{#if terrace}{' · '}{text.terraceBatchCount}: {result.changes.length}{/if}{#if result.decorations}{' · '}{text.authoringCells}: {result.decorations.length}{/if}{#if result.skipped.length}{' · '}{text.cornerSkipped}: {result.skipped.length}{/if}{#if result.changes.some(c=>c.losesForest)}{' · '}{text.cornerForestLoss}{/if}{#if result.changes.some(c=>c.losesOwnership)}{' · '}{text.cornerOwnershipLoss}{/if}</p>{:else}
+      <p data-testid="rectangle-position">{x}, {y}, {z} → {endX}, {endY}, {z} · {result.action==='placeTerrace'?text.placeTerrace:result.action==='plantForest'?text.plantForest:result.action==='placeCreek'?text.placeCreek:result.action==='repair'?text.rectangleRepair:result.action==='raise'?text.rectangleRaise:text.rectangleLower}</p>
+      <p>{text.cornerCost}: {result.cost}</p>
+      {#if terrace}<p data-testid="terrace-batch-count">{text.terraceBatchCount}: {result.changes.length}</p>{/if}
+      {#if result.skipped.length}<p>{text.cornerSkipped}: {result.skipped.length}</p><ul>{#each result.skipped as skipped}<li>{skipped.position.x}, {skipped.position.y}, {skipped.position.z}: {text[terrainReasons[skipped.reason]]}</li>{/each}</ul>{/if}
+      {#if result.decorations}<p data-testid="authoring-result">{text.authoringCells}: {result.decorations.length} · {text.authoringTrees}: {result.decorations.reduce((n,d)=>n+(d.forest?.trees.length??0),0)}</p>
+      <ul>{#each result.decorations as d}<li>{d.position.x}, {d.position.y}, {d.position.z}: {#if d.forest}{text.authoringTrees}: {d.forest.trees.length}{:else}{text.creekConnections}: {[[8,text.headingNorth],[4,text.headingEast],[2,text.headingSouth],[1,text.headingWest]].filter(([bit])=>(d.creekConnections&Number(bit))!==0).map(([,label])=>label).join(' · ')||text.creekIsolated}{/if}</li>{/each}</ul>{/if}
+      <ul class="corner-changes">{#each result.changes as c}<li>{c.position.x}, {c.position.y}: {c.beforeGround} [{c.beforeNE},{c.beforeSE},{c.beforeSW},{c.beforeNW}] → {c.afterGround} [{c.afterNE},{c.afterSE},{c.afterSW},{c.afterNW}]{#if c.losesForest}{' · '}{text.cornerForestLoss}{/if}{#if c.losesOwnership}{' · '}{text.cornerOwnershipLoss}{/if}</li>{/each}</ul>
+      {/if}
+    {/if}
+    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.confirmTerrain}</button><button disabled={view.pending||(!anchor&&!result)} onclick={()=>{clear();onreset();}}>{text.cancelPreview}</button>{/snippet}
+  </TaskReview>
 </section>

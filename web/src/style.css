@@ -279,8 +279,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .track-task select { max-width: 100%; }
 .rail-losses { max-height: 160px; overflow: auto; overflow-wrap: anywhere; }
 
-.track-confirm { position: sticky; bottom: -8px; padding-block: 4px; background: var(--ui-window-background); }
-.track-confirm p { margin-block: 4px; }
 
 /* The fleet browser keeps selection separate from the selected train's task. */
 .fleet-controls { min-width: 0; min-height: 0; overflow-wrap: anywhere; container-type: inline-size; display: flex; flex-direction: column; gap: 8px; flex: 1; }

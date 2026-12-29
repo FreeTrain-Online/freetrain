@@ -326,6 +326,7 @@ export function catalogTool(category: CatalogCategory, id: string): { tool: Tool
 // catalog entry. Station and land tasks name their page's category themselves.
 export function toolCategory(tool: Tool): CatalogCategory | undefined {
   if (tool === 'stadium') return 'structure';
+  if (tool === 'land') return 'ground';
   if (specialRails.some(r => r.tool === tool)) return 'specialRail';
   return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road', 'car', 'accessory'] as const).find(c => c === tool);
 }

@@ -34,8 +34,8 @@
     <path d="M12 0h1v1.5L10 4.5V6H8V4zM11 4h4v1h-4z"/><path fill="currentColor" fill-opacity=".5" d="M12 2h1v2h-1z"/><path fill-rule="evenodd" d="M3 6h10v9H3zM4 7h2v2H4zM7 7h2v2H7zM10 7h2v2h-2zM4 10h2v2H4zM7 10h2v2H7zM10 10h2v2h-2z"/><path fill="currentColor" fill-opacity=".5" d="M4 7h1v2H4zM7 7h1v2H7zM10 7h1v2h-1zM4 10h1v2H4zM7 10h1v2H7zM10 10h1v2h-1z"/><path fill="#fff" fill-opacity=".55" d="M9 13h2v2H9z"/>
   {:else if name === 'bulldozer'}<!-- Toolbar.bmp #9 -->
     <path d="M10 4h5l1 1v1H9V5zM10 6h1v2h-1zM13 6h2v2h-2zM3 8h13v2H3zM1 10h3v2H1zM4 7h1v1H4z"/><rect x="4" y="10" width="12" height="3" rx="1.5"/><path fill="#fff" fill-opacity=".55" d="M5 10h1v1H5zM7 10h1v1H7zM9 10h1v1H9zM11 10h1v1h-1zM13 10h1v1h-1zM6 11h1v1H6zM8 11h1v1H8zM10 11h1v1h-1zM12 11h1v1h-1z"/><path fill="none" stroke="currentColor" d="M.5 7l1 1.5v2.5l-1 2"/>
-  {:else if name === 'land'}<!-- Port-drawn: no ExAV art. -->
-    <path d="M8 0l3 4H9.5l3 4H11l3 4.5H9V15H7v-2.5H2L5 8H3.5l3-4H5z"/>
+  {:else if name === 'land'}<!-- Port-drawn: two Japanese cedars (sugi). -->
+    <path d="M3.70 0.00C4.85 1.44 5.51 3.60 5.84 5.40L5.35 6.00C6.34 7.80 7.00 9.60 7.00 11.04L4.69 12.00V15H2.71V12L0.40 11.04C0.40 9.60 1.06 7.80 2.05 6.00L1.55 5.40C1.88 3.60 2.54 1.44 3.70 0.00zM10.60 3.00C11.62 4.15 12.20 5.88 12.49 7.32L12.05 7.80C12.92 9.24 13.50 10.68 13.50 11.83L11.47 12.60V15H9.73V12.6L7.70 11.83C7.70 10.68 8.28 9.24 9.15 7.80L8.72 7.32C9.00 5.88 9.58 4.15 10.60 3.00z"/>
   {:else if name === 'road'}<!-- Port-drawn: no ExAV art. -->
     <path d="M3 0h1.5v15H3zM11.5 0h1.5v15h-1.5zM7.25 .5h1.5v2h-1.5zM7.25 4.5h1.5v2h-1.5zM7.25 8.5h1.5v2h-1.5zM7.25 12.5h1.5v2h-1.5z"/>
   {:else if name === 'inspect'}<!-- Port-drawn: no ExAV art. -->

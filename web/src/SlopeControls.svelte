@@ -1,5 +1,6 @@
 <script lang="ts">
   import DirectionPictures from './DirectionPictures.svelte';
+  import TaskReview from './TaskReview.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import { untrack, tick } from 'svelte';
   import { createPlacementHover } from './lib/placement-hover.ts';
@@ -77,7 +78,8 @@
   $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();onpoints([]);});
 </script>
 <section class="tool-card track-task slope-task" use:primaryAction aria-label={text.slopeTask}>
-  <h2>{text.slopeTask}</h2><p class="hint">{text.slopeHelp}</p>
+  <h2>{text.slopeTask}</h2>
+  {#if action==='remove'}<p class="hint">{text.slopeRemovalHelp}</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     <div class="form-actions">
       <label>{text.railAction}<select aria-label={text.railAction} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text.railLay}</option><option value="remove">{text.railRemove}</option></select></label>
@@ -91,17 +93,13 @@
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={edit}/>{text.railAutoLevel}</label>
     {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.slopeCheck}</button>{/if}
   </form>
-  <p role="status" data-testid="slope-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text.slopePick}</p>
-  {#if result}
-    <p data-testid="slope-base">{text.slopeBase}: {result.base.x}, {result.base.y}, {result.base.z} → {result.base.z+1}</p>
-    <details><summary>{text.slopeFootprint} ({result.members.length})</summary><ul class="rail-losses">{#each result.members as member}<li>{member.position.x}, {member.position.y}, {member.position.z} · {text[member.kind==='traffic'?'slopeRail':member.kind==='slopefiller'?'slopeInvisible':member.kind==='slopewall'?'slopeWall':'slopeSupport']}</li>{/each}</ul></details>
-    {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses" data-testid="slope-losses">{#each result.losses as loss}<li>{text[loss.kind==='pier'?'railPierLoss':'railAccessoryLoss']}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
-    {#if result.members.some(m=>m.position.z>heightCut)}<button onclick={()=>onreveal(Math.max(...result!.members.map(m=>m.position.z)))}>{text.revealPreview}</button>{/if}
-  {/if}
-  <details><summary>{text.slopeDetails}</summary><p class="hint">{text.slopeRemovalHelp}</p><p class="hint">{text.slopeGhostHelp}</p><p class="hint">{text.railCutHelp}</p></details>
-  {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
-  <div class="track-confirm">
+  <TaskReview {view} idle={status==='idle'} help={text[action==='remove'?'taskHelpSlopeRemove':'taskHelpSlope']} onreveal={result?.members.some(m=>m.position.z>heightCut)?()=>onreveal(Math.max(...result!.members.map(m=>m.position.z))):undefined} testid="slope-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text.slopePick}>
     {#if result}<p data-testid="slope-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.members.length} · {text.railPiers}: {result.addedPiers.length} · {text.railLosses}: {result.losses.length}</p>{/if}
-    <div class="form-actions"><button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.slopeConfirm}</button><button disabled={view.pending||(!hasTarget&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button></div>
-  </div>
+    {#if result}
+      {#if coordinateFields}<p data-testid="slope-base">{text.slopeBase}: {result.base.x}, {result.base.y}, {result.base.z} → {result.base.z+1}</p>{/if}
+      {#if coordinateFields}<details><summary>{text.slopeFootprint} ({result.members.length})</summary><ul class="rail-losses">{#each result.members as member}<li>{member.position.x}, {member.position.y}, {member.position.z} · {text[member.kind==='traffic'?'slopeRail':member.kind==='slopefiller'?'slopeInvisible':member.kind==='slopewall'?'slopeWall':'slopeSupport']}</li>{/each}</ul></details>{/if}
+      {#if coordinateFields}{#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses" data-testid="slope-losses">{#each result.losses as loss}<li>{text[loss.kind==='pier'?'railPierLoss':'railAccessoryLoss']}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId}{' · '}{text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}{/if}
+    {/if}
+    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.slopeConfirm}</button><button disabled={view.pending||(!hasTarget&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button>{/snippet}
+  </TaskReview>
 </section>

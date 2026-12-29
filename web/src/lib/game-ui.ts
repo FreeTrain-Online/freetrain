@@ -284,16 +284,16 @@ export const toolStrip: readonly StripButton[] = [
   strip({ ...item('station'), label: 'stationBuildingTab' },
     { id: 'platform', tool: 'station', label: 'platformTab', icon: 'platform', entry: { tool: 'station', tab: 'platform' } },
     { id: 'passage', tool: 'station', label: 'passageTab', icon: 'passage', entry: { tool: 'station', tab: 'passage' } }),
-  strip({ ...item('land'), label: 'landTradeTask', icon: 'landTrade' },
-    { id: 'cover', tool: 'land', label: 'groundCoverTask', icon: 'land', entry: { tool: 'land', action: 'cover' } },
-    { id: 'fence', tool: 'land', label: 'fence', icon: 'fence', entry: { tool: 'land', action: 'fence' } }),
+  strip({ ...item('land'), label: 'groundCoverTask' },
+    { id: 'fence', tool: 'land', label: 'fence', icon: 'fence', entry: { tool: 'land', action: 'fence' } },
+    { id: 'landTrade', tool: 'land', label: 'landTradeTask', icon: 'landTrade', entry: { tool: 'land', action: 'buy' } }),
   strip(item('city'), item('stadium')),
   strip(item('terrain')), strip(item('remove')),
 ];
 /** The group's item showing now: the open task, on its open page (a station tab or land action). */
 export function activeStripItem(button: StripButton, tool: Tool, page?: string): StripItem | undefined {
   const items = button.items.filter(i => i.tool === tool);
-  const land = page === 'removeCover' || page === 'bulldoze' ? 'cover' : page;
+  const land = page === 'sell' ? 'buy' : page;
   return items.find(i => i.entry && ('tab' in i.entry ? i.entry.tab : 'action' in i.entry ? i.entry.action : undefined) === land) ?? items[0];
 }
 

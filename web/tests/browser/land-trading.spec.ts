@@ -27,7 +27,7 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('land'))})).ok()).toBe(true);await ready(page,locale);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   await expect(peer.getByRole('button',{name:texts[0].landTask,exact:true})).toBeDisabled();
-  await openTask(page,'land');
+  await openTask(page,'land');await page.getByLabel(t.landAction,{exact:true}).selectOption('buy');
   await page.route('**/api/land/preview?*',async r=>{observedQuery=r.request().postDataJSON();await r.continue();});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.landConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 2`);await assertExact(await bytes(page),original,"await bytes(page)");

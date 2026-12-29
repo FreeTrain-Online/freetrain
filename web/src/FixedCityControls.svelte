@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskReview from './TaskReview.svelte';
  import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
@@ -14,7 +15,7 @@
  import {catalogItems,cityDesigns,signalDirections} from './lib/building-catalog.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {CityHalfSelection,Position,FixedCityPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
+ let {model,view,picked,onpreview,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
  const text=$derived(messages[view.locale]);
  const halfSides=['back','fore'] as const;
  // The shell replaces its view on every publication: derive the members the catalog list depends on, or it is
@@ -143,20 +144,16 @@
   </div>
  </div>
  <p data-testid="city-half-choice">{text.cityHalfSide}: {text[(hoveredHalf?.side??side)==='fore'?'cityHalfFore':'cityHalfBack']} · {text.cityHalfDirection}: {text[(['signalNorth','signalEast','signalSouth','signalWest'] as const)[(hoveredHalf?.direction??direction)/2]]}{#if new Set(selected.halfVariants.map(v=>v.color)).size>1} · {text.cityHalfColor}: {color}{/if}</p>
- <p class="hint">{text.cityHalfHelp}</p>
  {/if}
  {#if selected?.kind==='variable'}<label>{text.cityHeight}<input aria-label={text.cityHeight} type="number" min={selected.minimumHeight*4} max={selected.maximumHeight*4} step="4" value={floors} oninput={event=>model.setCityChoice(definitionId,{height:event.currentTarget.valueAsNumber/4})}/></label>{/if}
  <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.cityX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.cityY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.cityLevel}<input aria-label={text.cityLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
- <button type="button" onclick={()=>{reset();onpick();}}>{text.cityPick}</button>
  </fieldset>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
- <p role="status" data-testid="city-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.cityMissing:result?result.legal?text.cityLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.cityPick}</p>
- {#if result}
- {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}{/if}
- {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
- <div class="form-actions">{#if result}<p class="city-cost-review" data-testid="city-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.cityCells}: {result.positions.length}</p>{/if}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.cityConfirm}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button></div>
+ <TaskReview {view} idle={status==='idle'} help={text[selected?.kind==='half'&&action==='remove'?'removePick':'taskHelpCity']} onreveal={level>heightCut?onreveal:undefined} testid="city-status" problem={status==='failed'||status==='stale'||status==='missing'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.cityMissing:result?result.legal?text.cityLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
+   {#if result}<p data-testid="city-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.cityCells}: {result.positions.length}{#if !coordinateFields&&result.losses.length}{' · '}{text.railLosses}: {result.losses.length}{/if}</p>{/if}
+   {#if coordinateFields&&result?.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}
+   {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.cityConfirm}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button>{/snippet}
+ </TaskReview>
 </section>
-
-<style>.city-cost-review {flex-basis:100%;margin:0 0 4px;}</style>

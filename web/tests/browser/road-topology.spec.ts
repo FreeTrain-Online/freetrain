@@ -255,7 +255,6 @@ test(`P7-24 ${locale} road accessories stay empty and list the installed cars`,a
  await expect(extensions.locator('dt')).toHaveText([t.roadAccessories,t.roadCars]);
  await expect(extensions.getByTestId('road-extension-roadAccessory')).toHaveText(t.roadExtensionNone);
  await expect(extensions.getByTestId('road-extension-DummyCar')).toHaveText('28');
- await expect(extensions.locator('.hint')).toHaveText(t.roadExtensionHelp);
  await expect(extensions.locator('button,select,input,a,[tabindex]')).toHaveCount(0);
  await assertSaveBytes(await bytes(page),initial,{phase:'road extension disclosure',peer:'owner'});
 });

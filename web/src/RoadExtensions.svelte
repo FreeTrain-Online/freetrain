@@ -16,5 +16,4 @@
       <div><dt>{text[extension.label]}</dt><dd data-testid="road-extension-{extension.sourceType}">{extension.count ? extension.count.toLocaleString(locale) : text.roadExtensionNone}</dd></div>
     {/each}
   </dl>
-  <p class="hint">{text.roadExtensionHelp}</p>
 </details>

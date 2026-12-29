@@ -88,7 +88,6 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
   await openTask(operator,'stadium');
   const jaCard=operator.locator('.stadium-task');
   await jaCard.getByRole('radio',{name:ja.stadiumRemove}).check();
-  await jaCard.getByRole('button',{name:ja.stadiumPickRemove,exact:true}).click();
   const at=await exposeMapPoint(operator,await point(operator,31,28,2));await operator.touchscreen.tap(at.x,at.y);
   await expect(jaCard.getByTestId('stadium-status')).toHaveText(ja.stadiumRemovalLegal);
   await operator.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stadium-ja-removal-review.png`});

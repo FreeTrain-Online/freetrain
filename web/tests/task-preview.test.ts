@@ -57,3 +57,14 @@ Deno.test('slope and signal pictures show the chosen direction, and a scene neve
   }
   for (const subject of subjects) assert.deepEqual(taskScene(catalog, subject), taskScene(catalog, subject));
 });
+
+Deno.test('the bridge picture joins whole trusses over piers, as BridgePreview.bmp does', () => {
+  const { layers } = taskScene(catalog, { kind: 'specialRail', tool: 'bridge' });
+  // BridgeRail.bmp from the north end to the south end of each truss: back and front halves.
+  const column = (y: number) => layers.filter(l => l.position.join() === `0,${y},1`).map(l => l.frame.rectangle);
+  for (const y of [-3, 0, 3]) assert.deepEqual([0, 1, 2].map(i => column(y + i)),
+    [160, 128, 96].map(x => [[x, 0, 32, 32], [x, 32, 32, 32]]));
+  const piers = layers.filter(l => l.frame.pictureId!.endsWith(':BridgePier.bmp'));
+  assert.deepEqual(piers.map(l => l.position), [-12, -9, -6, -3, 0, 3, 6, 9].map(y => [0, y, 0]));
+  assert(piers.every(l => l.frame.rectangle!.join() === '0,32,32,32'));
+});
