@@ -173,8 +173,8 @@ runner supports `FREETRAIN_ONLINE_PROFILE_EVIDENCE` so new evidence does not ove
 the UX0 baseline; it also measures 30 panel opens and verifies canvas identity,
 camera, bounds and unchanged image decode count.
 
-Native desktop browser zoom, Japanese IME, physical touch/virtual keyboards,
-safe-area devices and assistive technology still need recorded checks. Chromium
+Native desktop browser zoom, Japanese IME, physical touch/virtual keyboards and
+safe-area devices still need recorded checks. Chromium
 emulation does not establish those results; no other-engine coverage is claimed.
 UX3's implementation and automated evidence do not close the remaining device
 acceptance gate or establish game parity. Neither the adaptation/input work nor

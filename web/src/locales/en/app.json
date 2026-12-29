@@ -1499,6 +1499,8 @@
   "bankRepayAmount": "Amount to repay",
   "bankDepositAmount": "Amount to deposit",
   "bankMax": "MAX",
+  "amountIncrease": "{field}: increase",
+  "amountDecrease": "{field}: decrease",
   "bankOfFunds": "Of funds",
   "bankBorrow": "Borrow",
   "bankRepay": "Repay",

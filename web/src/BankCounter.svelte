@@ -10,6 +10,7 @@
  // and the next opening, with transactions disabled until the counter opens.
  import {untrack} from 'svelte';
  import BankInstrumentTable from './BankInstrumentTable.svelte';
+ import SteppedInput from './SteppedInput.svelte';
  import {messages} from './lib/localization.ts';
  import {formatGameTime} from './lib/game-time.ts';
  import {isMixedWorld} from './lib/world-identity.ts';
@@ -34,6 +35,7 @@
  const wait=$derived(read?untilOpening(read.tick,opening):{hours:0,minutes:0});
  const loans=$derived(loanRows(read)),deposits=$derived(depositRows(read));
  const limit=$derived(debtLimit(bank));
+ const amountStep=1_000_000n; // STRETCH-STEPPED-INPUT: the first step from zero (ExAV's boxes only take typing).
  const repayMax=$derived(totalToday(loans.filter(l=>repaySelected.has(l.id))));
  const selectedDeposits=$derived(deposits.filter(d=>cancelSelected.has(d.id)));
  // A row that leaves the bank leaves the selection.
@@ -186,14 +188,14 @@
      <div class="entry">
       <span class="label">{text.bankDebtLimit}</span><span class="value" data-testid="bank-limit">{money(limit)}</span>
       <label for="bank-amount-borrow">{text.bankLoanAmount}</label>
-      <input id="bank-amount-borrow" data-testid="bank-amount-borrow" inputmode="numeric" autocomplete="off" bind:value={loanText} oninput={()=>clearReview()}/>
+      <SteppedInput id="bank-amount-borrow" label={text.bankLoanAmount} bind:value={loanText} max={limit} floor={amountStep} locale={view.locale} onedit={()=>clearReview()}/>
       <button type="button" data-testid="bank-loan-max" onclick={()=>{loanText=(limit>0n?limit:0n).toString();clearReview();}}>{text.bankMax}</button>
      </div>
      <div class="acts">{@render act('borrow')}</div>
     {:else if tab==='repay'}
      <div class="entry">
       <label for="bank-amount-repay">{text.bankRepayAmount}</label>
-      <input id="bank-amount-repay" data-testid="bank-amount-repay" inputmode="numeric" autocomplete="off" bind:value={repayText} oninput={()=>clearReview()}/>
+      <SteppedInput id="bank-amount-repay" label={text.bankRepayAmount} bind:value={repayText} max={repayMax} floor={amountStep} locale={view.locale} onedit={()=>clearReview()}/>
       <button type="button" data-testid="bank-repay-max" onclick={()=>{repayText=repayMax.toString();clearReview();}}>{text.bankMax}</button>
      </div>
      <div class="acts">{@render act('repay')}</div>
@@ -201,7 +203,7 @@
      {@render terms('deposit')}
      <div class="entry">
       <label for="bank-amount-deposit">{text.bankDepositAmount}</label>
-      <input id="bank-amount-deposit" data-testid="bank-amount-deposit" inputmode="numeric" autocomplete="off" bind:value={depositText} oninput={()=>clearReview()}/>
+      <SteppedInput id="bank-amount-deposit" label={text.bankDepositAmount} bind:value={depositText} max={BigInt(read?.cash??'0')} floor={amountStep} locale={view.locale} onedit={()=>clearReview()}/>
       <span class="label fills-label" id="bank-of-funds">{text.bankOfFunds}</span>
       <div class="fills" role="group" aria-labelledby="bank-of-funds">
        {#each depositPercents as p (p)}<button type="button" data-testid={`bank-deposit-${p}`} onclick={()=>{depositText=depositFill(read?.cash??'0',p).toString();clearReview();}}>{p}%</button>{/each}
@@ -293,7 +295,6 @@
  .term input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
  .entry{display:grid;grid-template-columns:auto minmax(0,16em) auto;gap:6px 8px;align-items:center;align-self:flex-start}
  .entry>.label,.entry>label{grid-column:1}
- .entry input{font-variant-numeric:tabular-nums;text-align:end}
  .fills{grid-column:2/-1;display:flex;gap:4px}
  .fills button{flex:1 1 auto}
  .acts{display:grid;gap:4px;margin-inline-start:auto}
@@ -319,6 +320,9 @@
   .term{min-width:0;padding-inline:4px}
   .terms .value{text-align:center}
   .entry{grid-template-columns:auto minmax(0,1fr) auto}
+  /* The amount's label takes its own row, so the longest amounts fit between the step buttons. */
+  .entry>label{grid-column:1/-1}
+  .entry>:global(.stepped){grid-column:1/3}
   .acts{grid-auto-flow:column;margin:0}
   .bank-tabs{padding-inline:0}
   .bank-tabs [role="tab"]{flex:1 1 auto;min-width:0;padding-inline:4px}

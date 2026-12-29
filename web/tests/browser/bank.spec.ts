@@ -289,3 +289,77 @@ test('P8-12 bank counter and bankbook: EN Owner and JA narrow Operator borrow, r
   expect(errors).toEqual([]);
  }finally{await operatorContext.close();await observerContext.close();}
 });
+
+test('STRETCH-STEPPED-INPUT bank amounts step by their first digit: EN keyboard and mouse hold, JA narrow touch, limits and no command',
+ async({page,browser,baseURL,sessions})=>{
+ test.setTimeout(120000);const [en,ja]=texts;
+ const narrow=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:360,height:780},isMobile:true,hasTouch:true});
+ const operator=await narrow.newPage();
+ try{
+  const owner=await sessions.observe(page,'owner');
+  await page.goto('/');await ready(page);await sessions.replaceSave(owner,save,'stepped input bank world');
+  const revision=(await state(page)).revision;
+  await openPanel(page,'bank');
+  const input=page.getByRole('spinbutton',{name:en.bankLoanAmount,exact:true});
+  await expect(input).toHaveAttribute('id','bank-amount-borrow');
+  const up=page.getByRole('button',{name:en.amountIncrease.replace('{field}',en.bankLoanAmount),exact:true});
+  const down=page.getByRole('button',{name:en.amountDecrease.replace('{field}',en.bankLoanAmount),exact:true});
+  await expect(down).toBeDisabled();
+  // Keyboard: first-digit steps, the next power of ten, and no Tab stop on the step buttons.
+  await input.focus();
+  for(const [key,value] of [['ArrowUp','1000000'],['ArrowUp','2000000'],['PageUp','10000000'],['ArrowUp','20000000'],['ArrowDown','10000000'],['ArrowDown','9000000'],['PageDown','1000000'],['ArrowDown','0']]){
+   await page.keyboard.press(key);await expect(input).toHaveValue(value);
+  }
+  await page.keyboard.press('Tab');await expect(page.getByTestId('bank-loan-max')).toBeFocused();
+  // Typing is untouched until a step, which rounds to the next even amount.
+  await input.fill('1500000');await expect(input).toHaveAttribute('aria-valuetext',money(1_500_000n));
+  await up.click();await expect(input).toHaveValue('2000000');
+  // MAX is the debt limit; up stops there and does not lower a larger typed amount.
+  await page.getByTestId('bank-loan-max').click();await expect(up).toBeDisabled();
+  await down.click();await expect(input).toHaveValue('4000000000');
+  await up.click();await expect(input).toHaveValue(counter.debtLimit);
+  await input.fill('9999999999');await expect(up).toBeDisabled();
+  // Holding repeats, stops on release and does not add the release's click.
+  await input.fill('0');await up.hover();await page.mouse.down();
+  await expect.poll(async()=>BigInt(await input.inputValue())).toBeGreaterThan(3_000_000n);
+  await page.mouse.up();const stopped=await input.inputValue();
+  await page.evaluate(()=>new Promise(r=>setTimeout(r,400)));
+  await expect(input).toHaveValue(stopped);
+  // A step withdraws an open review, as typing does, and a review still follows the stepped amount.
+  await input.fill('2000000');await page.getByTestId('bank-action-borrow').click();
+  await expect(page.getByTestId('bank-review-amount')).toHaveText(money(2_000_000n));
+  await up.click();await expect(page.getByTestId('bank-review')).toHaveCount(0);await expect(input).toHaveValue('3000000');
+  // Repay is bounded by the selected loans: nothing to step to until one is picked.
+  await tab(page,'repay');await expect(page.getByTestId('bank-amount-repay-up')).toBeDisabled();
+  await page.getByTestId('bank-repay-table-pick-2').check();
+  for(const value of ['1000000','2000000']){await page.getByTestId('bank-amount-repay-up').click();await expect(page.getByTestId('bank-amount-repay')).toHaveValue(value);}
+  await expect(page.getByTestId('bank-amount-repay-up')).toBeDisabled();
+  await tab(page,'borrow');
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stepped-input-en.png`});
+
+  expect((await operator.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);
+  await operator.goto('/');await ready(operator,'ja');await openPanel(operator,'bank','ja');
+  for(const [name,label] of [['borrow',ja.bankLoanAmount],['repay',ja.bankRepayAmount],['deposit',ja.bankDepositAmount]] as const){
+   await tab(operator,name);
+   const plus=operator.getByRole('button',{name:ja.amountIncrease.replace('{field}',label),exact:true});
+   if(name==='repay')await operator.getByTestId('bank-repay-table-pick-2').check();
+   await plus.tap();await plus.tap();
+   const field=operator.getByTestId(`bank-amount-${name}`);await expect(field).toHaveValue('2000000');
+   const box=(await plus.boundingBox())!;expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+   // Stepping by touch does not open the keyboard, and the longest amount fits.
+   await expect(field).not.toBeFocused();
+   if(name!=='repay')await field.fill('15000000000');
+   expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+   expect(await operator.getByTestId('bank-counter').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+   await operator.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stepped-input-ja-${name}.png`});
+  }
+  // The longer English labels leave room for the longest amounts too.
+  await page.setViewportSize({width:360,height:780});
+  for(const [name,longest] of [['borrow','5000000000'],['repay','5000000000'],['deposit','15000000000']] as const){
+   await tab(page,name);const field=page.getByTestId(`bank-amount-${name}`);await field.fill(longest);
+   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stepped-input-en-narrow-${name}.png`});
+   expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth),name).toBe(true);
+  }
+  expect((await state(page)).revision).toBe(revision);
+ }finally{await narrow.close();}
+});

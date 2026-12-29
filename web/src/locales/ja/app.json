@@ -1499,6 +1499,8 @@
   "bankRepayAmount": "返済額",
   "bankDepositAmount": "預入額",
   "bankMax": "MAX",
+  "amountIncrease": "{field}を増やす",
+  "amountDecrease": "{field}を減らす",
   "bankOfFunds": "対資金",
   "bankBorrow": "借入",
   "bankRepay": "返済",
