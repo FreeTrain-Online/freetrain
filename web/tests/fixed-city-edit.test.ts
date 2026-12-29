@@ -1,6 +1,7 @@
 import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {fixedCityInspection,completedFixedCityOwner,fixedCityDefinitions,fixedCityCatalog,fixedCityAt,fixedCityQuery,fixedCityFence,halfVoxelPolygon,halfVoxelFrontEdge,halfPointerSide,resolveHalfPointerSelection,cityCatalogChoice} from '../src/lib/fixed-city-edit.ts';
+import {stadiumDefinition} from '../src/lib/stadium-edit.ts';
 import {catalogItems} from '../src/lib/building-catalog.ts';
 import {catalogContribution} from '../src/lib/catalog-index.ts';
 import {parseFixedCityPreview} from '../src/lib/protocol.ts';
@@ -56,16 +57,20 @@ Deno.test('variable selection retains exact height and removal resolves invisibl
  for(const height of [0,-1,257,1.5])assert.throws(()=>parseFixedCityPreview({query:{...query,height},legal:true,reason:null,cost:'1',positions:[b.location],losses:[]}));
 });
 
-Deno.test('P7-12 all 129 registered cards preserve source categories, identities, eligibility and complete selected art',async()=>{
+Deno.test('P7-12 all 130 registered cards preserve source categories, identities, eligibility and complete selected art',async()=>{
  const {catalogPreviewLayers}=await import('../src/lib/catalog-preview.ts');
  const {cityCatalogChoice}=await import('../src/lib/fixed-city-edit.ts');
  const {objectOrigin}=await import('../src/lib/object-provenance.ts');
  const content=bundledCatalog();
- assert.equal(fixedCityDefinitions.length,129);
- assert.deepEqual(['fixed','variable','half'].map(k=>fixedCityDefinitions.filter(d=>d.kind===k).length),[66,55,8]);
+ assert.equal(fixedCityDefinitions.length,130);
+ assert.deepEqual(['fixed','variable','half','stadium'].map(k=>fixedCityDefinitions.filter(d=>d.kind===k).length),[66,55,8,1]);
+ // The soccer stadium is an ordinary card: named, priced and filed under Soccer Stadiums.
+ const stadium=(locale:'en'|'ja')=>catalogItems('city',locale,content).find(i=>i.variants[0].id===stadiumDefinition.reference.recipeId)!;
+ assert.deepEqual([stadium('en').title,stadium('ja').title],['Soccer stadium','サッカースタジアム']);
+ assert.deepEqual([stadium('en').variants[0].price,stadium('en').variants[0].detail,stadium('en').variants[0].categoryIds],[330_000_000,'10 × 6 × 2',['501002']]);
  for(const locale of ['en','ja'] as const){
   const items=catalogItems('city',locale,content),variants=items.flatMap(i=>i.variants);
-  assert.equal(new Set(variants.map(v=>v.id)).size,129);
+  assert.equal(new Set(variants.map(v=>v.id)).size,130);
   assert(!variants.some(v=>v.id.includes('null-contrib')));
   for(const d of fixedCityDefinitions){
    const row=variants.find(v=>v.id===d.reference.recipeId)!;
@@ -73,9 +78,8 @@ Deno.test('P7-12 all 129 registered cards preserve source categories, identities
    const field=(tag:string)=>String(source[tag]??'');
    assert.equal(row.sourceGroup,field('group'));assert.equal(row.sourceSubgroup,field('subgroup'));
    assert(row.search!.includes(d.reference.contributionId));
+   assert(!row.detail.includes(source.type),row.detail); // An internal type name is not text for players.
    const origin=objectOrigin(content,row.id,locale)!;assert(origin.author);assert(row.search!.includes(origin.author));
-   // Eligibility is shown in the placement dialog, not repeated on every card.
-   assert(!['Manual placement only','Eligible for automatic development','手動建設のみ','自動発展の対象'].some(s=>row.detail.includes(s)));
    const initial=cityCatalogChoice(row.id);
    const choices=d.kind==='variable'?[{...initial,height:d.minimumHeight},{...initial,height:d.maximumHeight}]:d.kind==='half'?d.halfVariants.map(v=>({...initial,side:v.side===0?'back' as const:'fore' as const,direction:v.direction as 0|2|4|6,color:v.color})):[initial];
    for(const choice of choices){

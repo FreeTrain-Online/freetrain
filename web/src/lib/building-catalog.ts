@@ -13,7 +13,6 @@ import {roadCars,roadCarModel,roadCarSourceModel,roadCarTitle} from './road-cars
 import {roadAccessories,roadAccessoryTitle} from './road-accessories.ts';
 import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './land-edit.ts';
 import {fenceDefinitions,fenceLabel} from './fence-edit.ts';
-import {stadiumDefinition} from './stadium-edit.ts';
 import type {Tool,ToolEntry} from './game-ui.ts';
 const exavCategories = bundledProfiles.categoryTree;
 const genericStructures = bundledProfiles.genericStructures;
@@ -107,10 +106,9 @@ export const passageMaterials = [
   { id: 'concrete', label: 'passageConcrete' }, { id: 'brown', label: 'passageBrown' }, { id: 'green', label: 'passageGreen' },
 ] as const;
 export type PassageMaterial = typeof passageMaterials[number]['id'];
-// SpecialStructureContributions in Construction menu order. The terrace
-// builder opens the terrain task in its terrace scope (Mountain2 was retired into core).
+// SpecialStructureContributions. The terrace builder opens the terrain task in its terrace
+// scope (Mountain2 was retired into core); the soccer stadium is a City buildings card.
 export const specialStructures = [
-  { id: '{458C17B4-9426-4060-97B5-9A7090664175}', label: 'stadiumTask', description: 'stadiumDescription', preview: stadiumDefinition.reference.recipeId, tool: { tool: 'stadium' } },
   { id: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}', label: 'terraceTool', description: 'catalogTerraceDescription', preview: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}', tool: { tool: 'terrain', entry: { tool: 'terrain', scope: 'terrace' } } },
 ] as const satisfies readonly { id: string; label: keyof typeof messages.en; description: keyof typeof messages.en; preview: string; tool: { tool: Tool; entry?: ToolEntry } }[];
 export const initialCatalogSelection: Record<CatalogCategory, string> = {
@@ -243,7 +241,7 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   if (category === 'accessory') return roadAccessories.map(a => single(a.reference.contributionId, roadAccessoryTitle(a, locale, content), text.roadAccessoryDescription,
     { price: 0, search: [a.name, a.pluginId].join(' ') }));
   if (category === 'structure') return specialStructures.map(s => single(s.id, text[s.label], text[s.description], {
-    previewId: s.preview, ...(s.id === specialStructures[0].id ? { price: Number(stadiumDefinition.unitPrice) } : {}) }));
+    previewId: s.preview }));
   if (category === 'fence') return fenceDefinitions.map(d => single(d.reference.recipeId, fenceLabel(d.reference.recipeId, locale, content), text.fence));
   if (category === 'ground') {
     const groups = new Map<string, CatalogItem>();
@@ -325,7 +323,6 @@ export function catalogTool(category: CatalogCategory, id: string): { tool: Tool
 // The category a task's selector belongs to, for the tools whose choice is a
 // catalog entry. Station and land tasks name their page's category themselves.
 export function toolCategory(tool: Tool): CatalogCategory | undefined {
-  if (tool === 'stadium') return 'structure';
   if (tool === 'land') return 'ground';
   if (specialRails.some(r => r.tool === tool)) return 'specialRail';
   return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road', 'car', 'accessory'] as const).find(c => c === tool);

@@ -24,10 +24,10 @@ no matches, except the selected one; clearing the search restores them.
 Platform style, passage material and speed limit value are built in choices on
 their task controls, outside the building catalog.
 
-The catalog categories are **City buildings** (129 definitions in 50 cards),
+The catalog categories are **City buildings** (130 definitions in 51 cards),
 **Signals** (two contributions), **Railway accessories** (54 stationary
 contributions), and **Stations** (35 authored building variants). City buildings
-include 66 fixed, 55 variable-height and eight half-voxel definitions.
+include 66 fixed, 55 variable-height and eight half-voxel definitions, and the soccer stadium.
 P9-10 (8 December 2026) completes the catalog with nine more categories (platforms,
 passages, speed limits, electric poles, special rails, roads, ground cover, fences and
 special structures), the half-voxel side on the City buildings card and the Random design
@@ -53,10 +53,8 @@ translation metadata and authoritative preview/confirm boundary.
 - City filters (since P9-11, nodes of the catalog's [Category tree](../parity/parity-workflow-categories.md)) retain the original XML group/subgroup values and their reviewed
   translations. Search includes names, source groups, descriptions, exact IDs,
   plugin names and authors. Search and filters survive closing/reopening and
-  category changes. Eight definitions marked `computerCannotBuild` remain manually
-  constructible and their placement dialog displays **Manual placement only**; for
-  the other 121 it displays **Eligible for automatic development**. Cards do not
-  repeat this. Actual automatic growth remains P7-25–29.
+  category changes. Eight definitions marked `computerCannotBuild` and the stadium are
+  only built by hand; neither the placement dialog nor the cards say so. Actual automatic growth remains P7-25–29.
 - [P7-12 source dispositions and verification](../parity/parity-city-catalog.md) cover
   hidden generic null content, unsupported generated/optional families, the source
   category tree and P9's color-test workflow.

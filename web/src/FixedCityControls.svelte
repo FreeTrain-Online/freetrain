@@ -34,11 +34,10 @@
  const pictured=$derived(selected?.kind==='variable'&&!validHeight?undefined:choice);
  let detectCoordinates=true;
  let result=$state<FixedCityPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'|'missing'>('idle');
- let hoveredHalf=$state<CityHalfSelection>();
  let fence=$state<string>(),submitting=false,version=0,request:AbortController|undefined;
  let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
- function reset(){clearTimeout(hoverTimer);hoverKey='';hoveredHalf=undefined;version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
+ function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
  export function cancelDraft(){const had=status!=='idle';reset();return had;}
  export function usesAutomaticPick(){return autoLevel;}
  function edit(){reset();}
@@ -86,7 +85,7 @@
   ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()},targetKey);
  export const hoverPlacement=hover.hover,placeAt=hover.place;
  async function check(place=false,resolvedHalf?:CityHalfSelection){
-  const key=hoverKey;reset();hoverKey=key;hoveredHalf=resolvedHalf;if(blocked||!view.read)return;
+  const key=hoverKey;reset();hoverKey=key;if(blocked||!view.read)return;
   if(![x,y,level,floors].every(Number.isSafeInteger)||floors%4!==0||!selected){status='failed';return;}
   const read=view.read;
   if(autoLevel&&detectCoordinates&&read.terrain){
@@ -122,7 +121,7 @@
  <fieldset disabled={view.pending}>
  <p data-testid="catalog-selection">{text.cityType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>
  <button type="button" onclick={()=>oncatalog('city')}>{text.chooseFromCatalog}</button>
- {#if selected}<p>{selected.description}</p><p>{text.stationaryDimensions}: {selected.sizeX} × {selected.sizeY} × {selected.kind==='variable'?floors/4:selected.minimumHeight} · {text.price}: ¥{validHeight?(BigInt(selected.unitPrice)*BigInt(selected.kind==='variable'?floors/4:1)).toLocaleString(view.locale):'—'}</p><ObjectProvenance id={definitionId} locale={view.locale}/><p>{[selected.group,selected.subgroup].filter(Boolean).join(' · ')} · {text[selected.computerCannotBuild?'cityManualOnly':'cityAutomaticEligible']}</p>{/if}
+ {#if selected}<p>{selected.kind==='stadium'?text.stadiumDescription:selected.description}</p><p>{text.stationaryDimensions}: {selected.sizeX} × {selected.sizeY} × {selected.kind==='variable'?floors/4:selected.minimumHeight} · {text.price}: ¥{validHeight?(BigInt(selected.unitPrice)*BigInt(selected.kind==='variable'?floors/4:1)).toLocaleString(view.locale):'—'}{#if selected.capacity}{' · '}{text.stadiumCapacity}: {selected.capacity.toLocaleString(view.locale)}{/if}</p><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
  {#if selected?.kind==='half'}
  <label>{text.cityHalfAction}<select aria-label={text.cityHalfAction} bind:value={action} onchange={edit}><option value="place">{text.cityHalfPlace}</option><option value="remove">{text.cityHalfRemove}</option></select></label>
  <div class="city-half-controls">
@@ -143,7 +142,6 @@
    </div>
   </div>
  </div>
- <p data-testid="city-half-choice">{text.cityHalfSide}: {text[(hoveredHalf?.side??side)==='fore'?'cityHalfFore':'cityHalfBack']} · {text.cityHalfDirection}: {text[(['signalNorth','signalEast','signalSouth','signalWest'] as const)[(hoveredHalf?.direction??direction)/2]]}{#if new Set(selected.halfVariants.map(v=>v.color)).size>1} · {text.cityHalfColor}: {color}{/if}</p>
  {/if}
  {#if selected?.kind==='variable'}<label>{text.cityHeight}<input aria-label={text.cityHeight} type="number" min={selected.minimumHeight*4} max={selected.maximumHeight*4} step="4" value={floors} oninput={event=>model.setCityChoice(definitionId,{height:event.currentTarget.valueAsNumber/4})}/></label>{/if}
  <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.cityX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.cityY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.cityLevel}<input aria-label={text.cityLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
@@ -152,7 +150,7 @@
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <TaskReview {view} idle={status==='idle'} help={text[selected?.kind==='half'&&action==='remove'?'removePick':'taskHelpCity']} onreveal={level>heightCut?onreveal:undefined} testid="city-status" problem={status==='failed'||status==='stale'||status==='missing'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.cityMissing:result?result.legal?text.cityLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
-   {#if result}<p data-testid="city-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.cityCells}: {result.positions.length}{#if !coordinateFields&&result.losses.length}{' · '}{text.railLosses}: {result.losses.length}{/if}</p>{/if}
+   {#if result}<p data-testid="city-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)}{#if selected?.kind==='stadium'}{' · '}{text.stadiumChargedAtCompletion}{/if} · {text.cityCells}: {result.positions.length}{#if !coordinateFields&&result.losses.length}{' · '}{text.railLosses}: {result.losses.length}{/if}</p>{/if}
    {#if coordinateFields&&result?.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}
    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.cityConfirm}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button>{/snippet}
  </TaskReview>

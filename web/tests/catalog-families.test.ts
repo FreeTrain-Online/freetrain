@@ -6,6 +6,7 @@ import {catalogPreviewLayers} from '../src/lib/catalog-preview.ts';
 import {objectOrigin} from '../src/lib/object-provenance.ts';
 import {groundCatalogDefinitions} from '../src/lib/land-edit.ts';
 import {fenceDefinitions} from '../src/lib/fence-edit.ts';
+import {stadiumDefinition} from '../src/lib/stadium-edit.ts';
 import {stocks} from '../src/lib/stock-catalog.ts';
 import {createFixtureService} from './helpers/fixture-service.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
@@ -30,7 +31,7 @@ Deno.test('every family is a localized catalog category with the same identities
   }
   assert(!isCatalogItem(category,'not-a-contribution'));
  }
- assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:2});
+ assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:1});
  // LandController groupBox: one card per source group, numbered choices within it.
  assert.deepEqual(catalogItems('ground','ja',catalog).map(i=>i.variants.length),[2,1,20,5,7,7,7,2]);
  assert.equal(catalogItems('fence','en',catalog).length,17);
@@ -42,10 +43,10 @@ Deno.test('a card opens its own task and page without changing the tool command'
  assert.deepEqual(catalogTool('passage','green'),{tool:'station',entry:{tool:'station',tab:'passage'}});
  assert.deepEqual(catalogTool('ground',initialCatalogSelection.ground),{tool:'land',entry:{tool:'land',action:'cover'}});
  assert.deepEqual(catalogTool('fence',initialCatalogSelection.fence),{tool:'land',entry:{tool:'land',action:'fence'}});
- assert.deepEqual(catalogTool('structure','{458C17B4-9426-4060-97B5-9A7090664175}'),{tool:'stadium'});
+ assert.deepEqual(catalogTool('city',stadiumDefinition.reference.recipeId),{tool:'city'});
  assert.deepEqual(catalogTool('structure','{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}'),{tool:'terrain',entry:{tool:'terrain',scope:'terrace'}});
  for(const c of ['speed','pole','road','signal','stationary','city','station'] as const)assert.deepEqual(catalogTool(c,initialCatalogSelection[c]),{tool:c});
- assert.equal(toolCategory('stadium'),'structure');assert.equal(toolCategory('build'),undefined);assert.equal(toolCategory('land'),'ground');
+ assert.equal(toolCategory('build'),undefined);assert.equal(toolCategory('land'),'ground');
 });
 
 Deno.test('every card shows source art or is explicitly art-free, and names its owning plugin',()=>{

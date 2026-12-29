@@ -24,7 +24,7 @@ const PANELS = ['newWorld', 'saves', 'session', 'view', 'settings', 'sound', 'de
   'balance', 'market', 'bank', 'bankbook', 'shares', 'holdings'] as const;
 // Every construction task (Inspect has no card).
 const TASKS: Tool[] = ['build', 'slope', 'bridge', 'girder', 'tunnel', 'garage', 'signal', 'pole', 'speed', 'station', 'stationary', 'road',
-  'terrain', 'land', 'city', 'stadium', 'remove'];
+  'terrain', 'land', 'city', 'remove'];
 test.use({ actionTimeout: 15_000 });
 
 // Elements that spill past the surface or the viewport, or whose own box clips their text. Descendants of a

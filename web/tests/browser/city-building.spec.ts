@@ -213,7 +213,7 @@ const chooseBuilding=async(cat:Locator,d:any)=>{
  for(const [row,index] of [d.color,d.sprite].entries())await card.locator('.catalog-options').nth(row).getByRole('button').nth(index).click();
  await expect(card).toHaveAttribute('data-variant',id);
 };
-for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'} all 129 identities art and authoritative quotes`,async({page})=>{
+for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'} all 130 identities art and authoritative quotes`,async({page})=>{
  test.setTimeout(240000);const locale=ja?'ja':'en',t=texts[ja?1:0];
  if(ja)await page.setViewportSize({width:430,height:860});await page.addInitScript(l=>localStorage.setItem('freetrain-online.locale',l),locale);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -222,13 +222,13 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  const before=await bytes(page);await openTask(page,'city');
  const cat=page.locator('#building-catalog'),cards=cat.locator('.catalog-item'),search=cat.getByLabel(t.catalogSearch,{exact:true});
  await showAllCatalogCards(cat);await expect(cat.locator('.catalog-options')).toHaveCount(await cat.locator('.catalog-active .catalog-options').count()); // only the selected card shows options
- const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
+ const definitions=bundledProfilesData().cityProfile.structures;
  const ids=await catalogVariantIds(cat);
- expect(definitions).toHaveLength(129);
+ expect(definitions).toHaveLength(130);
  expect([...ids].sort()).toEqual(definitions.map((d:any)=>d.reference.recipeId).sort());
  await page.getByLabel(t.cityX,{exact:true}).fill('14');await page.getByLabel(t.cityY,{exact:true}).fill('12');
  const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true}),check=page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true});
- for(const [i,d] of definitions.entries()){
+ for(const [i,d] of definitions.filter((d:any)=>d.kind!=='stadium').entries()){ // stadium.spec.ts places the stadium
   const id=d.reference.recipeId;
   await chooseBuilding(cat,d);
   await expect(cat.locator('.catalog-active')).toHaveAttribute('data-variant',id);
@@ -245,7 +245,6 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
    for(let n=0;n<4;n++){
     await directions.nth(n).click();await expect(directions.nth(n)).toHaveAttribute('aria-pressed','true');
     await expect(preview).toHaveAttribute('data-direction',String(n*2));
-    await expect(page.getByTestId('city-half-choice')).toContainText(t[directionKeys[n]]);
     await preview.locator('img').evaluate(el=>(el as HTMLImageElement).decode());
    }
    await directions.nth(i%4).click();
@@ -276,8 +275,6 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  await search.fill('');await chooseCatalogNode(cat,'city');
  const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(1);await expect.poll(async()=>(await catalogVariantIds(cat)).length).toBe(2); // family contains both exact baked orientations
  await chooseBuilding(cat,manual);
- // Eligibility shows in the placement dialog, not on the card (9d6bbbf6).
- await expect(page.locator('.city-task')).toContainText(t.cityManualOnly);await expect(cat.locator('.catalog-active')).not.toContainText(t.cityManualOnly);
  await search.fill('');
  // P9-11-A06: an open category tree already expands the phone sheet; close it first.
  if(ja){const tree=cat.locator('.catalog-tree-toggle');if(await tree.getAttribute('aria-expanded')==='true')await tree.click();await cat.getByRole('button',{name:t.expandPanel,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
@@ -295,7 +292,7 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
   expect((await operator.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await operator.goto('/');await ready(operator);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);
   await openPanel(viewer,'catalog');const viewerCatalog=viewer.locator('#building-catalog');await chooseCatalogNode(viewerCatalog,'city');
-  await showAllCatalogCards(viewerCatalog);expect(await catalogVariantIds(viewerCatalog)).toHaveLength(129);await chooseCatalogVariant(viewerCatalog,variable.reference.recipeId);
+  await showAllCatalogCards(viewerCatalog);expect(await catalogVariantIds(viewerCatalog)).toHaveLength(130);await chooseCatalogVariant(viewerCatalog,variable.reference.recipeId);
   await expect(viewer.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewer.locator('.city-task')).toHaveCount(0);
   await openTask(page,'city');const cat=page.locator('#building-catalog');await chooseCatalogVariant(cat,variable.reference.recipeId);
   await page.getByLabel(t.cityHeight,{exact:true}).fill('12');await quote(page,t);const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});

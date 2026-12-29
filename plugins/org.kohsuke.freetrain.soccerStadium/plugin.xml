@@ -12,6 +12,7 @@
 
 	<contribution type="anonymous" id="{0EB17496-838E-43c8-941F-896EAF9396AF}">
 		<class name="freetrain.world.soccerstadium.StructureContributionImpl" codebase="bin/FreeTrain.SoccerStadium.dll" />
+		<category byid="501002" />
 		<name>Soccer stadium</name>
 		<price>330000000</price>
 

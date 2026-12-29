@@ -45,7 +45,7 @@ const seen = (page: Page) => page.evaluate(() => (window as unknown as { toolCar
 // As players see it: only refusals and errors, in a card that stays the same size.
 test.use({ coordinateFields: false });
 const pages: [Tool, string?][] = [['build'], ['slope'], ['bridge'], ['girder'], ['tunnel'], ['garage'], ['stationary'], ['signal'], ['speed'], ['pole'],
-  ['road'], ['car'], ['station'], ['station', 'platform'], ['station', 'passage'], ['land'], ['land', 'cover'], ['land', 'fence'], ['city'], ['stadium'], ['terrain', 'rectangle'], ['remove']];
+  ['road'], ['car'], ['station'], ['station', 'platform'], ['station', 'passage'], ['land'], ['land', 'cover'], ['land', 'fence'], ['city'], ['terrain', 'rectangle'], ['remove']];
 for (const group of [0, 4, 8, 12, 15, 18].map((from, i, all) => pages.slice(from, all[i + 1]))) test(`construction cards keep one size while the pointer previews, refuses and builds: ${group[0][0]} to ${group.at(-1)![0]}`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/'); await ready(page); const original = await save(page);
@@ -94,7 +94,7 @@ for (const locale of ['en', 'ja'] as const) test(`every refusal and instruction 
   await page.goto('/'); await ready(page, locale); await openTask(page, 'build');
   const text: Record<string, string> = JSON.parse(readFileSync(`src/locales/${locale}/app.json`, 'utf8'));
   const refusals = [...reasonKeys('railway-edit', 'railwayReasons'), ...reasonKeys('terrain-edit', 'terrainReasons'), 'geometryFailed', 'railStale', 'cornerStale', 'removeStale', 'removeTerrainHelp', 'removeNoRailway',
-    'removeNothing', 'removeUnavailable', 'railPreviewRequestRejected', 'terraceBatchInvalid', 'authoringInvalid', 'rectangleInvalid', 'cityMissing', 'cityInvalid', 'stadiumMissing', 'stadiumInvalid',
+    'removeNothing', 'removeUnavailable', 'railPreviewRequestRejected', 'terraceBatchInvalid', 'authoringInvalid', 'rectangleInvalid', 'cityMissing', 'cityInvalid',
     'platformNotFound', 'platformGeometry', 'platformRail', 'stationNotFound', 'stationGround', 'trainOutside', 'stairTarget', 'stairNeighbor', 'passageTarget', 'passageGeometry', 'landNoCells',
     'roadAccessoryOccupied', 'cornerAdjustBlocked', 'forestUnavailable', 'moneyLimit', 'worldObjectLimit'];
   const helps = [...Object.keys(text).filter(key => key.startsWith('taskHelp')), 'removePick', 'paintReady'];

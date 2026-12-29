@@ -315,9 +315,6 @@ export async function openTask(page: Page, tool: Tool, tap = false) {
   }
   await expect(canvas).toHaveAttribute('data-tool', tool);
   await expect(button).toHaveAttribute('aria-pressed', 'true');
-  // City buildings brings its catalog; the stadium's card needs none.
-  const catalog = page.locator('#building-catalog');
-  if (tool === 'stadium' && await catalog.isVisible()) { await press(catalog.locator('.panel-actions > button:not(.sheet-toggle)')); await expect(catalog).toHaveCount(0); }
 }
 // The open task is exactly this one (the map's data-tool), with its strip button
 // pressed when it has one.

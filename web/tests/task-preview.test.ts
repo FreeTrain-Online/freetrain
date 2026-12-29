@@ -1,7 +1,8 @@
 // The task cards' pictures (owner direction 29 December 2026), after ExAV's construction windows.
 import assert from 'node:assert/strict';
 import { bundledCatalog } from './helpers/prepared-content.ts';
-import { initialCatalogSelection, passageMaterials, platformStyles, poleTypes, signalTypes, specialRails, specialStructures } from '../src/lib/building-catalog.ts';
+import { stadiumDefinition } from '../src/lib/stadium-edit.ts';
+import { initialCatalogSelection, passageMaterials, platformStyles, poleTypes, signalTypes, specialRails } from '../src/lib/building-catalog.ts';
 import type { Layer } from '../src/lib/content-recipes.ts';
 import { groundCatalogDefinitions } from '../src/lib/land-edit.ts';
 import { landPropertyArt } from '../src/lib/land-property-art.ts';
@@ -23,7 +24,7 @@ const subjects: TaskSubject[] = [
   ...roadStyles.map(({ definition }): TaskSubject => ({ kind: 'road', id: definition.recipeId })),
   ...roadCars.map(({ reference }): TaskSubject => ({ kind: 'car', id: reference.recipeId, color: 0 })),
   ...groundCatalogDefinitions.map(({ reference }): TaskSubject => ({ kind: 'cover', id: reference.recipeId })),
-  ...[initialCatalogSelection.station, initialCatalogSelection.city, initialCatalogSelection.stationary, initialCatalogSelection.fence, specialStructures[0].preview].map((id): TaskSubject => ({ kind: 'design', id })),
+  ...[initialCatalogSelection.station, initialCatalogSelection.city, initialCatalogSelection.stationary, initialCatalogSelection.fence, stadiumDefinition.reference.recipeId].map((id): TaskSubject => ({ kind: 'design', id })),
 ];
 const project = ([x, y, z]: readonly number[]) => ({ x: 16 * (x + y), y: 8 * (y - x) - 16 * z });
 

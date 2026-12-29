@@ -6,7 +6,7 @@
   // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
   // button, or white at half opacity over black. Icons marked port-drawn have no ExAV art
   // and are drawn in the same grid (owner directions 8 and 29 December).
-  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'signal', 'speed', 'car', 'roadAccessory', 'platform', 'passage', 'landTrade', 'fence', 'stadium', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap', 'rain', 'snow'] as const;
+  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'signal', 'speed', 'car', 'roadAccessory', 'platform', 'passage', 'landTrade', 'fence', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap', 'rain', 'snow'] as const;
   export type ToolIconName = typeof toolIconNames[number];
   export const isToolIconName = (value: string): value is ToolIconName => (toolIconNames as readonly string[]).includes(value);
 </script>
@@ -56,8 +56,6 @@
     <path fill-opacity=".5" d="M8 7l8 4-8 4-8-4z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4.5.500 8 5l3.5-4.5M8 5v6.5M4.8 6h6.4M4.8 8.3h6.4"/>
   {:else if name === 'fence'}<!-- Port-drawn: a picket fence. -->
     <path d="M1 3.5 2.5 1.5 4 3.5V14H1zM6.5 3.5 8 1.5l1.5 2V14h-3zM12 3.5l1.5-2 1.5 2V14h-3zM0 5.5h16V7H0zM0 10h16v1.5H0z"/>
-  {:else if name === 'stadium'}<!-- Port-drawn: a pitch inside its stands. -->
-    <path fill-rule="evenodd" d="M4 1h8l4 4v5l-4 4H4l-4-4V5zM4.5 3.5 2.5 5.5v4l2 2h7l2-2v-4l-2-2z"/><path fill="none" stroke="currentColor" stroke-width=".9" d="M8 3.5v8"/><circle fill="none" stroke="currentColor" stroke-width=".9" cx="8" cy="7.5" r="1.7"/>
   {:else if name === 'followClock'}<!-- DayNight.bmp #0 -->
     <path d="M15 0h1v15H0z"/><circle fill="#fff" stroke="currentColor" stroke-opacity=".5" stroke-width=".6" cx="4.5" cy="4.5" r="2.3"/><path fill="none" stroke="currentColor" d="M4.5 0v1.6M4.5 7.4V9M0 4.5h1.6M7.4 4.5H9M1.2 1.2l1.4 1.4M6.4 6.4l1.4 1.4M7.8 1.2 6.4 2.6M2.6 6.4 1.2 7.8"/><path fill="#fff" d="M7.31 9.92A3.8 3.8 0 1 0 12.47 5.5A3.4 3.4 0 0 1 7.31 9.92Z"/>
   {:else if name === 'alwaysDay'}<!-- DayNight.bmp #1 (rays drawn as lines, matching followClock's sun) -->

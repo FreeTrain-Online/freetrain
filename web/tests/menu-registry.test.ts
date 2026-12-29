@@ -76,9 +76,7 @@ Deno.test('every task has a menu item opening the same task (MAN-A01)', () => {
     if (tool.id === 'inspect') continue; // The default state; Escape and the strip return to it.
     const source = (toolbarMenu as Record<string, string>)[tool.id] ?? fail(`No menu equivalent for ${tool.id}`);
     const item = menuItem(source) ?? fail(`Missing menu item ${source}`);
-    // P9-03-A14: the stadium folds into City buildings, whose catalog holds it.
-    const opens = tool.id === 'stadium' ? 'city' : tool.id;
-    if (item.target.kind !== 'tool' || item.target.tool !== opens) fail(`${source} opens another task than ${opens}`);
+    if (item.target.kind !== 'tool' || item.target.tool !== tool.id) fail(`${source} opens another task than ${tool.id}`);
     if (!registry[tool.id === 'build' ? 'rail' : tool.id === 'remove' ? 'demolish' : tool.id]) fail(`Unregistered ${tool.id}`);
   }
   const trains = menuItem(toolbarMenu.fleet)!;
@@ -98,7 +96,7 @@ Deno.test('the tool strip groups every task, and a group opens with its first ta
   same(toolStrip.map(b => [b.id, ...b.items.slice(1).map(i => i.id)]), [
     ['inspect'],
     ['build', 'slope', 'bridge', 'girder', 'tunnel', 'garage'], ['stationary', 'signal', 'speed', 'pole'],
-    ['road', 'accessory', 'car'], ['station', 'platform', 'passage'], ['land', 'fence', 'landTrade'], ['city', 'stadium'], ['terrain'], ['remove'],
+    ['road', 'accessory', 'car'], ['station', 'platform', 'passage'], ['land', 'fence', 'landTrade'], ['city'], ['terrain'], ['remove'],
   ], 'strip groups');
   const held = toolStrip.flatMap(b => b.members);
   if (new Set(held).size !== held.length) fail('A task sits under two strip buttons');

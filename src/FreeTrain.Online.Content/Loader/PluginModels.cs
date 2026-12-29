@@ -217,8 +217,8 @@ public sealed record CoreMetaContributionRecord(
     string Id, string PluginId, string Type, string Implementation, string SourcePath, int Line,
     string? Name, string? FactoryTargetName, string? FactoryTargetImplementation,
     Population? Population, int Capacity, int SizeX, int SizeY, int Height, long Price,
-    XElement RawXml)
-    : TypedContribution(Id, PluginId, Type, Implementation, SourcePath, Line, [], Name);
+    XElement RawXml, ImmutableArray<CategoryMembership> Categories)
+    : TypedContribution(Id, PluginId, Type, Implementation, SourcePath, Line, Categories, Name);
 
 public sealed record OptionalContributionRecord(
     string Id, string PluginId, string Type, string Implementation, string SourcePath, int Line,

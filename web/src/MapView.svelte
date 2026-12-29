@@ -3,7 +3,6 @@
  import {alignFenceEnd,fencePointerSide} from './lib/fence-edit.ts';
  import FixedCityControls from './FixedCityControls.svelte';
  import type {CityPointerTarget} from './lib/fixed-city-edit.ts';
- import StadiumControls from './StadiumControls.svelte';
   import {initialStationLabels,persistStationLabels} from './lib/station-labels.ts';
   import {labelFont,labelSizeRange,validLabelSize} from './lib/name-labels.ts';
   import {loadRailwayDisplay,saveRailwayDisplay} from './lib/railway-display.ts';
@@ -154,7 +153,6 @@
   let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean,mouse?:boolean)=>void;hoverPosition?:(at?:()=>Position|undefined)=>void;hoverPlacement?:(p?:Position)=>void;placeAt?:(p:Position)=>boolean}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
-  let stadiumControls=$state<StadiumControls>(),stadiumPicked=$state<Position>();
   export async function removeCity(position:Position){if(tool!=='remove')activateTool('remove');await tick();removePicked={...position};}
   let stationControls=$state<StationControls>(),stationPicked=$state<Position>(),stationPreview=$state<import('./generated/contracts.ts').StationBuildingPreview>(),platformPreview=$state<import('./lib/wide-platform-edit.ts').StationAccessoryPreview>();
   export async function selectStationBuilding(){await tick();stationControls?.selectBuilding();}
@@ -218,7 +216,7 @@
     cancelGesture();
   }
   function clearTarget() { draftVersion++; previewRequest?.abort(); previewRequest=undefined;geometry=undefined;geometryStatus='idle';rawPosition=undefined;targetRevision=undefined;selectedPosition=undefined;preview=undefined;uncertain=false;dirty=true; }
-  function cancelDraft() { untrack(()=>{landControls?.cancelDraft();landPicked=undefined;landPreview=undefined;cityControls?.cancelDraft();cityPicked=undefined;cityPreview=undefined;stadiumControls?.cancelDraft();stadiumPicked=undefined;railControls?.cancelDraft();removeControls?.cancelDraft();stationControls?.cancelDraft();});stationPicked=undefined;stationPreview=undefined;platformPreview=undefined;removePicked=undefined;removalPath=[];railPicked=undefined;railPreview=undefined;slopePreview=undefined;railPoints=[];rectangleMode=false;terrainStrategy=undefined;rectangleEnd=undefined;terrainSites=undefined;untrack(()=>cornerGeneration++);cornerPicked=undefined;cornerSelection=undefined;clearTarget();anchor=undefined;snapMode=0; }
+  function cancelDraft() { untrack(()=>{landControls?.cancelDraft();landPicked=undefined;landPreview=undefined;cityControls?.cancelDraft();cityPicked=undefined;cityPreview=undefined;railControls?.cancelDraft();removeControls?.cancelDraft();stationControls?.cancelDraft();});stationPicked=undefined;stationPreview=undefined;platformPreview=undefined;removePicked=undefined;removalPath=[];railPicked=undefined;railPreview=undefined;slopePreview=undefined;railPoints=[];rectangleMode=false;terrainStrategy=undefined;rectangleEnd=undefined;terrainSites=undefined;untrack(()=>cornerGeneration++);cornerPicked=undefined;cornerSelection=undefined;clearTarget();anchor=undefined;snapMode=0; }
   async function chooseTarget(raw:Position) {
     clearTarget();rawPosition={...raw};
     const read=view.read;if(!read)return;
@@ -256,7 +254,6 @@
     if(stripOpen){stripOpen=undefined;return;}
     if(tool==='land'&&landControls?.cancelDraft()) {}
     else if(tool==='city'&&cityControls?.cancelDraft()) {}
-    else if(tool==='stadium'&&stadiumControls?.cancelDraft()) {}
     else if(tool==='station'&&stationControls?.cancelDraft()) { /* Clear the quote first. */ }
     else if(railway&&tool==='remove'&&removeControls?.cancelDraft()) { /* First Escape clears the object. */ }
     else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage')&&railControls?.cancelDraft()) { /* First Escape clears the route. */ }
@@ -363,7 +360,7 @@
     if (entry && entry.tool === tool) void tick().then(() => enterEntry(entry));
     // A small world must remain reachable above the narrow tool sheet. Shift
     // only when opening the task; previews/confirmations preserve the camera.
-    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage')){
+    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage')){
       const active=tool;
       void tick().then(()=>{
         const card=document.querySelector('.track-task');
@@ -430,7 +427,6 @@
   const lineTool=()=>railTools.includes(tool)&&tool!=='slope'&&tool!=='car'&&tool!=='accessory';
   function placementControls():MousePlacement|undefined{
     if(tool==='city')return cityControls;
-    if(tool==='stadium')return stadiumControls;
     if(tool==='station')return stationControls;
     if(tool==='land')return landControls;
     if(tool==='remove')return removeControls;
@@ -441,7 +437,6 @@
     if(tool==='land')return landTarget(p);
     if(tool==='remove')return removeTarget(p);
     if(tool==='terrain')return cornerTarget(event);
-    if(tool==='stadium')return stadiumTarget(p);
     if(tool==='station')return stationTarget(p);
     if(railTools.includes(tool))return railTarget(p);
     return cityTarget(p);
@@ -461,11 +456,6 @@
   function placeWithMouse(p:{x:number;y:number},event:PointerEvent){
     const controls=placementControls(),target=controls&&placementTarget(p,event);
     return !!target&&controls!.placeAt(target);
-  }
-  // PlacementController.isSelectable: ground while placing, the stadium itself while removing.
-  function stadiumTarget(p:{x:number;y:number}){
-    if(stadiumControls?.removing()){const hit=renderer?.pick(p,camera.zoom);return hit?{...hit.position}:undefined;}
-    return stadiumControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
   }
   function stationTarget(p:{x:number;y:number}){
     const selected=stationControls?.isRemoving()?renderer?.pick(p,camera.zoom):undefined;
@@ -582,7 +572,6 @@
     else if(railway&&event.pointerType==='mouse'&&!blocked&&!panel&&placeWithMouse(p,event)){}
     else if(railway&&tool==='land'&&!blocked&&!panel){const target=landTarget(p);if(target)landPicked=target;}
     else if(railway&&tool==='city'&&!blocked&&!panel){cityPicked=cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);}
-    else if(railway&&tool==='stadium'&&!blocked&&!panel)stadiumPicked=stadiumTarget(p);
     else if(railway&&tool==='station'&&!blocked&&!panel)stationPicked=stationTarget(p);
     else if(railway&&tool==='remove'&&!blocked&&!panel){
       removePicked=removeTarget(p);
@@ -913,9 +902,6 @@
   {/if}
   {#if railway && tool==='land' && !panel}
     {#key cornerGeneration}<LandControls {oncatalog} bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.legal&&(p.query.action==='fence'||p.cells.some(c=>c.creekConnections!==undefined))?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
-  {/if}
-  {#if railway && tool==='stadium' && !panel}
-    {#key cornerGeneration}<StadiumControls {oncatalog} bind:this={stadiumControls} {model} {view} picked={stadiumPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onreveal={()=>{heightCut=view.read!.map.levels-1;}}/>{/key}
   {/if}
   {#if railway && tool==='city' && !panel}
     {#key cornerGeneration}<FixedCityControls bind:this={cityControls} {model} {view} picked={cityPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onreveal={()=>{heightCut=view.read!.map.levels-1;}} {oncatalog}/>{/key}

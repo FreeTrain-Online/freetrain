@@ -91,7 +91,7 @@ test('a strip group opens its first task and a toolbar of its tasks, which close
   expect(Math.abs((await pressed.boundingBox())!.x - (await stripButton(page, 'road').boundingBox())!.x)).toBeLessThanOrEqual(1);
   await stripButton(page, 'road').click();
   await page.setViewportSize({ width: 1280, height: 844 });
-  for (const id of ['stationary', 'road', 'station', 'land', 'city'] as const) {
+  for (const id of ['stationary', 'road', 'station', 'land'] as const) {
     await stripButton(page, id).click();
     expect(Math.abs((await pressed.boundingBox())!.y - (await stripButton(page, id).boundingBox())!.y)).toBeLessThanOrEqual(1);
     await stripButton(page, id).click(); await expect(flyout).toHaveCount(0);
@@ -131,7 +131,7 @@ test('the keyboard moves through a strip group and back to its button', async ({
   await page.keyboard.press('Enter'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
   await expect(flyout).toHaveCount(0); await expectTask(page, 'garage');
   // Every letter opens exactly its own task, without the toolbar.
-  for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed'], ['h', 'garage'], ['p', 'car'], ['k', 'stadium']] as const) {
+  for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed'], ['h', 'garage'], ['p', 'car']] as const) {
     await page.locator('canvas.world-canvas').press(letter);
     await expectTask(page, tool); await expect(flyout).toHaveCount(0);
   }

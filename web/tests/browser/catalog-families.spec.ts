@@ -19,7 +19,7 @@ async function empty(p: Page) {
 const ids = {
   tunnel: '{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}', single2: '{FD1635C1-05BF-41af-9185-4891B983E2A4}', syosei: '{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}',
   hedge: '{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4', farmland: '{168C94A9-1D5B-4160-BBD8-21C830DCB752}-0,0', farmland2: '{168C94A9-1D5B-4160-BBD8-21C830DCB752}-1,0',
-  stadium: '{458C17B4-9426-4060-97B5-9A7090664175}', terrace: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}',
+  stadium: '{0EB17496-838E-43c8-941F-896EAF9396AF}', terrace: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}',
 };
 // Category, its number of exact choices, the number of cards that carry art, and one localized title.
 const families = [
@@ -28,7 +28,7 @@ const families = [
   { id: 'road', choices: 3, art: 3, title: 'roadSyosei' },
   { id: 'ground', choices: 51, art: 8, title: 'groundRicefield' },
   { id: 'fence', choices: 17, art: 17, title: 'fenceHighHedge' },
-  { id: 'structure', choices: 2, art: 2, title: 'terraceTool' },
+  { id: 'structure', choices: 1, art: 1, title: 'terraceTool' },
 ] as const;
 
 for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow touch' : 'EN keyboard'} browse select open tasks retain invalidate and observe`, async ({ page, browser, baseURL }) => {
@@ -76,7 +76,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.roadStyle}: ${t.roadSyosei}`);
     await choose('structure', ids.terrace); await expect(tool(t.terrainTool)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByLabel(t.terrainScope, { exact: true })).toHaveValue('terrace');
-    await choose('structure', ids.stadium); await expectTask(page, 'stadium');
+    await choose('city', ids.stadium); await expectTask(page, 'city');
     await choose('fence', ids.hedge); await expect(page.getByLabel(t.landAction, { exact: true })).toHaveValue('fence');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.fenceType}: ${t.fenceLowHedge}`);
     await choose('ground', ids.farmland); await expect(page.getByLabel(t.landAction, { exact: true })).toHaveValue('cover');

@@ -1,5 +1,5 @@
 import type { messages } from './localization.ts';
-export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road' | 'car' | 'accessory';
+export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road' | 'car' | 'accessory';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
   stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'gameOptions', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', session: 'session', help: 'playersManual',
@@ -23,8 +23,6 @@ const field = (labelKey: keyof typeof messages.en, destination: Extract<Descript
 export const registry = {
   land: { kind:'tool', tool:'land', labelKey:'landTask', icon:'rail', availability:'mutation' },
   city: { kind:'tool', tool:'city', labelKey:'cityTask', icon:'rail', availability:'mutation' },
-  // P8-17: the special-structure menu's soccer stadium (PlacementController).
-  stadium: { kind:'tool', tool:'stadium', labelKey:'stadiumTask', icon:'rail', availability:'mutation' },
   game: { kind: 'menu', menu: 'game', labelKey: 'game', icon: 'window', availability: 'live' },
   inspect: { kind: 'tool', tool: 'inspect', labelKey: 'inspectTool', icon: 'pointer', availability: 'live' },
   rail: { kind: 'tool', tool: 'build', labelKey: 'buildTool', icon: 'rail', availability: 'mutation' },
@@ -236,7 +234,6 @@ export const tools = [
   { id: 'station', shortcut: 'J', label: registry.station.labelKey, icon: 'station' },
   {id:'land',shortcut:'O',label:registry.land.labelKey,icon:'land'},
   {id:'city',shortcut:'C',label:registry.city.labelKey,icon:'buildings'},
-  {id:'stadium',shortcut:'K',label:registry.stadium.labelKey,icon:'stadium'},
   { id: 'stationary', shortcut: 'A', label: registry.stationary.labelKey, icon: 'accessory' },
   { id: 'speed', shortcut: 'L', label: registry.speed.labelKey, icon: 'speed' },
   { id: 'pole', shortcut: 'E', label: registry.pole.labelKey, icon: 'pole' },
@@ -287,7 +284,7 @@ export const toolStrip: readonly StripButton[] = [
   strip({ ...item('land'), label: 'groundCoverTask' },
     { id: 'fence', tool: 'land', label: 'fence', icon: 'fence', entry: { tool: 'land', action: 'fence' } },
     { id: 'landTrade', tool: 'land', label: 'landTradeTask', icon: 'landTrade', entry: { tool: 'land', action: 'buy' } }),
-  strip(item('city'), item('stadium')),
+  strip(item('city')),
   strip(item('terrain')), strip(item('remove')),
 ];
 /** The group's item showing now: the open task, on its open page (a station tab or land action). */
@@ -298,7 +295,7 @@ export function activeStripItem(button: StripButton, tool: Tool, page?: string):
 }
 
 // Tasks that exist only in a world carrying the railway/city layers.
-const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','car','accessory','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
+const railwayTools: readonly Tool[] = ['land','city','station','road','car','accessory','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
 // One availability rule for the tool strip, the letter shortcuts and the Game menu.
 export function toolAvailability(id: Tool, world: { railway: boolean; terrain: boolean; reference: boolean; roadAccessories: boolean }, blocked: boolean): 'hidden' | 'disabled' | 'enabled' {
   if (railwayTools.includes(id) && !world.railway || id === 'accessory' && !world.roadAccessories) return 'hidden';
@@ -409,7 +406,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'roadCarTask', 'car'),
   ] },
   { id: 'construction', labelKey: 'menuConstruction', items: [
-    // Half-voxel buildings and the soccer stadium are City buildings catalog categories.
+    // Half-voxel buildings and the soccer stadium are City buildings catalog entries (the stadium has no
+    // task of its own: owner direction 29 December 2026).
     tool(['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
       'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'menuBuildings', 'city'),
     // Rectangle and terraces are the Modify terrain task's scopes.
@@ -462,7 +460,7 @@ export const toolbarMenu = {
   girder: 'core/world/rail/StealSupportedRailContributionImpl.cs', tunnel: 'core/world/rail/TunnelRail.cs',
   garage: 'plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs', signal: 'plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs',
   pole: 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs', speed: 'plugins/SpeedLimit/MenuContributionImpl.cs#0',
-  land: 'menuItem_landProperty', stadium: 'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs',
+  land: 'menuItem_landProperty',
   fleet: 'menuItem_TrainTrading',
 } as const satisfies Partial<Record<Tool | 'fleet', string>>;
 // The only ExAV shortcuts (P9-02 `shortcuts`). Ctrl, not Cmd: Cmd+Q/Cmd+M belong to macOS.

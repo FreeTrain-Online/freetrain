@@ -35,7 +35,8 @@ first task and a horizontal toolbar of the group's tasks; choosing one closes th
 toolbar, and so do Escape, a letter shortcut and a press anywhere else. The open
 group's button returns to Inspect. Track holds the slopes, special
 rails and garage; Railway accessories the signals, speed limits and poles; Road the road accessories and cars; Stations the platforms and passages;
-Land the ground cover, fences and land trading; City buildings the stadium. Letter shortcuts and
+Land the ground cover, fences and land trading. The soccer stadium is a City buildings
+design without a button or letter of its own. Letter shortcuts and
 menu items open an exact task without the toolbar. Road accessories (X) is left out of
 the strip and the menu unless an enabled pack supplies some. The toolbar shows icons only, always
 lines up with its button and may cover the task card; in narrow layouts it hangs below
@@ -243,7 +244,7 @@ MultiSelectorController, PlatformController, StationPassagewayController,
 RailRoadController, AbstractLineController, SlopeRailRoadController,
 RectSelectorController, BorderSelectorController, MountainController,
 TerraceController): there is no confirmation step, and removal acts on click
-as placement does. One-point tasks (City buildings, the stadium, station
+as placement does. One-point tasks (City buildings, station
 buildings, platforms, stairs, railway accessories, signals, poles, slope speed
 markers, slopes, the Remove tool's single objects, and their removal modes)
 quote the pointed voxel or object as the pointer moves and build or remove on a

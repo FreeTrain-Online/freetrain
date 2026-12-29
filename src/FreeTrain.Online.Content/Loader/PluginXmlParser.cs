@@ -723,7 +723,7 @@ public static class PluginXmlParser
                 var targetName = Str("name");
                 var targetImpl = cel.Element("implementation")?.Attribute("name")?.Value.Trim();
                 return new CoreMetaContributionRecord(id, pluginId, type, className, sourcePath, line,
-                    targetName, targetName, targetImpl, null, 0, 0, 0, 0, 0, cel);
+                    targetName, targetName, targetImpl, null, 0, 0, 0, 0, 0, cel, cats);
             }
             case "menu" or "dockingContent" or "newGame" or "trainController" or "accountGenre" or "spriteFactory" or "spriteLoader" or "anonymous":
             {
@@ -739,7 +739,7 @@ public static class PluginXmlParser
                 if (cel.Element("height") != null) h = OptInt("height", 0, 0, 256);
                 long price = cel.Element("price") != null ? Long("price") : 0;
                 return new CoreMetaContributionRecord(id, pluginId, type, impl, sourcePath, line,
-                    OptStr("name"), null, null, pop, cap, sx, sy, h, price, cel);
+                    OptStr("name"), null, null, pop, cap, sx, sy, h, price, cel, cats);
             }
             case "terrainOnlyNewGame":
             {

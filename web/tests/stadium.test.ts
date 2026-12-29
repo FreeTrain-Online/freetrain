@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {parseMessageValue} from '../src/lib/protocol.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
-import {stadiumAt,stadiumDefinition,stadiumQuery,isStadium} from '../src/lib/stadium-edit.ts';
+import {stadiumDefinition,isStadium} from '../src/lib/stadium-edit.ts';
+import {fixedCityAt,fixedCityQuery} from '../src/lib/fixed-city-edit.ts';
 import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {RecipeImageCache} from '../src/lib/content-recipes.ts';
@@ -46,17 +47,14 @@ Deno.test('forged stadium hosts, listeners and capacities reject the whole snaps
  assert.equal(forge(m=>{m.economy.stadiums=[];}),false);
 });
 
-Deno.test('the stadium tool places by definition and removes only a completed stadium it picks',()=>{
+Deno.test('the city command places the stadium by definition and removes the one it picks',()=>{
  const s=fresh(),host=s.mixed!.city!.structures.find(b=>isStadium(b.definition))!,inside={...host.location,x:host.location.x+9,y:host.location.y+5,z:host.location.z+1};
- const place=stadiumQuery(s,{x:3,y:4,z:2},false)!;
+ const place=fixedCityQuery(s,{x:3,y:4,z:2},stadiumDefinition.reference)!;
  assert.deepEqual([place.action,place.definition?.contributionId,place.ownerId,place.height],['place',stadiumDefinition.reference.contributionId,'0',undefined]);
- assert.equal(stadiumAt(s,inside)?.id,host.id);
- const remove=stadiumQuery(s,inside,true)!;
+ assert.equal(fixedCityAt(s,inside)?.id,host.id);
+ const remove=fixedCityQuery(s,inside,null,true)!;
  assert.deepEqual([remove.action,remove.definition,remove.ownerId,remove.expectedOwnerRevision],['remove',null,host.id,host.revision]);
- assert.equal(stadiumQuery(s,{...inside,x:host.location.x+10},true),undefined);
- // Another city company is not selectable by the stadium tool.
- const other=s.mixed!.city!.structures.find(b=>!isStadium(b.definition))!;
- assert.equal(stadiumAt(s,other.location),undefined);
+ assert.equal(fixedCityQuery(s,{...inside,x:host.location.x+10},null,true),undefined);
 });
 
 const images=()=>new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});

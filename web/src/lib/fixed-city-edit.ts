@@ -8,11 +8,11 @@ import {catalogContribution} from './catalog-index.ts';
 import {railwayRevision} from './railway-edit.ts';
 export {stationBuildingFence as fixedCityFence} from './station-building-edit.ts';
 // Exact authored identities carry their own footprint and baked orientation.
-export const fixedCityDefinitions=cityProfile.structures.filter(d=>['fixed','variable','half'].includes(d.kind));
+export const fixedCityDefinitions=cityProfile.structures.filter(d=>['fixed','variable','half','stadium'].includes(d.kind));
 export interface CityCatalogChoice {height:number;side:'back'|'fore';direction:0|2|4|6;color:number}
 export interface CityPointerTarget {position:Position;offset?:Point}
-/** A fixed, variable or half-voxel city definition by recipe ID. */
-export const fixedCityDefinition=(id:string)=>{const d=cityStructureByRecipe(id);return d&&d.kind!=='stadium'?d:undefined;};
+/** A city building definition (fixed, variable, half-voxel or the soccer stadium) by recipe ID. */
+export const fixedCityDefinition=cityStructureByRecipe;
 export function cityCatalogChoice(id:string,choices:Record<string,CityCatalogChoice>={}):CityCatalogChoice {
  const d=fixedCityDefinition(id)!;
  const v=d.halfVariants.find(v=>v.direction===0&&v.side===0)??d.halfVariants[0];
@@ -90,14 +90,15 @@ function contribField(c: NonNullable<RenderCatalog['contributions']>[number], ta
   return c.declaration?.children.find(n => n.tag === tag)?.text ?? '';
 }
 // A GenericStructure child has no row of its own: its text, categories and player flag are its parent's,
-// and its parent's <design> names the variant (MultiSelectorController's design label).
+// and its parent's <design> names the variant (MultiSelectorController's design label). Any other building's
+// label is its own <type> text; the contribution's `type` property is an internal name and never shown.
 export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fixedCityDefinitions.flatMap(d=>{
  const c=catalogContribution(catalog,d.reference.contributionId);
  if(!c||(c.playerCannotBuild ?? c.declaration?.children.some(n=>n.tag==='playerCannotBuild')))return [];
  const localized=(tag:string)=>contentText(catalog,c,tag,contribField(c,tag),locale);
  const sourceGroup=contribField(c,'group'),sourceSubgroup=contribField(c,'subgroup');
  return [{...d,pluginId:c.pluginId,title:localized('name')||localized('group'),description:localized('description'),
-  orientation:d.generatedFrom?localized('design'):localized('type'),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')}];
+  orientation:d.generatedFrom?localized('design'):contentText(catalog,c,'type',c.declaration?.children.find(n=>n.tag==='type')?.text??'',locale),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')}];
 });}
 // Commercial/VarHeightBuilding.name is the definition name for every city
 // definition, including computer-only ones absent from the player catalog.

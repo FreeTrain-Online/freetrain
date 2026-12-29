@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import { ready,openPanel,exposeMapPoint,liveMixed,bootstrapSnapshot,openTask,expectTaskDisabled, stepClock } from './browser-helpers.ts';
+import { ready,openPanel,exposeMapPoint,liveMixed,bootstrapSnapshot,openTask,expectTaskDisabled, stepClock,chooseCatalogVariant } from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 import type {ObservedSession} from './session.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
@@ -23,7 +23,7 @@ async function demand(p:Page,l:'en'|'ja',expected:string){
  await openPanel(p,'stations',l);await p.getByLabel(texts[l==='en'?0:1].stationSelect,{exact:true}).selectOption('1');await expect(p.getByTestId('station-demand')).toHaveText(expected);
 }
 
-test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural completion, a JA narrow Operator picks and removes it, Observer refused, exact reopen and checkpoint restart',
+test('P8-17 stadium: EN Owner builds it from the City buildings catalog and pays at natural completion, a JA narrow Operator removes it with the Remove tool, Observer refused, exact reopen and checkpoint restart',
  async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(240000);const [en,ja]=texts;
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -41,28 +41,31 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
   await operator.goto('/');await ready(operator,'ja');await observer.goto('/');await ready(observer);
   await operatorSession.ready();await observerSession.ready();
 
-  // EN Owner: the special-structure tool shows the source facts and reviews a
+  // EN Owner: the City buildings card shows the source facts and reviews a
   // level 10x6 site with nothing to pay until completion (ECON-D026).
-  await expectTaskDisabled(observer,'stadium');
-  await openTask(page,'stadium');
-  const card=page.locator('.stadium-task');
+  await expectTaskDisabled(observer,'city');
+  await openTask(page,'city');
+  const catalog=page.locator('#building-catalog');await chooseCatalogVariant(catalog,stadiumId);
+  await expect(catalog.locator('.catalog-active')).toContainText(en.stadiumTask);
+  await page.getByRole('button',{name:en.closeCatalog,exact:true}).click();
+  const card=page.locator('.city-task');
   await expect(card).toContainText(en.stadiumDescription);
-  await expect(card.getByTestId('stadium-facts')).toHaveText(`${en.stationaryDimensions}: 10 × 6 × 2 · ${en.price}: ¥330,000,000 · ${en.stadiumCapacity}: 40,000`);
+  await expect(card.getByText(`${en.stationaryDimensions}: 10 × 6 × 2 · ${en.price}: ¥330,000,000 · ${en.stadiumCapacity}: 40,000`,{exact:true})).toBeVisible();
   const before=await snapshot(page),cash=BigInt(before.cash);
   // A slope-free but occupied site (the station) is refused with the source message.
-  await card.getByLabel(en.stadiumX,{exact:true}).fill('8');await card.getByLabel(en.stadiumY,{exact:true}).fill('8');
+  await card.getByLabel(en.cityX,{exact:true}).fill('8');await card.getByLabel(en.cityY,{exact:true}).fill('8');
   await card.locator('form').getByRole('button',{name:en.stationCheck,exact:true}).click();
-  await expect(card.getByTestId('stadium-status')).toHaveText(en.stadiumInvalid);
-  await card.getByLabel(en.stadiumX,{exact:true}).fill('26');await card.getByLabel(en.stadiumY,{exact:true}).fill('26');
+  await expect(card.getByTestId('city-status')).toHaveText(en.cityInvalid);
+  await card.getByLabel(en.cityX,{exact:true}).fill('26');await card.getByLabel(en.cityY,{exact:true}).fill('26');
   await card.locator('form').getByRole('button',{name:en.stationCheck,exact:true}).click();
-  await expect(card.getByTestId('stadium-status')).toHaveText(en.stadiumLegal);
-  await expect(card.getByTestId('stadium-cost')).toHaveText(`${en.cornerCost}: ¥0 · ${en.stadiumChargedAtCompletion} · ${en.cityCells}: 120`);
+  await expect(card.getByTestId('city-status')).toHaveText(en.cityLegal);
+  await expect(card.getByTestId('city-cost')).toHaveText(`${en.cornerCost}: ¥0 · ${en.stadiumChargedAtCompletion} · ${en.cityCells}: 120`);
   // The Observer's own command is refused by the server.
   const query={expectedWorldEpoch:before.worldEpoch,expectedGeometryRevision:before.mixed.geometryRevision,expectedMinute:before.tick,
    expectedContentVersion:'mixed-railway-content-1',action:'place',position:{x:26,y:26,z:2},
    definition:{packId:'fto-bundled',contributionId:stadiumId,recipeId:stadiumId},ownerId:'0',expectedOwnerRevision:'0'};
   expect((await observerSession.command({type:'command',requestId:'stadium-observer',expectedWorldEpoch:before.worldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'0'}})).code).toBe('notAuthorized');
-  await card.getByRole('button',{name:en.stadiumConfirm,exact:true}).click();
+  await card.getByRole('button',{name:en.cityConfirm,exact:true}).click();
   await expect.poll(async()=>stadiums(await snapshot(operator)).map((b:{construction:unknown[]})=>b.construction.length).join()).toBe('120');
   expect(BigInt((await snapshot(page)).cash)).toBe(cash);
   expect((await snapshot(page)).mixed.economy).toBeUndefined();
@@ -83,17 +86,16 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
   await assertExact([built.owned,built.subsidiary,built.construction.length],[true,null,0],'completed stadium owner');
   await assertExact((await snapshot(operator)).mixed.economy.stadiums.map((s:{ownerId:string})=>s.ownerId),[built.id],'stadium state host');
 
-  // JA narrow Operator: remove mode picks the stadium sprite by touch and
+  // JA narrow Operator: the Remove tool picks the stadium sprite by touch and
   // reviews PThreeDimStructure's 500,000 x 10 x 6 charge (ECON-F006).
-  await openTask(operator,'stadium');
-  const jaCard=operator.locator('.stadium-task');
-  await jaCard.getByRole('radio',{name:ja.stadiumRemove}).check();
+  await openTask(operator,'remove');
+  const jaCard=operator.locator('.remove-task');
   const at=await exposeMapPoint(operator,await point(operator,31,28,2));await operator.touchscreen.tap(at.x,at.y);
-  await expect(jaCard.getByTestId('stadium-status')).toHaveText(ja.stadiumRemovalLegal);
+  await expect(jaCard.getByTestId('remove-status')).toHaveText(ja.removeReady);
   await operator.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stadium-ja-removal-review.png`});
-  await expect(jaCard.getByTestId('stadium-cost')).toHaveText(`${ja.cornerCost}: ¥30,000,000 · ${ja.cityCells}: 120`);
+  await expect(jaCard.getByTestId('city-remove-cost')).toHaveText(`${ja.cornerCost}: ¥30,000,000`);
   const beforeRemoval=BigInt((await snapshot(page)).cash);
-  await jaCard.getByRole('button',{name:ja.stadiumConfirmRemoval,exact:true}).click();
+  await jaCard.getByRole('button',{name:ja.confirmRemoval,exact:true}).click();
   await expect.poll(async()=>stadiums(await snapshot(page)).length).toBe(0);
   const removed=await snapshot(page);
   expect(beforeRemoval-BigInt(removed.cash)).toBe(30_000_000n);
