@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Locator,type Page} from './fixtures.ts';
-import {openTask,canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
+import {openTask,showPanels,canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0';
 const stations=bundledProfilesData().stationProfile;
@@ -22,6 +22,7 @@ async function half(p:Page,t:any,side?:'back'|'fore',direction?:number){
  await cat.getByRole('button',{name:t.closeCatalog,exact:true}).click();
 }
 async function quote(p:Page,t:any,x=14){
+ await showPanels(p);
  await p.getByLabel(t.cityX,{exact:true}).fill(String(x));await p.getByLabel(t.cityY,{exact:true}).fill('12');
  await p.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();
  await expect(p.getByRole('button',{name:t.cityConfirm,exact:true})).toBeEnabled();

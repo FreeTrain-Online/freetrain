@@ -143,7 +143,7 @@
     {/if}
     {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.previewRemoval}</button>{/if}
   </form>
-  <TaskReview {view} idle={status==='idle'} help={text[mode==='line'?'taskHelpLineRemove':'removePick']} onreveal={level>heightCut?onreveal:undefined} testid="remove-status" problem={status==='failed'||status==='stale'||status==='terrain'||!!preview&&!preview.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.removeStale:status==='terrain'?text.removeTerrainHelp:preview?preview.legal?text.removeReady:text[reasons[preview.reason as keyof typeof reasons]??'removeUnavailable']:text[mode==='line'?(point==='from'?'railPickFrom':'railPickTo'):'removePick']}>
+  <TaskReview {view} drafted={hasA||hasB||status!=='idle'} oncancel={cancelDraft} idle={status==='idle'} help={text[mode==='line'?'taskHelpLineRemove':'removePick']} onreveal={level>heightCut?onreveal:undefined} testid="remove-status" problem={status==='failed'||status==='stale'||status==='terrain'||!!preview&&!preview.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.removeStale:status==='terrain'?text.removeTerrainHelp:preview?preview.legal?text.removeReady:text[reasons[preview.reason as keyof typeof reasons]??'removeUnavailable']:text[mode==='line'?(point==='from'?'railPickFrom':'railPickTo'):'removePick']}>
     {#if cityResult}<p data-testid="city-remove-cost">{text.cornerCost}: ¥{BigInt(cityResult.cost).toLocaleString(view.locale)}</p>{/if}
     {#if stationResult}<p data-testid="station-cost">{text.cornerCost}: ¥{BigInt(stationResult.cost).toLocaleString(view.locale)} · {text.stationCells}: {stationResult.positions.length}</p>{/if}
     {#if hasA&&(preview||coordinateFields)}<p data-testid="remove-target">{cityResult?text.cityTask:stationResult?text.stationBuildingTab:result?text[kinds[result.objectKind]]:text[mode==='line'?'removeLine':'removeSingle']}{#if coordinateFields}{' · '}{ax}, {ay}, {level}{#if mode==='line'&&hasB} → {bx}, {by}, {level}{/if}{:else if preview?.positions.length}{' · '}{text.removeAffected}: {preview.positions.length}{/if}</p>{/if}
@@ -155,6 +155,6 @@
     {:else if result?.skipped.length}
       <details open><summary>{text.removeSkipped} ({result.skipped.length})</summary><ul class="remove-skips">{#each result.skipped as s}<li>{s.position.x}, {s.position.y}, {s.position.z}: {text[reasons[s.reason as keyof typeof reasons]??'removeUnavailable']}</li>{/each}</ul></details>
     {/if}
-    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!preview?.legal} onclick={commit}>{text.confirmRemoval}</button><button disabled={view.pending||!hasA&&!hasB&&status==='idle'} onclick={cancelDraft}>{text.cancelPreview}</button>{/snippet}
+    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!preview?.legal} onclick={commit}>{text.confirmRemoval}</button>{/snippet}
   </TaskReview>
 </section>

@@ -14,6 +14,7 @@
   import { isReferenceWorld, isTerrainWorld, isMixedWorld } from './lib/world-identity.ts';
   import { pickTerrainStrategy, pickTerrainIntersection } from './lib/terrain-edit.ts';
   import { dayNightChoices, dayNightLabelKeys, seasonChoices, seasonLabelKeys, latchSeason, loadAppearanceChoice, neutralAppearance, resolveAppearance, saveAppearanceChoice, type Appearance, type AppearanceChoice, type SeasonLatch } from './lib/appearance.ts';
+  import { compactPlacement, placesObjects } from './lib/compact-placement.svelte.ts';
   import { showAppearance } from './lib/shown-appearance.svelte.ts';
   import { toolbar } from './lib/toolbar.ts';
   import { primaryAction } from './lib/primary-action.ts';
@@ -272,6 +273,7 @@
     else if(tool==='terrain'&&painter.state.active){painter.stop();}
     else if(tool==='terrain'&&cornerControls?.cancelDraft()) { /* First Escape clears the review. */ }
     else if (selectedPosition) cancelDraft();
+    else if (compactPlacement.active) compactPlacement.stop();
     else if (tool !== 'inspect') activateTool('inspect');
     cancelGesture();
   }
@@ -366,6 +368,7 @@
   export function activateTool(next: Tool, entry?: ToolEntry, toggle = true) {
     if (!live || availability(next) !== 'enabled') return;
     canvas.dataset.toolActivation = String(++toolActivation);
+    compactPlacement.stop();
     if(narrowRailOffset){camera={...camera,y:camera.y-narrowRailOffset};narrowRailOffset=0;dirty=true;}
     resetInteraction(); tool = toggle && next === tool && next !== 'inspect' ? 'inspect' : next;
     focusMap();
@@ -574,6 +577,8 @@
     if (landProbe) { const at = renderer?.pickLocation(p, { kind: 'ground' }); if (at) onlandprobe?.(at); return; }
     // An observer can look at the settings, so this pick does not need the map to accept commands.
     if(junctionArrows){ondiagrampick?.(renderer?.pick(p,camera.zoom),renderer?.pickLocation(p,{kind:'railOrGround'}));return;}
+    // Working on the map with a placement tool collapses its panels on a phone.
+    if(railway&&placesObjects(tool)&&!deploymentPicking&&!blocked&&!panel)compactPlacement.start();
     if(deploymentPicking){
       if(blocked)return;
       const target=renderer?.pick(p,camera.zoom),location=renderer?.pickLocation(p,{kind:'railOrGround'});
@@ -669,7 +674,7 @@
   $effect(() => {
     const read = view.read;
     if (liveScene && read) {
-      if (epoch !== read.worldEpoch) { epoch = read.worldEpoch; followingTrainId=undefined; renderState='loading'; heightCut=read.map.levels-1;railLevel=Math.min(railLevel,read.map.levels-1);removeLevel=Math.min(removeLevel,read.map.levels-1);resetInteraction(); tool = 'inspect'; frameWorld(); }
+      if (epoch !== read.worldEpoch) { epoch = read.worldEpoch; followingTrainId=undefined; renderState='loading'; heightCut=read.map.levels-1;railLevel=Math.min(railLevel,read.map.levels-1);removeLevel=Math.min(removeLevel,read.map.levels-1);resetInteraction(); compactPlacement.stop(); tool = 'inspect'; frameWorld(); }
       renderer?.setRead(read); dirty = true;
     } else {
       // P9-07: a dropped connection pauses following; reconnecting to the same world resumes it while

@@ -5,7 +5,7 @@ import { previewResponse } from './transport-helpers.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {openTask,canonicalState as state,ready,exposeMapPoint,choosePassageMaterial,stepClock} from './browser-helpers.ts';
+import {openTask,showPanels,canonicalState as state,ready,exposeMapPoint,choosePassageMaterial,stepClock} from './browser-helpers.ts';
 test.use({hasTouch:true});
 const catalog=bundledCatalog();
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
@@ -34,7 +34,7 @@ for(const ja of [false,true])test(`passage ${ja?'JA narrow touch':'EN'} all mate
    const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else if(x===27)await page.mouse.move(exposed.x,exposed.y);else await page.mouse.click(exposed.x,exposed.y);
   }
   await expect(confirm).toBeEnabled();await expect(page.getByLabel(ja?'通路の始点 X':'Passage start X',{exact:true})).toHaveValue('24');await expect(page.getByLabel(ja?'通路の終点 X':'Passage end X',{exact:true})).toHaveValue('27');await assertExact(await save(page),initialBytes,"await save(page)");
-  await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();
+  await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await showPanels(page);
   for(const material of ['concrete','brown','green']){
    const before=await save(page),q=await quote(page,ja,material);expect(q.legal,q.reason).toBe(true);expect(q.cost).toBe('0');expect(q.positions).toHaveLength(4);await assertExact(await save(page),before,"await save(page)");
    await page.getByRole('button',{name:ja?'通路のプレビューを表示':'Show passage preview',exact:true}).click();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-station-ghost-ready','true');
@@ -109,7 +109,7 @@ for(const ja of [false,true])test(`stairs ${ja?'JA narrow touch':'EN'} materials
     await expect(confirm).toBeEnabled();await expect(page.getByLabel(ja?'階段 X':'Stair X',{exact:true})).toHaveValue('25');await expect(page.getByLabel(ja?'階段 Y':'Stair Y',{exact:true})).toHaveValue('26');
    }
    // Leaving the map drops a hover quote.
-   if(material==='concrete'&&!ja)await page.mouse.move(0,0);else await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await expect(confirm).toBeDisabled();
+   if(material==='concrete'&&!ja)await page.mouse.move(0,0);else await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await expect(confirm).toBeDisabled();await showPanels(page);
    await stair(material);await confirm.click();await waitForExact(async()=>(await state(peer)).mixed.stationGraph.platforms[0].yards[1].outlook,{kind:'stair',material,bridge:false,upward:false},"async()=>(await state(peer)).mixed.stationGraph.platforms[0].yards[1].outlook");
    await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stairs-${ja?'ja':'en'}-${material}.png`});
    const bytes=await save(page),now=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+now.worldEpoch,{data:bytes})).ok()).toBe(true);await ready(page,ja?'ja':'en');await assertExact(await save(page),bytes,"await save(page)");await task(page,ja);

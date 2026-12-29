@@ -317,7 +317,7 @@
     {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.railCheck}</button>{/if}
   </form>
   {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
-  <TaskReview {view} idle={status==='idle'} {help} onreveal={level>heightCut?onreveal:undefined} testid="rail-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}>
+  <TaskReview {view} drafted={hasA||hasB||!!result} oncancel={cancelDraft} idle={status==='idle'} {help} onreveal={level>heightCut?onreveal:undefined} testid="rail-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}>
     {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'}{' · '}{text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
     {#if stationaryTarget}<p>{text.stationaryTarget}: {view.locale==='ja'?stationaryTarget.groupJa:stationaryTarget.groupEn} · {stationaryTarget.variant}</p>{/if}
     {#if infrastructure==='speed'&&(result||coordinateFields)}<p data-testid="speed-membership">{text.speedMembership}: {result ? coordinateFields ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : [...new Set(result.cells.map(c=>speedNames(c.position)))].join(' · ') : text.speedMembershipHint}</p>{/if}
@@ -328,6 +328,6 @@
     {/if}
     {#if multiNode&&coordinateFields}<p class="hint" data-testid="rail-nodes">{text.railNodes}: {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
     {#if coordinateFields}<p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>{/if}
-    {#snippet actions()}<button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal||missingDesign} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button>{/snippet}
+    {#snippet actions()}<button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal||missingDesign} onclick={commit}>{text[wording.confirm]}</button>{/snippet}
   </TaskReview>
 </section>

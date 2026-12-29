@@ -499,6 +499,18 @@ side sheet, regardless of portrait breakpoint. The initial narrow rail card is
 a bottom sheet too; map remains visible above it. Sheet body scrolls; document
 does not. Modals may temporarily cover more map.
 
+**Compact placement (prototype, 29 December 2026).** On a phone (under 640 px wide, or at
+most 600 px high with a coarse pointer) the catalog and the task card give way to the map once an
+object is picked for placement: a bar along the bottom edge holds the card's review line, Confirm
+and Cancel, and the map navigation stands on it.
+[compact-placement.svelte.ts](../../web/src/lib/compact-placement.svelte.ts) holds the state.
+A catalog design with nothing left to choose collapses the panels at once; one with variants,
+directions or task options shows **Place on map** on its card. With any placement tool the first tap
+on the map collapses them too. Confirm keeps the bar, for the next object. Cancel (and Escape) first
+drops the target, then brings the panels back; so do choosing a tool and View → Building catalog.
+The card stays mounted, so its options and quote are kept, and the camera does not move. Removal and
+terrain tools keep their cards.
+
 Use `100vh` then `100dvh`, bounded grid `minmax(0,1fr)`, zero min sizes and
 logical properties; account for safe areas and visualViewport/keyboard height.
 Never solve overflow by clipping controls. Move summaries to menus under text

@@ -104,12 +104,22 @@ export async function setHeightCut(page: Page, level: number) {
 export const catalogCard = (catalog: Locator, id: string) => catalog.locator(`.catalog-item[data-variants~="${id}"]`);
 export const catalogVariantIds = (catalog: Locator) => catalog.locator('.catalog-item').evaluateAll(cards =>
   cards.flatMap(card => card.getAttribute('data-variants')!.split(' ')));
+// On a phone, picking an object or tapping the map with a placement tool leaves only the review and its buttons
+// (compact-placement.spec.ts). Cancel drops the target, then brings the catalog and the task's options back.
+export async function showPanels(page: Page) {
+  const compact = page.locator('.map-stage.compact-placement');
+  await expect(async () => {
+    if (await compact.count()) await compact.locator('.task-confirm .form-actions button:not(.primary)').click({ timeout: 1000 });
+    await expect(compact).toHaveCount(0, { timeout: 250 });
+  }).toPass({ timeout: 10_000 });
+}
 // Selects a design as a player does: its card, then its button when the card holds several.
 export async function chooseCatalogVariant(catalog: Locator, id: string, press = (target: Locator) => target.click()) {
   const card = catalogCard(catalog, id), option = card.locator(`.catalog-options [data-catalog-variant="${id}"]`);
   if (!await option.count()) {
     await press(card.locator('.catalog-item-main'));
     await expect(card).toHaveClass(/catalog-active/);
+    await showPanels(catalog.page());
   }
   if (await card.getAttribute('data-variant') !== id || await option.count()) await press(option);
   await expect(card).toHaveAttribute('data-variant', id);
@@ -118,6 +128,7 @@ export async function chooseCatalogVariant(catalog: Locator, id: string, press =
 // task, choose the card (and optionally its inline direction), then close it so
 // the map stays clear for targeting.
 export async function chooseCatalog(page: Page, id: string, options: { direction?: 0 | 2 | 4 | 6; keepOpen?: boolean; tap?: boolean; art?: boolean; count?: number } = {}) {
+  await showPanels(page);
   const catalog = page.locator('#building-catalog');
   // A catalog left open on another category (e.g. station buildings on the Platforms page)
   // switches to the task's own category through the task's launcher.

@@ -4,13 +4,14 @@
   import { catalogCategories, catalogBrowsableCategories, catalogItems, cityDesigns, genericVariant, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import {cityCatalogChoice,fixedCityDefinition,halfDiamondSvgPoints,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
+  import {compactPlacement} from './lib/compact-placement.svelte.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import SearchIcon from './SearchIcon.svelte';
   import { untrack } from 'svelte';
   let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, oncategory, onselect, oncitychoice, onrandomdesign, onrandomize, onclose }:
     { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;
-      oncategory: (category: CatalogCategory) => void; onselect: (category: CatalogCategory, id: string, direction?: SignalDirection) => void;
+      oncategory: (category: CatalogCategory) => void; onselect: (category: CatalogCategory, id: string, direction?: SignalDirection, /** Nothing is left to choose: go on to the map. */ place?: boolean) => void;
       oncitychoice?: (id: string, patch: Partial<CityCatalogChoice>) => void;
       onrandomdesign?: (enabled: boolean) => void; onrandomize?: (designs: string[]) => void; onclose: () => void } = $props();
   // The shell replaces its view on every publication. A derived value stops an unchanged member
@@ -67,6 +68,11 @@
   // Directions offered inline by a card (signals, platforms and half-voxel fronts).
   const directionOf = (cardCategory: CatalogCategory, active: boolean) => cardCategory === 'platform' ? platformDirection : active ? signalDirection : 0;
   const halfSides = ['back', 'fore'] as const;
+  // A design with something left to choose, on its card or in its task (a height, a colour, a
+  // length), waits for "Place on map" on a phone. Any other goes straight to the map.
+  const hasOptions = (cardCategory: CatalogCategory, item: CatalogItem, id: string) => item.variants.length > 1
+    || ['signal', 'platform', 'passage', 'speed', 'car'].includes(cardCategory)
+    || cardCategory === 'city' && ['half', 'variable'].includes(fixedCityDefinition(id)?.kind ?? '');
 </script>
 <!-- P9-11: on a phone, an open category tree expands the sheet. -->
 <aside id="building-catalog" class="building-catalog" class:catalog-expanded={expanded || treeOpen} aria-label={text.buildings}>
@@ -103,7 +109,7 @@
         {@const random = cardCategory === 'city' && randomDesign && item.variants.length > 1}
         {@const generic = cardCategory === 'city' ? chosen.generic : undefined}
         <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id} data-variants={item.variants.map(variant => variant.id).join(' ')}>
-          <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id)}>
+          <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id, undefined, !hasOptions(cardCategory, item, chosen.id))}>
             {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
             <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
@@ -165,6 +171,9 @@
                   {/each}
                 </div>
               </div>
+            {/if}
+            {#if compactPlacement.available && hasOptions(cardCategory, item, chosen.id)}
+              <div class="catalog-place"><button class="primary" disabled={pending} onclick={() => onselect(cardCategory, chosen.id, undefined, true)}>{text.placeOnMap}</button></div>
             {/if}
           {/if}
         </li>

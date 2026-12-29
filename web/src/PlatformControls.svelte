@@ -90,9 +90,10 @@
  </fieldset>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
- <TaskReview {view} idle={status==='idle'} help={text[action==='remove'?'taskHelpPlatformRemove':'taskHelpPlatform']} onreveal={level>heightCut?onreveal:undefined} testid="platform-status" problem={status==='failed'||status==='stale'||status==='missing'||status==='invalid'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.platformNotFound:status==='invalid'?text.platformGeometry:result?result.legal?text.platformLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
+ <TaskReview {view} drafted={!!result||status==='checking'} oncancel={reset} idle={status==='idle'} help={text[action==='remove'?'taskHelpPlatformRemove':'taskHelpPlatform']} onreveal={level>heightCut?onreveal:undefined} testid="platform-status" problem={status==='failed'||status==='stale'||status==='missing'||status==='invalid'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.platformNotFound:status==='invalid'?text.platformGeometry:result?result.legal?text.platformLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:''}>
    {#if result}<p data-testid="platform-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.stationCells}: {result.positions.length}</p>{/if}
-   {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text[action==='remove'?'confirmRemoval':wide?'platformWideConfirm':'platformConfirm']}</button><button disabled={view.pending||(!result&&status!=='checking')} onclick={reset}>{text.cancelPreview}</button><button type="button" disabled={!result?.positions.length} onclick={()=>onframe(result!.positions)}>{text.platformFrame}</button>{/snippet}
+   {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text[action==='remove'?'confirmRemoval':wide?'platformWideConfirm':'platformConfirm']}</button>{/snippet}
+   {#snippet extra()}<button type="button" disabled={!result?.positions.length} onclick={()=>onframe(result!.positions)}>{text.platformFrame}</button>{/snippet}
  </TaskReview>
 </section>
 

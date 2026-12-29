@@ -785,6 +785,7 @@
   "catalogNoResults": "一致する対象がありません。検索語を変えてください。",
   "catalogPreviewUnavailable": "プレビューを表示できません",
   "chooseFromCatalog": "一覧から選択",
+  "placeOnMap": "地図に配置",
   "closeCatalog": "建物類別一覧を閉じる",
   "objectAuthor": "作者",
   "objectPlugin": "プラグイン",

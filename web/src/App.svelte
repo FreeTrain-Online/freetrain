@@ -82,6 +82,7 @@
   import type { Locale, Messages } from './lib/localization.ts';
   import PanelFrame from './PanelFrame.svelte';
   import BuildingCatalog from './BuildingCatalog.svelte';
+  import { compactPlacement, placesObjects } from './lib/compact-placement.svelte.ts';
   import { speedLimitAt } from './lib/speed-limit-display.ts';
   import { terrainDescription } from './lib/ground-cover.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
@@ -507,10 +508,10 @@
   function openPanel(next: Panel, source?: HTMLElement) {
     if (next === 'help') { manualStart = manualUrl(view.locale, panel, tool); infoDialog = 'manual'; menu = undefined; return; }
     if (next === 'catalog' && reference) {
-      const nextOpen = !catalogOpen || !!panel;
+      const nextOpen = !catalogOpen || !!panel || compactPlacement.active;
       request(() => {
         if (source) catalogLauncher = visibleLauncher();
-        panel = undefined; catalogOpen = nextOpen;
+        panel = undefined; catalogOpen = nextOpen; compactPlacement.stop();
         if (!nextOpen) void tick().then(() => closeCatalogFocus());
         // P9-11: CategoryTreeWnd is the View menu's docking content, so its item
         // opens the catalog with the category tree shown and focused.
@@ -571,7 +572,7 @@
     else if (visibleLauncher()) visibleLauncher()?.focus({ preventScroll: true });
     else map?.focusMap();
   }
-  function chooseCatalogItem(category: CatalogCategory, id: string, direction?: SignalDirection) {
+  function chooseCatalogItem(category: CatalogCategory, id: string, direction?: SignalDirection, place = false) {
     if (view.pending || saveBusy || synchronizing) return;
     const choose = () => {
       catalogCategory = category;
@@ -583,6 +584,8 @@
         if (tool !== target.tool) map?.activateTool(target.tool, target.entry, false);
         else if (target.entry) map?.enterEntry(target.entry);
         if (category === 'station') void map?.selectStationBuilding();
+        // The choice is complete: a phone hides the panels and shows the map.
+        if (place && compactPlacement.available && placesObjects(tool)) { compactPlacement.start(); map?.focusMap(); }
       }
     };
     if (stadiumDirty) request(choose); else choose();
@@ -790,7 +793,7 @@
       </div>
     </div>
   {/if}
-  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing||!!mapDiagramId} class:with-catalog={live && catalogOpen && !panel}>
+  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing||!!mapDiagramId} class:with-catalog={live && catalogOpen && !panel} class:compact-placement={live && !panel && placesObjects(tool) && compactPlacement.active}>
     <MapView bind:followingTrainId deploymentPicking={placing&&view.role!=='observer'} ondeploymentpick={(position,trainId)=>fleetControls?.pickOnMap(position,trainId)} ondeploymenthover={position=>fleetControls?.hoverOnMap(position)} {placementOutline} junctionArrows={diagramArrows} ondiagrampick={(picked,location)=>fleetControls?.pickDiagramTarget(picked,location)} directionTrainId={panel==='fleet'?placementTrainId:panel==='inspector'?fleetTrain?.id:undefined} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {smoothTrains} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} ontraininformation={openTrainInformation} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
@@ -840,7 +843,7 @@
       </nav>
     {/if}
     {#if live && catalogOpen && !panel}
-      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
+      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)],undefined,true)} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
     {/if}
     {#if live && panel && panel !== 'view'}
       <!-- A name applies when its field loses focus; Return leaves the field and Escape restores the name. -->

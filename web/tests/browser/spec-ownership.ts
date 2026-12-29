@@ -21,6 +21,7 @@ export function validateSpecOwnership(
 export const browserSpecs = {
   'canonical': [
     'tool-cards.spec.ts',
+    'compact-placement.spec.ts',
     'placement-ghosts.spec.ts',
     'land-trading.spec.ts',
     'static-ground.spec.ts',

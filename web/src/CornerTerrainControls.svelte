@@ -158,7 +158,7 @@
     {#if coordinateFields}<button disabled={blocked||status==='checking'}>{scope==='terrace'?text.terraceCheck:text.cornerCheck}</button>{/if}
 
   </form>
-  <TaskReview {view} idle={status==='idle'&&!paintProblem&&!paintState.active} help={text[scope==='paint'?'paintReady':'taskHelpTerrain']} testid="corner-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.cornerStale:result?result.legal?text.cornerLegal:text[terrainReasons[result.reason??'invalidInput']]:text.pickTile}>
+  <TaskReview {view} drafted={!!result} oncancel={()=>{clear();onreset();}} idle={status==='idle'&&!paintProblem&&!paintState.active} help={text[scope==='paint'?'paintReady':'taskHelpTerrain']} testid="corner-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.cornerStale:result?result.legal?text.cornerLegal:text[terrainReasons[result.reason??'invalidInput']]:text.pickTile}>
     {#if scope==='paint'}
       <p role="status" data-testid="paint-status" class:problem={paintProblem} data-active={paintState.active}>{#if paintProblem||coordinateFields}{paintState.status==='blocked'?text.cornerAdjustBlocked:text[paintState.status==='painting'?'paintActive':paintState.status==='failed'?'paintFailed':'paintReady']} · {text.paintChanges}: {paintState.completed}{/if}</p>
       {#if paintState.status==='blocked'&&paintState.reason&&paintState.reason in terrainReasons}<p>{text[terrainReasons[paintState.reason as keyof typeof terrainReasons]]}</p>{/if}
@@ -171,7 +171,7 @@
       <ul class="corner-changes">{#each result.changes as c}<li>{c.position.x}, {c.position.y}: {c.beforeGround} [{c.beforeNE},{c.beforeSE},{c.beforeSW},{c.beforeNW}] → {c.afterGround} [{c.afterNE},{c.afterSE},{c.afterSW},{c.afterNW}]{#if c.losesForest}{' · '}{text.cornerForestLoss}{/if}{#if c.losesOwnership}{' · '}{text.cornerOwnershipLoss}{/if}</li>{/each}</ul>
       {/if}
     {/if}
-    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={()=>commit()}>{text.confirmTerrain}</button><button disabled={view.pending||!result} onclick={()=>{clear();onreset();}}>{text.cancelPreview}</button>{/snippet}
+    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={()=>commit()}>{text.confirmTerrain}</button>{/snippet}
   </TaskReview>
 </section>
 

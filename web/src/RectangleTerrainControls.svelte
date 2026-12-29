@@ -98,7 +98,7 @@
     {#if !authoring&&!terrace}<label><input type="checkbox" bind:checked={soft} disabled={blocked||action!=='raise'} onchange={reset}/>{text.rectangleSoft}</label>{/if}
     {#if coordinateFields}<button disabled={blocked||status==='checking'||authoring&&action==='plantForest'&&!selectedForest}>{terrace?text.terraceCheck:authoring?text.previewDecorations:text.rectangleCheck}</button>{/if}
   </form>
-  <TaskReview {view} idle={status==='idle'&&!(authoring&&action==='plantForest'&&!selectedForest)} help={text[authoring&&action==='placeCreek'?'taskHelpCreek':'taskHelpArea']} testid="rectangle-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?(terrace?text.terraceBatchInvalid:authoring?text.authoringInvalid:text.rectangleInvalid):status==='stale'?text.cornerStale:result?result.legal?(terrace?text.terraceBatchReady:authoring?text.authoringLegal:text.cornerLegal):text[terrainReasons[result.reason??'invalidInput']]:anchor?text.rectanglePickEnd:text.pickTile}>
+  <TaskReview {view} drafted={!!anchor||!!result} oncancel={()=>{clear();onreset();}} idle={status==='idle'&&!(authoring&&action==='plantForest'&&!selectedForest)} help={text[authoring&&action==='placeCreek'?'taskHelpCreek':'taskHelpArea']} testid="rectangle-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?(terrace?text.terraceBatchInvalid:authoring?text.authoringInvalid:text.rectangleInvalid):status==='stale'?text.cornerStale:result?result.legal?(terrace?text.terraceBatchReady:authoring?text.authoringLegal:text.cornerLegal):text[terrainReasons[result.reason??'invalidInput']]:anchor?text.rectanglePickEnd:text.pickTile}>
     {#if authoring&&action==='plantForest'&&!selectedForest}<p role="status" class="problem">{text.forestUnavailable}</p>{/if}
     {#if result}
       {#if !coordinateFields}<p>{text.cornerCost}: {result.cost}{#if terrace}{' · '}{text.terraceBatchCount}: {result.changes.length}{/if}{#if result.decorations}{' · '}{text.authoringCells}: {result.decorations.length}{/if}{#if result.skipped.length}{' · '}{text.cornerSkipped}: {result.skipped.length}{/if}{#if result.changes.some(c=>c.losesForest)}{' · '}{text.cornerForestLoss}{/if}{#if result.changes.some(c=>c.losesOwnership)}{' · '}{text.cornerOwnershipLoss}{/if}</p>{:else}
@@ -111,6 +111,6 @@
       <ul class="corner-changes">{#each result.changes as c}<li>{c.position.x}, {c.position.y}: {c.beforeGround} [{c.beforeNE},{c.beforeSE},{c.beforeSW},{c.beforeNW}] → {c.afterGround} [{c.afterNE},{c.afterSE},{c.afterSW},{c.afterNW}]{#if c.losesForest}{' · '}{text.cornerForestLoss}{/if}{#if c.losesOwnership}{' · '}{text.cornerOwnershipLoss}{/if}</li>{/each}</ul>
       {/if}
     {/if}
-    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.confirmTerrain}</button><button disabled={view.pending||(!anchor&&!result)} onclick={()=>{clear();onreset();}}>{text.cancelPreview}</button>{/snippet}
+    {#snippet actions()}<button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.confirmTerrain}</button>{/snippet}
   </TaskReview>
 </section>

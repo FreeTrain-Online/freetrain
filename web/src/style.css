@@ -121,6 +121,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-option-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
 .catalog .catalog-option-buttons button { width: auto; justify-content: center; padding: 2px 6px; }
 .catalog-option-buttons button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+.catalog-place { padding: 0 8px 8px; }
+.catalog .catalog-place button { justify-content: center; }
 .half-diamond-icon { display: inline-block; width: 18px; height: 11px; vertical-align: -1px; margin-inline-end: 4px; flex-shrink: 0; }
 .city-half-controls { display: grid; gap: 6px; margin-block: 6px; }
 .city-half-controls .catalog-option-buttons button { display: inline-flex; align-items: center; }
@@ -283,6 +285,15 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .catalog-preview img { width: 72px; height: 64px; }
   .with-catalog .tool-card { width: calc(100% - 16px); max-height: 42%; }
 }
+/* compact-placement.svelte.ts: with an object picked on a phone, the catalog and all of the task card but its
+   review and buttons give way to the map. The map controls stand on the bar. */
+.compact-placement { --placement-bar: calc(2lh + var(--target) + 27px); }
+.compact-placement .building-catalog, .compact-placement .tool-card > :not(.task-confirm, :has(.task-confirm)), .compact-placement .tool-card > :has(.task-confirm) > :not(.task-confirm) { display: none; }
+.map-stage.compact-placement .tool-card { inset: auto 0 0; box-sizing: border-box; width: 100%; height: var(--placement-bar); max-height: none; padding: 4px 8px; border-width: 1px 0 0; overflow: hidden; }
+.compact-placement .task-confirm .form-actions { flex-wrap: nowrap; }
+.compact-placement .task-confirm .form-actions button { flex: 1 1 0; min-width: 0; min-height: var(--target); }
+.compact-placement .map-navigation { inset-block-end: calc(var(--placement-bar) + 8px); }
+.compact-placement .map-overview { inset-block-end: calc(var(--placement-bar) + var(--target) + 16px); }
 /* Transient overlays consume the complete gesture; native modal dialogs make
    the remaining document inert, including canvas and portalled controls. */
 .menu-dismiss { position: fixed; inset: var(--bar) 0 0; width: 100%; border: 0; padding: 0; background: transparent; box-shadow: none; z-index: 39; cursor: default; }
