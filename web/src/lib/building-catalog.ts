@@ -10,6 +10,7 @@ import { messages, type Locale } from './localization.ts';
 import {speedIcons} from './speed-limit-display.ts';
 import {roadDescription,roadGroupText,roadStyles,roadTitle} from './road-art.ts';
 import {roadCars,roadCarModel,roadCarSourceModel,roadCarTitle} from './road-cars.ts';
+import {roadAccessories,roadAccessoryTitle} from './road-accessories.ts';
 import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './land-edit.ts';
 import {fenceDefinitions,fenceLabel} from './fence-edit.ts';
 import {stadiumDefinition} from './stadium-edit.ts';
@@ -30,6 +31,7 @@ export const catalogCategories = [
   { id: 'pole', label: 'poleTask' },
   { id: 'specialRail', label: 'catalogSpecialRails' },
   { id: 'road', label: 'roadTask' },
+  { id: 'accessory', label: 'roadAccessories' },
   { id: 'car', label: 'roadCarTask' },
   { id: 'city', label: 'cityTask' },
   { id: 'ground', label: 'menuGround' },
@@ -111,11 +113,10 @@ export const specialStructures = [
   { id: '{458C17B4-9426-4060-97B5-9A7090664175}', label: 'stadiumTask', description: 'stadiumDescription', preview: stadiumDefinition.reference.recipeId, tool: { tool: 'stadium' } },
   { id: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}', label: 'terraceTool', description: 'catalogTerraceDescription', preview: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}', tool: { tool: 'terrain', entry: { tool: 'terrain', scope: 'terrace' } } },
 ] as const satisfies readonly { id: string; label: keyof typeof messages.en; description: keyof typeof messages.en; preview: string; tool: { tool: Tool; entry?: ToolEntry } }[];
-export const roadPreviewPatterns = 3;
 export const initialCatalogSelection: Record<CatalogCategory, string> = {
   city: fixedCityDefinitions[0].reference.recipeId, signal: signalTypes[0].id, stationary: stationaryTypes[0].id, station: stationDefinitions[0].reference.recipeId,
   platform: platformStyles[0].id, passage: passageMaterials[0].id, speed: speedTypes[0].id, pole: poleTypes[0].id, specialRail: specialRails[1].id,
-  road: roadStyles[0].definition.contributionId, car: roadCars[0]?.reference.contributionId ?? '', ground: staticGroundDefinitions[0].reference.recipeId,
+  road: roadStyles[0].definition.contributionId, car: roadCars[0]?.reference.contributionId ?? '', accessory: roadAccessories[0]?.reference.contributionId ?? '', ground: staticGroundDefinitions[0].reference.recipeId,
   fence: fenceDefinitions.find(d => !d.remover)!.reference.recipeId, structure: specialStructures[0].id,
 };
 export const emptyCatalogQueries = (): Record<CatalogCategory, string> =>
@@ -238,6 +239,9 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
     return single(c.reference.contributionId, roadCarTitle(c, locale), `${text.roadCarDescription} · ${text.roadCarColors}: ${c.colors.toLocaleString(locale)}`,
       { price: 0, group: model, sourceGroup: roadCarSourceModel(c), search: [c.name, model, c.pluginId].join(' ') });
   });
+  // RoadAccessory ControllerForm lists every declaration by name. Placement is free.
+  if (category === 'accessory') return roadAccessories.map(a => single(a.reference.contributionId, roadAccessoryTitle(a, locale, content), text.roadAccessoryDescription,
+    { price: 0, search: [a.name, a.pluginId].join(' ') }));
   if (category === 'structure') return specialStructures.map(s => single(s.id, text[s.label], text[s.description], {
     previewId: s.preview, ...(s.id === specialStructures[0].id ? { price: Number(stadiumDefinition.unitPrice) } : {}) }));
   if (category === 'fence') return fenceDefinitions.map(d => single(d.reference.recipeId, fenceLabel(d.reference.recipeId, locale, content), text.fence));
@@ -297,7 +301,7 @@ const staticIds: Partial<Record<CatalogCategory, readonly string[]>> = {
   signal: signalTypes.map(t => t.id), stationary: stationaryTypes.map(t => t.id), platform: platformStyles.map(s => s.id),
   passage: passageMaterials.map(m => m.id), speed: speedTypes.map(s => s.id), pole: poleTypes.map(p => p.id),
   specialRail: specialRails.map(r => r.id), road: roadStyles.map(s => s.definition.contributionId),
-  car: roadCars.map(c => c.reference.contributionId),
+  car: roadCars.map(c => c.reference.contributionId), accessory: roadAccessories.map(a => a.reference.contributionId),
   ground: groundCatalogDefinitions.map(d => d.reference.recipeId), fence: fenceDefinitions.map(d => d.reference.recipeId),
   structure: specialStructures.map(s => s.id),
 };
@@ -323,7 +327,7 @@ export function catalogTool(category: CatalogCategory, id: string): { tool: Tool
 export function toolCategory(tool: Tool): CatalogCategory | undefined {
   if (tool === 'stadium') return 'structure';
   if (specialRails.some(r => r.tool === tool)) return 'specialRail';
-  return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road', 'car'] as const).find(c => c === tool);
+  return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road', 'car', 'accessory'] as const).find(c => c === tool);
 }
 export const specialRailId = (tool: Tool) => specialRails.find(r => r.tool === tool)?.id;
 /** The designs Random design draws from after a card's choice: every numbered design, or for a

@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
  import {untrack,tick} from 'svelte';
@@ -29,6 +30,7 @@
  const choice=$derived(cityCatalogChoice(definitionId,view.cityChoices));
  const floors=$derived(choice.height*4),side=$derived(choice.side),direction=$derived(choice.direction),color=$derived(choice.color);
  const validHeight=$derived(Number.isSafeInteger(floors)&&floors%4===0&&!!selected&&floors>=selected.minimumHeight*4&&floors<=selected.maximumHeight*4);
+ const pictured=$derived(selected?.kind==='variable'&&!validHeight?undefined:choice);
  let detectCoordinates=true;
  let result=$state<FixedCityPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'|'missing'>('idle');
  let hoveredHalf=$state<CityHalfSelection>();
@@ -114,6 +116,7 @@
 </script>
 <section class="tool-card track-task city-task" use:primaryAction aria-label={text.cityTask}>
  <h2>{text.cityTask}</h2>
+ {#if selected}<TaskPreview subject={{kind:'design',id:definitionId,choice:pictured}} unavailable={text.catalogPreviewUnavailable}/>{/if}
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <p data-testid="catalog-selection">{text.cityType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>

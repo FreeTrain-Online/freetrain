@@ -57,6 +57,12 @@ input[type="range"] { padding: 0; }
 .world-canvas.layered { position: relative; background: none; }
 .tool-strip { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--strip); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 3px; background: var(--ui-menu-bar); border-inline-end: 1px solid var(--border); z-index: 10; }
 .tool-strip button { flex-shrink: 0; font-size: 19px; width: 100%; }
+/* The corner mark shows that a button opens a toolbar of its group's tasks. */
+.tool-strip .tool-group { position: relative; }
+.tool-strip .tool-group::after { content: ''; position: absolute; inset-block-end: 3px; inset-inline-end: 3px; border: 3px solid; border-block-start-color: transparent; border-inline-start-color: transparent; }
+.tool-flyout { position: absolute; inset-block-start: var(--flyout-y, 0); inset-inline-start: var(--strip); max-width: calc(100% - var(--strip) - 8px); display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--ui-menu-bar); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 32; }
+.tool-flyout button { flex: none; width: calc(var(--strip) - 7px); font-size: 19px; }
+.tool-flyout button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* P9-03-A12: the three train buttons read as one split button. */
 .fleet-buttons { display: flex; flex-direction: column; flex-shrink: 0; }
 .fleet-buttons button + button { border-block-start-width: 0; }
@@ -93,7 +99,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .car-colors legend { padding: 0; margin-block-end: 2px; }
 .car-colors .swatch { background: var(--swatch); box-shadow: none; padding: 0; }
 .car-colors .swatch[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: 2px; }
-.car-preview { display: block; width: 96px; height: 80px; image-rendering: pixelated; }
 .catalog { display: grid; gap: 4px; list-style: none; padding: 2px; margin: 0; }
 .catalog button { width: 100%; text-align: start; display: flex; align-items: center; gap: 8px; }
 .catalog strong, .catalog small { display: block; }
@@ -205,6 +210,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .halt-reason ~ .cash-summary { flex: 1 0 auto; }
   .tool-strip { inset: 0 0 auto; width: 100%; height: var(--strip); overflow-x: auto; overflow-y: hidden; flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .tool-strip button { width: var(--target); }
+  .tool-flyout { inset-block-start: var(--strip); inset-inline-start: var(--flyout-x, 0); max-width: 100%; }
+  .tool-flyout button { width: var(--target); }
   .fleet-buttons { flex-direction: row; }
   .fleet-buttons button + button { border-block-start-width: 1px; border-inline-start-width: 0; }
   .map-viewport { inset: var(--strip) 0 0; }

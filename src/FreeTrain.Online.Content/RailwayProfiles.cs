@@ -109,11 +109,14 @@ public static class RailwayProfiles
             bindings[^1] = bindings[^1] with { Colors = colors };
         }
 
+        foreach (var definition in catalog.Definitions.Where(d => d.Type == "roadAccessory"))
+            Add(definition.Id, RailwayHandler.RoadAccessory, recipeHandler: "road-accessory");
+
         foreach (var pack in optional)
             AddPackBindings(pack, bindings, skipped);
-        var dummyCars = bindings.Where(b => b.Handler == RailwayHandler.DummyCar).Select(b => b.Reference).ToHashSet();
+        var decorations = bindings.Where(b => TrafficLifecycle.IsRoadDecoration(b.Handler)).Select(b => b.Reference).ToHashSet();
         return new(terrain, bindings, stock.FleetProfile, StationProfiles.Compose(catalog, optional, terrain, skipped),
-            CityProfiles.Compose(catalog, optional, terrain, skipped, dummyCars.Contains), StockMarketProfiles.Build(catalog.StockMarket));
+            CityProfiles.Compose(catalog, optional, terrain, skipped, decorations.Contains), StockMarketProfiles.Build(catalog.StockMarket));
     }
 
     private static void AddPackBindings(PreparedContentCatalog catalog, List<RailwayBinding> bindings, List<ContentDiagnostic>? skipped)
@@ -178,6 +181,9 @@ public static class RailwayProfiles
                         if (colors is < 1 or > 256) throw new ArgumentException("Dummy car colors out of range.");
                         return new(Ref(d.Id), RailwayHandler.DummyCar, Colors: colors);
                     });
+                    break;
+                case "roadAccessory":
+                    Try(d, () => { Ready(d.Id, "road-accessory"); return new(Ref(d.Id), RailwayHandler.RoadAccessory); });
                     break;
             }
         }

@@ -575,7 +575,7 @@ public class RoadConstructionTests
     }
 
     [Fact]
-    public async Task Road_extensions_bind_original_cars_only_and_admit_no_unimplemented_road_accessory()
+    public async Task The_bundled_road_extensions_are_the_original_cars_and_an_unbound_declaration_fails_closed()
     {
         var city = Profile.City!;
         var catalog = PreparedContentCatalog.Bundled;
@@ -586,12 +586,13 @@ public class RoadConstructionTests
         Assert.Equal(28, city.RoadExtensions[1].Definitions.Length);
         Assert.All(catalog.Definitions.Where(d => d.Type == "DummyCar"), d => Assert.Equal("online.freetrain.road.cars", d.PluginId));
 
-        // A declared roadAccessory instance or invalid extension registration fails closed instead of becoming an inert control.
+        // A declared instance without its state binding, or an invalid extension registration, fails closed instead of becoming an inert control.
         var instance = new PreparedDefinition("{test-road-accessory}", "test.road.accessory", "roadAccessory",
             catalog.Definitions[0].Declaration);
         var declared = CityProfiles.RoadExtensions(catalog.PackId, catalog.Definitions.Add(instance));
         Assert.Equal("{test-road-accessory}", Assert.Single(declared[0].Definitions).ContributionId);
-        Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground, declared));
+        Assert.Throws<ArgumentException>(() => new RailwayProfile(Profile.Terrain, Profile.Bindings, Profile.FleetProfile, Profile.Stations,
+            new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground, declared)));
         Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground,
             [city.RoadExtensions[0], city.RoadExtensions[0]]));
         Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground,

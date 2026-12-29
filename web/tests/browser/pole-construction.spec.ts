@@ -22,7 +22,7 @@ async function target(p:Page,ja=false){
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
 async function track(p:Page,dx:number,dy:number){
- await p.getByRole('button',{name:'Track',exact:true}).click();
+ await openTask(p,'build');
  for(const [name,value] of [['Start X',30],['Start Y',27],['End X',30+dx],['End Y',27+dy],['Track level',1]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
  await p.getByRole('button',{name:'Preview route',exact:true}).click();await p.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
 }

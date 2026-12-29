@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,closePanel,openPanel,ready,setHeightCut} from './browser-helpers.ts';
+import {openTask,canonicalState as state,closePanel,openPanel,ready,setHeightCut} from './browser-helpers.ts';
 import {projectMapPoint,renderedCamera} from './map-picking.ts';
 import {assertExact} from './assertions.ts';
 // P9-06 (P9-D007/D008/D009; MAN-W11, MAN-A14): the height cut as a labelled View slider with the
@@ -113,7 +113,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await page.keyboard.press('Alt+Equal');await cut(page,5);
 
   // 4. Drag pan in a construction tool, for every button, beyond 5 px; Ctrl and Shift each double it.
-  await page.getByRole('button',{name:en.trackTask,exact:true}).click();
+  await openTask(page,'build');
   for(const [mods,factor,button] of [[[],1,'left'],[['Shift'],2,'left'],[['Control','Shift'],4,'left'],[[],1,'right']] as const){
    const before=await renderedCamera(page);
    for(const m of mods)await page.keyboard.down(m);

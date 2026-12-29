@@ -73,7 +73,7 @@ test('garage map picks, keyboard cancellation, mixed track replacement and obser
   }
   await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('1');await expect(page.getByRole('button',{name:'Confirm garage change',exact:true})).toBeEnabled();
   const before=await save(page);await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");
-  await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[31,27],1);await confirm(page,false,true);
+  await openTask(page,'build');await target(page,[30,27],[31,27],1);await confirm(page,false,true);
   await openTask(page,'garage');await target(page);await confirm(page);
   const built=await state(page);expect(built.mixed.voxels).toHaveLength(5);await assertExact((await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure),['12000000','32500000'],"(await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure)");
   expect(await canvas.evaluate(el=>el===(window as any).garageCanvas)).toBe(true);

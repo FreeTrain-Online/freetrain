@@ -21,7 +21,7 @@ export const catalogTreeIcons: Readonly<Record<string, CatalogIcon>> = {
   tools: icon('icons',0),
   station: icon('icons',14), stationary: icon('icons',14), signal: icon('icons',14),
   pole: icon('icons',14), specialRail: icon('icons',14), road: icon('icons_sp',19),
-  car: icon('icons',6), city: icon('icons',0), ground: icon('icons_sp',13),
+  car: icon('icons',6), accessory: icon('icons',14), city: icon('icons',0), ground: icon('icons_sp',13),
   fence: icon('icons',15), structure: icon('icons',15),
 };
 /** Each taxonomy node uses its declared icon or inherits its parent's. */

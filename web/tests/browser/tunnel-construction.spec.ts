@@ -6,7 +6,7 @@ import { closePanel,openPanel,openTask,ready,setHeightCut,canonicalState as stat
 const catalog=bundledCatalog();
 const tunnel='{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}';
 
-// P9-03-A11: Tunnel is opened by its Railway menu item (the Special rails button opens the catalog's kind).
+// P9-03-A11: Tunnel is opened from the Track group's toolbar.
 const selectTunnel=(p:Page,_ja=false)=>openTask(p,'tunnel');
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function replace(p:Page,bytes:Buffer){const s=await state(p);const r=await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes});expect(r.ok(),await r.text()).toBe(true);await ready(p,(await p.locator('html').getAttribute('lang'))??'en');}

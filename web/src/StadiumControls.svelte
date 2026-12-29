@@ -2,6 +2,7 @@
  // Stable ExAV soccerStadium PlacementController (FixedSizeStructController):
  // place or remove mode, ground-only placement, removal of a completed stadium
  // only. Original authors, LGPL-2.1-or-later. P8-17.
+ import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
  import {untrack,tick} from 'svelte';
@@ -70,6 +71,7 @@
 </script>
 <section class="tool-card track-task stadium-task" use:primaryAction aria-label={text.stadiumTask}>
  <h2>{text.stadiumTask}</h2>
+ <TaskPreview subject={{kind:'design',id:specialStructures[0].preview}} unavailable={text.catalogPreviewUnavailable}/>
  <p>{text.stadiumDescription}</p>
  <button type="button" onclick={()=>oncatalog('structure')}>{text.chooseFromCatalog}</button>
  <ObjectProvenance id={specialStructures[0].id} locale={view.locale}/>

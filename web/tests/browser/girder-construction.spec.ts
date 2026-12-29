@@ -106,7 +106,7 @@ test('map picks, ground rejection, snapped diagonal, cancellation and two-peer p
 test('straight and compatible junction identities survive, curves and incompatible junctions reject, blocked supports omit',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[32,27],1);await confirm(page,false,true);
+  await empty(page);await openTask(page,'build');await target(page,[30,27],[32,27],1);await confirm(page,false,true);
   // Authored raised-rail fixture: normal construction requires a ground/existing-rail start.
   const raised=JSON.parse((await save(page)).toString());
   for(const v of raised.mixed.voxels)v.position.z=2;

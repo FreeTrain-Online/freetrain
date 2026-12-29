@@ -7,7 +7,7 @@ import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contra
 import type { CheckpointError, ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
 import type { ConnectRefusal } from './session-close.ts';
 import type { Locale } from './localization.ts';
-import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, emptyCatalogFilters, catalogCategories, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter } from './building-catalog.ts';
+import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, emptyCatalogFilters, catalogCategories, type SignalDirection, type CatalogCategory, type CatalogFilter } from './building-catalog.ts';
 import { stocks } from './stock-catalog.ts';
 
 // Imported reference families: a fixed pier and the condo's four supported heights.
@@ -56,7 +56,6 @@ export interface ShellState {
   catalogFilters: Record<CatalogCategory,CatalogFilter>;
   // P9-10: local catalog choices beyond the contribution itself.
   platformDirection: SignalDirection;
-  roadPattern: number;
   // MultiSelectorController cbRandDesign: pick a numbered design at random after each placement.
   cityRandomDesign: boolean;
   // TrainTradingDialog: the browsed train, its formation length, search and filters.
@@ -73,7 +72,7 @@ const renameCommand = (read: ReadState, target: { id: string; revision: string }
   return platform ? platformPropertiesCommand(read, platform, { name }) : { kind: 'renameStation', stationId: target.id, expectedRevision: target.revision, name };
 };
 export function createShellModel(connect: () => SessionClient, locale: Locale, reconnectDelay = 200) {
-  let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:emptyCatalogQueries(),catalogFilters:emptyCatalogFilters(), platformDirection: 2, roadPattern: 0, cityRandomDesign: false, trainCatalog: { stock: stocks[0].id, lengths: {}, query: '', company: '', type: '' } };
+  let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:emptyCatalogQueries(),catalogFilters:emptyCatalogFilters(), platformDirection: 2, cityRandomDesign: false, trainCatalog: { stock: stocks[0].id, lengths: {}, query: '', company: '', type: '' } };
   let client: SessionClient | undefined;
   let unsubscribe: (() => void) | undefined;
   let unsubscribeStatus: (() => void) | undefined;
@@ -386,7 +385,6 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
         ...(direction !== undefined && choice ? { cityChoices: { ...state.cityChoices, [id]: { ...choice, direction } } } : {}) });
     },
     // RoadContribution.previewPattern: a preview-only choice of sample layout.
-    setRoadPattern(pattern: number) { if (Number.isInteger(pattern) && pattern >= 0 && pattern < roadPreviewPatterns) update({ roadPattern: pattern }); },
     setCityRandomDesign(cityRandomDesign: boolean) { update({ cityRandomDesign }); },
     // MultiSelectorController.randomize / previewBox_Click: a random design of the same card.
     randomizeCityDesign(designs: readonly string[], random = Math.random) {

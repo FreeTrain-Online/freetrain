@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wideMovingFleetSave } from '../helpers/moving-fleet-save.ts';
 import { test, expect } from './fixtures.ts';
-import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton, stepClock } from './browser-helpers.ts';
+import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton, stepClock, toolFlyout } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
 // P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
@@ -51,39 +51,78 @@ test('the train buttons open their Trains pages in English and Japanese and retu
   await page.screenshot({ path: testInfo.outputPath('trains-toolbar.png') });
 });
 
-// P9-03-A11 (owner direction 8 December, option C): ExAV's toolbar tasks plus Inspect,
-// the train buttons (P9-03-A12), Road and Land. Special rails opens the catalog's special rail; Buildings holds the
-// stadium; signals, poles and speed limits keep their letters and menu items only.
-test('the tool strip groups special rails and the stadium, and letters still open the exact task', async ({ page }) => {
+// Owner direction 29 December 2026: strip buttons hold groups of tasks. A group opens its first
+// task with a horizontal toolbar; choosing a task there closes the toolbar.
+test('a strip group opens its first task and a toolbar of its tasks, which closes on a choice', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.goto('/'); await ready(page);
-  const strip = page.locator('.tool-strip button');
-  expect(await strip.evaluateAll(b => b.map(e => e.getAttribute('data-tools') ?? 'trains:' + e.getAttribute('data-fleet-tab')))).toEqual(
-    ['inspect', 'trains:owned', 'trains:purchase', 'trains:controllers', 'build', 'road', 'slope', 'garage bridge girder tunnel', 'station', 'land', 'city stadium', 'stationary', 'terrain', 'remove']);
-  const special = stripButton(page, 'bridge'), pressed = page.locator('.tool-strip button[aria-pressed="true"]');
-  await expect(special).toHaveAccessibleName('Special rails');
-  await expect(special).toHaveAttribute('title', 'Special rails');
-  expect(await special.getAttribute('aria-keyshortcuts')).toBeNull();
-  // The catalog's initial special rail is the bridge; the pressed button toggles back to Inspect.
-  await special.click(); await expectTask(page, 'bridge');
-  await expect(page.locator('.tool-card h2')).toHaveText('Bridge');
-  await special.click(); await expectTask(page, 'inspect');
-  // A menu item or letter opens one kind; the button then reopens the last kind chosen.
-  await openTask(page, 'tunnel'); await expect(pressed).toHaveCount(1); await expect(special).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
-  await special.click(); await expectTask(page, 'tunnel');
-  await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('h'); await expectTask(page, 'garage');
-  await expect(page.locator('.tool-card h2')).toHaveText('Train garage');
-  // The stadium presses Buildings (City buildings), which then toggles it off.
-  await openTask(page, 'stadium'); const buildings = stripButton(page, 'stadium');
-  await expect(buildings).toHaveAccessibleName('City buildings'); await expect(buildings).toHaveAttribute('aria-pressed', 'true');
-  await buildings.click(); await expectTask(page, 'inspect');
-  // Signals, poles and speed limits have no button: their letters open them with nothing pressed.
-  for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed']] as const) {
-    await expect(stripButton(page, tool)).toHaveCount(0);
-    await page.locator('canvas.world-canvas').focus(); await page.keyboard.press(letter);
-    await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-tool', tool); await expect(pressed).toHaveCount(0);
+  const map = page.locator('canvas.world-canvas'), flyout = toolFlyout(page), heading = page.locator('.tool-card h2');
+  expect(await page.locator('.tool-strip button').evaluateAll(b => b.map(e => e.getAttribute('data-strip') ?? 'trains:' + e.getAttribute('data-fleet-tab')))).toEqual(
+    ['inspect', 'trains:owned', 'trains:purchase', 'trains:controllers', 'build', 'road', 'station', 'land', 'city', 'terrain', 'remove']);
+  const track = stripButton(page, 'build'), pressed = flyout.locator('button[aria-pressed="true"]');
+  await expect(track).toHaveAttribute('aria-expanded', 'false');
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await track.click(); await expectTask(page, 'build');
+    await expect(track).toHaveAttribute('aria-expanded', 'true'); await expect(pressed).toHaveAccessibleName('Track');
+    // Icons only: the names are for tooltips and assistive technology.
+    expect(await flyout.getByRole('button').allInnerTexts()).toEqual(Array(10).fill(''));
+    expect(await flyout.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(['Track', 'Slope', 'Bridge', 'Girder viaduct', 'Tunnel', 'Train garage', 'Signals', 'Speed limits', 'Electric poles', 'Railway accessories']);
+    // Every choice is on screen, and the toolbar lines up with its button.
+    const box = (await flyout.boundingBox())!, first = (await pressed.boundingBox())!, origin = (await track.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
+    if (width === 1280) expect(Math.abs(first.y - origin.y)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: testInfo.outputPath(`track-group-${width}.png`) });
+    await flyout.getByRole('button', { name: 'Speed limits', exact: true }).click();
+    await expect(flyout).toHaveCount(0); await expectTask(page, 'speed'); await expect(heading).toHaveText('Speed limits');
+    await expect(page.locator('.tool-card [data-task-preview="speed"] img')).toBeVisible();
+    // The group's button reopens the toolbar and keeps the task; pressed again it closes both.
+    await track.click(); await expectTask(page, 'speed'); await expect(pressed).toHaveAccessibleName('Speed limits');
+    await track.click(); await expect(flyout).toHaveCount(0); await expectTask(page, 'inspect');
   }
-  await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
+  // On a narrow screen the toolbar hangs below its button.
+  await stripButton(page, 'road').click();
+  expect(Math.abs((await pressed.boundingBox())!.x - (await stripButton(page, 'road').boundingBox())!.x)).toBeLessThanOrEqual(1);
+  await stripButton(page, 'road').click();
+  await page.setViewportSize({ width: 1280, height: 844 });
+  for (const id of ['road', 'station', 'land', 'city'] as const) {
+    await stripButton(page, id).click();
+    expect(Math.abs((await pressed.boundingBox())!.y - (await stripButton(page, id).boundingBox())!.y)).toBeLessThanOrEqual(1);
+    await stripButton(page, id).click(); await expect(flyout).toHaveCount(0);
+  }
+  // Pages of one task are choices too.
+  await stripButton(page, 'land').click(); await expect(heading).toHaveText('Buy/sell land');
+  await flyout.getByRole('button', { name: 'Fences', exact: true }).click(); await expect(heading).toHaveText('Fences');
+  await stripButton(page, 'station').click(); await flyout.getByRole('button', { name: 'Platforms', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Platforms', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#building-catalog')).toHaveCount(0);
+  await stripButton(page, 'station').click(); await expect(pressed).toHaveAccessibleName('Platforms');
+  // A click elsewhere, a letter and Escape each close the toolbar; Escape keeps the task.
+  await page.keyboard.press('Escape'); await expect(flyout).toHaveCount(0); await expectTask(page, 'station');
+  await track.click(); await map.press('s'); await expect(flyout).toHaveCount(0); await expectTask(page, 'slope');
+  await track.click(); await page.getByRole('button', { name: 'Zoom in', exact: true }).click(); await expect(flyout).toHaveCount(0); await expectTask(page, 'slope');
+  // A press in the task card closes the toolbar and still reaches the card.
+  await stripButton(page, 'road').click(); await page.locator('.tool-card').getByRole('button', { name: 'Choose from catalog', exact: true }).click();
+  await expect(page.locator('#building-catalog')).toBeVisible(); await expect(flyout).toHaveCount(0);
+  // An open catalog follows the task, and closes for one without designs.
+  await openTask(page, 'signal'); await expect(page.locator('#building-catalog .catalog-active')).toContainText('Three-aspect signal');
+  await openTask(page, 'pole'); await expect(page.locator('#building-catalog .catalog-active')).toContainText('Double pole');
+  await openTask(page, 'speed'); await expect(page.locator('#building-catalog')).toHaveCount(0);
+});
+
+test('the keyboard moves through a strip group and back to its button', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const track = stripButton(page, 'build'), flyout = toolFlyout(page);
+  await track.focus(); await page.keyboard.press('Enter');
+  await expect(flyout.getByRole('button', { name: 'Track', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowRight'); await expect(flyout.getByRole('button', { name: 'Slope', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape'); await expect(flyout).toHaveCount(0); await expect(track).toBeFocused(); await expectTask(page, 'build');
+  await page.keyboard.press('Enter'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
+  await expect(flyout).toHaveCount(0); await expectTask(page, 'stationary');
+  // Every letter opens exactly its own task, without the toolbar.
+  for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed'], ['h', 'garage'], ['p', 'car'], ['k', 'stadium']] as const) {
+    await page.locator('canvas.world-canvas').press(letter);
+    await expectTask(page, tool); await expect(flyout).toHaveCount(0);
+  }
 });
 
 test('shared speed confirms across peers, survives reconnect, and keeps pause and step authoritative', { tag: '@smoke' }, async ({ page, browser, baseURL }) => {

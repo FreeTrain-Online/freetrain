@@ -102,7 +102,7 @@ const validateRailway=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/Railway
 export function parseRailwayPreview(value:unknown):import('../generated/contracts.ts').RailwayPreview {
   if(!validateRailway(value))throw new Error('Invalid railway preview');
   const result=value as import('../generated/contracts.ts').RailwayPreview;
-  if(BigInt(result.cost)<0n || (result.legal ? result.reason!==null||(result.query.infrastructure==='speed'&&result.query.speedSlope?result.cells.length!==4:result.query.infrastructure==='stationary'?result.cells.length<1:['signal','pole','car'].includes(result.query.infrastructure??'')?result.cells.length!==1:result.cells.length<2) : result.reason===null||result.cost!=='0'))throw new Error('Inconsistent railway preview');
+  if(BigInt(result.cost)<0n || (result.legal ? result.reason!==null||(result.query.infrastructure==='speed'&&result.query.speedSlope?result.cells.length!==4:result.query.infrastructure==='stationary'?result.cells.length<1:['signal','pole','car','accessory'].includes(result.query.infrastructure??'')?result.cells.length!==1:result.cells.length<2) : result.reason===null||result.cost!=='0'))throw new Error('Inconsistent railway preview');
   if(result.query.infrastructure==='road'){
     if(result.query.routing!=='source'||result.query.expectedMinute===undefined||
        (result.query.action==='lay')!==(result.query.roadDefinition!==undefined)||
@@ -117,6 +117,9 @@ export function parseRailwayPreview(value:unknown):import('../generated/contract
   const carLay=result.query.infrastructure==='car'&&result.query.action==='lay';
   if(carLay!==(result.query.carType!==undefined)||carLay!==(result.query.carColor!==undefined)||
      result.query.infrastructure==='car'&&result.cost!=='0')throw new Error('Inconsistent car preview');
+  // Only a road accessory placement names an accessory; it is free too.
+  const accessory=result.query.infrastructure==='accessory';
+  if((accessory&&result.query.action==='lay')!==(result.query.accessoryType!==undefined)||accessory&&result.cost!=='0')throw new Error('Inconsistent road accessory preview');
   return result;
 }
 export function parseCornerPreview(value:unknown):CornerTerrainPreview {

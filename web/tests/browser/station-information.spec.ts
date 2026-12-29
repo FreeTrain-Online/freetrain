@@ -4,7 +4,7 @@ import { requireMixedState, required } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,chooseCatalogVariant} from './browser-helpers.ts';
+import {openTask,canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,chooseCatalogVariant} from './browser-helpers.ts';
 import {fit} from './layout-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -132,7 +132,7 @@ for(const locale of ['en','ja'] as const)test(`P6-23 ${locale} station informati
   await expect(information).not.toHaveAttribute('data-observed-minute',observed);await expect(page.getByTestId('station-waiting')).not.toHaveText('—');expect(delayed).toBeGreaterThan(0);
   await page.locator('.transport button').first().click();await expect.poll(async()=>(await state(page)).paused).toBe(true);await page.unrouteAll({behavior:'wait'});
   // Construct a real station outside the controlled provider's advertised cube.
-  await closePanel(page);await page.getByRole('button',{name:text.stationTask,exact:true}).click();
+  await closePanel(page);await openTask(page,'station');
   if(!await page.locator('#building-catalog').count())await page.getByRole('button',{name:text.chooseFromCatalog,exact:true}).click();
   await chooseCatalogVariant(page.locator('#building-catalog'),a.definition.recipeId);await page.getByRole('button',{name:text.closeCatalog,exact:true}).click();
   for(const [label,value] of [[text.stationX,43],[text.stationY,13],[text.stationLevel,2]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));

@@ -32,10 +32,9 @@ public static class CityProfiles
     /// City definitions from every pack, the system pack's first. GenericStructure children are ordinary
     /// commercial and variable-height records, so they bind here unchanged; their parent is not a city
     /// structure. An optional definition that cannot run is reported in <paramref name="skipped"/>.
-    /// Road accessories have no port handler, so optional ones are never registered.
     /// </summary>
     internal static CityProfile Compose(PreparedContentCatalog system, IReadOnlyList<PreparedContentCatalog> optional,
-        TerrainProfile terrain, List<ContentDiagnostic>? skipped = null, Func<DefinitionReference, bool>? dummyCarBound = null)
+        TerrainProfile terrain, List<ContentDiagnostic>? skipped = null, Func<DefinitionReference, bool>? decorationBound = null)
     {
         var all = new[] { system }.Concat(optional).ToArray();
         if (all.Any(c => !terrain.Packs.Contains(new TerrainPack(c.PackId, c.Version))))
@@ -66,13 +65,9 @@ public static class CityProfiles
             }
         }
         var extensions = RoadExtensions(system.PackId, system.Definitions).ToList();
-        var dummyCars = extensions.FindIndex(e => e.SourceType == "DummyCar");
         foreach (var c in optional)
-        {
-            var cars = c.Definitions.Where(d => d.Type == "DummyCar").Select(d => new DefinitionReference(c.PackId, d.Id, d.Id))
-                .Where(r => dummyCarBound?.Invoke(r) ?? true);
-            extensions[dummyCars] = extensions[dummyCars] with { Definitions = [.. extensions[dummyCars].Definitions, .. cars] };
-        }
+            extensions = [.. extensions.Zip(RoadExtensions(c.PackId, c.Definitions), (all, own) =>
+                all with { Definitions = [.. all.Definitions, .. own.Definitions.Where(r => decorationBound?.Invoke(r) ?? true)] })];
         return new(terrain.Packs, bindings, structures, roads, ground, extensions, system.PackId);
     }
 

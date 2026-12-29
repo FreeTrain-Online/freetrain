@@ -1,6 +1,6 @@
 import { RecipeImageCache, instantiate, traversal, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { groundChip } from './ground-chip.ts';
-import { groundGridColor } from './terrain-renderer.ts';
+import { groundGridColor, terrainColor } from './terrain-renderer.ts';
 import {cityCatalogChoice,fixedCityDefinition,type CityCatalogChoice} from './fixed-city-edit.ts';
 import { bundledCatalog } from './bundled-catalog.ts';
 import { withRecipes } from './pack-catalogs.ts';
@@ -25,6 +25,21 @@ const previewCarPoses = [
   { x: 1, y: 1, angle: 14, dx: 0, dy: 0 }, { x: 2, y: 2, angle: 14, dx: 0, dy: 0 },
 ] as const;
 
+/** The map's ground and grid behind a picture whose origin voxel is at `view`, or open water. */
+export function drawPreviewGround(ctx: CanvasRenderingContext2D, view: { x: number; y: number; zoom: number }, light: PreviewLight, water = false): void {
+  const { width, height } = ctx.canvas, { zoom } = view;
+  if (water) { ctx.fillStyle = terrainColor([0, 114, 188], light.night); ctx.fillRect(0, 0, width, height); return; }
+  ctx.fillStyle = groundChip(light.season === 'winter' ? 'winter' : 'spring', light.night, { x: 0, y: 0 })[0].color; ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = groundGridColor(light); ctx.lineWidth = zoom; ctx.beginPath();
+  // Grid lines run two pixels across for each one down, through the origin voxel's left corner.
+  const cornerY = view.y + 8 * zoom, step = 16 * zoom, first = Math.floor((-cornerY - (width + Math.abs(view.x)) / 2) / step), last = Math.ceil((height - cornerY + (width + Math.abs(view.x)) / 2) / step);
+  for (let k = first; k <= last; k++) for (const slope of [.5, -.5]) {
+    const at = (x: number) => cornerY + k * step + (x - view.x) * slope;
+    ctx.moveTo(0, at(0)); ctx.lineTo(width, at(width));
+  }
+  ctx.stroke();
+}
+
 /** TrainContribution.createPreview: the train on a curve of track over the map's ground and grid. */
 export async function trainPreview(ids: readonly string[], light: PreviewLight = spring): Promise<string> {
   const content = await withRecipes(await bundledCatalog(), ids);
@@ -46,30 +61,24 @@ export async function trainPreview(ids: readonly string[], light: PreviewLight =
   const ctx = canvas.getContext('2d')!;
   // PreviewDrawer: the view's origin centers a 1×3 voxel object.
   const originX = (width / zoom - 64) / 2, originY = (height / zoom - 32) / 2;
-  ctx.fillStyle = groundChip(light.season === 'winter' ? 'winter' : 'spring', light.night, { x: 0, y: 0 })[0].color; ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = groundGridColor(light); ctx.lineWidth = zoom; ctx.beginPath();
-  // Grid lines run two pixels across for each one down, through the origin voxel's left corner.
-  const cornerX = originX * zoom, cornerY = (originY + 8) * zoom, step = 16 * zoom;
-  for (let k = -Math.ceil((width + height) / step); k <= Math.ceil((width + height) / step); k++) for (const slope of [.5, -.5]) {
-    const at = (x: number) => cornerY + k * step + (x - cornerX) * slope;
-    ctx.moveTo(0, at(0)); ctx.lineTo(width, at(width));
-  }
-  ctx.stroke();
+  drawPreviewGround(ctx, { x: originX * zoom, y: originY * zoom, zoom }, light);
   ready.draw(ctx, { x: originX * zoom, y: originY * zoom, zoom }, { kind: 'normal' }, layers);
   return canvas.toDataURL();
 }
 
 /** Use the same prepared frames and selected stack/half as the map. */
-export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice,roadPattern?:number,carColor?:number) {
+export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice) {
   // SpeedLimit icons are plugin pictures, not recipes; draw the map's own frame (P9-10).
   const speed=(Object.keys(speedIcons) as (keyof typeof speedIcons)[]).find(s=>speedIcons[s].id===id);
   if(speed)return [{entityId:id,recipeId:id,position:[0,0,0] as [number,number,number],frame:speedLimitFrame(speed)}];
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
-  if(recipe.handler==='road')return roadCatalogLayers(recipe,roadPattern??0);
+  if(recipe.handler==='road')return roadCatalogLayers(recipe);
   // DummyCarContribution.createPreview: the N–S sprite in the chosen colour; a
   // catalog card, which has no chosen colour, uses roadCarCardColor.
-  if(recipe.handler==='dummy-car')return traversal(instantiate(recipe,id,[0,0,0],{selectors:{color:carColor??roadCarCardColor(id),axis:0}}));
+  if(recipe.handler==='dummy-car')return traversal(instantiate(recipe,id,[0,0,0],{selectors:{color:roadCarCardColor(id),axis:0}}));
+  // RoadAccessoryContribution.createPreview: both E–W sprites on bare ground.
+  if(recipe.handler==='road-accessory')return traversal(instantiate(recipe,id,[0,0,0],{selectors:{axis:0}}));
   if(recipe.handler==='fence'){
     const layers=[];
     for(let i=0;i<=3;i++)layers.push(
@@ -98,8 +107,8 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   if(!layers.length||layers.some(layer=>layer.frame.status!=='ready'))throw new Error('Catalog preview unavailable');
   return layers;
 }
-export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, roadPattern?:number, light: PreviewLight = spring, carColor?: number): Promise<string> {
-  const key = JSON.stringify([id, direction ?? 0,choice,roadPattern,light.season,light.night,carColor]);
+export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, light: PreviewLight = spring): Promise<string> {
+  const key = JSON.stringify([id, direction ?? 0,choice,light.season,light.night]);
   let pending = previews.get(key);
   if (!pending) {
     pending = (async () => {
@@ -108,7 +117,7 @@ export function catalogPreview(id: string, direction?: SignalDirection, choice?:
       let base = await withRecipes(composed, [id]);
       const lands = base.renderRecipes.find(r => r.id === id)?.fields.lands;
       if (Array.isArray(lands)) base = await withRecipes(composed, [id, ...lands as string[]]);
-      const layers = catalogPreviewLayers(base,id,direction,choice,roadPattern,carColor);
+      const layers = catalogPreviewLayers(base,id,direction,choice);
       const content = speedLimitCatalog(base);
       const bounds = layers.map(({ position: [x, y, z], frame }) => ({
         x: 16 * (x + y) - frame.anchor![0], y: 8 * (y - x) - 16 * z - frame.anchor![1],

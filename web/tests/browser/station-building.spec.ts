@@ -3,7 +3,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, setGameSpeed, stepClock, catalogCard, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
+import {openTask, canonicalState as state, ready, closePanel, setGameSpeed, stepClock, catalogCard, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
 test.use({hasTouch:true});
 const profile=bundledProfilesData().stationProfile;
 const catalog=bundledCatalog();
@@ -29,7 +29,7 @@ async function pick(p:Page,b:any,touch=false){
  const q=await point(p,{x:16*(x+y)-f.anchor[0]+col+.5,y:8*(y-x)-16*(b.location.z+1)-f.anchor[1]+row+.5});
  if(touch)await p.touchscreen.tap(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
-async function task(p:Page,ja=false){await closePanel(p);const t=p.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await t.getAttribute('aria-pressed')!=='true')await t.click();await expect(p.locator('.station-task')).toBeVisible();await expect(p.getByLabel(ja?'駅舎の操作':'Building action',{exact:true})).toHaveCount(0);}
+async function task(p:Page,ja=false){await closePanel(p);await openTask(p,'station');await expect(p.locator('.station-task')).toBeVisible();await expect(p.getByLabel(ja?'駅舎の操作':'Building action',{exact:true})).toHaveCount(0);}
 async function quote(p:Page,ja=false,x=25,y=25){
  if(!await p.locator('#building-catalog').count())await p.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
  await chooseCatalogVariant(p.locator('#building-catalog'),type.reference.recipeId);

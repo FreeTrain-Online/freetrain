@@ -76,19 +76,15 @@ export function roadLayer(recipe: Recipe | undefined, id: string, position: Vec3
   return { entityId: id, recipeId: recipe.id, position, frame };
 }
 
-// RoadContribution.previewPattern, with empty trailing rows and cells omitted.
-const previewPatterns = [
-  [[0,0,0,10], [0,0,0,10], [0,0,0,10,0,8], [0,0,0,6,5,11], [0,0,0,0,0,10,0,0,12,3],
-    [0,0,0,0,0,10,0,12,3], [5,5,5,5,5,15,5,3], [0,0,0,0,0,2]],
-  [[], [], [0,5,5,5,5,13,5,5,5,5], [0,0,0,0,0,10], [0,0,0,0,12,15,13,1], [0,0,0,0,14,15,11], [0,0,0,0,6,7,3]],
-  [[], [], [], [0,0,0,0,0,0,8], [0,0,0,0,0,0,10], [0,0,0,4,5,1,10], [0,0,0,0,0,0,10], [0,0,0,0,0,0,2]],
+// The first of RoadContribution's three previewPattern networks, with empty trailing rows and
+// cells omitted. ExAV steps through all three; one picture shows every kind of road piece.
+const previewPattern = [
+  [0,0,0,10], [0,0,0,10], [0,0,0,10,0,8], [0,0,0,6,5,11], [0,0,0,0,0,10,0,0,12,3],
+  [0,0,0,0,0,10,0,12,3], [5,5,5,5,5,15,5,3], [0,0,0,0,0,2],
 ] as const;
-export const roadPreviewCount = previewPatterns.length;
 
-export function roadCatalogLayers(recipe: Recipe, pattern: number): Layer[] {
-  const rows = previewPatterns[pattern];
-  if (!rows) throw new Error('Road preview pattern unavailable');
-  return traversal(rows.flatMap((row, x) => Array.from(row).flatMap((mask, y) =>
+export function roadCatalogLayers(recipe: Recipe): Layer[] {
+  return traversal(previewPattern.flatMap((row, x) => Array.from(row).flatMap((mask, y) =>
     mask ? [roadLayer(recipe, recipe.id, [9 - x, y - 5, 0], mask)] : [])));
 }
 

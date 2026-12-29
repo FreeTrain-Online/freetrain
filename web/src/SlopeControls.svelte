@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DirectionPictures from './DirectionPictures.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import { untrack, tick } from 'svelte';
   import { createPlacementHover } from './lib/placement-hover.ts';
@@ -11,6 +12,7 @@
   let {model,view,picked,level=$bindable(1),onpreview,onpoints,onreveal,heightCut}:
     {model:ShellModel;view:ShellState;picked?:Position;level?:number;onpreview:(p?:SlopePreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:(level:number)=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
+  const slopeDirections=[{value:0,label:'slopeNorth'},{value:2,label:'slopeEast'},{value:4,label:'slopeSouth'},{value:6,label:'slopeWest'}] as const;
   let action=$state<'lay'|'remove'>('lay'),climb=$state<0|2|4|6>(2);
   let x=$state(0),y=$state(0),hasTarget=$state(false),autoLevel=$state(true);
   let result=$state<SlopePreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'>('idle');
@@ -79,8 +81,8 @@
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     <div class="form-actions">
       <label>{text.railAction}<select aria-label={text.railAction} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text.railLay}</option><option value="remove">{text.railRemove}</option></select></label>
-      <label>{text.slopeDirection}<select aria-label={text.slopeDirection} bind:value={climb} disabled={view.pending} onchange={edit}>{#each [0,2,4,6] as d}<option value={d}>{text[(['slopeNorth','slopeEast','slopeSouth','slopeWest'] as const)[d/2]]}</option>{/each}</select></label>
     </div>
+    <DirectionPictures label={text.slopeDirection} options={slopeDirections.map(d=>({value:d.value,label:text[d.label]}))} value={climb} subject={climb=>({kind:'slope',climb})} disabled={view.pending} unavailable={text.catalogPreviewUnavailable} onchoose={d=>{climb=d;edit();}}/>
     <div class="form-actions">
       {#if coordinateFields}<label>X<input aria-label={text.slopeX} type="number" step="1" bind:value={x} disabled={view.pending} oninput={()=>{hasTarget=true;edit();}}/></label>
       <label>Y<input aria-label={text.slopeY} type="number" step="1" bind:value={y} disabled={view.pending} oninput={()=>{hasTarget=true;edit();}}/></label>{/if}

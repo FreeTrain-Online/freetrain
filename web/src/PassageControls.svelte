@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {untrack,tick} from 'svelte';
  import {createPlacementHover,placementKey} from './lib/placement-hover.ts';
@@ -66,6 +67,7 @@
  $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
 </script>
 <section class="passage-task" use:primaryAction aria-label={text.passageTab}>
+ <TaskPreview subject={{kind:'passage',material,part}} unavailable={text.catalogPreviewUnavailable}/>
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={blocked}>
  <label>{text.passagePart}<select aria-label={text.passagePart} bind:value={part} onchange={edit}><option value="passage">{text.passageType}</option><option value="stairs">{text.stairType}</option></select></label>

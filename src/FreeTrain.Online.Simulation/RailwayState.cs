@@ -10,7 +10,9 @@ public enum RailwayHandler
     Normal, Junction, Slope, Bridge, Girder, Tunnel, Garage, Signal,
     Pole, Crossing, Road, Car, Platform, Pier, SlopeSupport, SlopeWall, Stationary, ConstructionArt,
     // STRETCH-ROAD-CARS: ExAV DummyCar, a stationary TrafficVoxel.Accessory (not the Car slot).
-    DummyCar
+    DummyCar,
+    // ExAV RoadAccessory: a TrafficVoxel.Accessory drawn before and after the rail/car pass.
+    RoadAccessory
 }
 public sealed record StationaryType(int SizeX, int SizeY, int Height, long Price);
 // Colors: a DummyCar's colour-variation count (DummyCarContribution.colorVariations).
@@ -70,10 +72,9 @@ public sealed class RailwayProfile
                 throw new ArgumentException("Invalid railway binding.");
         }
         this.bindings = Bindings.ToFrozenDictionary(b => b.Reference);
-        // Every DummyCar the city catalog lists has a DummyCar state binding.
-        if (city != null && city.RoadExtensions.Where(e => e.SourceType == "DummyCar").SelectMany(e => e.Definitions)
-                .Any(d => !this.bindings.TryGetValue(d, out var b) || b.Handler != RailwayHandler.DummyCar))
-            throw new ArgumentException("Dummy car catalog/binding mismatch.");
+        // Every DummyCar or road accessory the city catalog lists has a state binding of its kind.
+        if (city != null && city.RoadExtensions.Any(e => e.Definitions.Any(d => !this.bindings.TryGetValue(d, out var b) || b.Handler != CityRoadExtension.Handler(e.SourceType))))
+            throw new ArgumentException("Road extension catalog/binding mismatch.");
     }
     public RailwayBinding Resolve(DefinitionReference reference) => bindings.TryGetValue(reference, out var b)
         ? b : throw new ArgumentException("Unavailable railway definition/recipe.");
@@ -84,7 +85,8 @@ public sealed class RailwayProfile
 public sealed record RailComponent(DefinitionReference Definition, int Pattern, int Variant = 0,
     QuarterCorners? TerrainBackup = null, int Direction = 0, long? ControllerId = null);
 public sealed record RoadComponent(DefinitionReference Definition, int Edges);
-// Direction: pole axis, or a DummyCar's sprite index (0 N–S, 1 E–W). Color is
+// Direction: pole axis, or the sprite index of a DummyCar (0 N–S, 1 E–W) or a
+// RoadAccessory (0 E–W, 1 N–S, as RoadAccessoryContribution numbers them). Color is
 // a DummyCar's colour variation and 0 for every other accessory.
 public sealed record AccessoryComponent(DefinitionReference Definition, int Direction = 0, int Color = 0);
 // Fleet car reference, not a second whole-voxel owner. Trusted P4 fixtures keep

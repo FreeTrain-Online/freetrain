@@ -1,4 +1,4 @@
-import {savedMixed} from './browser-helpers.ts';
+import {openTask,savedMixed} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -20,7 +20,7 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
  try{
   await page.goto('/');await ready(page,locale);const initial=await state(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('forest'))})).ok()).toBe(true);await ready(page,locale);
-  await peer.goto('/');await ready(peer);await page.getByRole('button',{name:t.landTask,exact:true}).click();
+  await peer.goto('/');await ready(peer);await openTask(page,'land');
   await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // Forest thumbnails use authored art without shared random draws.
   await chooseCatalog(page,'{FBD0CD06-016A-4037-AB15-02040218CBAA}-m',{count:51,art:true});
@@ -46,7 +46,7 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   await expect(page.getByTestId('terrain-surface')).toHaveText(t.terrainGround);await expect(page.getByTestId('ground-cover')).toHaveText(`${t.terrainForest} · ${t.treeCedar}`);
   await expect(page.getByTestId('land-current-value')).toBeVisible();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/forest-${locale}-placed.png`});await closePanel(page);
   // A peer's actual edit removes forests without adding providers or charges.
-  const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
+  const en=texts[0];await openTask(peer,'land');await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
   await expect(peer.getByRole('button',{name:en.groundConfirm,exact:true})).toBeEnabled();await expect(peer.getByTestId('land-amount')).toContainText('¥0');await peer.getByRole('button',{name:en.groundConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).terrain.occupants.length).toBe(0);after=await state(page);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);expect(after.mixed.stationGraph.listenerMemberships.flatMap((m:any)=>m.providers)).toHaveLength(0);
   expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('400');const removed=await bytes(page);

@@ -1,4 +1,6 @@
 <script lang="ts">
+ import TaskPreview from './TaskPreview.svelte';
+ import type {TaskSubject} from './lib/task-preview.ts';
  import ObjectProvenance from './ObjectProvenance.svelte';
  import {untrack} from 'svelte';
  import {createPlacementHover,placementKey} from './lib/placement-hover.ts';
@@ -32,6 +34,7 @@
  const definition=$derived(editingFence?fenceDefinitions.find(d=>d.reference.recipeId===fenceId)?.reference:selectedGround?.reference);
  const pickLabel=$derived(fenceLine?text.fencePick:selectedGround?.handler==='creek'?text.creekPick:text.landPick);
  const groundAction=$derived(action==='cover'||action==='removeCover'||action==='bulldoze'||editingFence);
+ const pictured=$derived<TaskSubject|undefined>(editingFence?{kind:'design',id:fenceId}:action==='cover'?selectedGround&&{kind:'cover',id:definitionId}:action==='buy'||action==='sell'?{kind:'landTrade'}:{kind:'remove'});
  const help=$derived(editingFence?(fenceLine?text.fenceLineHelp:text.fenceRectangleHelp):action==='bulldoze'?text.groundBulldozeHelp:selectedGround?.handler==='creek'?text.creekLandHelp:selectedGround?.handler==='vinyl'?text.vinylLandHelp:
   selectedGround?.handler==='rice'?text.ricefieldHelp:action==='removeCover'?text.groundRemoveHelp:action==='cover'?text.groundHelp:text.landHelp);
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
@@ -97,7 +100,8 @@
  const edgeCount=$derived(eligible.reduce((count,c)=>count+(c.fenceEdges?.filter(e=>c.status==='placeable'||e.previous!==null).length??0),0));
 </script>
 <section class="tool-card track-task land-task" use:primaryAction aria-label={text.landTask}>
- <h2>{text.landTask}</h2>
+ <h2>{text[editingFence?'fence':groundAction?'groundCoverTask':'landTradeTask']}</h2>
+ {#if pictured}<TaskPreview subject={pictured} unavailable={text.catalogPreviewUnavailable}/>{/if}
  <form onsubmit={e=>{e.preventDefault();first=undefined;void check();}}>
  <fieldset disabled={view.pending}>
  <label>{text.landAction}<select aria-label={text.landAction} bind:value={action}><option value="buy">{text.landBuy}</option><option value="sell">{text.landSell}</option><option value="cover">{text.groundPlace}</option><option value="removeCover">{text.groundRemove}</option><option value="bulldoze">{text.groundBulldoze}</option><option value="fence">{text.fence}</option></select></label>

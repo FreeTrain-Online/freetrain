@@ -1,5 +1,5 @@
 import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
-import {savedMixed,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
+import { openTask, expectTask, expectTaskDisabled,savedMixed,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
@@ -29,7 +29,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   const initial=JSON.parse((await save(page)).toString());initial.clock.absoluteMinute='3420';await replace(page,Buffer.from(JSON.stringify(initial)));
   if(ja)await language(page,true);
   if(ja&&!extended())await page.setViewportSize({width:430,height:850});
-  const tool=page.getByRole('button',{name:ja?'鉄道アクセサリ':'Railway accessories',exact:true});await tool.click();
+  await openTask(page,'stationary');
   const selector=page.locator('#building-catalog .catalog');await expect(selector.locator('.catalog-item')).toHaveCount(9);await expect.poll(async()=>(await catalogVariantIds(selector)).length).toBe(54);
   const tall=types.find((t:any)=>t.height===2);await chooseCatalogVariant(selector,tall.id);await expect(selector.getByRole('button',{name:`${ja?tall.groupJa:tall.groupEn} · ${tall.variant}`,exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.track-task canvas')).toHaveCount(0);await expect(page.locator('#building-catalog .catalog-active img')).toBeVisible();
@@ -38,7 +38,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   await expect(page.getByTestId('rail-route')).toHaveCount(0);let built=await state(page);expect(built.mixed.voxels).toHaveLength(2);expect(built.mixed.voxels.every((v:any)=>v.construction.state===0)).toBe(true);expect(built.mixed.journalCursor).toBe('0');
   if(ja&&!extended()){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;}
   await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
-  const bytes=await save(page);await replace(page,bytes);await assertExact(await save(page),bytes,"await save(page)");await tool.click();
+  const bytes=await save(page);await replace(page,bytes);await assertExact(await save(page),bytes,"await save(page)");await openTask(page,'stationary');
   await page.getByRole('button',{name:ja?'運転':'Run',exact:false}).click();
   await expect.poll(async()=>(await state(page)).mixed.voxels.some((v:any)=>v.construction?.state>0),{timeout:20000}).toBe(true);
   await page.getByRole('button',{name:ja?'一時停止':'Pause',exact:false}).click();await expect(map(page)).toHaveAttribute('data-presentation','ready');
@@ -68,7 +68,7 @@ test('all 54 completed variants form a live source-art gallery, with actual-type
   const counts=await sourcePixelCounts(page,catalog,fixture.spatial.entities,'stationary');
   expect(counts).toHaveLength(54);for(const n of counts)expect(n).toBeGreaterThan(2);
 
-  await map(page).focus();await page.keyboard.press('a');await expect(page.getByRole('button',{name:'Railway accessories',exact:true})).toHaveAttribute('aria-pressed','true');
+  await map(page).focus();await page.keyboard.press('a');await expectTask(page,'stationary');
   const tall=fixture.spatial.entities.find((e:any)=>e.footprint.length===2);await target(page,false,tall.anchor.x,tall.anchor.y,2);
   const confirm=page.getByRole('button',{name:'Confirm accessory action',exact:true});await expect(confirm).toBeDisabled();
   await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,false,tall.anchor.x,tall.anchor.y,2);await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('500,000');
@@ -84,6 +84,6 @@ test('all 54 completed variants form a live source-art gallery, with actual-type
   // A left click places it at once (no Confirm).
   const placed=(await state(page)).mixed.voxels.length;await page.mouse.move(point.x+1,point.y);await page.mouse.click(point.x,point.y);
   await expect.poll(async()=>(await state(page)).mixed.voxels.length).toBeGreaterThan(placed);
-  expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expect(viewer.getByRole('button',{name:'Railway accessories',exact:true})).toBeDisabled();
+  expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expectTaskDisabled(viewer,'stationary');
  }finally{await viewer.close();await replace(page,original);}
 });

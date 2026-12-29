@@ -1,5 +1,5 @@
 import type { messages } from './localization.ts';
-export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road' | 'car';
+export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road' | 'car' | 'accessory';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
   stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'gameOptions', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', session: 'session', help: 'playersManual',
@@ -31,6 +31,8 @@ export const registry = {
   road: { kind: 'tool', tool: 'road', labelKey: 'roadTask', icon: 'rail', availability: 'mutation' },
   // STRETCH-ROAD-CARS: ExAV's 自動車 form (DummyCars ControllerForm).
   car: { kind: 'tool', tool: 'car', labelKey: 'roadCarTask', icon: 'rail', availability: 'mutation' },
+  // ExAV's 道路アクセサリ form (RoadAccessory ControllerForm).
+  accessory: { kind: 'tool', tool: 'accessory', labelKey: 'roadAccessories', icon: 'rail', availability: 'mutation' },
   terrain: { kind: 'tool', tool: 'terrain', labelKey: 'terrainTool', icon: 'pointer', availability: 'mutation' },
   station: { kind: 'tool', tool: 'station', labelKey: 'stationTask', icon: 'rail', availability: 'mutation' },
   stationary: { kind: 'tool', tool: 'stationary', labelKey: 'stationaryTask', icon: 'rail', availability: 'mutation' },
@@ -222,8 +224,8 @@ export type ActionId = keyof typeof registry;
 
 
 // Every task and its letter shortcut. The tool strip (toolStrip) groups some of them.
-// Icons: a ToolIcon name (vector traces of ExAV's Toolbar.bmp, plus port-drawn Inspect,
-// Road and Land), a RailToolIcon variant, or a text glyph for tasks without a strip button.
+// Icons: a ToolIcon name (vector traces of ExAV's Toolbar.bmp, plus port-drawn ones for
+// tasks without ExAV art) or a RailToolIcon variant.
 export const tools = [
   { id: 'inspect', shortcut: 'I', label: registry.inspect.labelKey, icon: 'inspect' },
   { id: 'build', shortcut: 'T', label: registry.rail.labelKey, icon: 'track' },
@@ -234,12 +236,13 @@ export const tools = [
   { id: 'station', shortcut: 'J', label: registry.station.labelKey, icon: 'station' },
   {id:'land',shortcut:'O',label:registry.land.labelKey,icon:'land'},
   {id:'city',shortcut:'C',label:registry.city.labelKey,icon:'buildings'},
-  {id:'stadium',shortcut:'K',label:registry.stadium.labelKey,icon:'⚽'},
+  {id:'stadium',shortcut:'K',label:registry.stadium.labelKey,icon:'stadium'},
   { id: 'stationary', shortcut: 'A', label: registry.stationary.labelKey, icon: 'accessory' },
-  { id: 'speed', shortcut: 'L', label: registry.speed.labelKey, icon: '◴' },
+  { id: 'speed', shortcut: 'L', label: registry.speed.labelKey, icon: 'speed' },
   { id: 'pole', shortcut: 'E', label: registry.pole.labelKey, icon: 'pole' },
-  { id: 'car', shortcut: 'P', label: registry.car.labelKey, icon: '🚗' },
-  { id: 'signal', shortcut: 'F', label: registry.signal.labelKey, icon: '🚦' },
+  { id: 'car', shortcut: 'P', label: registry.car.labelKey, icon: 'car' },
+  { id: 'accessory', shortcut: 'X', label: registry.accessory.labelKey, icon: 'roadAccessory' },
+  { id: 'signal', shortcut: 'F', label: registry.signal.labelKey, icon: 'signal' },
   { id: 'garage', shortcut: 'H', label: registry.garage.labelKey, icon: 'garage' },
   { id: 'tunnel', shortcut: 'U', label: registry.tunnel.labelKey, icon: 'tunnel' },
   { id: 'terrain', shortcut: 'G', label: registry.terrain.labelKey, icon: 'terrain' },
@@ -248,14 +251,13 @@ export const tools = [
 export type ToolInfo = typeof tools[number];
 const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
 
-// P9-03-A11 (owner direction 8 December, option C): the tool strip follows
-// ExAV's toolbar (Track, Slope, Station, Railway accessories, Terrain, Buildings,
-// Bulldoze) plus the port's Inspect, Road and Land tasks. Bridge, girder, tunnel
-// and garage share one Special rails button, as they share ExAV's
-// SpecialPurposeRailController; it opens the special rail last chosen in the
-// catalog. The stadium sits under Buildings. Signals, poles and speed limits
-// keep only their Railway menu items, catalog cards and letter shortcuts, as
-// ExAV's menu-only plugins. Every task's letter shortcut opens that exact task.
+// Owner direction 29 December 2026: the tool strip holds groups. A group's button opens its
+// first task and a horizontal toolbar of the group's tasks, and choosing one of them closes
+// that toolbar. The groups follow ExAV's menus: Track holds the Rail menu's construction items
+// (signals, speed limits, poles and the special rails were menu-only plugins there), Road the Road
+// menu's, and Station, Land and Buildings the pages and designs their tasks combine. Every task's
+// letter shortcut still opens that exact task. The bundled plugins declare no road accessory, so
+// that task shows only while an enabled optional pack supplies one.
 // P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
 // ダイアグラム設定; toolbar order) sit after Inspect and open the Trains panel on the page
 // their Rail menu items open (Owned trains, Buy trains, Diagrams).
@@ -264,27 +266,40 @@ export const fleetStrip = [
   { tab: 'purchase', label: 'trainTradingTool', icon: 'trainTrading' },
   { tab: 'controllers', label: 'trainDiagramTool', icon: 'trainDiagram' },
 ] as const satisfies readonly { tab: FleetTab; label: keyof typeof messages.en; icon: string }[];
-export type StripButton = { id: string; label: keyof typeof messages.en; icon: string; shortcut?: string; members: readonly Tool[] };
-const single = (id: Tool): StripButton => { const t = task(id); return { id, label: t.label, icon: t.icon, shortcut: t.shortcut, members: [id] }; };
-export const specialRailTools = ['garage', 'bridge', 'girder', 'tunnel'] as const satisfies readonly Tool[];
+// One choice of a strip group: a task, or a page of a task (`entry`).
+export type StripItem = { id: string; tool: Tool; label: keyof typeof messages.en; icon: string; shortcut?: string; entry?: ToolEntry };
+export type StripButton = { id: string; label: keyof typeof messages.en; icon: string; shortcut?: string; items: readonly StripItem[]; members: readonly Tool[] };
+const item = (id: Tool): StripItem => { const t = task(id); return { id, tool: id, label: t.label, icon: t.icon, shortcut: t.shortcut }; };
+// A group takes its button's name, icon and letter from the task the button opens.
+const strip = (...items: StripItem[]): StripButton => {
+  const [{ id, icon, shortcut }] = items;
+  return { id, label: task(items[0].tool).label, icon, shortcut, items, members: [...new Set(items.map(i => i.tool))] };
+};
 export const toolStrip: readonly StripButton[] = [
-  single('inspect'), single('build'), single('road'), single('slope'),
-  { id: 'specialRail', label: 'catalogSpecialRails', icon: 'bridge', members: specialRailTools },
-  single('station'), single('land'),
-  { ...single('city'), members: ['city', 'stadium'] },
-  single('stationary'), single('terrain'), single('remove'),
+  strip(item('inspect')),
+  strip(item('build'), item('slope'), item('bridge'), item('girder'), item('tunnel'), item('garage'), item('signal'), item('speed'), item('pole'), item('stationary')),
+  strip(item('road'), item('accessory'), item('car')),
+  strip({ ...item('station'), label: 'stationBuildingTab' },
+    { id: 'platform', tool: 'station', label: 'platformTab', icon: 'platform', entry: { tool: 'station', tab: 'platform' } },
+    { id: 'passage', tool: 'station', label: 'passageTab', icon: 'passage', entry: { tool: 'station', tab: 'passage' } }),
+  strip({ ...item('land'), label: 'landTradeTask', icon: 'landTrade' },
+    { id: 'cover', tool: 'land', label: 'groundCoverTask', icon: 'land', entry: { tool: 'land', action: 'cover' } },
+    { id: 'fence', tool: 'land', label: 'fence', icon: 'fence', entry: { tool: 'land', action: 'fence' } }),
+  strip(item('city'), item('stadium')),
+  strip(item('terrain')), strip(item('remove')),
 ];
-// The task a strip button opens: its first member, or for Special rails the
-// catalog's special-rail choice (one of its members).
-export function stripTool(button: StripButton, specialRail: Tool | undefined): Tool {
-  return button.id === 'specialRail' && specialRail && button.members.includes(specialRail) ? specialRail : button.members[0];
+/** The group's item showing now: the open task, on its open page (a station tab or land action). */
+export function activeStripItem(button: StripButton, tool: Tool, page?: string): StripItem | undefined {
+  const items = button.items.filter(i => i.tool === tool);
+  const land = page === 'removeCover' || page === 'bulldoze' ? 'cover' : page;
+  return items.find(i => i.entry && ('tab' in i.entry ? i.entry.tab : 'action' in i.entry ? i.entry.action : undefined) === land) ?? items[0];
 }
 
 // Tasks that exist only in a world carrying the railway/city layers.
-const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','car','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
+const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','car','accessory','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
 // One availability rule for the tool strip, the letter shortcuts and the Game menu.
-export function toolAvailability(id: Tool, world: { railway: boolean; terrain: boolean; reference: boolean }, blocked: boolean): 'hidden' | 'disabled' | 'enabled' {
-  if (railwayTools.includes(id) && !world.railway) return 'hidden';
+export function toolAvailability(id: Tool, world: { railway: boolean; terrain: boolean; reference: boolean; roadAccessories: boolean }, blocked: boolean): 'hidden' | 'disabled' | 'enabled' {
+  if (railwayTools.includes(id) && !world.railway || id === 'accessory' && !world.roadAccessories) return 'hidden';
   if (id === 'terrain' && !world.terrain || id === 'remove' && world.reference && !world.railway || id !== 'inspect' && blocked) return 'disabled';
   return 'enabled';
 }
@@ -385,8 +400,9 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('core/world/rail/TunnelRail.cs', 'tunnelTask', 'tunnel'),
   ] },
   { id: 'road', labelKey: 'menuRoad', items: [
-    // アクセサリ is Road construction's road accessories disclosure (P9-12).
-    tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs'], 'roadTask', 'road'),
+    tool('core/framework/MainWindow.cs#road', 'roadTask', 'road'),
+    // アクセサリ(&A)... opens the Road accessories task, shown while an enabled pack supplies one.
+    tool('plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs', 'menuRoadAccessory', 'accessory'),
     // 自動車(&A)... opens the Cars task (STRETCH-ROAD-CARS), as DummyCars opens its ControllerForm.
     tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'roadCarTask', 'car'),
   ] },
@@ -440,7 +456,7 @@ export const menuBarOf = (group: MenuGroupId) => menuBar.find(entry => entry.gro
 export const toolbarMenu = {
   build: 'menuItem_RailRoadConstruction', slope: 'menuItem_SlopeRailRoad', station: 'menuItem_Platform',
   stationary: 'menuItem_railStationary', terrain: 'menuItem_terrain', city: 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',
-  remove: 'port:bulldoze', road: 'core/framework/MainWindow.cs#road', car: 'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', bridge: 'core/world/rail/BridgeRail.cs',
+  remove: 'port:bulldoze', road: 'core/framework/MainWindow.cs#road', car: 'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', accessory: 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs', bridge: 'core/world/rail/BridgeRail.cs',
   girder: 'core/world/rail/StealSupportedRailContributionImpl.cs', tunnel: 'core/world/rail/TunnelRail.cs',
   garage: 'plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs', signal: 'plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs',
   pole: 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs', speed: 'plugins/SpeedLimit/MenuContributionImpl.cs#0',

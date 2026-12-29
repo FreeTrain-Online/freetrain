@@ -274,7 +274,7 @@ export class RailwayRenderPlan {
         }else if(binding(definition).handler==='dummycar'){
           // DummyCar.drawAfter: sprites[color,index], after the rail/car pass.
           add(definition,'accessory',{axis:c.accessory.direction,color:c.accessory.color??0});
-        }else add(definition,'accessory',{axis:c.accessory.direction});
+        }else add(definition,'accessory',{axis:c.accessory.direction}); // A pole, or a road accessory's drawBefore and drawAfter.
       }
       if(c.rail) {
         const r=c.rail,b=binding(r.definition);

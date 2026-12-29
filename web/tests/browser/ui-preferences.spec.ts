@@ -1,7 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { writeFile } from 'node:fs/promises';
 import { expect,test } from './fixtures.ts';
-import { canonicalState,evidenceDirectory,openPanel,ready } from './browser-helpers.ts';
+import { openTask, canonicalState,evidenceDirectory,openPanel,ready } from './browser-helpers.ts';
 import { fit,settled } from './layout-helpers.ts';
 
 function luminance(rgb: string) {const values=rgb.match(/[\d.]+/g)!.slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});return .2126*values[0]+.7152*values[1]+.0722*values[2];}
@@ -17,7 +17,7 @@ test('schemes persist across refresh and gates without changing camera, canvas o
   await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-zoom', oldZoom!);
   const canvas = page.locator('canvas.world-canvas'), camera = await canvas.getAttribute('data-camera'), zoom = await canvas.getAttribute('data-zoom');
   const before = await canonicalState(page);
-  await page.getByRole('button', { name: 'Track', exact: true }).click();
+  await openTask(page,'build');
   await openPanel(page, 'settings');
   for (const scheme of ['classic-blue', 'slate', 'plum', 'polka-dot', 'nineties', 'evergreen']) {
     await page.getByLabel('UI color scheme', { exact: true }).selectOption(scheme);
@@ -51,7 +51,7 @@ test('every preset has readable text/states in English and narrow Japanese witho
   const evidence = await evidenceDirectory('ui-preferences');
   await page.addInitScript(() => {const original=HTMLImageElement.prototype.decode; (window as any).decodes=0; HTMLImageElement.prototype.decode=function(){(window as any).decodes++;return original.call(this);};});
   await page.goto('/'); await ready(page); const canvas=page.locator('canvas.world-canvas'); await canvas.evaluate(el=>el.setAttribute('data-instance','preserved'));
-  await page.getByRole('button',{name:'Track',exact:true}).click(); await openPanel(page,'settings');
+  await openTask(page,'build'); await openPanel(page,'settings');
   // Finish initial/demo asset requests before measuring theme-only work.
   await page.waitForLoadState('networkidle');
   await expect(canvas).toHaveAttribute('data-assets','ready');

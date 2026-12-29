@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/20";
+    public const string LoaderVersion = "freetrain-plugin-loader/21";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
@@ -1160,6 +1160,13 @@ public static partial class PluginPackCompiler
             railBindings.Add(new { reference = Def(dc.Id), handler = "dummycar", variant = -1, colors });
             roadCars.Add(new { reference = Def(dc.Id), pluginId = dc.PluginId, original = dc.PluginId.StartsWith("online.freetrain.", StringComparison.Ordinal), name = dc.Name, colors, swatches });
         }
+        // Road accessories (RoadAccessoryContribution): a name and two orientations, no colours or price.
+        var roadAccessories = new List<object>();
+        foreach (var ra in contribs.Where(c => c.Type == "roadAccessory"))
+        {
+            railBindings.Add(new { reference = Def(ra.Id), handler = "roadaccessory", variant = -1 });
+            roadAccessories.Add(new { reference = Def(ra.Id), pluginId = ra.PluginId, name = ra.Name ?? "" });
+        }
         var railwayProfile = new
         {
             ruleset = "mixed-railway-1",
@@ -1428,6 +1435,7 @@ public static partial class PluginPackCompiler
             ["railwayProfile"] = railwayProfile,
             ["stationaryTypes"] = stationaryTypes,
             ["roadCars"] = roadCars,
+            ["roadAccessories"] = roadAccessories,
             ["speedLimitIcons"] = speedIcons,
             ["fleetProfile"] = fleetProfile,
             ["stockCatalog"] = stockCatalog,

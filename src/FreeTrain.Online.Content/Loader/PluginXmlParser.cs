@@ -427,6 +427,10 @@ public static class PluginXmlParser
                 else
                     catList.Add(new CategoryMembership(byId, hide));
             }
+            // ExAV lists road accessories in their own window and no set files them. The catalog shows
+            // only filed designs, so one without a category goes to 道路関連物 (Road Accessories), beside the cars.
+            if (type == "roadAccessory" && catList.Count == 0 && categories.ValidIds.Contains("81"))
+                catList.Add(new CategoryMembership("81", false));
             if (CategoryRequiredTypes.Contains(type) && catList.Count == 0)
                 issues.Add(new("error", sourcePath, line, id, $"Contribution type '{type}' requires at least one direct <category byid=\"...\"/> child."));
 

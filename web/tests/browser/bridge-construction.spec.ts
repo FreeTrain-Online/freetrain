@@ -74,7 +74,7 @@ test('map short-span cancel and snapped long span synchronize with a peer and pr
 test('existing straight segments survive bridge construction, wrong axis rejects and blocked lower supports are omitted',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[32,27],1);await confirm(page,false,true);
+  await empty(page);await openTask(page,'build');await target(page,[30,27],[32,27],1);await confirm(page,false,true);
   const existing=(await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail);
   await openTask(page,'bridge');await target(page,[29,27],[34,27],1);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
   let s=await state(page);expect(existing.every((v:any)=>s.mixed.voxels.some((n:any)=>JSON.stringify(v)===JSON.stringify(n)))).toBe(true);

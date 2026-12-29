@@ -212,6 +212,14 @@ public static partial class PluginPackCompiler
             roadCars.Add(new { reference = Def(dc.Id), pluginId = dc.PluginId, original = dc.PluginId.StartsWith("online.freetrain.", StringComparison.Ordinal), name = dc.Name, colors, swatches });
         }
 
+        // Road accessories (RoadAccessoryContribution): a name and two orientations, no colours or price.
+        var roadAccessories = new List<object>();
+        foreach (var ra in contribs.Where(c => c.Type == "roadAccessory"))
+        {
+            railBindings.Add(new { reference = Def(ra.Id), handler = "roadaccessory", variant = -1 });
+            roadAccessories.Add(new { reference = Def(ra.Id), pluginId = ra.PluginId, name = ra.Name ?? "" });
+        }
+
         var carsById = contribs.OfType<TrainCarContributionRecord>().ToDictionary(c => c.Id, StringComparer.Ordinal);
         (int Normal, int Seated) CarCap(string cid)
         {
@@ -303,8 +311,11 @@ public static partial class PluginPackCompiler
             structures = cityStructures,
             ground = cityGround,
             roads = contribs.OfType<RoadContributionRecord>().Select(r => Def(r.Id)).ToArray(),
-            // roadAccessory has no port handler: its definitions are never registered (CityProfile).
-            roadExtensions = new[] { new { sourceType = "DummyCar", definitions = contribs.Where(c => c.Type == "DummyCar").Select(c => Def(c.Id)).ToArray() } }
+            roadExtensions = new[] { "roadAccessory", "DummyCar" }.Select(type => new
+            {
+                sourceType = type,
+                definitions = contribs.Where(c => c.Type == type).Select(c => Def(c.Id)).ToArray()
+            }).ToArray()
         };
 
         var bundle = new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -317,6 +328,7 @@ public static partial class PluginPackCompiler
             ["railwayProfile"] = new { requiredPacks, bindings = railBindings },
             ["stationaryTypes"] = stationaryTypes,
             ["roadCars"] = roadCars,
+            ["roadAccessories"] = roadAccessories,
             ["fleetProfile"] = fleetProfile,
             ["stockCatalog"] = stockCatalog,
             ["stationProfile"] = stationProfile,

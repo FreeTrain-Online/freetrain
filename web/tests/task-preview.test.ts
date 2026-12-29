@@ -1,0 +1,59 @@
+// The task cards' pictures (owner direction 29 December 2026), after ExAV's construction windows.
+import assert from 'node:assert/strict';
+import { bundledCatalog } from './helpers/prepared-content.ts';
+import { initialCatalogSelection, passageMaterials, platformStyles, poleTypes, signalTypes, specialRails, specialStructures } from '../src/lib/building-catalog.ts';
+import type { Layer } from '../src/lib/content-recipes.ts';
+import { groundCatalogDefinitions } from '../src/lib/land-edit.ts';
+import { landPropertyArt } from '../src/lib/land-property-art.ts';
+import { roadCars } from '../src/lib/road-cars.ts';
+import { roadStyles } from '../src/lib/road-art.ts';
+import { speedLimitCatalog } from '../src/lib/speed-limit-display.ts';
+import { taskFrame, taskScene, taskZoom, type TaskSubject } from '../src/lib/task-preview.ts';
+
+const catalog = speedLimitCatalog(landPropertyArt(bundledCatalog()));
+const directions = [0, 2, 4, 6] as const;
+const subjects: TaskSubject[] = [
+  { kind: 'track' }, { kind: 'speed', speed: 'low' }, { kind: 'speed', speed: 'fast' }, { kind: 'landTrade' }, { kind: 'remove' },
+  ...specialRails.map(({ tool }): TaskSubject => ({ kind: 'specialRail', tool })),
+  ...directions.flatMap((d): TaskSubject[] => [{ kind: 'slope', climb: d }, { kind: 'slope', climb: d, speed: 'medium' },
+    ...signalTypes.map(({ id }): TaskSubject => ({ kind: 'signal', id, direction: d })),
+    ...platformStyles.map(({ id }): TaskSubject => ({ kind: 'platform', style: id, direction: d }))]),
+  ...poleTypes.map(({ id }): TaskSubject => ({ kind: 'pole', id })),
+  ...passageMaterials.flatMap(({ id }): TaskSubject[] => [{ kind: 'passage', material: id, part: 'passage' }, { kind: 'passage', material: id, part: 'stairs' }]),
+  ...roadStyles.map(({ definition }): TaskSubject => ({ kind: 'road', id: definition.recipeId })),
+  ...roadCars.map(({ reference }): TaskSubject => ({ kind: 'car', id: reference.recipeId, color: 0 })),
+  ...groundCatalogDefinitions.map(({ reference }): TaskSubject => ({ kind: 'cover', id: reference.recipeId })),
+  ...[initialCatalogSelection.station, initialCatalogSelection.city, initialCatalogSelection.stationary, initialCatalogSelection.fence, specialStructures[0].preview].map((id): TaskSubject => ({ kind: 'design', id })),
+];
+const project = ([x, y, z]: readonly number[]) => ({ x: 16 * (x + y), y: 8 * (y - x) - 16 * z });
+
+Deno.test('every task picture draws ready source art and frames its subject', () => {
+  for (const subject of subjects) {
+    const scene = taskScene(catalog, subject), name = JSON.stringify(subject);
+    assert(scene.layers.length || scene.picture, name);
+    assert(scene.layers.every(l => l.frame.status === 'ready'), name);
+    // One zoom for every picture; a tall subject makes its picture taller instead.
+    const view = taskFrame(scene, { width: 800, height: 128 });
+    assert.equal(view.zoom, taskZoom, name); assert(view.height >= 128, name);
+    for (const p of scene.focus) {
+      const top = view.y + project(p).y * view.zoom;
+      assert(top >= 0 && top + 16 * view.zoom <= view.height, name);
+    }
+    const tile = taskFrame(scene, { width: 480, height: 104, fixed: true });
+    assert.deepEqual([tile.zoom, tile.height], [taskZoom, 104], name);
+  }
+});
+
+Deno.test('slope and signal pictures show the chosen direction, and a scene never changes by itself', () => {
+  const top = (layers: Layer[]) => layers.filter(l => l.recipeId.includes('slope-support')).map(l => l.position.slice(0, 2));
+  // The climb rises away from its base, one level over four voxels.
+  assert.deepEqual(directions.map(climb => top(taskScene(catalog, { kind: 'slope', climb }).layers)),
+    [[[0, -2], [0, -3]], [[2, 0], [3, 0]], [[0, 2], [0, 3]], [[-2, 0], [-3, 0]]]);
+  const id = initialCatalogSelection.signal;
+  for (const direction of directions) {
+    const scene = taskScene(catalog, { kind: 'signal', id, direction });
+    assert.equal(scene.arrow!.heading, direction);
+    assert.deepEqual(scene.layers.filter(l => l.recipeId === id).map(l => l.frame.selector), [{ direction }]);
+  }
+  for (const subject of subjects) assert.deepEqual(taskScene(catalog, subject), taskScene(catalog, subject));
+});

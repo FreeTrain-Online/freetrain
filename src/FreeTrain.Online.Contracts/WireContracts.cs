@@ -369,7 +369,10 @@ public sealed record RailwayQuery(long ExpectedWorldEpoch, long ExpectedGeometry
     // Infrastructure "car" (Protocol 19, STRETCH-ROAD-CARS): the DummyCar
     // contribution and colour variation to place; both null for removal.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CarType = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CarColor = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CarColor = null,
+    // Infrastructure "accessory" (additive to Protocol 20): the RoadAccessory
+    // contribution to place; null for removal.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AccessoryType = null);
 public sealed record EditRailwayCommand(RailwayQuery Query) : CommandPayload;
 public sealed record RoadPatternRead(DefinitionRead Definition, int Mask);
 public sealed record RailwayRouteCellRead(PositionRead Position, int? BeforePattern, int? AfterPattern, bool ProtectedByCar,

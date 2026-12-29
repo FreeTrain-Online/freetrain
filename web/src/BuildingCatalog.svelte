@@ -1,21 +1,21 @@
 <script lang="ts">
   import { messages, type Locale } from './lib/localization.ts';
-  import { catalogCategories, catalogBrowsableCategories, catalogItems, cityDesigns, genericVariant, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
+  import { catalogCategories, catalogBrowsableCategories, catalogItems, cityDesigns, genericVariant, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import {cityCatalogChoice,fixedCityDefinition,halfDiamondSvgPoints,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import SearchIcon from './SearchIcon.svelte';
   import { untrack } from 'svelte';
-  let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, roadPattern: roadPatternProp = 0, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
-    { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;
+  let { locale: localeProp, category, selections: selectionsProp, signalDirection: signalDirectionProp, platformDirection: platformDirectionProp = 2, randomDesign: randomDesignProp = false, cityChoices: cityChoicesProp, queries: queriesProp, filters, treeOpen = $bindable(false), reveal = 0, pending: pendingProp, onquery, onfilter, oncategory, onselect, oncitychoice, onrandomdesign, onrandomize, onclose }:
+    { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;
       oncategory: (category: CatalogCategory) => void; onselect: (category: CatalogCategory, id: string, direction?: SignalDirection) => void;
-      oncitychoice?: (id: string, patch: Partial<CityCatalogChoice>) => void; onroadpattern?: (pattern: number) => void;
+      oncitychoice?: (id: string, patch: Partial<CityCatalogChoice>) => void;
       onrandomdesign?: (enabled: boolean) => void; onrandomize?: (designs: string[]) => void; onclose: () => void } = $props();
   // The shell replaces its view on every publication. A derived value stops an unchanged member
   // from invalidating the catalog's lists and cards.
   const locale = $derived(localeProp), selections = $derived(selectionsProp), cityChoices = $derived(cityChoicesProp), queries = $derived(queriesProp);
-  const signalDirection = $derived(signalDirectionProp), platformDirection = $derived(platformDirectionProp), roadPattern = $derived(roadPatternProp);
+  const signalDirection = $derived(signalDirectionProp), platformDirection = $derived(platformDirectionProp);
   const randomDesign = $derived(randomDesignProp), pending = $derived(pendingProp);
   const text = $derived(messages[locale]);
   let expanded = $state(false);
@@ -103,7 +103,7 @@
         {@const generic = cardCategory === 'city' ? chosen.generic : undefined}
         <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id} data-variants={item.variants.map(variant => variant.id).join(' ')}>
           <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id)}>
-            {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} roadPattern={cardCategory === 'road' ? roadPattern : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
+            {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
             <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
           {#if open}
@@ -161,16 +161,6 @@
                 <div class="catalog-option-buttons">
                   {#each signalDirections as direction}
                     <button aria-pressed={directionOf(cardCategory,active) === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
-                  {/each}
-                </div>
-              </div>
-            {/if}
-            {#if cardCategory === 'road'}
-              <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.roadNextPattern}`}>
-                <span class="hint" data-testid="road-preview-pattern">{text.roadPreviewPattern.replace('{current}', String(roadPattern + 1)).replace('{total}', String(roadPreviewPatterns))}</span>
-                <div class="catalog-option-buttons">
-                  {#each Array.from({ length: roadPreviewPatterns }, (_, n) => n) as n}
-                    <button aria-label={text.roadPreviewPattern.replace('{current}', String(n + 1)).replace('{total}', String(roadPreviewPatterns))} aria-pressed={roadPattern === n} onclick={() => onroadpattern?.(n)}>{(n + 1).toLocaleString(locale)}</button>
                   {/each}
                 </div>
               </div>

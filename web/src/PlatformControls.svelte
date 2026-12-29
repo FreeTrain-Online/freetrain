@@ -12,6 +12,7 @@
  import {railwayReasons} from './lib/railway-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,Heading} from './generated/contracts.ts';
+ import DirectionPictures from './DirectionPictures.svelte';
  import {platformStyles,signalDirections,type CatalogCategory} from './lib/building-catalog.ts';
  let {model,view,picked,removeTarget,onpreview,onpick,onframe,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;removeTarget?:Position;onpreview:(p?:PlatformPreview)=>void;onpick:()=>void;onframe:(positions:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
@@ -78,7 +79,7 @@
  <label>{text.platformAction}<select aria-label={text.platformAction} bind:value={action} onchange={edit}><option value="place">{text.stationaryPlace}</option><option value="remove">{text.railRemove}</option></select></label>
  {#if action==='place'}
  <label>{text.platformStyle}<select aria-label={text.platformStyle} value={style.id} onchange={event=>model.selectCatalogItem('platform',event.currentTarget.value)}>{#each platformStyles as option}<option value={option.id}>{text[option.label]}</option>{/each}</select></label>
- <label>{text.platformDirection}<select aria-label={text.platformDirection} value={direction} onchange={event=>model.selectCatalogItem('platform',style.id,Number(event.currentTarget.value) as typeof view.platformDirection)}>{#each signalDirections as option}<option value={option.value}>{text[option.label]}</option>{/each}</select></label>
+ <DirectionPictures label={text.platformDirection} options={signalDirections.map(d=>({value:d.value,label:text[d.label]}))} value={view.platformDirection} subject={direction=>({kind:'platform',style:style.id,direction})} disabled={view.pending} unavailable={text.catalogPreviewUnavailable} onchoose={d=>model.selectCatalogItem('platform',style.id,d)}/>
  {#if wide}<label class="automatic"><input type="checkbox" bind:checked={secondLane} onchange={edit}/>{text.platformSecondLane}</label>{/if}
  <label>{text.platformLength}<input aria-label={text.platformLength} type="number" min="1" max="100" step="1" bind:value={length} oninput={edit}/></label>
  <p>{text.stationUpkeep}: ¥{(180000n*BigInt(Number.isSafeInteger(length)?length:0)).toLocaleString(view.locale)}</p>

@@ -58,8 +58,8 @@ public static partial class LegacyPortWorldBuilder
                 AccessoryComponent? accessory = t.Accessory is { Kind: not LegacyAccessoryKind.RailroadCrossing } a ? Accessory(t, a) : null;
                 var traffic = new TrafficComponents(rail, road, accessory, null, platformArt);
                 // RRCrossing has no contribution: TrafficVoxel.onModified creates it from rail and road. A
-                // dummy car keeps its slot (STRETCH-ROAD-CARS: ExAV drew no crossing under it).
-                if (traffic.Accessory is not { } parked || profile.Resolve(parked.Definition).Handler != RailwayHandler.DummyCar)
+                // dummy car or road accessory keeps its slot (STRETCH-ROAD-CARS: ExAV drew no crossing under it).
+                if (traffic.Accessory is not { } parked || !TrafficLifecycle.IsRoadDecoration(profile.Resolve(parked.Definition).Handler))
                     traffic = TrafficLifecycle.Refresh(profile, traffic);
                 if (t.Accessory is { Kind: LegacyAccessoryKind.RailroadCrossing } && (traffic.Accessory is null || !crossing.Contains(traffic.Accessory.Definition)))
                     Note(LegacyPortNoteKind.UnrepresentedState, t.Accessory.SourceId, t.Location, "railroad crossing without a crossing rail and road: not rebuilt");
@@ -160,6 +160,9 @@ public static partial class LegacyPortWorldBuilder
                 // DummyCar.index is its sprite (0 N–S, 1 E–W) and color its colour variation (STRETCH-ROAD-CARS).
                 LegacyAccessoryKind.ParkedCar => new((definitions.Rail(r, RailwayHandler.DummyCar) ?? throw new ArgumentException($"parked car {a.Contribution} has no port binding")).Reference,
                     a.Index ?? 0, a.Color ?? 0),
+                // RoadAccessory.index is its sprite (0 E–W, 1 N–S).
+                LegacyAccessoryKind.RoadAccessory => new((definitions.Rail(r, RailwayHandler.RoadAccessory) ?? throw new ArgumentException($"road accessory {a.Contribution} has no port binding")).Reference,
+                    a.Index ?? 0),
                 _ => throw new ArgumentException($"accessory {a.Kind} has no port binding"),
             };
         }

@@ -27,7 +27,7 @@ for(const locale of ['en','ja'] as const)test(`all construction tasks: roles, to
  await p.addInitScript(()=>{const decode=HTMLImageElement.prototype.decode;(window as any).decodes=0;HTMLImageElement.prototype.decode=function(){(window as any).decodes++;return decode.call(this);};});
  await p.goto('/');await ready(p);const original=await save(p),text=locale==='ja'?ja:en;
  try{
-  await empty(p);await button(p,en.trackTask).click();await target(p,25);await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
+  await empty(p);await openTask(p,'build');await target(p,25);await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
   if(locale==='ja'){await openPanel(p,'settings');await p.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(p);}
   await button(p,text.referenceInspect).click();
   await openPanel(p,'catalog',locale);
@@ -51,7 +51,7 @@ for(const locale of ['en','ja'] as const)test(`all construction tasks: roles, to
   }
   expect(await p.evaluate(()=>(window as any).decodes)).toBe(decodes);await assertExact(await save(p),before,"await save(p)");
   // Enter Settings with a legal draft: targeting is cancelled before changing locale.
-  await button(p,text.trackTask).click();await target(p,27,1,text);await expect(button(p,text.confirmTrack)).toBeEnabled();
+  await openTask(p,'build');await target(p,27,1,text);await expect(button(p,text.confirmTrack)).toBeEnabled();
   await openPanel(p,'settings',locale);await expect(p.getByTestId('rail-route')).toHaveCount(0);
   await p.getByLabel(text.language,{exact:true}).selectOption(locale==='ja'?'en':'ja');await closePanel(p);
   const next=locale==='ja'?en:ja;await expect(button(p,next.confirmTrack)).toBeDisabled();await assertExact(await save(p),before,"await save(p)");
@@ -77,7 +77,7 @@ test('concurrent support edit invalidates a route; delayed receipt cannot clear 
   await openTask(p,'bridge');await target(p,27,3);await expect(button(p,en.confirmBridge)).toBeEnabled();
   await openTask(peer,'bridge');await target(peer,27,3);await button(peer,en.confirmBridge).click();
   await expect(p.getByTestId('rail-status')).toContainText(en.railStale);await expect(button(p,en.confirmBridge)).toBeDisabled();
-  await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();delay=true;await button(p,en.confirmTrack).click();
+  await openTask(p,'build');await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();delay=true;await button(p,en.confirmTrack).click();
   await expect.poll(()=>held.length).toBe(1);
   // Cancel while the receipt is delayed, then enter a different task.
   await p.locator('canvas.world-canvas').focus();await p.keyboard.press('Escape');
@@ -95,7 +95,7 @@ test('late preview after epoch replacement cannot restore a cancelled route or c
   await p.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();if(!held){held=true;await gate;}await route.fulfill({response});});
   await target(p,27,3);await expect.poll(()=>held).toBe(true);
   const epoch=(await state(p)).worldEpoch;await restore(p,bytes);await expect(p.locator('canvas.world-canvas')).not.toHaveAttribute('data-world-epoch',epoch);await ready(p);
-  await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();release();
+  await openTask(p,'build');await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();release();
   await expect(p.getByTestId('rail-route')).toContainText('30, 30, 1');await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
   expect((await state(p)).mixed.journalCursor).toBe('1');
  }finally{release();await restore(p,original);}
@@ -105,7 +105,7 @@ test('running shared time survives every construction task, held-input reset and
  test.setTimeout(90_000);
  await p.goto('/');await ready(p);const original=await save(p);
  try{
-  await empty(p);await button(p,en.trackTask).click();await target(p,25);await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
+  await empty(p);await openTask(p,'build');await target(p,25);await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
   await p.getByRole('button',{name:'Run',exact:false}).click();
   const canvas=p.locator('canvas.world-canvas');const tick=(await state(p)).tick;
   for(const task of tasks){await openTask(p,task);await expect(p.getByTestId('clock-state')).toHaveText('Running');}
@@ -116,7 +116,7 @@ test('running shared time survives every construction task, held-input reset and
    await p.evaluate(event=>{(event==='visibilitychange'?document:event==='pointercancel'?document.querySelector('canvas.world-canvas')!:window).dispatchEvent(new Event(event));},event);
    const camera=await canvas.getAttribute('data-camera');await p.mouse.move(b.x+b.width*.6+70,b.y+b.height*.3+30);await p.mouse.up({button:'middle'});await expect(canvas).toHaveAttribute('data-camera',camera!);
   }
-  await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();
+  await openTask(p,'build');await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();
   await openMenu(p,'help');await p.locator('#game-menu').getByRole('button',{name:en.menuAbout,exact:true}).click();
   const dialog=p.getByRole('dialog');await expect(dialog).toBeVisible();const camera=await canvas.getAttribute('data-camera');
   await canvas.evaluate(el=>(el as HTMLElement).focus());expect(await dialog.evaluate(el=>el.contains(document.activeElement))).toBe(true);
@@ -132,10 +132,10 @@ test('disconnect during a detached preview clears targeting and never replays af
  await p.routeWebSocket('**/api/session?*',route=>{connections++;const server=route.connectToServer();disconnect=()=>{server.close();route.close();};});
  await p.goto('/');await ready(p);const original=await save(p);let release=()=>{};const gate=new Promise<void>(r=>release=r);let held=false;
  try{
-  await empty(p);const before=await save(p);await button(p,en.trackTask).click();
+  await empty(p);const before=await save(p);await openTask(p,'build');
   await p.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();held=true;await gate;await route.fulfill({response});});
   await target(p);await expect.poll(()=>held).toBe(true);const previous=connections;disconnect();await expect.poll(()=>connections).toBeGreaterThan(previous);await ready(p);release();
-  if(await button(p,en.trackTask).getAttribute('aria-pressed')!=='true')await button(p,en.trackTask).click();
+  if(await button(p,en.trackTask).getAttribute('aria-pressed')!=='true')await openTask(p,'build');
   await expect(button(p,en.confirmTrack)).toBeDisabled();await expect(p.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(p),before,"await save(p)");
   await p.unroute('**/api/railway/preview?*');await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
   expect((await state(p)).mixed.journalCursor).toBe('1');
@@ -145,7 +145,7 @@ test('disconnect during a detached preview clears targeting and never replays af
 test('role replacement during preview cannot retain or submit the Owner draft',async({page:p})=>{
  await p.goto('/');await ready(p);const original=await save(p);let release=()=>{};const gate=new Promise<void>(r=>release=r);let held=false;
  try{
-  await empty(p);const before=await save(p);await button(p,en.trackTask).click();
+  await empty(p);const before=await save(p);await openTask(p,'build');
   await p.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();held=true;await gate;await route.fulfill({response});});
   await target(p);await expect.poll(()=>held).toBe(true);
   expect((await p.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await p.reload();await ready(p);release();

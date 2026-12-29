@@ -4,7 +4,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {ready,canonicalState as state,closePanel,exposeMapPoint,choosePlatform,stepClock} from './browser-helpers.ts';
+import {openTask,ready,canonicalState as state,closePanel,exposeMapPoint,choosePlatform,stepClock} from './browser-helpers.ts';
 test.use({hasTouch:true});
 const catalog=bundledCatalog();
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
@@ -12,7 +12,7 @@ async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Slim platforms',dimensions:{h:48,v:40,z:8},waterLevel:2,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);const c=await r.json();
  expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
 }
-async function task(p:Page,ja=false){await closePanel(p);const button=p.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();await p.getByRole('tab',{name:ja?'ホーム':'Platforms',exact:true}).click();await expect(p.locator('.platform-task')).toBeVisible();}
+async function task(p:Page,ja=false){await closePanel(p);await openTask(p,'station');await p.getByRole('tab',{name:ja?'ホーム':'Platforms',exact:true}).click();await expect(p.locator('.platform-task')).toBeVisible();}
 async function quote(p:Page,ja=false,x=25,y=25,z=2,direction=2,roof=true){
  await p.getByLabel(ja?'ホームの操作':'Platform action',{exact:true}).selectOption('place');
  await choosePlatform(p,roof?'thin-roofed':'thin',direction as 0|2|4|6);

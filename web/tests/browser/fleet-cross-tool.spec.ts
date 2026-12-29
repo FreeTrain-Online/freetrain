@@ -6,14 +6,14 @@ import {canonicalState as state,chooseCatalogNode,openPanel,closePanel,ready,pre
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-// P9-03-A11: tasks by id; openTask uses the strip button or, for grouped and menu-only tasks, the menu item.
+// P9-03-A11: tasks by id; openTask goes through the task's strip group.
 const tasks=['build','slope','bridge','girder','tunnel','garage',
  'signal','pole','stationary','speed','remove'] as const;
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 
 async function track(p:Page,text=en,from=22,to=40,y=27,endY=y){
- const tool=button(p,text.trackTask);if(await tool.getAttribute('aria-pressed')!=='true')await tool.click();
+ await openTask(p,'build');
  for(const [key,value] of [['railFromX',from],['railFromY',y],['railToX',to],['railToY',endY],['buildLevel',1]] as const)
   await p.getByLabel(text[key],{exact:true}).fill(String(value));
  await button(p,text.railCheck).click();

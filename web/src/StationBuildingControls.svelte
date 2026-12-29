@@ -1,4 +1,5 @@
 <script lang="ts">
+ import TaskPreview from './TaskPreview.svelte';
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
  import {untrack,tick} from 'svelte';
@@ -70,6 +71,7 @@
  const reasons={...railwayReasons,stationGround:'stationGround',stationNotFound:'stationNotFound',unavailableStationBinding:'railBinding'} as const;
 </script>
 <section class="station-building-task" use:primaryAction aria-label={text.stationTask}>
+ <TaskPreview subject={{kind:'design',id:definitionId}} unavailable={text.catalogPreviewUnavailable}/>
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <p data-testid="catalog-selection">{text.stationBuildingType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>

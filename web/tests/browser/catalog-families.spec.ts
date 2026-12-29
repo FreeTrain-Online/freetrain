@@ -6,7 +6,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState, chooseCatalog, chooseCatalogNode, openPanel, ready, openTask, expectTask, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
+import {chooseDirection, canonicalState, chooseCatalog, chooseCatalogNode, openPanel, ready, openTask, expectTask, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
 
 const texts = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
 test.use({ hasTouch: true, actionTimeout: 10_000 });
@@ -127,7 +127,7 @@ test('built in platform, passage and speed choices live in their task controls',
   await openTask(page,'station');
   await page.getByRole('tab',{name:t.platformTab,exact:true}).click();
   await page.getByLabel(t.platformStyle,{exact:true}).selectOption('wide');
-  await page.getByLabel(t.platformDirection,{exact:true}).selectOption('6');
+  await chooseDirection(page,t.platformDirection,6);
   await expect(page.getByLabel(t.platformStyle,{exact:true})).toHaveValue('wide');
   await page.getByRole('tab',{name:t.passageTab,exact:true}).click();
   await page.getByLabel(t.passageMaterial,{exact:true}).selectOption('green');

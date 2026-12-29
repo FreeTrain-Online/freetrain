@@ -30,6 +30,26 @@ measures 1240×680 (91.49% of the viewport). Panels preserve its element, bounds
 image decodes and live camera. Narrow layouts use a tool row and bounded sheets;
 long content scrolls inside the panel or session dialog.
 
+The tool strip holds groups (`toolStrip` in `game-ui.ts`). A group's button opens its
+first task and a horizontal toolbar of the group's tasks; choosing one closes the
+toolbar, and so do Escape, a letter shortcut and a press anywhere else. The open
+group's button returns to Inspect. Track holds the special rails, signals, speed
+limits, poles and accessories; Road the road accessories and cars; Stations the platforms and passages;
+Land the ground cover and fences; City buildings the stadium. Letter shortcuts and
+menu items open an exact task without the toolbar. Road accessories (X) is left out of
+the strip and the menu unless an enabled pack supplies some. The toolbar shows icons only, always
+lines up with its button and may cover the task card; in narrow layouts it hangs below
+the strip. Strip and toolbar icons are monochrome.
+
+Task cards show an illustration of their subject, as ExAV's building panels do.
+[task-preview.ts](../../web/src/lib/task-preview.ts) composes it from the same
+installed sprites as the map, so it follows the season and the time of day.
+Every picture uses the same zoom (`taskZoom`); a tall subject gets a taller picture.
+[TaskPreview.svelte](../../web/src/TaskPreview.svelte) shows one picture, and
+[DirectionPictures.svelte](../../web/src/DirectionPictures.svelte) offers one per
+direction in place of a list. A road design has a single preview: the pattern of
+ExAV's road panel.
+
 The first playable slice includes picked train/station/building/track inspectors,
 clock controls, explicit rail/removal Confirm and Cancel, and access to every
 previous operation through Game, View and the command bar's players button,

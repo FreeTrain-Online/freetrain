@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState as state, closePanel, exposeMapPoint, openMenu, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState as state, closePanel, exposeMapPoint, openMenu, openPanel, openTask, ready } from './browser-helpers.ts';
 import { projectMapPoint } from './map-picking.ts';
 import { pickStationObject } from './station-picking.ts';
 
@@ -112,10 +112,13 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   await expect(canvas).toHaveAttribute('data-land-value-map', '');
   await expect(canvas).toHaveAttribute('data-presentation', 'ready');
 
-  // Road → Accessories folds into Road construction (P9-03-A14), whose card holds the disclosure;
-  // Road → Cars opens the Cars task (STRETCH-ROAD-CARS).
+  // The bundled plugins declare no road accessory, so the menu omits that task and Road
+  // construction's card says so; Road → Cars opens the Cars task (STRETCH-ROAD-CARS).
   await openMenu(page, 'road');
-  await page.locator(`#game-menu button[data-menu-source~="${ACCESSORY}"]`).click();
+  await expect(page.locator(`#game-menu button[data-menu-source~="${CARS}"]`)).toBeVisible();
+  await expect(page.locator(`#game-menu button[data-menu-source~="${ACCESSORY}"]`)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await openTask(page, 'road');
   const disclosure = page.getByTestId('road-extensions');
   await expect(disclosure).toBeVisible();
   await disclosure.locator('summary').click(); await expect(disclosure).toHaveAttribute('open', '');

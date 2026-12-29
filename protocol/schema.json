@@ -3833,7 +3833,8 @@
             "stationary",
             "speed",
             "road",
-            "car"
+            "car",
+            "accessory"
           ],
           "default": "normal"
         },
@@ -3877,6 +3878,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 255
+        },
+        "accessoryType": {
+          "description": "Infrastructure accessory, action lay: the RoadAccessory contribution ID. Absent otherwise.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
         },
         "expectedMinute": {
           "$ref": "#/$defs/Counter"

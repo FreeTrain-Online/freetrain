@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog,setHeightCut} from './browser-helpers.ts';
+import {openTask,closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog,setHeightCut} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {projectMapPoint,renderedTool,waitForMapDraw} from './map-picking.ts';
@@ -67,31 +67,20 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await peer.goto('/');await ready(peer);await operator.ready();
   const selectRoad=async()=>{
    if(keyboard){await canvas(page).focus();await page.keyboard.press('d');}
-   else await button(page,t.roadTask).click();
+   else await openTask(page,'road');
    await expect(page.getByRole('region',{name:t.roadTask})).toBeVisible();
   };
   const confirm=button(page,t.confirmRoad);
   await selectRoad();
-  // P9-10: the style is a catalog card; its preview pattern is an inline choice.
+  // P9-10: the style is a catalog card; its picture shows one road network.
   await chooseCatalog(page,style.id,{keepOpen:true});
   const roadCatalog=page.locator('#building-catalog');
   await expect(roadCatalog.locator('.catalog-item-main strong')).toHaveText(styles.map(style=>t[style.name]));
   const thumbnail=roadCatalog.locator('.catalog-active .catalog-preview');
   await expect(thumbnail).toHaveAttribute('data-preview-id',style.id);
   await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
-  const sample=roadCatalog.locator('.catalog-active').getByRole('button',{name:t.roadPreviewPattern.replace('{current}','2').replace('{total}','3'),exact:true});
   await expect(thumbnail.locator('img')).toBeVisible();
-  const first=await thumbnail.locator('img').getAttribute('src');
-  await sample.focus();
-  await page.keyboard.press('Enter');
-  await expect(thumbnail).toHaveAttribute('data-road-pattern','1');
-  await expect(thumbnail.locator('img')).toBeVisible();
-  await expect(thumbnail.locator('img')).not.toHaveAttribute('src',first!);
-  const third=roadCatalog.locator('.catalog-active').getByRole('button',{name:t.roadPreviewPattern.replace('{current}','3').replace('{total}','3'),exact:true});
-  await third.click();
-  await expect(thumbnail).toHaveAttribute('data-road-pattern','2');
-  await roadCatalog.locator('.catalog-active').getByRole('button',{name:t.roadPreviewPattern.replace('{current}','1').replace('{total}','3'),exact:true}).click();
-  await expect(thumbnail.locator('img')).toHaveAttribute('src',first!);
+  await expect(page.locator('.tool-card [data-task-preview="road"] img')).toBeVisible();
   await roadCatalog.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   if(keyboard)await coordinateQuote(page,t,14,12,16,14);
   else {
@@ -183,7 +172,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
   await ready(page);
   const operator=await sessions.observe(peer,'operator');
   await peer.goto('/');await ready(peer);await operator.ready();
-  await button(page,t.roadTask).click();
+  await openTask(page,'road');
   await coordinateQuote(page,t,14,12,16,12);
   const commit=button(page,t.confirmRoad);
   await expect(commit).toBeEnabled();
@@ -198,7 +187,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
   await expect(page.getByTestId('road-selection')).toHaveText(t.roadDh);
   await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalWest}`);
 
-  await button(peer,t.roadTask).click();
+  await openTask(peer,'road');
   await chooseCatalog(peer,syosei);
   await coordinateQuote(peer,t,15,12,15,14);
   await expect(canvas(peer)).toHaveAttribute('data-road-ghost-cells','3');
@@ -213,7 +202,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
   expect(await roadPixel(page,junctionTexel)).toEqual([105,105,105,255]);
 
   await closePanel(page);
-  await button(peer,t.landTask).click();
+  await openTask(peer,'land');
   await field(peer,t.landAction).selectOption('fence');
   await chooseCatalog(peer,'{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4');
   for(const [label,value] of [[t.landAnchorX,14],[t.landAnchorY,12],[t.landEndX,14],[t.landEndY,12]] as const)
@@ -224,7 +213,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
   expect((await operator.actionReceipt(()=>fenceCommit.click())).type).toBe('accepted');
   const fenced=await sessions.checkpoint(owner,'fence attached to road endpoint');
   expect(fenced.mixed!.city!.fences).toHaveLength(1);
-  await button(page,t.roadTask).click();
+  await openTask(page,'road');
   await field(page,t.roadAction).selectOption('remove');
   await coordinateQuote(page,t,14,12,16,12);
   await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','1');
@@ -256,7 +245,7 @@ test(`P7-24 ${locale} road accessories stay empty and list the installed cars`,a
  await ready(page,locale);
  const initial=await bytes(page);
  if(keyboard){await canvas(page).focus();await page.keyboard.press('d');}
- else await button(page,t.roadTask).click();
+ else await openTask(page,'road');
  const card=page.getByRole('region',{name:t.roadTask});
  await expect(card).toBeVisible();
  const extensions=card.getByTestId('road-extensions');
@@ -280,7 +269,7 @@ test('cars place with their colour on a road, ghost on hover, refuse a crossing 
  await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat car seed');
  await ready(page);
  // An east-west road from (14,12) to (17,12).
- await button(page,t.roadTask).click();
+ await openTask(page,'road');
  await mapPick(page,worldPoint(14,12),'tap');await mapPick(page,worldPoint(17,12),'tap');
  await expect(button(page,t.confirmRoad)).toBeEnabled();
  expect((await owner.actionReceipt(()=>button(page,t.confirmRoad).click())).type).toBe('accepted');
@@ -293,7 +282,7 @@ test('cars place with their colour on a road, ghost on hover, refuse a crossing 
  await expect(colours).toHaveCount(8);
  await colours.nth(4).click();
  await expect(colours.nth(4)).toHaveAttribute('aria-pressed','true');
- await expect(card.getByTestId('road-car-preview')).toBeVisible();
+ await expect(card.locator('[data-task-preview="car"] img')).toBeVisible();
  // A hover off the road is refused and draws no ghost; on the road the car follows the pointer.
  await mapPick(page,worldPoint(15,14),'hover');
  await expect(page.getByTestId('rail-status')).toHaveText(t.roadCarTarget);
@@ -336,7 +325,7 @@ test('Shift-click road nodes snap each leg, turn 90 degrees and a plain click bu
  await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat road node seed');
  await ready(page);
  const initial=await bytes(page);
- await button(page,t.roadTask).click();
+ await openTask(page,'road');
  await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
  await mapPick(page,worldPoint(14,12));
  // (17,13) snaps east of the start, so the node is (17,12).
@@ -371,7 +360,7 @@ test('A plain click on the start closes and builds a road loop after Shift-click
  await page.goto('/');await ready(page);await owner.ready();
  await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat road loop seed');
  await ready(page);
- await button(page,t.roadTask).click();
+ await openTask(page,'road');
  await mapPick(page,worldPoint(14,12));
  for(const [x,y] of [[17,12],[17,14],[14,14]])await mapPick(page,worldPoint(x,y),'shift');
  await expect(page.getByTestId('rail-nodes')).toContainText('4/10');

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { roadCar, roadCarTitle, roadCarColorLabel } from './lib/road-cars.ts';
+  import { roadAccessory, roadAccessoryTitle } from './lib/road-accessories.ts';
   import LandValue from './LandValue.svelte';
   import LandValueInspection from './LandValueInspection.svelte';
   import {fenceLabel,fenceSides} from './lib/fence-edit.ts';
@@ -84,7 +85,7 @@
   import { speedLimitAt } from './lib/speed-limit-display.ts';
   import { terrainDescription } from './lib/ground-cover.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  import {signalTypes,speedTypes,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
+  import {signalTypes,speedTypes,catalogBrowsableCategories,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import type { Selection } from './lib/map-renderer.ts';
@@ -323,6 +324,7 @@
   const controllerStation = $derived(stationBuilding ?? resolvedPlatformStation(read, selectedPlatform?.id));
   // STRETCH-ROAD-CARS: a selected DummyCar accessory's type.
   const selectedRoadCar = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'accessory' ? roadCar(railwayVoxel?.traffic?.accessory?.definition.contributionId) : undefined);
+  const selectedRoadAccessory = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'accessory' ? roadAccessory(railwayVoxel?.traffic?.accessory?.definition.contributionId) : undefined);
   const railwayDefinition = $derived(mapSelection?.kind === 'railway' ? mapSelection.component==='speedLimit' ? speedLimitAt(read?.mixed?.speedLimits,mapSelection.position,mapSelection.definition) : mapSelection.component==='rail' ? railwayVoxel?.traffic?.rail?.definition : mapSelection.component==='accessory' ? railwayVoxel?.traffic?.accessory?.definition : mapSelection.component==='platform' ? railwayVoxel?.traffic?.platform ?? (selectedPlatform?.kind==='wide'&&selectedPlatform.id===mapSelection.id ? read?.entities?.find(e=>e.id===selectedPlatform.id)?.definition : undefined) : railwayVoxel?.definition : undefined);
   const selectedSpeed = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'speedLimit' ? speedTypes.find(s=>s.id===railwayDefinition?.contributionId) : undefined);
   const selectedTerrain = $derived(mapSelection?.kind === 'terrain' && read ? terrainDescription(read, mapSelection.position, mapSelection.surface, view.locale, inspectedCatalog) : undefined);
@@ -588,7 +590,12 @@
     if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = tool; catalogOpen = true; catalogReveal++; }
     // The passage/platform pages do not use the station-building catalog (P9-03).
     else if (entry?.tool === 'station' && entry.tab !== 'building') { catalogCategory = entry.tab; catalogOpen = false; }
-    else { const category = toolCategory(tool); if (category) catalogCategory = category; }
+    else {
+      const category = entry?.tool === 'land' ? ({ buy: undefined, cover: 'ground', fence: 'fence' } as const)[entry.action] : toolCategory(tool);
+      if (category) catalogCategory = category;
+      // An open catalog follows the task, or closes for one that has no designs there; Inspect leaves it.
+      if (catalogOpen && tool !== 'inspect') { if (category && catalogBrowsableCategories.some(c => c.id === category)) catalogReveal++; else catalogOpen = false; }
+    }
   }); }
   // P9-03: Game menu items in ExAV menu-bar order (game-ui.ts menuGroups). A tool
   // item opens the same task as its tool strip button (never toggling it off) and
@@ -831,7 +838,7 @@
       </nav>
     {/if}
     {#if live && catalogOpen && !panel}
-      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} roadPattern={view.roadPattern} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onroadpattern={pattern=>model.setRoadPattern(pattern)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
+      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
     {/if}
     {#if live && panel && panel !== 'view'}
       <!-- A name applies when its field loses focus; Return leaves the field and Escape restores the name. -->
@@ -893,6 +900,7 @@
           {:else if mapSelection?.kind === 'railway' && (railwayVoxel || selectedPlatform) && railwayDefinition}
             <p data-testid="railway-component">{mapSelection.component==='accessory'&&isCrossing(railwayDefinition)?text.railwayCrossing:
               mapSelection.component==='accessory'&&selectedRoadCar?`${text.roadCarTask}: ${roadCarTitle(selectedRoadCar,view.locale)} · ${roadCarColorLabel(railwayVoxel?.traffic?.accessory?.color??0,view.locale)}`:
+              mapSelection.component==='accessory'&&selectedRoadAccessory?`${text.roadAccessoryType}: ${roadAccessoryTitle(selectedRoadAccessory,view.locale,inspectedCatalog)}`:
               selectedSpeed?`${text.speedTask} · ${text[selectedSpeed.label]}`:
               text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
             <ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>

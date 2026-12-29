@@ -34,7 +34,6 @@ async function empty(page:Page){
  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
 }
 async function build(page:Page,tool:'Track'|'Bridge',from:number[],to:number[],level=1){
- // Bridge sits in the Special rails strip group (06330134); openTask opens it in place.
  await openTask(page,tool==='Track'?'build':'bridge');
  // P7-23 added Remove to the Track panel (doc/parity/parity-road-crossings.md); building starts in Lay.
  if(tool==='Track')await expect(page.getByLabel('Track action',{exact:true})).toHaveValue('lay');

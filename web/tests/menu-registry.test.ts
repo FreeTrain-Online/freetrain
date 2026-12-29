@@ -1,11 +1,13 @@
 // P9-03: the Game menu, tool strip and shortcuts against the source menu bar (MAN-A01).
-import { fleetStrip, menuBar, menuGroups, menuItem, menuShortcut, panels, stripTool, toolAvailability, toolbarMenu, tools, toolStrip, registry } from '../src/lib/game-ui.ts';
-import { specialRails, toolCategory } from '../src/lib/building-catalog.ts';
+import { fleetStrip, menuBar, menuGroups, menuItem, menuShortcut, panels, activeStripItem, toolAvailability, toolbarMenu, tools, toolStrip, registry } from '../src/lib/game-ui.ts';
 import { messages } from '../src/lib/localization.ts';
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
 import fixtures from '../../doc/parity/workflow-fixtures.json' with { type: 'json' };
 
 const record = delivery.slices['P9-03'];
+// The icon components are Svelte files; their names are read from the source.
+const iconNames = [...Deno.readTextFileSync(new URL('../src/ToolIcon.svelte', import.meta.url)).matchAll(/name === '(\w+)'/g)].map(m => m[1]).concat(['pole', 'garage', 'tunnel', 'girder', 'bridge']);
+const isIcon = (icon: string) => iconNames.includes(icon);
 const fail = (message: string): never => { throw new Error(message); };
 const same = (a: unknown, b: unknown, message: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) fail(`${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 
@@ -91,31 +93,41 @@ Deno.test('every task has a menu item opening the same task (MAN-A01)', () => {
   }
 });
 
-// P9-03-A11 (owner direction 8 December, option C): the strip follows ExAV's toolbar.
-Deno.test('the tool strip groups special rails and the stadium; signals, poles and speed limits are menu-only', () => {
-  same(toolStrip.map(b => b.id), ['inspect', 'build', 'road', 'slope', 'specialRail', 'station', 'land', 'city', 'stationary', 'terrain', 'remove'], 'strip buttons');
-  // With the three train buttons (P9-03-A12), 14 buttons in all.
+// Owner direction 29 December 2026: each strip button holds a group of related tasks.
+Deno.test('the tool strip groups every task, and a group opens with its first task', () => {
+  same(toolStrip.map(b => [b.id, ...b.items.slice(1).map(i => i.id)]), [
+    ['inspect'],
+    ['build', 'slope', 'bridge', 'girder', 'tunnel', 'garage', 'signal', 'speed', 'pole', 'stationary'],
+    ['road', 'accessory', 'car'], ['station', 'platform', 'passage'], ['land', 'cover', 'fence'], ['city', 'stadium'], ['terrain'], ['remove'],
+  ], 'strip groups');
   const held = toolStrip.flatMap(b => b.members);
   if (new Set(held).size !== held.length) fail('A task sits under two strip buttons');
-  same(tools.map(t => t.id).filter(id => !held.includes(id)), ['speed', 'pole', 'car', 'signal'], 'menu-only tasks');
-  const special = toolStrip.find(b => b.id === 'specialRail')!;
-  same([...special.members].sort(), specialRails.map(r => r.tool).sort(), 'Special rails holds the catalog category');
-  for (const tool of special.members) if (toolCategory(tool) !== 'specialRail') fail(`${tool} is not a special rail`);
-  same(special.shortcut, undefined, 'Special rails has no single shortcut');
-  same(toolStrip.find(b => b.id === 'city')!.members, ['city', 'stadium'], 'Buildings holds the stadium');
+  same([...held].sort(), tools.map(t => t.id).sort(), 'every task has a place in the strip');
+  const ids = toolStrip.flatMap(b => b.items.map(i => i.id));
+  if (new Set(ids).size !== ids.length) fail('Duplicate strip item');
   for (const b of toolStrip) {
-    if (!messages.en[b.label] || !messages.ja[b.label]) fail(`Unlabelled strip button ${b.id}`);
-    // A single-task button announces its task's own letter.
-    if (b.shortcut && tools.find(t => t.id === b.members[0])?.shortcut !== b.shortcut) fail(`${b.id} announces a foreign shortcut`);
+    same(b.members[0], b.id, `${b.id} opens its own task`);
+    for (const i of [b, ...b.items]) {
+      if (!messages.en[i.label] || !messages.ja[i.label]) fail(`Unlabelled strip button ${i.id}`);
+      if (!isIcon(i.icon)) fail(`${i.id} has no icon`);
+    }
+    for (const i of b.items) {
+      // An item announces the letter that opens exactly it; a page of a task has none.
+      if (i.entry ? i.shortcut !== undefined || i.entry.tool !== i.tool : tools.find(t => t.id === i.tool)?.shortcut !== i.shortcut) fail(`${i.id} announces a foreign shortcut`);
+    }
   }
-  // Every task keeps its letter, which opens exactly that task.
   const letters = tools.map(t => t.shortcut);
   if (new Set(letters).size !== letters.length) fail('Duplicate letter shortcut');
-  // Special rails opens the catalog's special rail; anything else falls back to its first member.
-  for (const r of specialRails) same(stripTool(special, r.tool), r.tool, r.tool);
-  same(stripTool(special, undefined), 'garage', 'no catalog choice');
-  same(stripTool(special, 'signal'), 'garage', 'foreign choice');
-  same(stripTool(toolStrip.find(b => b.id === 'city')!, 'tunnel'), 'city', 'Buildings ignores the special-rail choice');
+});
+
+Deno.test('a group shows the open task, or the open page of a task with several', () => {
+  const group = (id: string) => toolStrip.find(b => b.id === id)!;
+  same(activeStripItem(group('build'), 'signal')?.id, 'signal', 'task');
+  same(activeStripItem(group('build'), 'road'), undefined, 'foreign task');
+  for (const [page, id] of [['building', 'station'], ['platform', 'platform'], ['passage', 'passage'], [undefined, 'station']] as const)
+    same(activeStripItem(group('station'), 'station', page)?.id, id, `station ${page}`);
+  for (const [page, id] of [['buy', 'land'], ['sell', 'land'], ['cover', 'cover'], ['removeCover', 'cover'], ['bulldoze', 'cover'], ['fence', 'fence']] as const)
+    same(activeStripItem(group('land'), 'land', page)?.id, id, `land ${page}`);
 });
 
 // P9-03-A12: ExAV's three train toolbar buttons, in toolbar order, each opening the
@@ -136,7 +148,6 @@ Deno.test('folded source items share one item that opens their task or panel as 
     [['{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking'], 'panel', 'trains'],
     [['menuItem_Platform', 'menuItem_stationPassageway'], 'tool', 'station'],
     [['#0', '#1', '#2'].map(i => 'plugins/SpeedLimit/MenuContributionImpl.cs' + i), 'tool', 'speed'],
-    [['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs'], 'tool', 'road'],
     [['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
       'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'tool', 'city'],
     [['menuItem_terrain', 'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
@@ -179,13 +190,14 @@ Deno.test('Ctrl+Q and Ctrl+M are the only shortcuts, as in ExAV', () => {
 });
 
 Deno.test('tool availability is shared by the strip, its shortcuts and the menu', () => {
-  const mixed = { railway: true, terrain: true, reference: true }, reference = { railway: false, terrain: false, reference: true };
-  const terrainOnly = { railway: true, terrain: true, reference: true };
+  const mixed = { railway: true, terrain: true, reference: true, roadAccessories: true }, reference = { ...mixed, railway: false, terrain: false };
+  const bundled = { ...mixed, roadAccessories: false };
   same(toolAvailability('station', reference, false), 'hidden', 'railway task in a reference world');
   same(toolAvailability('terrain', reference, false), 'disabled', 'terrain without terrain');
   same(toolAvailability('remove', reference, false), 'disabled', 'reference removal');
   same(toolAvailability('build', reference, false), 'enabled', 'spatial target in a reference world');
   same(toolAvailability('station', mixed, true), 'disabled', 'blocked (Observer or pending)');
   same(toolAvailability('inspect', mixed, true), 'enabled', 'Inspect stays available');
-  same(tools.map(t => toolAvailability(t.id, terrainOnly, false)).every(a => a === 'enabled'), true, 'mixed world');
+  same(tools.map(t => toolAvailability(t.id, mixed, false)).every(a => a === 'enabled'), true, 'mixed world');
+  same(tools.filter(t => toolAvailability(t.id, bundled, false) === 'hidden').map(t => t.id), ['accessory'], 'no enabled pack supplies a road accessory');
 });

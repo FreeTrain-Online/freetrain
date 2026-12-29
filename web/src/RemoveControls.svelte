@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TaskPreview from './TaskPreview.svelte';
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import {fixedCityAt,fixedCityQuery} from './lib/fixed-city-edit.ts';
   import { untrack } from 'svelte';
@@ -119,6 +120,7 @@
 
 <section class="tool-card track-task remove-task" use:primaryAction aria-label={text.removeTool}>
   <h2>{text.removeTool}</h2>
+  <TaskPreview subject={{kind:'remove'}} unavailable={text.catalogPreviewUnavailable}/>
   <label>{text.removeMode}<select aria-label={text.removeMode} bind:value={mode} disabled={view.pending} onchange={cancelDraft}><option value="single">{text.removeSingle}</option><option value="line">{text.removeLine}</option></select></label>
   <form onsubmit={event=>{event.preventDefault();void check();held=true;}}>
     <div class="form-actions">

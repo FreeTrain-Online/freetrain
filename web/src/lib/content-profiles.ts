@@ -52,6 +52,8 @@ export interface RoadCarData {
   reference: Definition; pluginId: string; original: boolean; name: string; colors: number; swatches: (number[] | null)[];
 }
 
+export interface RoadAccessoryData { reference: Definition; pluginId: string; name: string }
+
 export interface SpeedLimitIconData {
   id: string; image: MediaRef; width: number; height: number; mask: string[];
 }
@@ -159,6 +161,7 @@ export interface BundledProfilesBundle {
   railwayProfile: RailwayProfileData;
   stationaryTypes: StationaryTypeData[];
   roadCars: RoadCarData[];
+  roadAccessories: RoadAccessoryData[];
   speedLimitIcons: Record<'low' | 'medium' | 'fast', SpeedLimitIconData>;
   fleetProfile: FleetProfileData;
   stockCatalog: StockCatalogEntry[];
@@ -339,6 +342,7 @@ export const bundledProfiles = {
   get railwayProfile(): RailwayProfileData { return requireBundle().railwayProfile; },
   get stationaryTypes(): StationaryTypeData[] { return requireBundle().stationaryTypes; },
   get roadCars(): RoadCarData[] { return requireBundle().roadCars; },
+  get roadAccessories(): RoadAccessoryData[] { return requireBundle().roadAccessories; },
   get speedLimitIcons(): Record<'low' | 'medium' | 'fast', SpeedLimitIconData> { return requireBundle().speedLimitIcons; },
   get fleetProfile(): FleetProfileData { return requireBundle().fleetProfile; },
   get stockCatalog(): StockCatalogEntry[] { return requireBundle().stockCatalog; },

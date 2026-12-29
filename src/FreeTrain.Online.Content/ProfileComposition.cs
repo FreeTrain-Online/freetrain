@@ -36,6 +36,8 @@ public static class ProfileComposition
             Append(bundle, fragment, "railwayProfile", "bindings");
             AppendTop(bundle, fragment, "stationaryTypes");
             AppendTop(bundle, fragment, "roadCars");
+            // Absent in a fragment prepared before road accessories were supported (loader 20).
+            if (fragment["roadAccessories"] != null) AppendTop(bundle, fragment, "roadAccessories");
             foreach (var part in new[] { "colorTemplates", "cars", "trains", "providers" }) Append(bundle, fragment, "fleetProfile", part);
             AppendTop(bundle, fragment, "stockCatalog");
             AppendTop(bundle, fragment, "colorSchemes");

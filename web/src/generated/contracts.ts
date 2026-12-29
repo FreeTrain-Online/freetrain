@@ -2148,7 +2148,18 @@ export interface RailwayQuery {
   signalDirection?: 0 | 2 | 4 | 6;
   tunnelRouting?: "exact" | "portals" | "portals-auto";
   infrastructure?:
-    "normal" | "bridge" | "girder" | "tunnel" | "garage" | "signal" | "pole" | "stationary" | "speed" | "road" | "car";
+    | "normal"
+    | "bridge"
+    | "girder"
+    | "tunnel"
+    | "garage"
+    | "signal"
+    | "pole"
+    | "stationary"
+    | "speed"
+    | "road"
+    | "car"
+    | "accessory";
   stationaryType?: string;
   speed?: "low" | "medium" | "fast";
   speedSlope?: boolean;
@@ -2162,6 +2173,10 @@ export interface RailwayQuery {
    * Infrastructure car, action lay: the colour variation index. Absent otherwise.
    */
   carColor?: number;
+  /**
+   * Infrastructure accessory, action lay: the RoadAccessory contribution ID. Absent otherwise.
+   */
+  accessoryType?: string;
   expectedMinute?: Counter;
 }
 export interface SlopeQuery {

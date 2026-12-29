@@ -157,6 +157,8 @@ function railwayChecks(read:Snapshot,entities:Pick<EntityIndex,'has'>,voxels:Vox
     // STRETCH-ROAD-CARS: a coloured DummyCar always stands on a road.
     const colors=binding(c.accessory.definition)?.colors??0,color=c.accessory.color;
     if(!c.road||c.accessory.direction>1||color===undefined||color===null||!Number.isInteger(color)||color<0||color>=colors)return false;
+   }else if(h==='roadaccessory'){
+    if(!c.road||c.accessory.direction>1||c.accessory.color!==undefined)return false;
    }else if(h!=='pole'||c.accessory.direction>1||c.accessory.color!==undefined)return false;
   }
   return true;

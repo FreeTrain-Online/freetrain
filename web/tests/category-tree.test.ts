@@ -20,7 +20,8 @@ Deno.test('the catalog contains only plugin contributions with strict category I
  const contributionIds=new Set(catalog.contributions!.map(c=>c.id));
  for(const category of catalogCategories.map(c=>c.id)){
   const items=catalogItems(category,'en',catalog);
-  if(['platform','passage','speed'].includes(category)){assert.deepEqual(items,[]);continue;}
+  // No bundled plugin declares a road accessory (tests/road-accessories.test.ts adds one).
+  if(['platform','passage','speed','accessory'].includes(category)){assert.deepEqual(items,[]);continue;}
   assert(items.length>0,category);
   for(const v of items.flatMap(i=>i.variants)){
    assert(v.categoryIds?.length,`${category}/${v.id}`);
@@ -91,7 +92,7 @@ Deno.test('taxonomy selections survive locale changes',()=>{
 
 Deno.test('every displayed tree node has an inherited or declared ExAV icon',async()=>{
  const t=tree('en');
- for(const id of Object.keys(catalogTreeIcons))if(id!=='tax:00')assert(ids(t).includes(id),id);
+ for(const id of Object.keys(catalogTreeIcons))if(id!=='tax:00'&&id!=='accessory')assert(ids(t).includes(id),id);
  for(const [src,path] of Object.entries(catalogIconSheets)){
   const bytes=await Deno.readFile(new URL('../public'+path,import.meta.url));
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);

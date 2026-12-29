@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { canonicalState,chooseCatalogNode,closePanel,expectCatalogNode,openPanel,ready,expectTask,catalogCard,catalogVariantIds,chooseCatalogVariant } from './browser-helpers.ts';
+import { openTask, canonicalState,chooseCatalogNode,closePanel,expectCatalogNode,openPanel,ready,expectTask,catalogCard,catalogVariantIds,chooseCatalogVariant } from './browser-helpers.ts';
 import type { TestObservationWindow } from '../../src/lib/test-observation.ts';
 
 test.use({ actionTimeout: 10_000 });
@@ -107,7 +107,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await chooseCatalogNode(catalog, 'stationary'); await expect(confirm).toBeEnabled();
     await chooseCatalogNode(catalog, 'signal');
     await catalog.getByRole('button', { name: ja ? '三灯式' : 'Three-aspect signal', exact: true }).click();
-    await expect(confirm).toBeDisabled(); await expect(page.getByTestId('signal-direction')).toContainText(ja ? '南 (4)' : 'South (4)');
+    await expect(confirm).toBeDisabled(); await expect(page.locator('.tool-card').getByRole('group', { name: ja ? '信号の向き' : 'Signal direction', exact: true }).locator('button[aria-pressed="true"]')).toHaveAccessibleName(ja ? '南 (4)' : 'South (4)');
     await expect(page.getByLabel(ja ? '始点 X' : 'Start X', { exact: true })).toHaveValue('30');
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click(); await expect(confirm).toBeEnabled();
     const north = aspectDirection.getByRole('button', { name: ja ? '北 (0)' : 'North (0)', exact: true });
@@ -123,7 +123,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await catalog.getByRole('button', { name: ja ? '三灯式' : 'Three-aspect signal', exact: true }).focus(); await page.keyboard.press('Escape');
     await expect(catalog).toHaveCount(0); await expect(confirm).toBeEnabled();
     await assertExact(await save(page),before,"await save(page)");
-    await page.getByRole('button', { name: ja ? '鉄道アクセサリ' : 'Railway accessories', exact: true }).click();
+    await openTask(page, 'stationary');
     await expectCatalogNode(catalog, 'stationary');
     await pier.click(); await second.click(); await expect(second).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('catalog-selection')).toContainText(`${pierName} · 2`);
@@ -188,7 +188,7 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   await page.goto('/'); await ready(page); await empty(page);
   if (ja) { await openPanel(page, 'settings'); await page.getByLabel('Language', { exact: true }).selectOption('ja'); await closePanel(page); }
   const before = await save(page), catalog = page.locator('#building-catalog');
-  await page.getByRole('button', { name: ja ? '駅' : 'Stations', exact: true }).click();
+  await openTask(page, 'station');
   await expectCatalogNode(catalog, 'station');
   const cards = catalog.locator('.catalog-item');
   await expect(cards.nth(1)).toBeVisible();

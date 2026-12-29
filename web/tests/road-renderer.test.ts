@@ -2,6 +2,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import type { Definition, RailwayPreview } from '../src/generated/contracts.ts';
 import { catalogPreviewLayers } from '../src/lib/catalog-preview.ts';
+import { taskScene } from '../src/lib/task-preview.ts';
 import { RecipeImageCache, variantKey, type RenderCatalog, type Variant } from '../src/lib/content-recipes.ts';
 import { crossingCatalog, crossingId } from '../src/lib/crossing-art.ts';
 import { RailwayRenderPlan } from '../src/lib/railway-renderer.ts';
@@ -94,13 +95,12 @@ Deno.test('road operations follow ground, precede Traffic overlays and share cut
   assert.equal(updated.layer.frame.selector.connections, 5);
 });
 
-Deno.test('catalog pattern cycling and authority previews use the same per-style road sprites', () => {
-  const junctions = [[[3, 0, 0]], [[5, 0, 0], [4, 0, 0]], []];
-  for (const { definition } of roadStyles) for (const [pattern, count] of [22, 20, 8].entries()) {
-    const sample = catalogPreviewLayers(catalog, definition.recipeId, undefined, undefined, pattern);
-    assert.equal(sample.length, count);
+Deno.test('the catalog network and authority previews use the same per-style road sprites', () => {
+  for (const { definition } of roadStyles) {
+    const sample = catalogPreviewLayers(catalog, definition.recipeId);
+    assert.equal(sample.length, 22);
     assert(sample.every(l => l.recipeId === definition.recipeId && l.frame.selector.connections > 0));
-    assert.deepEqual(sample.filter(l => l.frame.selector.connections === 15).map(l => l.position), junctions[pattern]);
+    assert.deepEqual(sample.filter(l => l.frame.selector.connections === 15).map(l => l.position), [[3, 0, 0]]);
   }
   const position = (x: number) => ({ x, y: 0, z: 2 });
   const at = (mask: number, definition: Definition) => ({ mask, definition });
@@ -154,7 +154,7 @@ Deno.test('crossing art maps both source axes to rear and front Traffic passes',
   }
 });
 
-Deno.test('P7-24 road accessories stay empty; STRETCH-ROAD-CARS binds the original car set', () => {
+Deno.test('the bundled plugins declare no road accessory; STRETCH-ROAD-CARS binds the original car set', () => {
   assert.deepEqual(roadExtensions, [
     { sourceType: 'roadAccessory', count: 0, label: 'roadAccessories' },
     { sourceType: 'DummyCar', count: 28, label: 'roadCars' },
@@ -249,17 +249,17 @@ Deno.test('the car ghost uses the quoted type, colour and road axis; removal and
   assert.deepEqual(roadCarPreviewLayers(catalog, { ...preview, legal: false }, world, 0, 31), []);
   assert.deepEqual(roadCarPreviewLayers(catalog, { ...preview, query: { ...query, action: 'remove' } }, world, 0, 31), []);
   assert.deepEqual(roadCarPreviewLayers(catalog, preview, world, 0, voxel.position.z - 1), []);
-  const layers = catalogPreviewLayers(catalog, car.reference.contributionId, undefined, undefined, undefined, 6);
-  assert.deepEqual(layers.map(l => l.frame.selector), [{ color: 6, axis: 0 }]);
+  // The task card's picture shows the chosen colour, on a road.
+  const { layers } = taskScene(catalog, { kind: 'car', id: car.reference.recipeId, color: 6 });
+  assert.deepEqual(layers.filter(l => l.recipeId === car.reference.recipeId).map(l => l.frame.selector), [{ color: 6, axis: 0 }]);
 });
 
-Deno.test('catalog cards draw the original cars in silver, where the tail lights show; the chosen colour still wins', () => {
+Deno.test('catalog cards draw the original cars in silver, where the tail lights show', () => {
   for (const car of roadCars) {
     const id = car.reference.contributionId;
     assert.equal(roadCarCardColor(id), 2, car.name);
     assert.deepEqual(car.swatches[2], [134, 136, 142], car.name);
     assert.deepEqual(catalogPreviewLayers(catalog, id).map(l => l.frame.selector), [{ color: 2, axis: 0 }]);
-    assert.deepEqual(catalogPreviewLayers(catalog, id, undefined, undefined, undefined, 0).map(l => l.frame.selector), [{ color: 0, axis: 0 }]);
   }
   assert.equal(roadCarCardColor('{00000000-0000-0000-0000-000000000000}'), 0);
 });

@@ -1,6 +1,6 @@
 import { appName } from '../../src/lib/app-identity.ts';
 import { expect,test } from './fixtures.ts';
-import { openPanel,ready } from './browser-helpers.ts';
+import { openTask, openPanel,ready } from './browser-helpers.ts';
 
 test('offline demo gate is local, inert, bounded and traps focus without a service', async ({ page }) => {
   const requests: string[] = [];
@@ -51,7 +51,7 @@ test('disconnect clears targeting, blocks shortcuts and restores same-world came
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect(page.locator('canvas.world-canvas')).not.toHaveAttribute('data-zoom', initialZoom!);
   const camera = await page.locator('canvas.world-canvas').getAttribute('data-camera'), zoom = await page.locator('canvas.world-canvas').getAttribute('data-zoom');
-  await page.getByRole('button', { name: 'Track', exact: true }).click();
+  await openTask(page,'build');
   drop(); await expect(page.getByRole('dialog')).toBeVisible(); await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'demo');
   await page.keyboard.press('Escape'); await page.keyboard.press('ArrowUp');
   await expect(page.locator('.tool-card')).toHaveCount(0); await expect(page.locator('.tool-strip')).toHaveCount(0);

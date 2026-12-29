@@ -4,9 +4,9 @@
   // keeps the source pixel grid as its
   // viewBox; pixel staircases are drawn as diagonals and curves. Black pixels use
   // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
-  // button, or white at half opacity over black. Land, Road and Inspect have no ExAV art
-  // and are drawn in the same grid (owner direction 8 December).
-  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap', 'rain', 'snow'] as const;
+  // button, or white at half opacity over black. Icons marked port-drawn have no ExAV art
+  // and are drawn in the same grid (owner directions 8 and 29 December).
+  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'signal', 'speed', 'car', 'roadAccessory', 'platform', 'passage', 'landTrade', 'fence', 'stadium', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap', 'rain', 'snow'] as const;
   export type ToolIconName = typeof toolIconNames[number];
   export const isToolIconName = (value: string): value is ToolIconName => (toolIconNames as readonly string[]).includes(value);
 </script>
@@ -40,6 +40,24 @@
     <path d="M3 0h1.5v15H3zM11.5 0h1.5v15h-1.5zM7.25 .5h1.5v2h-1.5zM7.25 4.5h1.5v2h-1.5zM7.25 8.5h1.5v2h-1.5zM7.25 12.5h1.5v2h-1.5z"/>
   {:else if name === 'inspect'}<!-- Port-drawn: no ExAV art. -->
     <path fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" transform="translate(2.3 .1) scale(.655)" d="M4.5 11.5V1.5Q4.5.5 5.5.5h1q1 0 1 1v4h2q1 0 1 1h2q1 0 1 1h2q1 0 1 1v7l-2 3v3h-9v-3l-5-6v-2q0-1 1-1h1l2 2zM7.5 5.5V10M10.5 6.5V10M13.5 7.5V10"/>
+  {:else if name === 'signal'}<!-- Port-drawn: a three-light signal on its post. -->
+    <path fill-rule="evenodd" d="M5 1.5A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5v7A1.5 1.5 0 0 1 9.5 10h-3A1.5 1.5 0 0 1 5 8.5zM6.9 2a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0zM6.9 5a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0zM6.9 8a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0z"/><path d="M7.3 10h1.4v3.5H7.3zM4.5 13.5h7V15h-7z"/>
+  {:else if name === 'speed'}<!-- Port-drawn: the map's speed-limit triangle over track. -->
+    <path fill-rule="evenodd" d="M8 0l5.5 9.5h-11zM7.3 3.2h1.4l-.3 3.3h-.8zM7.3 7.2h1.4v1.3H7.3z"/><path d="M0 11h16v1H0zM0 14h16v1H0zM2 10.5h1.2V15H2zM5.6 10.5h1.2V15H5.6zM9.2 10.5h1.2V15H9.2zM12.8 10.5H14V15h-1.2z"/>
+  {:else if name === 'car'}<!-- Port-drawn: a car from the side. -->
+    <path fill-rule="evenodd" d="M4.5 3h5.2q.8 0 1.3.6L13 6.5l2 .5q1 .3 1 1.3V11H0V8.2q0-1 .9-1.3L2.4 6.5 3.3 3.8Q3.6 3 4.5 3zM4.7 4.2 3.9 6.5H6.8V4.2zM8 4.2v2.3h3.5L9.9 4.2z"/><circle cx="3.8" cy="11.2" r="1.9"/><circle cx="12.2" cy="11.2" r="1.9"/><circle fill="#fff" fill-opacity=".55" cx="3.8" cy="11.2" r=".7"/><circle fill="#fff" fill-opacity=".55" cx="12.2" cy="11.2" r=".7"/>
+  {:else if name === 'roadAccessory'}<!-- Port-drawn: a bus stop: a round sign on its pole beside a roofed shelter. -->
+    <path fill-rule="evenodd" d="M3 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM1.6 2.300h2.800v1.400H1.600z"/><path d="M2.4 6h1.2v7.500H2.400zM6 3h10v1.500H6zM7 4.500h1.200v9H7zM13.800 4.500H15v9h-1.200zM8.200 9h5.600v1.300H8.200zM0 13.500h16V15H0z"/>
+  {:else if name === 'platform'}<!-- Port-drawn: the station icon's platform under a canopy. -->
+    <path d="M1 2h14v1.5H1zM3.5 3.5h1.2V8H3.5zM11.3 3.5h1.2V8h-1.2zM1 8h14v2.5H1zM0 11.5h16v1H0zM0 14h16v1H0zM2 12.5h1V14H2zM5 12.5h1V14H5zM8 12.5h1V14H8zM11 12.5h1V14h-1zM14 12.5h1V14h-1z"/>
+  {:else if name === 'passage'}<!-- Port-drawn: a footbridge with stairs on both sides. -->
+    <path fill-rule="evenodd" d="M3 1h10v5H3zM4.5 2.5h1.5v1.5H4.5zM7.250 2.5h1.5v1.5h-1.5zM10 2.5h1.5v1.5H10z"/><path fill="none" stroke="currentColor" stroke-width="1.3" d="M3.3 5.5v2H1.9v2.5H.6V15M12.7 5.5v2h1.4v2.5h1.3V15"/><path d="M4 6h1.2v9H4zM10.8 6H12v9h-1.2zM5.2 12h5.6v1H5.2zM5.2 14h5.6v1H5.2z"/>
+  {:else if name === 'landTrade'}<!-- Port-drawn: a yen sign over a plot of land. -->
+    <path fill-opacity=".5" d="M8 7l8 4-8 4-8-4z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4.5.500 8 5l3.5-4.5M8 5v6.5M4.8 6h6.4M4.8 8.3h6.4"/>
+  {:else if name === 'fence'}<!-- Port-drawn: a picket fence. -->
+    <path d="M1 3.5 2.5 1.5 4 3.5V14H1zM6.5 3.5 8 1.5l1.5 2V14h-3zM12 3.5l1.5-2 1.5 2V14h-3zM0 5.5h16V7H0zM0 10h16v1.5H0z"/>
+  {:else if name === 'stadium'}<!-- Port-drawn: a pitch inside its stands. -->
+    <path fill-rule="evenodd" d="M4 1h8l4 4v5l-4 4H4l-4-4V5zM4.5 3.5 2.5 5.5v4l2 2h7l2-2v-4l-2-2z"/><path fill="none" stroke="currentColor" stroke-width=".9" d="M8 3.5v8"/><circle fill="none" stroke="currentColor" stroke-width=".9" cx="8" cy="7.5" r="1.7"/>
   {:else if name === 'followClock'}<!-- DayNight.bmp #0 -->
     <path d="M15 0h1v15H0z"/><circle fill="#fff" stroke="currentColor" stroke-opacity=".5" stroke-width=".6" cx="4.5" cy="4.5" r="2.3"/><path fill="none" stroke="currentColor" d="M4.5 0v1.6M4.5 7.4V9M0 4.5h1.6M7.4 4.5H9M1.2 1.2l1.4 1.4M6.4 6.4l1.4 1.4M7.8 1.2 6.4 2.6M2.6 6.4 1.2 7.8"/><path fill="#fff" d="M7.31 9.92A3.8 3.8 0 1 0 12.47 5.5A3.4 3.4 0 0 1 7.31 9.92Z"/>
   {:else if name === 'alwaysDay'}<!-- DayNight.bmp #1 (rays drawn as lines, matching followClock's sun) -->

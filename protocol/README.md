@@ -67,6 +67,25 @@ numbers. Deploy the server and web client together: an older client does not kno
 - The game is over when the rule is on and cash is zero. The clock stays paused, and every
   command is rejected with the new code `gameOver`. Saves and loads still work.
 
+## Road accessories (additive)
+
+On 29 December 2026 Protocol 20 gained an optional field and Save 16 a new kind of
+accessory, without new version numbers. Deploy the server and web client together: an
+older client does not know them.
+
+- A `RailwayQuery` with `infrastructure` `accessory` places (`lay`, with `accessoryType`, a
+  RoadAccessory contribution ID) or removes (`remove`, without it) the road accessory at one
+  road voxel. Both are free.
+- Its rejections are `roadAccessoryTarget` (no road), `roadAccessoryNotFound`,
+  `accessoryOccupied` (a crossing, pole or car holds the slot) and
+  `unavailableRoadBinding`. An accessory replaces another accessory.
+- Track or road that would make a level crossing under one is `roadAccessoryCrossing`.
+  Removing a voxel's road also removes it, as an `accessory` loss.
+- In a save it is an `AccessoryComponent` without `color`. `direction` is its sprite axis,
+  0 E–W and 1 N–S: ExAV numbers these the other way round from a DummyCar.
+- Only optional packs declare RoadAccessory contributions. Prepare such a pack again with
+  loader 21 or later: one prepared earlier loads, but offers no road accessories.
+
 ## Weather (additive, STRETCH-WEATHER)
 
 Protocol 20 and Save 16 gain an optional authoritative weather state without new version

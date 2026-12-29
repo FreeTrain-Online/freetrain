@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import {test,expect} from './fixtures.ts';
-import {canonicalState,openMenu,openPanel,ready,chooseTrainLength,actOnTrainAt,withdrawTrain,sellTrain} from './browser-helpers.ts';
+import {openTask,canonicalState,openMenu,openPanel,ready,chooseTrainLength,actOnTrainAt,withdrawTrain,sellTrain} from './browser-helpers.ts';
 import {readFileSync} from 'node:fs';
 const messages=Object.fromEntries(['en','ja'].map(l=>[l,JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))]));
 
@@ -22,7 +22,7 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   expect((await page.request.post('/api/worlds/empty/commit',{data:{id:candidate.id,requestHash:candidate.requestHash,candidateHash:candidate.candidateHash,epoch:before.worldEpoch,revision:before.revision}})).ok()).toBe(true);
   await ready(page,locale);
   // Build real normal rail through the authoring controls before buying stock.
-  await page.getByRole('button',{name:text.trackTask,exact:true}).click();
+  await openTask(page,'build');
   for(const [key,value] of [['railFromX',22],['railFromY',27],['railToX',40],['railToY',27],['buildLevel',1]] as const)
    await page.getByLabel(text[key],{exact:true}).fill(String(value));
   await page.getByRole('button',{name:text.railCheck,exact:true}).click();

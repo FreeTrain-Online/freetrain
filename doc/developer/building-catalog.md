@@ -31,7 +31,8 @@ include 66 fixed, 55 variable-height and eight half-voxel definitions.
 P9-10 (8 December 2026) completes the catalog with nine more categories (platforms,
 passages, speed limits, electric poles, special rails, roads, ground cover, fences and
 special structures), the half-voxel side on the City buildings card and the Random design
-switch. Train purchase keeps its cards on the Trains panel. See
+switch. **Road accessories** appears when an optional pack supplies them; one that names no
+category is filed there by the pack loader. Train purchase keeps its cards on the Trains panel. See
 [catalog completion](../parity/parity-workflow-catalog.md).
 
 The UX takes cues from `freetrain-modern`'s `MainWindow.Catalog.cs`,

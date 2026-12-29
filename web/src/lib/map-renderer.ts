@@ -1,5 +1,6 @@
 import {drawDirectionArrow} from './direction-arrow.ts';
 import { roadCarPreviewLayers } from './road-cars.ts';
+import { roadAccessoryPreviewLayers } from './road-accessories.ts';
 import {passageGhost} from './passage-edit.ts';
 import {widePlatformGhost} from './wide-platform-edit.ts';
 import {thinPlatformGhost} from './thin-platform-edit.ts';
@@ -497,7 +498,7 @@ export class MapRenderer {
       }
       this.canvas.dataset.cityHalfOverlay=halfOverlayTag;
       const rail=options.railPreview;
-      const road=rail?.legal&&(rail.query.infrastructure==='road'||rail.query.infrastructure==='car'&&rail.query.action==='lay')?rail:undefined;
+      const road=rail?.legal&&(rail.query.infrastructure==='road'||(rail.query.infrastructure==='car'||rail.query.infrastructure==='accessory')&&rail.query.action==='lay')?rail:undefined;
       const roadKey=road&&this.renderCatalog?JSON.stringify([read.worldEpoch,road,variant,options.heightCut,water]):'';
       if(roadKey!==this.roadGhostKey){
         this.roadGhostKey=roadKey;this.roadGhost=undefined;
@@ -505,11 +506,12 @@ export class MapRenderer {
         if(roadKey&&road&&baseCatalog){
           const needed=new Set<string>();
           if(road.query.infrastructure==='car'&&road.query.carType)needed.add(road.query.carType);
+          if(road.query.infrastructure==='accessory'&&road.query.accessoryType)needed.add(road.query.accessoryType);
           if(road.query.roadDefinition)needed.add(road.query.roadDefinition.recipeId);
           for(const cell of road.cells)if(cell.afterRoad)needed.add(cell.afterRoad.definition.recipeId);
           void withRecipes(baseCatalog,needed).then(catalog=>{
             const centerX=Math.trunc((read.map.height-1)/2);
-            const layers=road.query.infrastructure==='car'?roadCarPreviewLayers(catalog,road,read,centerX,options.heightCut):roadPreviewLayers(catalog,road,centerX,options.heightCut,water);
+            const layers=road.query.infrastructure==='car'?roadCarPreviewLayers(catalog,road,read,centerX,options.heightCut):road.query.infrastructure==='accessory'?roadAccessoryPreviewLayers(catalog,road,read,centerX,options.heightCut):roadPreviewLayers(catalog,road,centerX,options.heightCut,water);
             return this.terrainCache.ready(catalog,layers,variant);
           }).then(ready=>{
             if(this.roadGhostKey===roadKey){this.roadGhost=ready;this.invalidate();}

@@ -1,4 +1,4 @@
-import {savedMixed,stepClock} from './browser-helpers.ts';
+import {openTask,savedMixed,stepClock} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -27,7 +27,7 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('land'))})).ok()).toBe(true);await ready(page,locale);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   await expect(peer.getByRole('button',{name:texts[0].landTask,exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:t.landTask,exact:true}).click();
+  await openTask(page,'land');
   await page.route('**/api/land/preview?*',async r=>{observedQuery=r.request().postDataJSON();await r.continue();});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.landConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 2`);await assertExact(await bytes(page),original,"await bytes(page)");
@@ -47,7 +47,7 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   // Inspect the actual property sprite, including the observer's read-only view.
   await page.getByRole('button',{name:t.referenceInspect,exact:true}).click();const at=await exposeMapPoint(page,await point(page,14,12));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
   await expect(page.getByTestId('land-current-value')).toHaveText('¥30');await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/land-${locale}-inspector.png`});await closePanel(page);
-  await page.getByRole('button',{name:t.landTask,exact:true}).click();await page.getByLabel(t.landAction,{exact:true}).selectOption('sell');await quote(page,t);
+  await openTask(page,'land');await page.getByLabel(t.landAction,{exact:true}).selectOption('sell');await quote(page,t);
   await expect(confirm).toBeEnabled();await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 3`);
   const q=observedQuery,save=await bytes(page);expect((await command({kind:'tradeLand',query:q,expectedAmount:'91'},'land-wrong-price')).code).toBe('staleRevision');await assertExact(await bytes(page),save,"await bytes(page)");
   const payload={kind:'tradeLand',query:q,expectedAmount:'90'},receipt=await command(payload,'land-sale');expect(receipt.type).toBe('accepted');const sold=await bytes(page);
@@ -66,7 +66,7 @@ test('P7-15 evolving heat refreshes observer value and invalidates old sale quot
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('land')+'.changing')})).ok()).toBe(true);await ready(page);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   const at=await exposeMapPoint(peer,await point(peer,14,12));await peer.mouse.click(at.x,at.y);await expect(peer.getByTestId('land-current-value')).toHaveText('¥30');
-  await page.getByRole('button',{name:t.landTask,exact:true}).click();await page.getByLabel(t.landAction,{exact:true}).selectOption('sell');await quote(page,t,14,12,14,12);
+  await openTask(page,'land');await page.getByLabel(t.landAction,{exact:true}).selectOption('sell');await quote(page,t,14,12,14,12);
   await expect(page.getByTestId('land-amount')).toContainText('¥30');const confirm=page.getByRole('button',{name:t.landConfirm,exact:true});await expect(confirm).toBeEnabled();
   const before=BigInt((await state(page)).tick);await stepClock(page);await expect.poll(async()=>BigInt((await state(page)).tick)).toBe(before+1n);
   await expect(peer.getByTestId('land-current-value')).toHaveText('¥20');const unchanged=await bytes(page);

@@ -1,6 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { test, expect } from './fixtures.ts';
-import { openMenu } from './browser-helpers.ts';
+import { ROAD_ACCESSORY } from '../helpers/optional-plugin-sets.ts';
+import { catalogCard, openMenu, openTask, savedMixed, stripButton, toolFlyout } from './browser-helpers.ts';
 
 const openInstalledPlugins=async(page:import('@playwright/test').Page,name:string)=>{
   await openMenu(page,'help');
@@ -95,6 +96,59 @@ test('reviewed fixed map uses exact prepared source bytes and metadata and reope
   await page.reload();await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});await assertExact(await(await page.request.get('/api/saves/download')).body(),captured,"await(await page.request.get('/api/saves/download')).body()");
  }finally{
   const state=await(await page.request.get('/api/bootstrap?protocolVersion=20&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2')).json();
+  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+state.worldEpoch,{data:original})).ok()).toBe(true);
+ }
+});
+
+// The bundled plugins declare no road accessory, so only an optional set shows this task.
+test('a road accessory from an optional set is placed on a road and removed',async({page})=>{
+ await page.goto('/');await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
+ const original=await(await page.request.get('/api/saves/download')).body();
+ const accessories=async()=>(await savedMixed(page)).voxels.filter(v=>v.traffic?.accessory).map(v=>[v.position.x,v.position.y,v.traffic!.accessory!.definition.contributionId,v.traffic!.accessory!.direction]);
+ const status=page.getByTestId('rail-status'),field=(name:string)=>page.getByLabel(name,{exact:true}),button=(name:string)=>page.getByRole('button',{name,exact:true});
+ try{
+  await openMenu(page,'file');await button('New world').click();
+  await field('World source').selectOption('empty');await field('World name').fill('Road accessories');
+  await button('Preview world').click();await expect(page.getByTestId('empty-world-preview')).toBeVisible();
+  await button('Create world').click();await page.locator('dialog.decision-dialog').getByRole('button',{name:'Create world',exact:true}).click();
+  await expect(page.getByTestId('connection')).toHaveText('Connected to game');
+  await openTask(page,'road');
+  const level=Number(await field('Road level').inputValue());
+  const quote=async(points:readonly (readonly [string,number])[])=>{for(const [label,value] of points)await field(label).fill(String(value));await field('Road level').fill(String(level));await button('Preview route').click();};
+  // An east-west road.
+  await quote([['Start X',14],['Start Y',12],['End X',17],['End Y',12]]);
+  await button('Confirm road edit').click();
+  await expect.poll(async()=>(await savedMixed(page)).voxels.filter(v=>v.traffic?.road).length).toBe(4);
+  // The Road group offers the task between Road and Cars.
+  await stripButton(page,'road').click();
+  if(!await toolFlyout(page).isVisible())await stripButton(page,'road').click();
+  expect(await toolFlyout(page).locator('button').evaluateAll(b=>b.map(x=>x.getAttribute('data-strip-item')))).toEqual(['road','accessory','car']);
+  await toolFlyout(page).locator('button[data-strip-item="accessory"]').click();
+  const card=page.getByRole('region',{name:'Road accessories',exact:true});
+  await expect(card.getByTestId('catalog-selection')).toHaveText('Road accessory: Fixture bus stop');
+  await expect(card.locator('[data-task-preview="accessory"] img')).toBeVisible();
+  // It has no category of its own, and is filed with the road accessories.
+  await card.getByRole('button',{name:'Choose from catalog',exact:true}).click();
+  const catalog=page.locator('#building-catalog');
+  await expect(catalog.locator('.catalog-item')).toHaveCount(1);
+  await expect(catalogCard(catalog,ROAD_ACCESSORY)).toContainText('Fixture bus stop');
+  await catalog.getByRole('button',{name:'Close building catalog',exact:true}).click();
+  // Refused beside the road, free on it.
+  await quote([['Start X',15],['Start Y',14]]);await expect(status).toHaveText('Road accessories can only stand on a road.');
+  await quote([['Start X',15],['Start Y',12]]);await expect(page.getByTestId('rail-cost')).toContainText('Cost: 0');
+  // Two layers: behind and in front of traffic.
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-road-ghost-cells','2');
+  await button('Confirm road accessory change').click();
+  await expect.poll(accessories).toEqual([[15,12,ROAD_ACCESSORY,0]]);
+  // Its own square refuses a car, and Remove takes the accessory only.
+  await openTask(page,'car');await quote([['Start X',15],['Start Y',12]]);
+  await expect(status).toHaveText('A level crossing, electric pole or road accessory is already at this point.');
+  await openTask(page,'accessory');await field('Road action').selectOption('remove');
+  await quote([['Start X',15],['Start Y',12]]);await button('Confirm road accessory change').click();
+  await expect.poll(accessories).toEqual([]);
+  expect((await savedMixed(page)).voxels.filter(v=>v.traffic?.road)).toHaveLength(4);
+ }finally{
+  const state=await(await page.request.get('/api/bootstrap?protocolVersion=20&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true')).json();
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+state.worldEpoch,{data:original})).ok()).toBe(true);
  }
 });

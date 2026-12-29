@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Locator,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
+import {openTask,canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0';
 const stations=bundledProfilesData().stationProfile;
@@ -42,13 +42,13 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
  try{
   await page.goto('/');await ready(page,locale);
   const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();
+  await openTask(page,'station');
   await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');
   await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph?.buildings.length).toBe(1);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'city');await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   const baseline=await bytes(page);await quote(page,t);await assertExact(await bytes(page),baseline,"await bytes(page)");
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-city-ghost-cells','1');await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();
   const ground=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
@@ -82,7 +82,7 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-building-${locale}-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();const remove=page.getByRole('button',{name:t.confirmRemoval,exact:true});await expect(remove).toBeEnabled();await expect(page.getByTestId('city-remove-cost')).toBeInViewport();await expect(page.getByTestId('city-remove-cost')).toContainText('500,000');await assertExact(await bytes(page),saved,"await bytes(page)");await remove.click();
   await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'city');await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await quote(page,t);await confirm.click();await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(1);
   expect((await state(page)).mixed.city.structures[0].id).not.toBe(b.id);
   expect(errors).toEqual([]);
@@ -98,7 +98,7 @@ test('P7-09 Observer, clock advancement, late response and locale fences preserv
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page);
   expect((await observer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await observer.goto('/');await ready(observer);
   await expect(observer.getByRole('button',{name:t.cityTask,exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'city');await chooseCatalogVariant(page.locator('#building-catalog'),house);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   let query:any;await page.route('**/api/city/fixed/preview?*',async r=>{query=r.request().postDataJSON();await r.continue();});
   await quote(page,t);const baseline=await bytes(page);
   expect((await observedSession.command({type:'command',requestId:'observer-city',expectedWorldEpoch:query.expectedWorldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'1100000'}})).code).toBe('notAuthorized');await assertExact(await bytes(page),baseline,"await bytes(page)");
@@ -129,11 +129,11 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
  try{
   await page.goto('/');await ready(page,locale);const initial=await state(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'station');await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph?.buildings.length).toBe(1);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),apartment);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'city');await chooseCatalogVariant(page.locator('#building-catalog'),apartment);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   const height=page.getByLabel(t.cityHeight,{exact:true}),confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
   await expect(height).toHaveAttribute('min','8');await expect(height).toHaveAttribute('max','20');await expect(height).toHaveAttribute('step','4');await expect(height).toHaveValue('8');
   const original=await bytes(page);await quote(page,t);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-city-ghost-cells','2');
@@ -155,7 +155,7 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
   if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);await expectCompletedCity(page,t);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-${locale}-cut-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();await page.getByRole('button',{name:t.confirmRemoval,exact:true}).click();await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByLabel(t.cityHeight,{exact:true}).fill('8');await quote(page,t);await confirm.click();
+  await openTask(page,'city');await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByLabel(t.cityHeight,{exact:true}).fill('8');await quote(page,t);await confirm.click();
   await expect.poll(async()=>(await state(peer)).mixed.city?.structures[0]?.height).toBe(2);expect((await state(page)).mixed.city.structures[0].id).not.toBe(building.id);expect(errors).toEqual([]);
  }finally{await context.close();}
 });
@@ -166,11 +166,11 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   await page.goto('/');await ready(page,locale);const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'station');await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.stationGraph?.buildings.length).toBe(1);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();
+  await openTask(page,'city');
   for(const [i,d] of halves.entries()){
    if(i)await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),d.id);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
    await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await half(page,t,'back',i%2?2:0);
@@ -185,7 +185,7 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
    await expect.poll(async()=>(await state(peer)).mixed.city.structures[0].halves.length).toBe(2);await assertExact((await state(page)).mixed.stationGraph.listeners[0],listener,"(await state(page)).mixed.stationGraph.listeners[0]");
    await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('remove');await half(page,t,'back');await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('¥0');await confirm.click();
    await expect.poll(async()=>(await state(peer)).mixed.city.structures[0].halves.length).toBe(1);await assertExact((await state(page)).mixed.city.producers[0].initialDefinition,owner.definition,"(await state(page)).mixed.city.producers[0].initialDefinition");await assertExact((await state(page)).mixed.stationGraph.listeners[0],listener,"(await state(page)).mixed.stationGraph.listeners[0]");
-   if(i===0){const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();}
+   if(i===0){const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");await openTask(page,'city');await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();}
    await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('remove');await half(page,t,'fore');await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('300,000');
    if(i===7)await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/half-city-${locale}-removal.png`});await confirm.click();
    await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
@@ -219,7 +219,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto('/');await ready(page,locale);const initial=await state(page);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
- const before=await bytes(page);await page.getByRole('button',{name:t.cityTask,exact:true}).click();
+ const before=await bytes(page);await openTask(page,'city');
  const cat=page.locator('#building-catalog'),cards=cat.locator('.catalog-item'),search=cat.getByLabel(t.catalogSearch,{exact:true});
  await showAllCatalogCards(cat);await expect(cat.locator('.catalog-options')).toHaveCount(await cat.locator('.catalog-active .catalog-options').count()); // only the selected card shows options
  const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
@@ -297,13 +297,13 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
   await openPanel(viewer,'catalog');const viewerCatalog=viewer.locator('#building-catalog');await chooseCatalogNode(viewerCatalog,'city');
   await showAllCatalogCards(viewerCatalog);expect(await catalogVariantIds(viewerCatalog)).toHaveLength(129);await chooseCatalogVariant(viewerCatalog,variable.reference.recipeId);
   await expect(viewer.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewer.locator('.city-task')).toHaveCount(0);
-  await page.getByRole('button',{name:t.cityTask,exact:true}).click();const cat=page.locator('#building-catalog');await chooseCatalogVariant(cat,variable.reference.recipeId);
+  await openTask(page,'city');const cat=page.locator('#building-catalog');await chooseCatalogVariant(cat,variable.reference.recipeId);
   await page.getByLabel(t.cityHeight,{exact:true}).fill('12');await quote(page,t);const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
   const source=await cat.locator('.catalog-active img').getAttribute('src');await page.getByLabel(t.cityHeight,{exact:true}).fill('16');await expect(confirm).toBeDisabled();
   await expect.poll(()=>cat.locator('.catalog-active img').getAttribute('src')).not.toBe(source);await quote(page,t);
   await chooseCatalogNode(cat,'signal');await expect(confirm).toBeEnabled();await chooseCatalogNode(cat,'city');
   await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');await expect(confirm).toBeEnabled();
-  await operator.getByRole('button',{name:t.cityTask,exact:true}).click();await chooseCatalogVariant(operator.locator('#building-catalog'),half.reference.recipeId);await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();
+  await openTask(operator,'city');await chooseCatalogVariant(operator.locator('#building-catalog'),half.reference.recipeId);await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.city?.structures.length).toBe(1);await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');
   // Site leases are authoritatively re-reviewed on confirmation; unrelated
   // geometry and time updates intentionally retain an existing quote.
@@ -325,7 +325,7 @@ for(const ja of [false,true])test(`P7-13 live city population ${ja?'JA narrow to
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
-  await page.getByRole('button',{name:t.stationTask,exact:true}).click();await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+  await openTask(page,'station');await chooseCatalogVariant(page.locator('#building-catalog'),station.reference.recipeId);await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   await page.getByLabel(t.stationX,{exact:true}).fill('12');await page.getByLabel(t.stationY,{exact:true}).fill('12');await page.locator('.station-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await page.getByRole('button',{name:t.stationConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(peer)).mixed.stationGraph.buildings.length).toBe(1);
   const before=await state(page),listener=before.mixed.stationGraph.listeners[0],stationId=before.mixed.stationGraph.buildings[0].id;

@@ -56,10 +56,17 @@ public sealed record CityRoadDefinition(DefinitionReference Reference, string St
 }
 // Retired into core from ExAV 2.1.1.12 plugin jp.co.tripod.chiname.lib ("Pedestrian Crossings" / 横断歩道)
 // by C477@2両目 (plugins/jp.co.tripod.chiname.lib/src/RoadAccessory and DummyCars), LGPL-2.1-or-later.
-// Stable ExAV declares no instances. DummyCar definitions (the port-original car set,
-// STRETCH-ROAD-CARS) bind the Traffic accessory slot; a road accessory would
-// still need its own reviewed binding first.
-public sealed record CityRoadExtension(string SourceType, ImmutableArray<DefinitionReference> Definitions);
+// Stable ExAV declares no instances: the cars are the port-original set (STRETCH-ROAD-CARS)
+// and the road accessories come from optional packs. Both bind the Traffic accessory slot.
+public sealed record CityRoadExtension(string SourceType, ImmutableArray<DefinitionReference> Definitions)
+{
+    public static RailwayHandler Handler(string sourceType) => sourceType switch
+    {
+        "DummyCar" => RailwayHandler.DummyCar,
+        "roadAccessory" => RailwayHandler.RoadAccessory,
+        _ => throw new ArgumentException("Invalid road extension registration.")
+    };
+}
 public sealed record CityGroundDefinition(DefinitionReference Reference, string Handler, long Price,
     int GridX, int GridY, Population? Population, bool ComputerCannotBuild, ImmutableArray<DefinitionReference> Selections = default);
 
@@ -123,8 +130,6 @@ public sealed class CityProfile
         if(RoadExtensions.Any(e=>e == null || e.SourceType is not ("roadAccessory" or "DummyCar")) ||
             RoadExtensions.Select(e=>e.SourceType).Distinct().Count()!=RoadExtensions.Length)
             throw new ArgumentException("Invalid road extension registration.");
-        if(RoadExtensions.Any(e=>e.SourceType!="DummyCar" && !e.Definitions.IsDefaultOrEmpty))
-            throw new ArgumentException("Road extension definitions lack an implemented binding.");
         if(RoadExtensions.Any(e=>e.Definitions.IsDefault || e.Definitions.Any(d=>d==null || !Packs.Any(p=>p.Id==d.PackId)) ||
                 e.Definitions.Distinct().Count()!=e.Definitions.Length))
             throw new ArgumentException("Invalid road extension definitions.");

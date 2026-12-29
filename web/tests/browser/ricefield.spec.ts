@@ -1,4 +1,4 @@
-import {savedMixed} from './browser-helpers.ts';
+import {openTask,savedMixed} from './browser-helpers.ts';
 import {requireMixedState} from './session.ts';
 import {assertSaveBytes,assertCanonicalState} from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -22,7 +22,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   const exact=async(data:Buffer,phase:string)=>assertSaveBytes(await bytes(page),data,{phase,peer:'owner'});
   await page.goto('/');await ready(page,locale);await owner.ready();
   await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'seed ricefield');await ready(page,locale);
-  const viewer=await sessions.observe(peer,'peer');await peer.goto('/');await ready(peer);await viewer.ready();await sessions.checkpoint(owner,'initial peers');await page.getByRole('button',{name:t.landTask,exact:true}).click();
+  const viewer=await sessions.observe(peer,'peer');await peer.goto('/');await ready(peer);await viewer.ready();await sessions.checkpoint(owner,'initial peers');await openTask(page,'land');
   await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // Both source styles share the actual 3x3 catalog mosaic and rectangle workflow.
   await chooseCatalog(page,ja?'{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}':'{8EBBA0C5-30E1-41DE-9968-019EB816BC34}',{count:51,art:true});
@@ -43,7 +43,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   await expect(page.getByTestId('terrain-surface')).toHaveText(t.terrainGround);await expect(page.getByTestId('ground-cover')).toHaveText(`${t.groundRicefield} ${ja?2:1}`);
   await expect(page.getByTestId('land-current-value')).toBeVisible();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ricefield-${locale}-placed.png`});await closePanel(page);
   // A peer's actual edit updates the first browser and detaches both listener directions.
-  const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
+  const en=texts[0];await openTask(peer,'land');await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
   await expect(peer.getByRole('button',{name:en.groundConfirm,exact:true})).toBeEnabled();await expect(peer.getByTestId('land-amount')).toContainText('¥0');expect((await viewer.actionReceipt(()=>peer.getByRole('button',{name:en.groundConfirm,exact:true}).click())).type).toBe('accepted');
   after=requireMixedState(await sessions.checkpoint(owner,'peer removal'),'city','stationGraph');expect(after.mixed.city.ground).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(0);
   expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('6000000');const removed=await bytes(page);

@@ -1,4 +1,4 @@
-import { localManual,openMenu,ready } from './browser-helpers.ts';
+import { openTask, stripButton, localManual,openMenu,ready } from './browser-helpers.ts';
 import { expect,test } from './fixtures.ts';
 import { renderedCamera,waitForMapDraw } from './map-picking.ts';
 
@@ -87,7 +87,7 @@ test('middle and Space pan never pick or target, including Space released before
   if (await page.getByTestId('clock-state').textContent() === 'Running') await page.getByRole('button', { name: 'Pause', exact: false }).click();
   const canvas = page.locator('canvas.world-canvas'), box = (await canvas.boundingBox())!;
   const p = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  await page.getByRole('button', { name: 'Track', exact: true }).click();
+  await openTask(page,'build');
   const camera = await canvas.getAttribute('data-camera');
   await page.mouse.move(p.x, p.y); await page.mouse.down({ button: 'middle' }); await page.mouse.move(p.x + 60, p.y + 20); await page.mouse.up({ button: 'middle' });
   await expect(canvas).not.toHaveAttribute('data-camera', camera!);
@@ -109,8 +109,8 @@ test('two fingers pinch-zoom the map in any tool without clicking, then one fing
     const above = box.y + box.height / 2 - y, anchor = (c: { y: number; zoom: number }) => c.y - above / c.zoom;
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: [id: number, x: number, y: number][]) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y })) });
-    for (const tool of ['Track', 'Inspect']) {
-      await page.getByRole('button', { name: tool, exact: true }).click();
+    for (const tool of ['build', 'inspect'] as const) {
+      await openTask(page, tool);
       // Opening Track on a narrow screen shifts the map clear of its sheet; start from that drawn camera.
       await waitForMapDraw(page);
       const start = await state(), picked = page.locator('.tool-card input[type=number]');
@@ -133,7 +133,7 @@ test('two fingers pinch-zoom the map in any tool without clicking, then one fing
       await expect.poll(async () => (await state()).zoom).toBeCloseTo(start.zoom);
       await touch('touchEnd');
       expect(await picked.evaluateAll(all => all.map(e => (e as HTMLInputElement).value))).toEqual(targets);
-      await expect(page.getByRole('button', { name: tool, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(stripButton(page, tool)).toHaveAttribute('aria-pressed', 'true');
       expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
     }
   } finally { await context.close(); }

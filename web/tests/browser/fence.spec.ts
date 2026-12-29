@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog} from './browser-helpers.ts';
+import {openTask,closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {projectMapPoint,renderedTool,waitForMapDraw} from './map-picking.ts';
@@ -16,7 +16,7 @@ const canvas=(page:Page)=>page.locator('canvas.world-canvas');
 type Labels=Record<string,string>;
 
 async function enterFence(page:Page,t:Labels,style:string,layout:'line'|'rectangle'){
- if(await button(page,t.landTask).getAttribute('aria-pressed')!=='true')await button(page,t.landTask).click();
+ if(await button(page,t.landTask).getAttribute('aria-pressed')!=='true')await openTask(page,'land');
  await field(page,t.landAction).selectOption('fence');
  await chooseCatalog(page,style);
  await field(page,t.fenceShape).selectOption(layout);

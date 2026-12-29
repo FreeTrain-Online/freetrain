@@ -10,7 +10,7 @@ async function empty(p:Page){
 for(const ja of [false,true])test(`cross-tool terrain protection, unrelated peer edits, authoring and exact reopen ${ja?'JA narrow':'EN'}`,async({page,browser})=>{
  test.setTimeout(120_000);await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  try{
-  await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();
+  await empty(page);await openTask(page,'build');
   for(const [name,n] of [['Start X',30],['Start Y',27],['Track level',1],['End X',33],['End Y',27]] as const)await page.getByLabel(name,{exact:true}).fill(String(n));
   await page.getByRole('button',{name:'Preview route',exact:true}).click();await page.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
   await peer.goto('/');await ready(peer);

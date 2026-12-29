@@ -35,8 +35,8 @@
   import type { Position, Track, SpatialPreview } from './generated/contracts.ts';
   import { demoScene, demoCamera } from './lib/demo-scene.ts';
   import { demoLoopPeriod } from './lib/demo-railway-path.ts';
-  import { tools, toolStrip, fleetStrip, stripTool, toolAvailability, type FleetTab, type StripButton, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
-  import { specialRails } from './lib/building-catalog.ts';
+  import { roadAccessories } from './lib/road-accessories.ts';
+  import { tools, toolStrip, fleetStrip, activeStripItem, toolAvailability, type FleetTab, type StripButton, type StripItem, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
   import StationControls from './StationControls.svelte';
   import SlopeControls from './SlopeControls.svelte';
   import type { SlopePreview } from './generated/contracts.ts';
@@ -56,7 +56,7 @@
     /** The ground last reported to the Land value inspection panel, outlined on its heatmap. */
     landProbeAt?:Position;
     /** P9-12: a right click in Inspect (MapView → Voxel.onRightClick). */
-    onsecondary?:(selection:Selection|undefined)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
+    onsecondary?:(selection:Selection|undefined)=>void; ontool:(tool:Tool,entry?:ToolEntry,toggle?:boolean)=>void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
     /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
     ticker?: import('svelte').Snippet } = $props();
   const text = $derived(messages[view.locale]);
@@ -253,12 +253,13 @@
   }
   export function focusMap() { if (live) canvas.focus({ preventScroll: true }); }
   export function escape() {
+    if(stripOpen){stripOpen=undefined;return;}
     if(tool==='land'&&landControls?.cancelDraft()) {}
     else if(tool==='city'&&cityControls?.cancelDraft()) {}
     else if(tool==='stadium'&&stadiumControls?.cancelDraft()) {}
     else if(tool==='station'&&stationControls?.cancelDraft()) { /* Clear the quote first. */ }
     else if(railway&&tool==='remove'&&removeControls?.cancelDraft()) { /* First Escape clears the object. */ }
-    else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='signal'||tool==='garage')&&railControls?.cancelDraft()) { /* First Escape clears the route. */ }
+    else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage')&&railControls?.cancelDraft()) { /* First Escape clears the route. */ }
     else if(tool==='terrain'&&painter.state.active){painter.stop();}
     else if(tool==='terrain'&&cornerControls?.cancelDraft()) { /* First Escape clears the review. */ }
     else if (selectedPosition) cancelDraft();
@@ -298,14 +299,52 @@
     const shortcut = tools.find(item=>item.shortcut.toLowerCase()===event.key.toLowerCase())?.id;
     if (shortcut) {
       event.preventDefault();
-      if (down && !event.repeat && shortcut !== tool && availability(shortcut) === 'enabled') ontool(shortcut);
+      if (down && !event.repeat && shortcut !== tool && availability(shortcut) === 'enabled') { stripOpen=undefined; ontool(shortcut); }
       return;
     }
   }
-  export function availability(id: Tool) { return toolAvailability(id, { railway, terrain, reference }, blocked); }
-  // P9-03-A11: a grouped strip button is pressed for any of its tasks and then
-  // toggles that task off; otherwise it opens its task (Special rails: the catalog's choice).
-  const stripTarget=(button:StripButton)=>button.members.includes(tool)?tool:stripTool(button,specialRails.find(r=>r.id===view.catalogSelections.specialRail)?.tool);
+  export function availability(id: Tool) { return toolAvailability(id, { railway, terrain, reference, roadAccessories: roadAccessories.length > 0 }, blocked); }
+  // Owner direction 29 December: a group's button opens its first task and a horizontal toolbar
+  // of the group's tasks; choosing one, or working anywhere else, closes that toolbar.
+  let stripOpen=$state<string>(),stripElement=$state<HTMLElement>(),flyout=$state<HTMLElement>(),flyoutAt=$state({x:0,y:0});
+  const openGroup=$derived(live&&!panel?toolStrip.find(b=>b.id===stripOpen&&b.members.includes(tool)):undefined);
+  $effect(()=>{if(stripOpen&&!openGroup)stripOpen=undefined;});
+  const stripTarget=(button:StripButton)=>button.members.includes(tool)?tool:button.members[0];
+  const currentItem=(button:StripButton)=>activeStripItem(button,tool,tool==='station'?stationControls?.page():tool==='land'?landControls?.editing():undefined);
+  const stripLabel=(item:{id:string;label:StripItem['label']})=>reference&&item.id==='inspect'?text.referenceInspect:railway&&item.id==='build'?text.trackTask:reference&&item.id==='build'?text.spatialTarget:text[item.label];
+  const groupButton=(id:string)=>stripElement?.querySelector<HTMLButtonElement>(`button[data-strip="${id}"]`);
+  // The toolbar's first button lines up with the group's button, over the task card if need be: beside
+  // the strip, or below it in a narrow layout, and never past the edge of the map.
+  function placeFlyout(){
+    const button=stripOpen&&groupButton(stripOpen);
+    if(!button||!flyout||!stripElement)return;
+    const stage=stripElement.getBoundingClientRect(),at=button.getBoundingClientRect(),inset=flyout.clientLeft+parseFloat(getComputedStyle(flyout).paddingLeft);
+    const fit=(start:number,room:number)=>Math.max(0,Math.min(start-inset,room));
+    flyoutAt={x:fit(at.left-stage.left,stage.width-flyout.offsetWidth),y:fit(at.top-stage.top,stage.height-flyout.offsetHeight)};
+  }
+  $effect(()=>{if(openGroup&&flyout)placeFlyout();});
+  async function pressStrip(button:StripButton,event:MouseEvent){
+    const items=button.items.filter(item=>availability(item.tool)!=='hidden'),active=button.members.includes(tool);
+    if(items.length<2){stripOpen=undefined;ontool(stripTarget(button));return;}
+    // The open group's button closes its task, as every strip button does.
+    if(active&&openGroup?.id===button.id){stripOpen=undefined;ontool(tool);return;}
+    if(!active)ontool(button.members[0],undefined,false);
+    // A panel hides the task card, so the button brings the task back.
+    else if(panel)ontool(tool,undefined,false);
+    // An unsaved draft may still keep the previous task open.
+    stripOpen=button.id;
+    // Keyboard and assistive activation continue in the toolbar that opened.
+    if(event.detail===0){await tick();flyout?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();}
+  }
+  function chooseStripItem(button:StripButton,item:StripItem){
+    const current=currentItem(button)?.id===item.id;
+    stripOpen=undefined;
+    if(current)focusMap();else ontool(item.tool,item.entry,false);
+  }
+  function dismissStrip(event:PointerEvent){
+    const target=event.target as Element;
+    if(stripOpen&&!flyout?.contains(target)&&!target.closest?.('.tool-strip button[data-strip]'))stripOpen=undefined;
+  }
   // A menu item always opens its task (no toggle back to Inspect) and may pick a
   // source mode; the toolbar button and letter shortcut toggle as before.
   // Open a source mode of the current task (a menu item or a catalog card, P9-03/P9-10).
@@ -324,7 +363,7 @@
     if (entry && entry.tool === tool) void tick().then(() => enterEntry(entry));
     // A small world must remain reachable above the narrow tool sheet. Shift
     // only when opening the task; previews/confirmations preserve the camera.
-    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='signal'||tool==='garage')){
+    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage')){
       const active=tool;
       void tick().then(()=>{
         const card=document.querySelector('.track-task');
@@ -386,9 +425,9 @@
   // Each task decides whether it acts on click now (anchor set when needed):
   // when it does not, the click picks as for touch (lib/placement-hover.ts).
   type MousePlacement={hoverPlacement(target?:any):void;placeAt(target:any):boolean};
-  const railTools=['road','car','build','slope','bridge','girder','tunnel','speed','stationary','pole','signal','garage'];
+  const railTools=['road','car','accessory','build','slope','bridge','girder','tunnel','speed','stationary','pole','signal','garage'];
   // Two-point TrackControls tasks: the B end follows the pointer once A is set.
-  const lineTool=()=>railTools.includes(tool)&&tool!=='slope'&&tool!=='car';
+  const lineTool=()=>railTools.includes(tool)&&tool!=='slope'&&tool!=='car'&&tool!=='accessory';
   function placementControls():MousePlacement|undefined{
     if(tool==='city')return cityControls;
     if(tool==='stadium')return stadiumControls;
@@ -774,7 +813,9 @@
   });
 </script>
 
-<svelte:window onpointerdown={dismissHeightCut}/>
+<svelte:window onpointerdown={event=>{dismissHeightCut(event);dismissStrip(event);}} onresize={placeFlyout}/>
+
+{#snippet toolIcon(icon:string)}{#if isToolIconName(icon)}<ToolIcon name={icon}/>{:else}<RailToolIcon {...{[icon]:true}}/>{/if}{/snippet}
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
   {#if webgl}<canvas bind:this={glCanvas} class="world-canvas-gl" aria-hidden="true"></canvas>{/if}
@@ -782,10 +823,11 @@
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}
-  <div class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" use:toolbar={narrow ? 'horizontal' : 'vertical'}>
+  <div bind:this={stripElement} class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" onscroll={placeFlyout} use:toolbar={narrow ? 'horizontal' : 'vertical'}>
     {#each toolStrip.filter(item=>availability(stripTarget(item))!=='hidden') as item (item.id)}
-      {@const label=reference && item.id==='inspect' ? text.referenceInspect : railway && item.id==='build' ? text.trackTask : reference && item.id==='build' ? text.spatialTarget : text[item.label]}
-      <button data-tools={item.members.join(' ')} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={item.members.includes(tool)} disabled={availability(stripTarget(item)) === 'disabled'} onclick={() => ontool(stripTarget(item))}>{#if isToolIconName(item.icon)}<ToolIcon name={item.icon} />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
+      {@const label=stripLabel(item)}
+      {@const group=item.items.filter(i=>availability(i.tool)!=='hidden').length>1}
+      <button class:tool-group={group} data-strip={item.id} data-tools={item.members.join(' ')} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={item.members.includes(tool)} aria-expanded={group?openGroup?.id===item.id:undefined} aria-controls={group&&openGroup?.id===item.id?'tool-flyout':undefined} disabled={availability(stripTarget(item)) === 'disabled'} onclick={event=>pressStrip(item,event)}>{@render toolIcon(item.icon)}</button>
       {#if item.id === 'inspect'}
         <!-- P9-03-A12: ExAV's three train buttons, each opening its Trains page; the pressed one closes the panel. -->
         <div class="fleet-buttons" role="group" aria-label={text.fleet}>
@@ -796,6 +838,16 @@
       {/if}
     {/each}
   </div>
+  {#if openGroup}
+    {#key openGroup.id}
+    <div bind:this={flyout} id="tool-flyout" class="tool-flyout" role="toolbar" aria-orientation="horizontal" aria-label={stripLabel(openGroup)} tabindex="-1" style:--flyout-x={`${flyoutAt.x}px`} style:--flyout-y={`${flyoutAt.y}px`} use:toolbar={'horizontal'} onkeydown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();const id=stripOpen!;stripOpen=undefined;groupButton(id)?.focus();}}}>
+      {#each openGroup.items.filter(item=>availability(item.tool)!=='hidden') as item (item.id)}
+        {@const label=stripLabel(item)}
+        <button data-strip-item={item.id} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}`} aria-keyshortcuts={item.shortcut} aria-pressed={currentItem(openGroup)?.id===item.id} disabled={availability(item.tool)==='disabled'} onclick={()=>chooseStripItem(openGroup,item)}>{@render toolIcon(item.icon)}</button>
+      {/each}
+    </div>
+    {/key}
+  {/if}
   {#if !terrain}<span id="terrain-unavailable" class="sr-only">{text.terrainUnavailable}</span>{/if}
   <div class="map-navigation">
     {@render ticker?.()}
@@ -871,8 +923,8 @@
   {#if railway && tool==='station' && !panel}
     {#key cornerGeneration}<StationControls {oncatalog} {onpassage} onframe={framePlatform} bind:this={stationControls} onplatformpreview={p=>{platformPreview=p;dirty=true;}} {model} {view} picked={stationPicked} bind:level={railLevel} {heightCut} onpreview={p=>{stationPreview=p;dirty=true;}} onpick={()=>{stationPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}}/>{/key}
   {/if}
-  {#if railway && (tool === 'build' || tool === 'road' || tool === 'car' || tool === 'bridge' || tool === 'girder' || tool === 'tunnel' || tool === 'speed' || tool === 'stationary' || tool === 'pole' || tool === 'signal' || tool === 'garage') && !panel}
-    {#key cornerGeneration}<TrackControls {oncatalog} infrastructure={tool==='road'?'road':tool==='car'?'car':tool==='speed'?'speed':tool==='stationary'?'stationary':tool==='pole'?'pole':tool==='signal'?'signal':tool==='garage'?'garage':tool==='tunnel'?'tunnel':tool==='girder'?'girder':tool==='bridge'?'bridge':'normal'} bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{railPreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
+  {#if railway && (tool === 'build' || tool === 'road' || tool === 'car' || tool === 'accessory' || tool === 'bridge' || tool === 'girder' || tool === 'tunnel' || tool === 'speed' || tool === 'stationary' || tool === 'pole' || tool === 'signal' || tool === 'garage') && !panel}
+    {#key cornerGeneration}<TrackControls {oncatalog} infrastructure={tool==='road'?'road':tool==='car'?'car':tool==='accessory'?'accessory':tool==='speed'?'speed':tool==='stationary'?'stationary':tool==='pole'?'pole':tool==='signal'?'signal':tool==='garage'?'garage':tool==='tunnel'?'tunnel':tool==='girder'?'girder':tool==='bridge'?'bridge':'normal'} bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{railPreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
   {/if}
   {#if !railway && tool !== 'inspect' && tool !== 'terrain' && !panel}
     <section class="tool-card" use:primaryAction aria-label={reference ? text.spatialTarget : text[tool === 'build' ? 'buildTool' : 'removeTool']}>

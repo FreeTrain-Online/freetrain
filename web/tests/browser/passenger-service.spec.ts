@@ -1,5 +1,5 @@
 import { bundledCatalog } from '../helpers/prepared-content.ts';
-import {savedMixed,chooseCatalogVariant,actOnTrainAt,withdrawTrain} from './browser-helpers.ts';
+import {openTask,savedMixed,chooseCatalogVariant,actOnTrainAt,withdrawTrain} from './browser-helpers.ts';
 import { requireMixedState, required } from './session.ts';
 import { pickStationObject as platformPick } from './station-picking.ts';
 import { restartWorldServer } from './session.ts';
@@ -48,7 +48,7 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
   let s=await state(page);for(let n=0;!predicate(s)&&n<limit;n++)s=await step();expect(predicate(s)).toBe(true);return s;
  });}
  async function upload(bytes:Buffer){await sessions.replaceSave(observed[0],bytes,'passenger service save replacement');await ready(page,locale);await ready(peer,peerLocale);}
- async function stationsTool(){await closePanel(page);const b=page.getByRole('button',{name:text.stationTask,exact:true});if(await b.getAttribute('aria-pressed')!=='true')await b.click();}
+ async function stationsTool(){await closePanel(page);await openTask(page,'station');}
  async function owned(){await openPanel(page,'fleet',locale);await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();await page.locator('.fleet-owned .catalog-item-main').first().click();}
  async function deploy(){return test.step("Deploy the purchased formation",async()=>{
   const reverse=page.getByRole('button',{name:text.fleetReverse,exact:true}),before=(await state(page)).mixed.fleet.trains[0].isReversed;

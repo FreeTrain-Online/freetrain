@@ -15,7 +15,7 @@ const catalog=bundledCatalog() as RenderCatalog;
 const families=['platform','passage','speed','pole','specialRail','road','ground','fence','structure'] as const satisfies readonly CatalogCategory[];
 
 Deno.test('every family is a localized catalog category with the same identities in EN and JA',()=>{
- assert.deepEqual(catalogCategories.map(c=>c.id),['station','platform','passage','stationary','signal','speed','pole','specialRail','road','car','city','ground','fence','structure']);
+ assert.deepEqual(catalogCategories.map(c=>c.id),['station','platform','passage','stationary','signal','speed','pole','specialRail','road','accessory','car','city','ground','fence','structure']);
  assert.deepEqual(Object.keys(emptyCatalogQueries()).sort(),catalogCategories.map(c=>c.id).sort());
  const counts:Record<string,number>={};
  for(const category of families){
@@ -53,7 +53,7 @@ Deno.test('every card shows source art or is explicitly art-free, and names its 
  for(const category of families)for(const direction of [0,2,4,6] as const){
   for(const v of catalogItems(category,'en',catalog,{platformDirection:direction}).flatMap(i=>i.variants)){
    if(v.previewId===null){artFree++;continue;}
-   const layers=catalogPreviewLayers(catalog,v.previewId??v.id,undefined,undefined,category==='road'?direction%3:undefined);
+   const layers=catalogPreviewLayers(catalog,v.previewId??v.id);
    assert(layers.length&&layers.every(l=>l.frame.status==='ready'),`${category} ${v.id}`);drawn++;
    if(v.originId!==null){const origin=objectOrigin(catalog,v.originId??v.id,'en');assert(origin?.plugin,`${category} ${v.id} plugin`);}
   }
@@ -75,7 +75,6 @@ Deno.test('shell model retains validated family choices locally',()=>{
   model.selectCatalogItem('pole','{FD1635C1-05BF-41af-9185-4891B983E2A4}');assert.equal(model.state.catalogSelections.pole,'{FD1635C1-05BF-41af-9185-4891B983E2A4}');
   model.selectCatalogItem('speed','not-a-speed');assert.equal(model.state.catalogSelections.speed,initialCatalogSelection.speed);
   model.setCatalogQuery('fence','hedge');assert.equal(model.state.catalogQueries.fence,'hedge');assert.equal(model.state.catalogQueries.ground,'');
-  model.setRoadPattern(2);assert.equal(model.state.roadPattern,2);model.setRoadPattern(3);model.setRoadPattern(-1);assert.equal(model.state.roadPattern,2);
   // cbRandDesign: only when enabled, only among the card's own designs.
   const card=catalogItems('city','en',catalog).find(i=>i.variants.length>2)!,designs=card.variants.map(v=>v.id);
   model.selectCatalogItem('city',designs[0]);model.randomizeCityDesign(designs,()=>.99);assert.equal(model.state.catalogSelections.city,designs[0]);

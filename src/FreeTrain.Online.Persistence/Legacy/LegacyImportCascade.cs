@@ -598,7 +598,7 @@ public static class LegacyImportCascade
                     road = null;
                 }
                 var accessory = t.Accessory;
-                if (accessory is not null && AccessoryFault(accessory, t.Road is not null && road is null, rail is not null) is { } af)
+                if (accessory is not null && AccessoryFault(accessory, t.Road is not null && road is null, road is not null, rail is not null) is { } af)
                 {
                     Remove(accessory.SourceId, LegacyObjectKind.Accessory, accessory.TypeName, af.Reason, af.Rule, t.Location, af.Id,
                         af.Reason == LegacyRemovalReason.Cascade ? t.Road?.SourceId : null, af.Detail);
@@ -618,7 +618,7 @@ public static class LegacyImportCascade
 
         private readonly record struct AccessoryFault_(LegacyRemovalReason Reason, string Rule, string? Id, string? Detail);
 
-        private AccessoryFault_? AccessoryFault(LegacyAccessory a, bool roadRemoved, bool hasRail)
+        private AccessoryFault_? AccessoryFault(LegacyAccessory a, bool roadRemoved, bool hasRoad, bool hasRail)
         {
             Fault? f;
             switch (a.Kind)
@@ -630,14 +630,14 @@ public static class LegacyImportCascade
                     // The port derives crossings from track and road; without both there is none.
                     return roadRemoved || !hasRail ? new(LegacyRemovalReason.Cascade, "roads", null, "crossing without its road") : null;
                 case LegacyAccessoryKind.ParkedCar:
-                    if (roadRemoved) return new(LegacyRemovalReason.Cascade, "roads", a.Contribution, "parked car without its road");
+                    // ExAV keeps a car or road accessory whose road was removed; the port has none without a road.
+                    if (!hasRoad) return new(LegacyRemovalReason.Cascade, "roads", a.Contribution, "parked car without its road");
                     f = Check(a.SourceId, "contrib", r => definitions.Rail(r, RailwayHandler.DummyCar) is not { } b ? "no port parked car binding"
                         : a.Color is int c && (c < 0 || c >= b.Colors) ? $"colour {c} outside {b.Colors} colours" : null);
                     break;
                 default:
-                    if (roadRemoved) return new(LegacyRemovalReason.Cascade, "roads", a.Contribution, "road accessory without its road");
-                    // The port binds no road accessory yet (CityRoadExtension: DummyCar only).
-                    f = Check(a.SourceId, "contrib", _ => "no port road accessory binding");
+                    if (!hasRoad) return new(LegacyRemovalReason.Cascade, "roads", a.Contribution, "road accessory without its road");
+                    f = Check(a.SourceId, "contrib", r => definitions.Rail(r, RailwayHandler.RoadAccessory) is null ? "no port road accessory binding" : null);
                     break;
             }
             return f is { } x ? new(x.Reason, x.Family, x.Id, x.Detail) : null;

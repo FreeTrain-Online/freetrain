@@ -24,12 +24,12 @@ Deno.test('View → Land value inspection opens its own panel, as ExAV opens the
   same([messages.en.menuLandValue, messages.ja.menuLandValue], ['Land value inspection', '地価の検査'], 'source caption');
 });
 
-// P9-03-A14 (owner direction 9 December): Accessories folds into Road construction, whose task card holds the disclosure.
-// STRETCH-ROAD-CARS: Cars opens its own task, as DummyCars opens its ControllerForm.
-Deno.test('Road → Accessories folds into Road construction; Road → Cars opens the Cars task', () => {
+// Owner direction 29 December 2026: Accessories opens its own task, as RoadAccessory opens its ControllerForm (it was
+// folded into Road construction by P9-03-A14). STRETCH-ROAD-CARS: Cars opens the Cars task.
+Deno.test('Road → Accessories and Road → Cars open their own tasks', () => {
   const accessory = menuItem(ACCESSORY) ?? fail('Road extension item missing: ' + ACCESSORY);
-  same(accessory.target, { kind: 'tool', tool: 'road' }, ACCESSORY);
-  same(accessory.sources[0], 'core/framework/MainWindow.cs#road', ACCESSORY);
+  same(accessory.target, { kind: 'tool', tool: 'accessory' }, ACCESSORY);
+  same(accessory.sources, [ACCESSORY], ACCESSORY);
   const cars = menuItem(CARS) ?? fail('Road extension item missing: ' + CARS);
   same(cars.target, { kind: 'tool', tool: 'car' }, CARS);
   same(cars.sources, [CARS], CARS);

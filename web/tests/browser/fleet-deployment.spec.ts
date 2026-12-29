@@ -1,5 +1,5 @@
 import { bundledCatalog } from '../helpers/prepared-content.ts';
-import {savedMixed} from './browser-helpers.ts';
+import {openTask,chooseDirection,savedMixed} from './browser-helpers.ts';
 import { requireMixedState } from './session.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact, waitForExact } from './assertions.ts';
@@ -64,7 +64,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} reversal recovery prese
   for(let n=0;n<2;n++)await stepClock(peer);
   await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].isReversed).toBe(true);
   // Repair the south approach from an unoccupied cell with the real rail tool.
-  await closePanel(page);await page.getByRole('button',{name:text.trackTask,exact:true}).click();
+  await closePanel(page);await openTask(page,'build');
   for(const [name,value] of [[text.railFromX,24],[text.railFromY,21],[text.railToX,24],[text.railToY,24],[text.buildLevel,2]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
   await page.getByRole('button',{name:text.railCheck,exact:true}).click();await page.getByRole('button',{name:text.confirmTrack,exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
   await page.getByRole('button',{name:text.referenceInspect,exact:true}).click();
@@ -106,11 +106,11 @@ async function build(page:Page,text:typeof en){
  const c=await r.json();expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
  await ready(page,text===ja?'ja':'en');
  // Build the actual P4 ramp, then attach ground and elevated approaches.
- await page.getByRole('button',{name:text.slopeTask,exact:true}).click();
+ await openTask(page,'slope');
  for(const [name,value] of [[text.slopeX,30],[text.slopeY,27],[text.slopeLevel,1]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
- await page.getByLabel(text.slopeDirection,{exact:true}).selectOption('2');await page.getByRole('button',{name:text.slopeCheck,exact:true}).click();
+ await chooseDirection(page,text.slopeDirection,2);await page.getByRole('button',{name:text.slopeCheck,exact:true}).click();
  await page.getByRole('button',{name:text.slopeConfirm,exact:true}).click();await expect(page.getByTestId('slope-base')).toHaveCount(0);
- await page.getByRole('button',{name:text.trackTask,exact:true}).click();
+ await openTask(page,'build');
  for(const [from,to,z] of [[27,30,1],[33,36,2]]){
   for(const [name,value] of [[text.railFromX,from],[text.railFromY,27],[text.railToX,to],[text.railToY,27],[text.buildLevel,z]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
   await page.getByRole('button',{name:text.railCheck,exact:true}).click();await page.getByRole('button',{name:text.confirmTrack,exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);

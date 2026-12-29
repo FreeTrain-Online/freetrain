@@ -4,7 +4,7 @@ import { bundledProfilesData } from '../helpers/prepared-content.ts';
 // This witnesses triggers, limits and gating only; it makes no audible-fidelity claim.
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects,openSoundPanel,actOnTrainAt,chooseCatalogVariant} from './browser-helpers.ts';
+import {openTask,canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects,openSoundPanel,actOnTrainAt,chooseCatalogVariant} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -50,12 +50,12 @@ async function world(p:Page){
  await expect.poll(async()=>(await state(p)).worldEpoch).not.toBe(now.worldEpoch);await ready(p);
 }
 async function track(p:Page){
- await button(p,en.trackTask).click();
+ await openTask(p,'build');
  for(const [key,value] of [['railFromX',22],['railFromY',27],['railToX',40],['railToY',27],['buildLevel',1]] as const)await p.getByLabel(en[key],{exact:true}).fill(String(value));
  await button(p,en.railCheck).click();await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
 }
 async function accessory(p:Page){
- await button(p,en.stationaryTask).click();
+ await openTask(p,'stationary');
  const tall=types.find((t:any)=>t.height===2);
  await chooseCatalogVariant(p.locator('#building-catalog'),tall.id);
  for(const [name,value] of [['Start X',30],['Start Y',31],['Track level',1]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));

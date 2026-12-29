@@ -160,7 +160,13 @@ export async function showAllCatalogCards(catalog: Locator) {
 const eitherLabel = (page: Page, ja: string, en: string) => page.getByRole('combobox', { name: new RegExp(`^(${ja}|${en})$`) });
 export async function choosePlatform(page: Page, style: string, direction?: 0 | 2 | 4 | 6) {
   await eitherLabel(page, '狭いホームの種類', 'Slim platform style').selectOption(style);
-  if (direction !== undefined) await eitherLabel(page, 'ホームの向き', 'Platform direction').selectOption(String(direction));
+  if (direction !== undefined) await chooseDirection(page, /^(ホームの向き|Platform direction)$/, direction);
+}
+// A slope, platform, signal or sloped speed limit takes its direction from four pictures.
+export async function chooseDirection(page: Page, label: string | RegExp, direction: number) {
+  const picture = page.locator('.tool-card').getByRole('group', { name: label, exact: true }).locator(`button[data-direction="${direction}"]`);
+  await picture.click();
+  await expect(picture).toHaveAttribute('aria-pressed', 'true');
 }
 export const choosePassageMaterial = (page: Page, material: string) =>
   eitherLabel(page, '(?:通路|階段)の素材', '(?:Passage|Stair) material').selectOption(material);
@@ -282,10 +288,9 @@ export async function openPanel(page: Page, id: string, language = 'en') {
   await openMenu(page, panelMenu(id === 'holdings' ? 'shares' : id));
   await page.locator('#game-menu').getByRole('button', { name: labels[id][language === 'ja' ? 1 : 0], exact: true }).click();
 }
-// P9-03-A11: the strip button holding a task. Special rails holds four tasks and
-// Buildings the stadium; signals, poles and speed limits have none (count 0).
+// The strip button of the group holding a task, and the group's open horizontal toolbar.
 export const stripButton = (page: Page, tool: Tool) => page.locator(`.tool-strip button[data-tools~="${tool}"]`);
-const ownButton = (tool: Tool) => toolStrip.some(b => b.id !== 'specialRail' && b.members[0] === tool);
+export const toolFlyout = (page: Page) => page.locator('#tool-flyout');
 // The menu item opening a task (the source's toolbar/menu equivalence, MAN-A01).
 async function taskMenuItem(page: Page, tool: Tool, tap = false) {
   const source = (toolbarMenu as Record<string, string>)[tool];
@@ -296,48 +301,23 @@ async function taskMenuItem(page: Page, tool: Tool, tap = false) {
   await item.scrollIntoViewIfNeeded();
   return item;
 }
-// Tasks with no menu item or strip button of their own, opened by their catalog card:
-// the soccer stadium's menu source is a City buildings item (01aadc28), and its card
-// sits in the catalog's special-structure category.
-const catalogOnly: Partial<Record<Tool, { node: string; id: string }>> = {
-  stadium: { node: 'structure', id: '{458C17B4-9426-4060-97B5-9A7090664175}' },
-};
-// Opens exactly this task: its own strip button (unless already pressed), its catalog
-// card, otherwise its menu item, which never toggles a task off (P9-03-A05).
+// Opens exactly this task from the tool strip: its group's button opens the group's
+// first task and toolbar, and choosing the task there closes the toolbar.
 export async function openTask(page: Page, tool: Tool, tap = false) {
-  const card = catalogOnly[tool];
-  if (card) {
-    const canvas = page.locator('canvas.world-canvas');
-    if (await canvas.getAttribute('data-tool') === tool) return;
-    const buildings = stripButton(page, tool), catalog = page.locator('#building-catalog');
-    // Buildings opens City buildings with its catalog; if City buildings is already
-    // open with the catalog closed, toggle it off and on to reopen the catalog.
-    if (await buildings.getAttribute('aria-pressed') === 'true' && !await catalog.isVisible()) {
-      await (tap ? buildings.tap() : buildings.click());
-      await expect(buildings).toHaveAttribute('aria-pressed', 'false');
-    }
-    if (await buildings.getAttribute('aria-pressed') !== 'true') await (tap ? buildings.tap() : buildings.click());
-    await expect(catalog).toBeVisible();
-    await chooseCatalogNode(catalog, card.node, tap);
-    await chooseCatalogVariant(catalog, card.id, target => tap ? target.tap() : target.click());
-    await expect(canvas).toHaveAttribute('data-tool', tool);
-    await expect(buildings).toHaveAttribute('aria-pressed', 'true');
-    // Leave the task card as its menu item did: without the catalog over it.
-    const close = catalog.locator('.panel-actions > button:not(.sheet-toggle)');
-    await (tap ? close.tap() : close.click());
-    await expect(catalog).toHaveCount(0);
-    return;
+  const press = (target: Locator) => tap ? target.tap() : target.click();
+  const group = toolStrip.find(b => b.members.includes(tool))!, button = stripButton(page, tool), canvas = page.locator('canvas.world-canvas');
+  const open = await canvas.getAttribute('data-tool') === tool;
+  if (group.items.length === 1) { if (!open) await press(button); }
+  else {
+    if (!open && !await toolFlyout(page).isVisible()) await press(button);
+    if (!open || await toolFlyout(page).isVisible()) await press(toolFlyout(page).locator(`button[data-strip-item="${tool}"]`));
+    await expect(toolFlyout(page)).toHaveCount(0);
   }
-  if (ownButton(tool)) {
-    const button = stripButton(page, tool);
-    if (await button.getAttribute('aria-pressed') !== 'true') await (tap ? button.tap() : button.click());
-    await expect(button).toHaveAttribute('aria-pressed', 'true');
-    return;
-  }
-  const item = await taskMenuItem(page, tool, tap);
-  await (tap ? item.tap() : item.click());
-  await expect(page.locator('#game-menu')).toHaveCount(0);
-  if (await stripButton(page, tool).count()) await expect(stripButton(page, tool)).toHaveAttribute('aria-pressed', 'true');
+  await expect(canvas).toHaveAttribute('data-tool', tool);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  // City buildings brings its catalog; the stadium's card needs none.
+  const catalog = page.locator('#building-catalog');
+  if (tool === 'stadium' && await catalog.isVisible()) { await press(catalog.locator('.panel-actions > button:not(.sheet-toggle)')); await expect(catalog).toHaveCount(0); }
 }
 // The open task is exactly this one (the map's data-tool), with its strip button
 // pressed when it has one.

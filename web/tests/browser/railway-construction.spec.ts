@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { createHash } from 'node:crypto';
 import type { StateChunk } from '../../src/generated/contracts.ts';
 import { expect,test,type Browser,type Page } from './fixtures.ts';
-import { closePanel,confirmRemoval,openPanel,previewRemovalLine,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
+import { openTask,stripButton, closePanel,confirmRemoval,openPanel,previewRemovalLine,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
 const compat='protocolVersion=20&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function save(page:Page){return (await page.request.get('/api/saves/download')).body();}
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
@@ -29,7 +29,7 @@ test('hover previews and Shift-click nodes build one continuous route without pr
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);const bytes=await save(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();
+  await openTask(page,'build');
   await click(page,30,27);
   await click(page,32,27,1,'hover');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');
@@ -71,7 +71,7 @@ test('a plain endpoint click builds exactly once and never builds an illegal end
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);const bytes=await save(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();
+  await openTask(page,'build');
   await click(page,30,27);await click(page,34,27,1,'hover');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');
   await click(page,30,27);
@@ -92,7 +92,7 @@ test(`a final ${closeMode==='shift'?'Shift':'plain'} click on the initial node b
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);const bytes=await save(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();
+  await openTask(page,'build');
   await click(page,30,27);
   const nodes=[[32,27],[34,25],[34,23],[32,21],[30,21],[28,23],[28,25]];
   for(const [x,y] of nodes)await click(page,x,y,1,'shift');
@@ -125,7 +125,7 @@ test('illegal topology draws red nodes and segments even without server route ce
  },samples);
  try{
   await empty(page);const bytes=await save(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();
+  await openTask(page,'build');
   await click(page,30,27);await click(page,34,27,1,'shift');
   const response=page.waitForResponse(r=>r.url().includes('/api/railway/preview')&&r.request().postDataJSON().to.y===23);
   await click(page,34,23,1,'hover');
@@ -142,7 +142,7 @@ test('Shift-click removes other nodes while preserving the start node',async({pa
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);const bytes=await save(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();
+  await openTask(page,'build');
   await click(page,30,27);await click(page,32,29,1,'shift');await click(page,36,29,1,'preview');
   await expect(page.getByTestId('rail-nodes')).toContainText('3/10');
   const response=page.waitForResponse(r=>r.url().includes('/api/railway/preview')&&r.request().postDataJSON().to.x===36&&!r.request().postDataJSON().via?.length);
@@ -185,7 +185,7 @@ for (const focus of ['map', 'preview button', 'preview form']) {
   });
   await page.goto('/');await ready(page);const original=await save(page);
   try {
-   await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();
+   await empty(page);await openTask(page,'build');
    const canvas=page.locator('canvas.world-canvas'),primary=page.getByRole('button',{name:'Confirm track change',exact:true});
    if(focus==='map') {
     await click(page,30,27);await click(page,34,27,1,'preview');await expect(canvas).toBeFocused();
@@ -270,7 +270,7 @@ test('first track confirmation keeps the live world visible during a delayed rai
  try{
   await empty(page);
   const canvas=page.locator('canvas.world-canvas'),epoch=await canvas.getAttribute('data-world-epoch'),camera=await canvas.getAttribute('data-camera');
-  await page.getByRole('button',{name:'Track',exact:true}).click();await target(page);
+  await openTask(page,'build');await target(page);
   delay=true;await page.getByRole('button',{name:'Confirm track change',exact:true}).click();
   await expect(page.getByTestId('connection')).toHaveText('Connecting…');
   await expect(canvas).toHaveAttribute('data-scene','live');
@@ -295,7 +295,7 @@ test('two map points preview/cancel/build, attach, branch and remove in two peer
   await empty(page);await peer.goto('/');await ready(peer);const before=await state(page),bytes=await save(page),canvas=page.locator('canvas.world-canvas');
   await canvas.evaluate(el=>el.dataset.instance='track-canvas');const camera=await canvas.getAttribute('data-camera'),zoom=await canvas.getAttribute('data-zoom');
   let bootstrap=0;page.on('request',r=>{if(r.url().includes('/api/bootstrap'))bootstrap++;});
-  await page.getByRole('button',{name:'Track',exact:true}).click();await click(page,30,27);await expect(page.getByLabel('Start X',{exact:true})).toHaveValue('30');
+  await openTask(page,'build');await click(page,30,27);await expect(page.getByLabel('Start X',{exact:true})).toHaveValue('30');
   await click(page,34,27,1,'preview');await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('30,000,000');
   await assertExact(await save(page),bytes,"await save(page)");
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),bytes,"await save(page)");
@@ -318,7 +318,7 @@ test('automatic map picking builds visible surface track above level one and reu
   // One high-ground start permits a legal elevated extension to lower ground.
   const cells=Buffer.from(authored.packedTerrain.cells,'base64');for(const x of [33,34])cells[(27-(x-20))*30+Math.floor((x-20+27)/2)]=0x42;authored.packedTerrain.cells=cells.toString('base64');
   await replace(page,Buffer.from(JSON.stringify(authored)));await ready(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();await expect(page.getByLabel('Auto-detect start level',{exact:true})).toBeChecked();
+  await openTask(page,'build');await expect(page.getByLabel('Auto-detect start level',{exact:true})).toBeChecked();
   await click(page,30,27,4);await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('4');await expect(page.getByTestId('rail-level-state')).toContainText('Detected level: 4');
   await click(page,32,27,4,'preview');await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('18,000,000');
   await confirm(page);await expect.poll(async()=>(await state(page)).mixed?.voxels.filter((v:any)=>v.traffic?.rail).length).toBe(3);
@@ -326,13 +326,13 @@ test('automatic map picking builds visible surface track above level one and reu
   // This is an actual alpha-mask rail inspector pick after the preview is gone.
   await page.getByRole('button',{name:'Inspect',exact:true}).click();await expect.poll(async()=>{await click(page,31,27,4);const label=page.getByTestId('selected-object');return await label.count()?label.textContent():'';}).toContain('Railway ·');
   await expect(page.getByTestId('selected-object')).toContainText('31, 27, 4');await closePanel(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();
+  await openTask(page,'build');
   await click(page,32,27,4);await click(page,34,27,4,'preview');await expect(page.getByTestId('rail-status')).toContainText('route is legal');
   await expect(page.getByTestId('rail-route')).toContainText('32, 27, 4 → 34, 27, 4');await expect(page.getByTestId('rail-cost')).toContainText('New piers: 4');await confirm(page);
   // Confirmation precedes asynchronous art preparation. Wait for the completed
   // visible scene before asking its geometric picker to target the new rail.
   await page.getByRole('button',{name:'Inspect',exact:true}).click();await expect.poll(async()=>{await click(page,34,27,4);const label=page.getByTestId('selected-object');return await label.count()?label.textContent():'';}).toContain('34, 27, 4');
-  await closePanel(page);await page.getByRole('button',{name:'Track',exact:true}).click();
+  await closePanel(page);await openTask(page,'build');
   // The next A sits on elevated rail above ground 2, so its rail level wins.
   await click(page,34,27,4);await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('4');await click(page,36,27,4,'preview');await expect(page.getByTestId('rail-status')).toContainText('route is legal');
 
@@ -343,7 +343,7 @@ test('automatic coordinate levels, cut-aware picking and explicit manual overrid
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);const authored=JSON.parse((await save(page)).toString());authored.packedTerrain.cells=Buffer.alloc(30*42,0x44).toString('base64');authored.packedTerrain.geometryRevision='1';authored.revision='1';
-  await replace(page,Buffer.from(JSON.stringify(authored)));await ready(page);await page.getByRole('button',{name:'Track',exact:true}).click();
+  await replace(page,Buffer.from(JSON.stringify(authored)));await ready(page);await openTask(page,'build');
   for(const [name,value] of [['Start X',30],['Start Y',27]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
   await page.getByRole('button',{name:'Pick end on map',exact:true}).click();await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('4');await click(page,32,27,4,'preview');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 4 → 32, 27, 4');
@@ -364,11 +364,11 @@ test('late previews, stale correction, Observer rejection and participant receip
  await page.goto('/');await ready(page);const original=await save(page);const context=await browser.newContext(),peer=await context.newPage();
  let release=()=>{};const held=new Promise<void>(r=>release=r);
  try{
-  await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();let delayed=false;
+  await empty(page);await openTask(page,'build');let delayed=false;
   await page.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();if(!delayed){delayed=true;await held;}await route.fulfill({response});});
   const first=target(page,[30,27],[34,27]);await expect.poll(()=>delayed).toBe(true);
   await target(page,[30,28],[34,28]);release();await first;await expect(page.getByTestId('rail-route')).toContainText('30, 28, 1 → 34, 28, 1');
-  await peer.goto('/');await ready(peer);await peer.getByRole('button',{name:'Track',exact:true}).click();await target(peer,[30,30],[34,30]);await confirm(peer);
+  await peer.goto('/');await ready(peer);await openTask(peer,'build');await target(peer,[30,30],[34,30]);await confirm(peer);
   // The first construction promotes terrain to the mixed content profile.
   await expect(page.getByRole('button',{name:'Confirm track change',exact:true})).toBeDisabled();
   await target(page,[30,28],[34,28]);await confirm(page);expect((await state(page)).mixed.journalCursor).toBe('2');
@@ -387,9 +387,9 @@ test('elevated and buried normal routes build, preview exact support losses, sav
   // Authored terrain fixture: one clear cut at ground 3, all other ground 1.
   const authored=JSON.parse((await save(page)).toString()),cells=Buffer.from(authored.packedTerrain.cells,'base64');cells[17*30+18]=0x43;
   authored.packedTerrain.cells=cells.toString('base64');authored.packedTerrain.geometryRevision='1';authored.revision='1';await replace(page,Buffer.from(JSON.stringify(authored)));await ready(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[32,27],3);await expect(page.getByTestId('rail-cost')).toContainText('42,000,000');await expect(page.getByTestId('rail-cost')).toContainText('New piers: 4');await confirm(page);
+  await openTask(page,'build');await target(page,[30,27],[32,27],3);await expect(page.getByTestId('rail-cost')).toContainText('42,000,000');await expect(page.getByTestId('rail-cost')).toContainText('New piers: 4');await confirm(page);
   const elevated=await save(page);await replace(page,elevated);await ready(page);await previewRemovalLine(page,[30,27],[32,27],3);await expect(page.locator('.remove-task .rail-losses li')).toHaveCount(7);await confirmRemoval(page);
-  await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,29],[32,29],0);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
+  await openTask(page,'build');await target(page,[30,29],[32,29],0);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
   const buried=await save(page);await replace(page,buried);await ready(page);await setHeightCut(page,0);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-cut','0');
   await previewRemovalLine(page,[30,29],[32,29],0);await confirmRemoval(page);expect((await state(page)).mixed.voxels).toHaveLength(0);
  }finally{await replace(page,original);}
@@ -399,7 +399,7 @@ test('Japanese narrow DPR2 keyboard controls keep the canvas and shared clock, c
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'ja-JP'}),page=await context.newPage();await page.goto('/');await ready(page,'ja');const original=await save(page);
  try{
   await empty(page,'ja');const before=await state(page);await page.getByRole('button',{name:'線路',exact:true}).focus();await page.keyboard.press('Enter');await waitForMapDraw(page);
-  const camera=await page.locator('canvas.world-canvas').getAttribute('data-camera');await page.getByRole('button',{name:'線路',exact:true}).click();await page.getByRole('button',{name:'線路',exact:true}).click();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-camera',camera!);
+  const camera=await page.locator('canvas.world-canvas').getAttribute('data-camera');await stripButton(page,'build').click();await openTask(page,'build');await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-camera',camera!);
   await target(page,[30,27],[34,27],1,true);await page.getByLabel('始点の高さを自動検出',{exact:true}).check();await page.getByRole('button',{name:'経路をプレビュー',exact:true}).click();await expect(page.getByTestId('rail-level-state')).toContainText('検出した高さ: 1');await expect(page.getByTestId('rail-cost')).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'線路の変更を確定',exact:true})).toBeDisabled();
@@ -418,12 +418,12 @@ test('a lost construction acknowledgement recovers the committed route without r
  });
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();await target(page);
+  await empty(page);await openTask(page,'build');await target(page);
   await page.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(page.locator('.command-feedback')).toContainText('unresolved');await ready(page);
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
   expect((await state(page)).mixed.journalCursor).toBe('1');expect(commands).toBe(1);
   // A fresh task still requires recovery from the unresolved outcome.
-  if(!await page.getByRole('button',{name:'Preview route',exact:true}).count())await page.getByRole('button',{name:'Track',exact:true}).click();
+  if(!await page.getByRole('button',{name:'Preview route',exact:true}).count())await openTask(page,'build');
   await expect(page.getByRole('button',{name:'Confirm track change',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Preview route',exact:true})).toBeDisabled();
  }finally{await replace(page,original);}
 });
@@ -436,7 +436,7 @@ test.describe('player view',()=>{
   await page.goto('/');await ready(page);const original=await save(page);
   try{
    await empty(page);
-   await page.getByRole('button',{name:'Track',exact:true}).click();
+   await openTask(page,'build');
    for(const name of ['Start X','Start Y','End X','End Y'])await expect(page.getByLabel(name,{exact:true})).toHaveCount(0);
    await expect(page.getByLabel('Track level',{exact:true})).toBeVisible();
    for(const name of ['Pick start on map','Pick end on map','Preview route'])await expect(page.getByRole('button',{name,exact:true})).toHaveCount(0);
