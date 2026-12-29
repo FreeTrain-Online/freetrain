@@ -48,7 +48,9 @@ installed sprites as the map, so it follows the season and the time of day.
 Every picture uses the same zoom (`taskZoom`); a tall subject gets a taller picture.
 [TaskPreview.svelte](../../web/src/TaskPreview.svelte) shows one picture, and
 [DirectionPictures.svelte](../../web/src/DirectionPictures.svelte) offers one per
-direction in place of a list. A road design has a single preview: the pattern of
+direction in place of a list. Small screens (at most 639 px wide or 600 px high,
+[small-screen.ts](../../web/src/lib/small-screen.ts)) neither show nor draw these
+pictures; the direction buttons keep their places and show only their names. A road design has a single preview: the pattern of
 ExAV's road panel.
 
 The first playable slice includes picked train/station/building/track inspectors,

@@ -1,7 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { test, expect } from './fixtures.ts';
 import { ROAD_ACCESSORY } from '../helpers/optional-plugin-sets.ts';
-import { catalogCard, openMenu, openTask, savedMixed, stripButton, toolFlyout } from './browser-helpers.ts';
+import { catalogCard, expectTask, openMenu, openTask, savedMixed, stripButton, toolFlyout } from './browser-helpers.ts';
 
 const openInstalledPlugins=async(page:import('@playwright/test').Page,name:string)=>{
   await openMenu(page,'help');
@@ -119,6 +119,11 @@ test('a road accessory from an optional set is placed on a road and removed',asy
   await quote([['Start X',14],['Start Y',12],['End X',17],['End Y',12]]);
   await button('Confirm road edit').click();
   await expect.poll(async()=>(await savedMixed(page)).voxels.filter(v=>v.traffic?.road).length).toBe(4);
+  // The Construction menu lists the task between Road and Cars, and opens it.
+  await openMenu(page,'road');
+  const menuItems=page.locator('#game-menu [data-menu-group="road"] button');
+  await expect(menuItems).toHaveText(['Road construction','Road accessories','Cars']);
+  await menuItems.nth(1).click();await expectTask(page,'accessory');await openTask(page,'road');
   // The Road group offers the task between Road and Cars.
   await stripButton(page,'road').click();
   if(!await toolFlyout(page).isVisible())await stripButton(page,'road').click();

@@ -81,7 +81,8 @@ test('a strip group opens its first task and a toolbar of its tasks, which close
     await page.screenshot({ path: testInfo.outputPath(`accessory-group-${width}.png`) });
     await flyout.getByRole('button', { name: 'Speed limits', exact: true }).click();
     await expect(flyout).toHaveCount(0); await expectTask(page, 'speed'); await expect(heading).toHaveText('Speed limits');
-    await expect(page.locator('.tool-card [data-task-preview="speed"] img')).toBeVisible();
+    if (width === 1280) await expect(page.locator('.tool-card [data-task-preview="speed"] img')).toBeVisible();
+    else await expect(page.locator('.tool-card .task-preview')).toHaveCount(0);
     // The group's button reopens the toolbar and keeps the task; pressed again it closes both.
     await accessories.click(); await expectTask(page, 'speed'); await expect(pressed).toHaveAccessibleName('Speed limits');
     await accessories.click(); await expect(flyout).toHaveCount(0); await expectTask(page, 'inspect');

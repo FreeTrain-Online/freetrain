@@ -84,6 +84,29 @@ for (const group of [0, 4, 8, 12, 15, 18].map((from, i, all) => pages.slice(from
   } finally { await replace(page, original); }
 });
 
+test('task illustrations leave small screens, where the direction buttons keep their names', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/'); await ready(page);
+  const card = page.locator('.tool-card'), pictures = card.locator('.task-preview img'), directions = card.locator('.direction-pictures button');
+  await openTask(page, 'slope'); await expect(pictures).toHaveCount(4);
+  await directions.nth(1).click();
+  // A narrow and a short screen; the open card follows the window both ways.
+  for (const [name, width, height] of [['portrait', 390, 844], ['landscape', 844, 390]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(card.locator('.task-preview')).toHaveCount(0);
+    await expect(directions).toHaveCount(4); await expect(directions.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    for (const direction of await directions.all()) {
+      await expect(direction.locator('.caption')).toBeVisible();
+      const box = (await direction.boundingBox())!; expect(box.height).toBeGreaterThanOrEqual(name === 'portrait' ? 44 : 32); expect(box.height).toBeLessThan(60);
+    }
+    await test.info().attach(`slope-${name}`, { body: await page.screenshot(), contentType: 'image/png' });
+    await page.setViewportSize({ width: 1280, height: 900 }); await expect(pictures).toHaveCount(4);
+  }
+  await openTask(page, 'remove'); await expect(pictures).toHaveCount(1);
+  await page.setViewportSize({ width: 390, height: 844 }); await expect(card.locator('.task-preview')).toHaveCount(0);
+  await test.info().attach('remove-portrait', { body: await page.screenshot(), contentType: 'image/png' });
+});
+
 /** The message keys of a reason table; its module's JSON imports do not load in a spec. */
 function reasonKeys(module: string, table: string): string[] {
   const body = readFileSync(`src/lib/${module}.ts`, 'utf8').split(`export const ${table} = {`)[1].split('}')[0];

@@ -80,7 +80,8 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await expect(thumbnail).toHaveAttribute('data-preview-id',style.id);
   await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
   await expect(thumbnail.locator('img')).toBeVisible();
-  await expect(page.locator('.tool-card [data-task-preview="road"] img')).toBeVisible();
+  // The keyboard case has a phone's width, where task cards leave their illustration out.
+  if(keyboard)await expect(page.locator('.tool-card .task-preview')).toHaveCount(0);else await expect(page.locator('.tool-card [data-task-preview="road"] img')).toBeVisible();
   await roadCatalog.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   if(keyboard)await coordinateQuote(page,t,14,12,16,14);
   else {
