@@ -7,6 +7,7 @@
 
 	
 	
+	<!-- Icon marking low-speed sections -->
 	<contribution type="picture" id="{CFC7C99B-4EDE-493B-9DD1-268633902901}">
 		<picture src="LowSpeedIcon.png">
 			<override when="night" src="LowSpeedIcon.png" />
@@ -14,6 +15,7 @@
 	</contribution>
 
 	
+	<!-- Icon marking medium-speed sections -->
 	<contribution type="picture" id="{CFC7C99B-4EDE-493B-9DD1-268633902902}">
 		<picture src="MediumSpeedIcon.png">
 			<override when="night" src="MediumSpeedIcon.png" />
@@ -21,6 +23,7 @@
 	</contribution>	
 
 	
+	<!-- Icon marking high-speed sections -->
 	<contribution type="picture" id="{CFC7C99B-4EDE-493B-9DD1-268633902903}">
 		<picture src="FastSpeedIcon.png">
 			<override when="night" src="FastSpeedIcon.png" />
@@ -28,6 +31,7 @@
 	</contribution>	
 	
 	
+	<!-- Adds "Speed limit" to the Railway menu -->
 	<contribution type="menu" id="{998985DC-5A8E-4C72-96B6-56EDC545305B}">
 		<class name="freetrain.world.rail.speedlimit.MenuContributionImpl" codebase="bin/Debug/SpeedLimit.dll" />
 	</contribution>
