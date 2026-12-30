@@ -15,7 +15,7 @@ import { tallestPicture, taskFrame, taskScene, taskZoom, type TaskSubject } from
 const catalog = speedLimitCatalog(landPropertyArt(bundledCatalog()));
 const directions = [0, 2, 4, 6] as const;
 const subjects: TaskSubject[] = [
-  { kind: 'track' }, { kind: 'speed', speed: 'low' }, { kind: 'speed', speed: 'fast' }, { kind: 'landTrade' }, { kind: 'remove' },
+  { kind: 'terrain' }, { kind: 'track' }, { kind: 'speed', speed: 'low' }, { kind: 'speed', speed: 'fast' }, { kind: 'landTrade' }, { kind: 'remove' },
   ...specialRails.map(({ tool }): TaskSubject => ({ kind: 'specialRail', tool })),
   ...directions.flatMap((d): TaskSubject[] => [{ kind: 'slope', climb: d }, { kind: 'slope', climb: d, speed: 'medium' },
     ...signalTypes.map(({ id }): TaskSubject => ({ kind: 'signal', id, direction: d })),
@@ -32,7 +32,7 @@ const project = ([x, y, z]: readonly number[]) => ({ x: 16 * (x + y), y: 8 * (y 
 Deno.test('every task picture draws ready source art and frames its subject', () => {
   for (const subject of subjects) {
     const scene = taskScene(catalog, subject), name = JSON.stringify(subject);
-    assert(scene.layers.length || scene.picture, name);
+    assert(scene.layers.length || scene.picture || scene.slopes, name);
     assert(scene.layers.every(l => l.frame.status === 'ready'), name);
     // One zoom for every picture; a tall subject makes its picture taller instead.
     const view = taskFrame(scene, { width: 800, height: 128 });
@@ -79,6 +79,20 @@ Deno.test('slope and signal pictures show the chosen direction, and a scene neve
     assert.deepEqual(scene.layers.filter(l => l.recipeId === id).map(l => l.frame.selector), [{ direction }]);
   }
   for (const subject of subjects) assert.deepEqual(taskScene(catalog, subject), taskScene(catalog, subject));
+});
+
+Deno.test('the terrain picture is a hill the tool can make', () => {
+  const { slopes = [], strokes } = taskScene(catalog, { kind: 'terrain' });
+  const corners = new Map<string, number>();
+  for (const { position: [x, y, z], ne, se, sw, nw } of slopes) {
+    // A slope voxel has corners within its own level, and is neither flat nor full.
+    const own = [ne, se, sw, nw]; assert(own.every(h => h >= 0 && h <= 4) && new Set(own).size > 1, `${x},${y}`);
+    // Neighbors agree on the corners they share.
+    for (const [i, j, h] of [[x + 1, y - 1, ne], [x + 1, y, se], [x, y, sw], [x, y - 1, nw]] as const) {
+      const key = `${i},${j}`, height = 4 * z + h; assert.equal(corners.get(key) ?? height, height, key); corners.set(key, height);
+    }
+  }
+  assert.equal(corners.get('0,0'), 0); assert.equal(strokes!.length, 3);
 });
 
 Deno.test('the bridge picture joins whole trusses over piers, as BridgePreview.bmp does', () => {

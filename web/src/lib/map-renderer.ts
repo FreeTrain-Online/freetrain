@@ -10,7 +10,7 @@ import {TrainColorCatalog} from './train-colors.ts';
 import { TrainMotionPlayer, type MovingCar } from './train-motion.ts';
 import { TrainCompositor } from './train-compositor.ts';
 import { crossingFlash, isCrossing } from './crossing-art.ts';
-import { terrainCornerPoint } from './terrain-edit.ts';
+import { brushCorners, terrainCornerPoint } from './terrain-edit.ts';
 import type { Position, Track } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { toScreen, visible, type Camera } from './map-display.ts';
@@ -93,7 +93,7 @@ export interface MapOptions {
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The links of pass-monitor signals and the track reserved by single-track ones. */signalOverlay?:import('./train-signals.ts').SignalOverlay; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; /** Picked points of a route that nothing else on the map shows. */railPoints?:Position[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The links of pass-monitor signals and the track reserved by single-track ones. */signalOverlay?:import('./train-signals.ts').SignalOverlay; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; /** The square of corners a terrain brush covers. */ terrainBrush?:{position:import('../generated/contracts.ts').Position;size:number}; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; /** Picked points of a route that nothing else on the map shows. */railPoints?:Position[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
@@ -377,6 +377,20 @@ export class MapRenderer {
         const q={x:16*(position.x-Math.trunc((read.map.height-1)/2)+position.y)+16,y:8*(position.y-position.x+Math.trunc((read.map.height-1)/2))-16*position.z+8};
         const p={x:(q.x-camera.x)*camera.zoom+width/2,y:(q.y-camera.y)*camera.zoom+height/2},z=camera.zoom;
         ctx.beginPath();ctx.moveTo(p.x,p.y-8*z);ctx.lineTo(p.x+16*z,p.y);ctx.lineTo(p.x,p.y+8*z);ctx.lineTo(p.x-16*z,p.y);ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+      }
+      const brush=options.terrainBrush,brushShown=!!brush&&brush.size>1&&brush.position.z<=options.heightCut;
+      this.canvas.dataset.terrainBrush=brushShown?`${brush.position.x},${brush.position.y},${brush.size}`:'';
+      if(brushShown){
+        // Every corner that will change, and the square around them along the ground.
+        const at=(p:import('../generated/contracts.ts').Position)=>{const q=terrainCornerPoint(read,p);return q&&{x:(q.x-camera.x)*camera.zoom+width/2,y:(q.y-camera.y)*camera.zoom+height/2};};
+        const corners=brushCorners(brush.position,brush.size),xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
+        const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys),z=brush.position.z,rim=[];
+        for(let x=left;x<right;x++)rim.push({x,y:top,z});for(let y=top;y<bottom;y++)rim.push({x:right,y,z});
+        for(let x=right;x>left;x--)rim.push({x,y:bottom,z});for(let y=bottom;y>top;y--)rim.push({x:left,y,z});
+        ctx.beginPath();for(const p of rim){const q=at(p);if(q)ctx.lineTo(q.x,q.y);}ctx.closePath();
+        ctx.strokeStyle='#126e79';ctx.lineWidth=2;ctx.stroke();
+        ctx.beginPath();for(const p of corners){const q=at(p);if(q){ctx.moveTo(q.x+2*camera.zoom,q.y);ctx.arc(q.x,q.y,2*camera.zoom,0,2*Math.PI);}}
+        ctx.fillStyle='#126e79';ctx.fill();ctx.strokeStyle='#ffeaa0';ctx.lineWidth=1;ctx.stroke();
       }
       const vertex=options.terrainCorner&&terrainCornerPoint(read,options.terrainCorner);
       this.canvas.dataset.terrainCorner=options.terrainCorner?`${options.terrainCorner.x},${options.terrainCorner.y}`:'';

@@ -39,16 +39,44 @@ test('held painting and Shift reversal keep terrain visible across every revisio
  // Intentional bounded absence window: verify no delayed writes/repeats after the observed cancellation or stop.
   await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');const stopped=await revision(page);await page.waitForTimeout(350);expect(await revision(page)).toBe(stopped);
   const raised=await state(page);expect(raised.terrain.occupants.some((o:any)=>o.ne>0)).toBe(true);expect(raised.paused).toBe(true);
+  const corner=(s:any,x:number,y:number)=>{const e=s.entities.find((e:any)=>e.anchor.x===x&&e.anchor.y===y);return s.terrain.occupants.find((o:any)=>o.entityId===e?.id)?.ne??0;};
+  // The pointer jumped from the first corner to the last; the stroke still has no gaps.
+  for(let x=20;x<=24;x++)expect(corner(raised,x,20),`corner ${x}`).toBeGreaterThan(0);
   const sum=(s:any)=>s.terrain.cells.reduce((n:number,c:any)=>n+16*c.ground,0)+s.terrain.occupants.reduce((n:number,o:any)=>n+o.ne+o.se+o.sw+o.nw,0);
   await page.keyboard.down('Shift');await page.mouse.move(other.x,other.y);await page.mouse.down();
   await expect.poll(async()=>sum(await state(page))).toBeLessThan(sum(raised));
   await page.mouse.up();await page.keyboard.up('Shift');const reversed=await state(page);
-  await page.getByLabel('Terrain action',{exact:true}).selectOption('lower');await page.mouse.move(other.x,other.y);await page.mouse.down();
+  await page.getByLabel('Terrain action',{exact:true}).selectOption('lower');
+  // The Shift stroke can lower its corner as far as the neighbors let it, so lower the first corner.
+  const height=corner(reversed,20,20);expect(height).toBeGreaterThan(0);const first=await pixel(page,20,20,1+height/4);
+  await page.mouse.move(first.x,first.y);await page.mouse.down();
   await expect.poll(async()=>sum(await state(page))).toBeLessThan(sum(reversed));
   await expect.poll(()=>revision(page)).toBeGreaterThan(stopped);await page.mouse.up();
   const frames=await page.locator('canvas.world-canvas').evaluate(c=>{c.dataset.paintMonitor='stopped';return {count:Number(c.dataset.paintFrames),blank:Number(c.dataset.blankFrames)};});
   expect(frames.count).toBeGreaterThan(3);expect(frames.blank).toBe(0);
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-instance','paint-kept');const bytes=await save(page);await page.reload();await ready(page);await assertExact(await save(page),bytes,"await save(page)");
+ }finally{await restore(page,original);}
+});
+test('target size changes a square of corners, builds a hill when held, and stops at 1 and 8',async({page})=>{
+ await page.goto('/');await ready(page);const original=await save(page);
+ try{
+  await empty(page);await tool(page);const canvas=page.locator('canvas.world-canvas'),size=page.getByTestId('target-size');
+  const smaller=page.getByRole('button',{name:'Smaller target',exact:true}),larger=page.getByRole('button',{name:'Larger target',exact:true});
+  await expect(size).toHaveText('1 × 1');await expect(smaller).toBeDisabled();
+  await larger.click();await larger.click();await expect(size).toHaveText('3 × 3');
+  const p=await pixel(page);await page.mouse.move(p.x,p.y);await expect(canvas).toHaveAttribute('data-terrain-brush','20,20,3');
+  await page.mouse.click(p.x,p.y);await expect.poll(()=>revision(page)).toBe(1);
+  const raised=(s:any)=>s.terrain.occupants.filter((o:any)=>o.ne>0).length;expect(raised(await state(page))).toBe(9);
+  // The card's button works on the same square, and lowers it flat again.
+  await expect(page.getByRole('button',{name:'Lower corner',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Lower corner',exact:true}).click();
+  await expect.poll(async()=>(await state(page)).terrain.occupants.length).toBe(0);
+  for(let i=3;i<8;i++)await larger.click();await expect(size).toHaveText('8 × 8');await expect(larger).toBeDisabled();
+  await page.mouse.move(p.x,p.y);await page.mouse.down();
+  await expect.poll(async()=>Math.max(...(await state(page)).terrain.cells.map((c:any)=>c.ground))).toBeGreaterThanOrEqual(3);
+  await test.info().attach('hill',{body:await page.screenshot(),contentType:'image/png'});await page.mouse.up();
+  await smaller.click();await expect(size).toHaveText('7 × 7');
+  // The size outlives the task card.
+  await page.getByRole('button',{name:'Modify terrain',exact:true}).click();await tool(page);await expect(size).toHaveText('7 × 7');
  }finally{await restore(page,original);}
 });
 test('release cancels a delayed preview, Escape and focus loss stop held painting, and middle drag only pans',async({page})=>{
@@ -61,7 +89,8 @@ test('release cancels a delayed preview, Escape and focus loss stop held paintin
   await page.mouse.move(p.x,p.y);await page.mouse.down();await expect.poll(()=>received).toBe(true);await page.mouse.up();release();await page.unrouteAll({behavior:'wait'});await page.waitForTimeout(250);expect(await revision(page)).toBe(0);
   await page.mouse.down();await expect.poll(()=>revision(page)).toBeGreaterThan(0);await page.keyboard.press('Escape');await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');await page.mouse.up();
  // Intentional bounded absence window: verify no delayed writes/repeats after the observed cancellation or stop.
-  const atEscape=await revision(page);await page.waitForTimeout(350);expect(await revision(page)).toBe(atEscape);
+  // An edit already sent when Escape is pressed still lands; nothing may follow it.
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');const atEscape=await revision(page);await page.waitForTimeout(350);expect(await revision(page)).toBe(atEscape);
   await page.mouse.move(p.x+90,p.y);await page.mouse.down();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await page.mouse.up();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');
  // Intentional bounded absence window: verify no delayed writes/repeats after the observed cancellation or stop.
   const before=await revision(page);await page.mouse.down({button:'middle'});await page.mouse.move(p.x+120,p.y+20);await page.mouse.up({button:'middle'});await page.waitForTimeout(250);expect(await revision(page)).toBe(before);

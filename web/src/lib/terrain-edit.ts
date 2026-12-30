@@ -1,6 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import { terrainProfile, terrainLookup, isValidatedTerrain } from './terrain-state.ts';
-import type { Position } from '../generated/contracts.ts';
+import type { CornerTerrainSite, Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { WorldSpace, type Point } from './map-geometry.ts';
 
@@ -25,6 +25,28 @@ export function terrainCornerPoint(read:ReadState,position:Position):Point|undef
   const occupant=surfaceOccupant(read,{...position,z:ground});
   const p=space.project({...position,z:ground});
   return {x:p.x+16,y:p.y-4*(occupant?.kind==='mountain'?occupant.ne:0)};
+}
+
+/** The largest square of corners one atomic edit can hold (terrain-painter.ts strokeCorners).
+ *  FreeTrain SE drew a disabled "Target Size" of 1 to 10 and left its loop commented out. */
+export const largestBrush=8;
+/** The square of corners a brush changes, the pointed corner first. An even square reaches one corner further along +X and +Y. */
+export function brushCorners(position:Position,size:number):Position[] {
+  const from=-Math.floor((size-1)/2),steps=Array.from({length:size},(_,i)=>from+i);
+  const rest=steps.flatMap(dy=>steps.map(dx=>({...position,x:position.x+dx,y:position.y+dy}))).filter(p=>p.x!==position.x||p.y!==position.y);
+  return [position,...rest];
+}
+export const underBrush=(corner:Position,position:Position,size:number)=>{
+  const from=-Math.floor((size-1)/2),dx=corner.x-position.x-from,dy=corner.y-position.y-from;
+  return dx>=0&&dx<size&&dy>=0&&dy<size;
+};
+/** Edit sites on the ground of each corner; corners outside the map are left out. */
+export function cornerSites(read:ReadState,corners:readonly {position:Position;offsetX:number|null;offsetY:number|null;action:'raise'|'lower'}[]):CornerTerrainSite[] {
+  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
+  return corners.filter(c=>space.containsHorizontal(c.position)).map(c=>{
+    const s=space.storage(c.position);
+    return {position:{...c.position,z:read.terrain!.cells[s.v*read.map.width+s.h].ground},action:c.action,offsetX:c.offsetX,offsetY:c.offsetY};
+  });
 }
 
 export function pickTerrainIntersection(read:ReadState,point:Point,heightCut:number):Position|undefined {

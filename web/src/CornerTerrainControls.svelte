@@ -4,8 +4,9 @@
   import { primaryAction } from './lib/primary-action.ts';
   import type { PaintState } from './lib/terrain-painter.ts';
   import RectangleTerrainControls from './RectangleTerrainControls.svelte';
+  import TaskPreview from './TaskPreview.svelte';
   import TaskReview from './TaskReview.svelte';
-  import { terrainReasons } from './lib/terrain-edit.ts';
+  import { brushCorners, cornerSites, largestBrush, terrainReasons } from './lib/terrain-edit.ts';
   import { onMount, untrack } from 'svelte';
   import type { CornerTerrainQuery, CornerTerrainPreview, Position } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
@@ -13,7 +14,7 @@
   import { coordinateFields } from './lib/dev-mode.ts';
   import { specialStructures } from './lib/building-catalog.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  let {model,view,picked,onpreview,onreset,onmode,paintState,onpaintstop,onadjust}: {model:ShellModel;view:ShellState;picked?:{position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean;place?:boolean};onpreview:(p:Position|undefined,end?:Position,sites?:{position:Position;skipped:boolean}[])=>void;onreset:()=>void;onmode:(rectangle:boolean,strategy?:string)=>void;paintState:PaintState;onpaintstop:()=>void;onadjust:(p:Position,direction:'raise'|'lower',continuous:boolean)=>void}=$props();
+  let {brush=$bindable(1),model,view,picked,onpreview,onreset,onmode,paintState,onpaintstop,onadjust}: {/** Corners along each side of the painted square. */ brush?:number;model:ShellModel;view:ShellState;picked?:{position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean;place?:boolean};onpreview:(p:Position|undefined,end?:Position,sites?:{position:Position;skipped:boolean}[])=>void;onreset:()=>void;onmode:(rectangle:boolean,strategy?:string)=>void;paintState:PaintState;onpaintstop:()=>void;onadjust:(p:Position,direction:'raise'|'lower',continuous:boolean)=>void}=$props();
   let scope=$state<'rectangle'|'terrace'|'authoring'|'paint'>('paint');
   let terraceBatch=$state(false);
   let modeReview=$state(false);
@@ -54,8 +55,10 @@
     if(p){x=p.position.x;y=p.position.y;z=p.position.z;}
     if(![x,y,z].every(Number.isSafeInteger)){selected=false;status='failed';return;}
     selected=true;
+    const cornerAction=p?.reverse?(action==='raise'?'lower':'raise'):action;
+    const others=scope==='paint'&&brush>1?cornerSites(read,brushCorners({x,y,z},brush).slice(1).map(position=>({position,action:cornerAction,offsetX:null,offsetY:null}))):[];
     const target:CornerTerrainQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:railwayRevision(read)!,
-      position:{x,y,z},stroke:null,action:scope==='terrace'?terraceAction:p?.reverse?(action==='raise'?'lower':'raise'):action,offsetX:scope==='terrace'?null:p?.offsetX??null,offsetY:scope==='terrace'?null:p?.offsetY??null};
+      position:{x,y,z},stroke:others.length?others:null,action:scope==='terrace'?terraceAction:cornerAction,offsetX:scope==='terrace'?null:p?.offsetX??null,offsetY:scope==='terrace'?null:p?.offsetY??null};
     requestFence=constructionFence(read);status='checking';request=new AbortController();
     try{
       const preview=await model.previewCorner(target,request.signal);
@@ -68,6 +71,11 @@
   function adjust(direction:'raise'|'lower',continuous:boolean){
     if(!selected||view.connection!=='ready'||view.role==='observer'||uncertain)return;
     reset();onadjust({x,y,z},direction,continuous);
+  }
+  function resize(by:1|-1){
+    brush=Math.min(largestBrush,Math.max(1,brush+by));
+    // A change under review covers the new square.
+    if(status==='ready'||status==='checking')void check();
   }
   let holdTimer:ReturnType<typeof setTimeout>|undefined;
   let heldDirection:'raise'|'lower'|undefined;
@@ -112,18 +120,8 @@
   $effect(()=>()=>{cancelHold();version++;request?.abort();onpreview(undefined);});
 </script>
 <div class="tool-card" use:primaryAction>
-<section aria-label={text.authoringMode}>
-  <h2>{text.authoringMode}</h2><p role="status" data-testid="authoring-mode">{activeMode?text.authoringOn:text.authoringOff}</p>
-  {#if view.role==='owner'}
-    {#if modeReview}
-      <p>{activeMode?text.authoringExitReview:text.authoringEnterReview}</p>
-      {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
-      <div class="form-actions"><button class="primary" disabled={blocked||modeUncertain} onclick={changeMode}>{text.confirmAuthoringMode}</button><button disabled={view.pending} onclick={()=>{modeReview=false;onreset();}}>{text.cancel}</button></div>
-    {:else}
-      <button disabled={blocked||modeUncertain} onclick={()=>{clear();rectangleControls?.cancelDraft();onreset();modeFence=constructionFence(view.read);modeReview=true;}}>{activeMode?text.exitAuthoring:text.enterAuthoring}</button>
-    {/if}
-  {/if}
-</section>
+<h2>{text.terrainTool}</h2>
+{#if scope==='paint'&&!modeReview}<TaskPreview subject={{kind:'terrain'}} unavailable={text.catalogPreviewUnavailable}/>{/if}
 <div class="terrain-scope"><label>{text.terrainScope}<select aria-label={text.terrainScope} bind:value={scope} disabled={view.pending||modeReview} onchange={changeScope}><option value="paint">{text.terrainPaint}</option><option value="rectangle">{text.rectangleTool}</option><option value="terrace">{text.terraceTool}</option><option value="authoring" disabled={!activeMode}>{text.authoringDecorations}</option></select></label>{#if scope==='terrace'}<ObjectProvenance id={specialStructures[0].id} locale={view.locale}/>{/if}</div>
 {#if !modeReview}
 {#if scope==='terrace'&&terraceAction==='placeTerrace'}
@@ -133,8 +131,12 @@
   {#key scope}<RectangleTerrainControls bind:this={rectangleControls} {model} {view} {picked} {onpreview} {onreset} authoring={scope==='authoring'} terrace={scope==='terrace'}/>{/key}
 {:else}
 <section aria-label={text.terrainTool}>
-  <h2>{scope==='paint'?text.terrainPaint:scope==='terrace'?text.terraceTool:text.terrainTool}</h2>
   {#if scope==='paint'}
+    <div class="target-size" role="group" aria-label={text.targetSize}><span>{text.targetSize}</span>
+      <button type="button" aria-label={text.targetSmaller} title={text.targetSmaller} disabled={brush<=1||paintState.active} onclick={()=>resize(-1)}>◀</button>
+      <output data-testid="target-size">{brush} × {brush}</output>
+      <button type="button" aria-label={text.targetLarger} title={text.targetLarger} disabled={brush>=largestBrush||paintState.active} onclick={()=>resize(1)}>▶</button>
+    </div>
     <div class="form-actions">
       {#each ['raise','lower'] as direction}
         <button type="button" disabled={!selected||view.connection!=='ready'||view.role==='observer'||uncertain} onpointerdown={event=>hold(event,direction as 'raise'|'lower')} onpointerup={releaseHold} onpointercancel={onpaintstop} onlostpointercapture={()=>{if(heldDirection)onpaintstop();}} onblur={onpaintstop} onkeydown={event=>holdKey(event,direction as 'raise'|'lower')} onkeyup={releaseKey} onclick={event=>{if(event.detail===0)adjust(direction as 'raise'|'lower',false);}}>{direction==='raise'?text.cornerRaise:text.cornerLower}</button>
@@ -177,4 +179,21 @@
 
 {/if}
 {/if}
+<section aria-label={text.authoringMode}>
+  <h2>{text.authoringMode}</h2><p role="status" data-testid="authoring-mode">{activeMode?text.authoringOn:text.authoringOff}</p>
+  {#if view.role==='owner'}
+    {#if modeReview}
+      <p>{activeMode?text.authoringExitReview:text.authoringEnterReview}</p>
+      {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
+      <div class="form-actions"><button class="primary" disabled={blocked||modeUncertain} onclick={changeMode}>{text.confirmAuthoringMode}</button><button disabled={view.pending} onclick={()=>{modeReview=false;onreset();}}>{text.cancel}</button></div>
+    {:else}
+      <button disabled={blocked||modeUncertain} onclick={()=>{clear();rectangleControls?.cancelDraft();onreset();modeFence=constructionFence(view.read);modeReview=true;}}>{activeMode?text.exitAuthoring:text.enterAuthoring}</button>
+    {/if}
+  {/if}
+</section>
 </div>
+
+<style>
+  .target-size { display: flex; align-items: center; gap: 4px; margin-block: 4px; }
+  .target-size output { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+</style>

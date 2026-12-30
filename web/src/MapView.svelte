@@ -180,6 +180,8 @@
   let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void;enter:(scope:'paint'|'rectangle'|'terrace')=>void;hoverPlacement:(target?:CornerTarget)=>void;placeAt:(target:CornerTarget)=>boolean}>();
   let rectangleMode=false;
   let cornerSelection=$state<Position>();
+  let brushSize=$state(1),brushHover=$state<Position>();
+  const terrainBrush=$derived.by(()=>{const position=brushHover??cornerSelection;return tool==='terrain'&&!panel&&paintingMode()&&position?{position,size:brushSize}:undefined;});
   let terrainStrategy=$state<string>();
   let paintState=$state<PaintState>({active:false,completed:0,status:'idle'});
   const painter=createTerrainPainter({get state(){return model.state;},previewCorner:(q,s)=>model.previewCorner(q,s),send:p=>model.send(p)},state=>{paintState=state;});
@@ -431,12 +433,13 @@
       if(Math.hypot(p.x-drag.x,p.y-drag.y)>3)drag.moved=true;
       if(drag.moved){
         clearTimeout(paintDelay);paintDelay=undefined;
-        selectPaintTarget(target);
-        if(painter.state.active)painter.move(target);else painter.start(target,terrainStrategy==='paintLower'?'lower':'raise');
+        // A stroke begins at the pressed corner, however far the first move jumps.
+        if(!painter.state.active)painter.start({...target,position:cornerSelection??target.position},terrainStrategy==='paintLower'?'lower':'raise',true,brushSize);
+        painter.move(target);selectPaintTarget(target);
       }
       dirty=true;return;
     }
-    if(tool==='terrain'&&paintingMode()&&!drag&&!panel){dirty=true;}
+    if(tool==='terrain'&&paintingMode()&&!drag&&!panel){brushHover=event.pointerType==='mouse'?paintTarget(event)?.position:undefined;dirty=true;}
     if (drag) {
       // MapViewWindow.scrollByDrag: every button and tool pans beyond 5 px (P9-06).
       if (panDrag(drag, p)) { preview = undefined; return; }
@@ -573,7 +576,8 @@
     drag = { ...point(event), camera: { ...camera }, moved: false, panned: false, accel: panAccel(event), panOnly: event.button !== 0, paint: false, pointerId: event.pointerId, touch: event.pointerType === 'touch' ? point(event) : undefined };
     canvas.setPointerCapture(event.pointerId);
     if(event.button===0&&tool==='terrain'&&paintingMode()&&!blocked&&!panel){
-      drag.paint=true;const target=paintTarget(event);if(target){cornerSelection=target.position;dirty=true;paintDelay=setTimeout(()=>{paintDelay=undefined;selectPaintTarget(target);painter.start(target,terrainStrategy==='paintLower'?'lower':'raise');},200);}return;
+      brushHover=undefined;
+      drag.paint=true;const target=paintTarget(event);if(target){cornerSelection=target.position;dirty=true;paintDelay=setTimeout(()=>{paintDelay=undefined;selectPaintTarget(target);painter.start(target,terrainStrategy==='paintLower'?'lower':'raise',true,brushSize);},200);}return;
     }
   }
   function up(event: PointerEvent) {
@@ -724,7 +728,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void junctionArrows; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.showPassengers; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void signals; void anchor; void tool; void landProbeAt; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void junctionArrows; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.showPassengers; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void terrainBrush; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void signals; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -780,7 +784,7 @@
         const drawStart=performance.now();
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,signalOverlay:signals,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, showPassengers:mapViewOptions.showPassengers, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,signalOverlay:signals,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, showPassengers:mapViewOptions.showPassengers, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, terrainBrush, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
@@ -854,7 +858,7 @@
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
   {#if webgl}<canvas bind:this={glCanvas} class="world-canvas-gl" aria-hidden="true"></canvas>{/if}
-  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={lostPointer} onlostpointercapture={lostPointer} onpointerleave={() => { ondeploymenthover?.();railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={lostPointer} onlostpointercapture={lostPointer} onpointerleave={() => { ondeploymenthover?.();railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); brushHover=undefined; if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}
@@ -937,7 +941,7 @@
     </PanelFrame>
   {/if}
   {#if tool === 'terrain' && terrain && !panel}
-    {#key cornerGeneration}<CornerTerrainControls bind:this={cornerControls} {model} {view} {paintState} onadjust={(position,direction,continuous)=>{cornerSelection={...position};painter.start({position,offsetX:null,offsetY:null,reverse:false},direction,continuous);dirty=true;}} onpaintstop={cancelGesture} picked={cornerPicked} onmode={(value,strategy)=>{cancelGesture();cornerSelection=undefined;rectangleMode=value;terrainStrategy=strategy;}} onpreview={(p,end,sites)=>{preview=p;rectangleEnd=end;terrainSites=sites;dirty=true;}} onreset={()=>{cornerPicked=undefined;cornerSelection=undefined;cancelGesture();}}/>{/key}
+    {#key cornerGeneration}<CornerTerrainControls bind:this={cornerControls} bind:brush={brushSize} {model} {view} {paintState} onadjust={(position,direction,continuous)=>{cornerSelection={...position};painter.start({position,offsetX:null,offsetY:null,reverse:false},direction,continuous,brushSize);dirty=true;}} onpaintstop={cancelGesture} picked={cornerPicked} onmode={(value,strategy)=>{cancelGesture();cornerSelection=undefined;rectangleMode=value;terrainStrategy=strategy;}} onpreview={(p,end,sites)=>{preview=p;rectangleEnd=end;terrainSites=sites;dirty=true;}} onreset={()=>{cornerPicked=undefined;cornerSelection=undefined;cancelGesture();}}/>{/key}
   {/if}
   {#if railway && tool === 'slope' && !panel}
     {#key cornerGeneration}<SlopeControls bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{slopePreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={z=>{heightCut=z;}}/>{/key}

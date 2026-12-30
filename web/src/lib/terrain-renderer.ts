@@ -73,13 +73,15 @@ export function hsv([H,S,V]:readonly number[]):number[] {
 /** The grid's lines on flat land. */
 export const groundGridColor=(variant:Pick<Variant,'season'|'night'>)=>terrainColor(variant.season==='winter'?[192,200,216]:[187,171,115],variant.night);
 export function terrainColor(rgb:readonly number[],night:boolean):string {return '#'+rgb.map(n=>(night?Math.trunc(n/4):n).toString(16).padStart(2,'0')).join('');}
-export function mountainColor(o:Pick<TerrainOccupant,'ne'|'se'|'sw'|'nw'>,variant:Variant,underwater:boolean,cut=false):string {
+export function mountainColor(o:Pick<TerrainOccupant,'ne'|'se'|'sw'|'nw'>,variant:Pick<Variant,'season'|'night'>,underwater:boolean,cut=false):string {
   const colors=paletteData.palettes[underwater?'water':variant.season];
   const dv=o.sw-o.ne,dh=o.se-o.nw;
   const index=cut?3:Math.min(colors.length-1,Math.trunc(colors.length*Math.abs(80*(dh-dv)-20*(dh+dv)+2560)/Math.sqrt((dh*dh+dv*dv+512)*2*(6400+400+6400))));
   // The source cut face uses the palette directly, without night mapping.
   return terrainColor(hsv(colors[index]),cut?false:variant.night);
 }
+/** The lines around a slope above water. */
+export const mountainEdge=(variant:Pick<Variant,'season'|'night'>)=>terrainColor(hsv(paletteData.palettes[variant.season][0]),variant.night);
 export function mountainPoints(o:Pick<TerrainOccupant,'ne'|'se'|'sw'|'nw'>):Point[] {
   return [{x:16,y:-4*o.ne},{x:32,y:8-4*o.se},{x:16,y:16-4*o.sw},{x:0,y:8-4*o.nw}];
 }
@@ -464,7 +466,7 @@ export class TerrainScene {
         if(clipped)addPolygon(base,mt,diamond,mountainColor(mountain,variant,base.z<t.waterLevel,true));
         else if(!flat) {
           if(heat)addPolygon(base,mt,mountainPoints(mountain),landValueShade(heat.bands[index],mountain),heatEdge);
-          else addPolygon(base,mt,mountainPoints(mountain),mountainColor(mountain,variant,base.z<t.waterLevel),terrainColor(base.z<t.waterLevel?[0,0,128]:hsv(paletteData.palettes[variant.season][0]),variant.night));
+          else addPolygon(base,mt,mountainPoints(mountain),mountainColor(mountain,variant,base.z<t.waterLevel),base.z<t.waterLevel?terrainColor([0,0,128],variant.night):mountainEdge(variant));
           for(const [side,d,l,r] of [[0,6,mountain.nw,mountain.sw],[1,4,mountain.sw,mountain.se]]) {
             const neighbor=move(base,d),s=space.storage(neighbor),inside=space.containsHorizontal(neighbor),nc=inside?t.cells[s.v*read.map.width+s.h]:undefined;
             if(l+r>0&&(!nc||nc.ground<=base.z)&&at.get(key(neighbor))?.kind!=='mountain')addSprite(`system:cliff/${side}/${l}/${r}`,undefined,base,target(base,'cliff',mountain.entityId),{x:side*16,y:0});

@@ -14,8 +14,15 @@ export function directionArrow(heading:number):Point[] {
 /** TrainPlacementController.drawAfter draws the arrow 12 pixels above the middle of the head car's voxel;
  * TATModalController.drawVoxel 2 pixels above a junction's, dark where the junction has rules. */
 export function drawDirectionArrow(ctx:CanvasRenderingContext2D,heading:number,x:number,y:number,zoom:number,{lift=12,dark=false}:{lift?:number;dark?:boolean}={}):void {
+  drawArrow(ctx,directionArrow(heading).map(p=>({x:x+p.x*zoom,y:y+(p.y-lift)*zoom})),zoom,dark);
+}
+/** An upright arrow standing on its tip. */
+export function drawDownArrow(ctx:CanvasRenderingContext2D,x:number,y:number,zoom:number):void {
+  drawArrow(ctx,[[0,0],[-8,-6],[-3,-6],[-3,-13],[3,-13],[3,-6],[8,-6]].map(([dx,dy])=>({x:x+dx*zoom,y:y+dy*zoom})),zoom,false);
+}
+function drawArrow(ctx:CanvasRenderingContext2D,points:readonly Point[],zoom:number,dark:boolean):void {
   ctx.save();ctx.beginPath();
-  for(const p of directionArrow(heading))ctx.lineTo(x+p.x*zoom,y+(p.y-lift)*zoom);
+  for(const p of points)ctx.lineTo(p.x,p.y);
   ctx.closePath();ctx.lineJoin='round';
   // The source shades two sides in black; an outline keeps the arrow visible on snow and pale trains.
   ctx.strokeStyle=dark?'#ffffff':'#000000';ctx.lineWidth=2*zoom;ctx.stroke();ctx.fillStyle=dark?'#303030':'#ffffff';ctx.fill();ctx.restore();

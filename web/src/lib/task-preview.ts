@@ -3,12 +3,13 @@ import { bundledCatalog } from './bundled-catalog.ts';
 import { withRecipes } from './pack-catalogs.ts';
 import { platformStyles, specialRails, type PassageMaterial, type PlatformStyle, type SignalDirection, type Speed } from './building-catalog.ts';
 import { catalogPreviewLayers, drawPreviewGround } from './catalog-preview.ts';
-import { drawDirectionArrow } from './direction-arrow.ts';
+import { drawDirectionArrow, drawDownArrow } from './direction-arrow.ts';
 import { coverChance, forestCellLayers } from './land-edit.ts';
 import { cityCatalogChoice, fixedCityDefinition, type CityCatalogChoice } from './fixed-city-edit.ts';
 import { landPropertyArt, landPropertyRecipe } from './land-property-art.ts';
 import { offset } from './map-geometry.ts';
 import { roadCatalogLayers, roadLayer, roadStyles } from './road-art.ts';
+import { mountainColor, mountainEdge, mountainPoints } from './terrain-renderer.ts';
 import { speedLimitCatalog, speedLimitFrame } from './speed-limit-display.ts';
 
 // The pictures of ExAV's construction windows (PreviewDrawer), one per task, drawn from the
@@ -16,6 +17,7 @@ import { speedLimitCatalog, speedLimitFrame } from './speed-limit-display.ts';
 // notes below record where it differs.
 type PreviewLight = Pick<Variant, 'season' | 'night'>;
 export type TaskSubject =
+  | { kind: 'terrain' }
   | { kind: 'track' }
   | { kind: 'speed'; speed?: Speed }
   | { kind: 'slope'; climb: SignalDirection; speed?: Speed }
@@ -32,6 +34,7 @@ export type TaskSubject =
   | { kind: 'design'; id: string; choice?: CityCatalogChoice }
   | { kind: 'remove' };
 type Point = { x: number; y: number };
+type Slope = { position: Vec3; ne: number; se: number; sw: number; nw: number };
 export interface TaskScene {
   layers: Layer[];
   /** Voxels the picture centers; the rest may run off its edges. */
@@ -42,6 +45,10 @@ export interface TaskScene {
   tallest?: Layer[];
   ground?: 'grass' | 'water';
   arrow?: { heading: number; position: Vec3 };
+  /** Sloping voxels, far to near; corner heights are quarter levels above the voxel's own level. */
+  slopes?: Slope[];
+  /** White arrows of a mouse stroke: along the ground, or down onto a corner. */
+  strokes?: ({ heading: number; position: Vec3 } | { onto: Vec3 })[];
   /** Voxels marked in red below the art, as the bulldozer's target is. */
   marked?: Vec3[];
   picture?: { url: string; width: number; height: number; position: Vec3 };
@@ -61,6 +68,7 @@ export function taskScene(content: RenderCatalog, subject: TaskSubject): TaskSce
   };
   const speedIcon = (speed: Speed, position: Vec3): Layer => ({ entityId: 'speed', recipeId: 'speed', position, frame: speedLimitFrame(speed) });
   switch (subject.kind) {
+    case 'terrain': return terrainScene();
     case 'track':
     case 'speed':
       // The source shows plain track for both; the port marks it with the chosen limit.
@@ -146,6 +154,20 @@ export function taskScene(content: RenderCatalog, subject: TaskSubject): TaskSce
     case 'remove':
       return { layers: [], focus: [[0, 0, 0]], marked: range(-1, 1).flatMap(x => range(-1, 1).map((y): Vec3 => [x, y, 0])), picture: { ...bulldozerPicture, position: [0, 0, 0] } };
   }
+}
+/** FreeTrain SE's Terrain.bmp (MountainController): a hill over the map's ground, its near corner
+ *  pointed at, and the ways to drag along its foot. Drawn from the map's own slopes, so it keeps
+ *  the season and light. */
+function terrainScene(): TaskScene {
+  // Quarter levels at lattice corners, i steps east and j steps north of the hill's near corner.
+  const height = (i: number, j: number) => Math.min(i, j) <= 0 ? 0 : Math.min(i, j) === 1 ? 4 : 5 + (i * 2 + j) % 3;
+  const slopes: Slope[] = [];
+  for (const i of range(0, 12).reverse()) for (const j of range(0, 12).reverse()) {
+    const corners = { ne: height(i + 1, j + 1), se: height(i + 1, j), sw: height(i, j), nw: height(i, j + 1) };
+    const z = Math.floor(Math.min(...Object.values(corners)) / 4);
+    slopes.push({ position: [i, -j, z], ne: corners.ne - 4 * z, se: corners.se - 4 * z, sw: corners.sw - 4 * z, nw: corners.nw - 4 * z });
+  }
+  return { layers: [], slopes, focus: [[-1, 1, 0], [1, -1, 1]], strokes: [{ onto: [0, 0, 0] }, { heading: 0, position: [-1, -1, 0] }, { heading: 2, position: [1, 1, 0] }] };
 }
 const designScene = (layers: Layer[]): TaskScene => ({ layers, focus: layers.map(l => l.position) });
 
@@ -244,7 +266,18 @@ export function taskPreview(subject: TaskSubject, size: TaskPictureSize, light: 
         for (const p of scene.marked) { const q = at(p), z = view.zoom; ctx.moveTo(q.x + 16 * z, q.y); ctx.lineTo(q.x + 32 * z, q.y + 8 * z); ctx.lineTo(q.x + 16 * z, q.y + 16 * z); ctx.lineTo(q.x, q.y + 8 * z); ctx.closePath(); }
         ctx.fill();
       }
+      for (const slope of scene.slopes ?? []) {
+        const q = at(slope.position);
+        ctx.beginPath(); for (const p of mountainPoints(slope)) ctx.lineTo(q.x + p.x * view.zoom, q.y + p.y * view.zoom);
+        ctx.closePath(); ctx.fillStyle = mountainColor(slope, light, false); ctx.fill();
+        ctx.strokeStyle = mountainEdge(light); ctx.lineWidth = view.zoom; ctx.lineJoin = 'round'; ctx.stroke();
+      }
       ready.draw(ctx, view, { kind: 'normal' }, layers);
+      for (const stroke of scene.strokes ?? []) {
+        const q = at('onto' in stroke ? stroke.onto : stroke.position);
+        if ('onto' in stroke) drawDownArrow(ctx, q.x + 16 * view.zoom, q.y + 14 * view.zoom, view.zoom);
+        else drawDirectionArrow(ctx, stroke.heading, q.x + 16 * view.zoom, q.y + 8 * view.zoom, view.zoom, { lift: 0 });
+      }
       if (scene.arrow) { const q = at(scene.arrow.position); drawDirectionArrow(ctx, scene.arrow.heading, q.x + 16 * view.zoom, q.y + 8 * view.zoom, view.zoom, { lift: 2 }); }
       if (sprite) { const p = scene.picture!, q = at(p.position); ctx.drawImage(sprite, q.x + (16 - p.width / 2) * view.zoom, q.y + (8 - p.height / 2 - 2) * view.zoom, p.width * view.zoom, p.height * view.zoom); }
       return { url: canvas.toDataURL(), height: view.height };
