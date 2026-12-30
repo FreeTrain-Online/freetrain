@@ -1,5 +1,5 @@
 import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
-import { openTask, expectTask, expectTaskDisabled,savedMixed,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
+import { openTask, expectTask, expectTaskDisabled,savedMixed,catalogVariantIds,chooseCatalogVariant,showTaskOptions} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
@@ -33,7 +33,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   const selector=page.locator('#building-catalog .catalog');await expect(selector.locator('.catalog-item')).toHaveCount(9);await expect.poll(async()=>(await catalogVariantIds(selector)).length).toBe(54);
   const tall=types.find((t:any)=>t.height===2);await chooseCatalogVariant(selector,tall.id);await expect(selector.getByRole('button',{name:`${ja?tall.translations.ja?.group??tall.group:tall.group} · ${tall.variant}`,exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.track-task canvas')).toHaveCount(0);await expect(page.locator('#building-catalog .catalog-active img')).toBeVisible();
-  const before=await save(page);await target(page,ja);const confirm=page.getByRole('button',{name:ja?'アクセサリの操作を確定':'Confirm accessory action',exact:true});await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('0');await assertExact(await save(page),before,"await save(page)");
+  const before=await save(page);await showTaskOptions(page);await target(page,ja);const confirm=page.getByRole('button',{name:ja?'アクセサリの操作を確定':'Confirm accessory action',exact:true});await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('0');await assertExact(await save(page),before,"await save(page)");
   if(ja&&!extended()){await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');}else await confirm.click();
   await expect(page.getByTestId('rail-route')).toHaveCount(0);let built=await state(page);expect(built.mixed.voxels).toHaveLength(2);expect(built.mixed.voxels.every((v:any)=>v.construction.state===0)).toBe(true);expect(built.mixed.journalCursor).toBe('0');
   if(ja&&!extended()){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;}
@@ -72,7 +72,7 @@ test('all 54 completed variants form a live source-art gallery, with actual-type
   const tall=fixture.spatial.entities.find((e:any)=>e.footprint.length===2);await target(page,false,tall.anchor.x,tall.anchor.y,2);
   const confirm=page.getByRole('button',{name:'Confirm accessory action',exact:true});await expect(confirm).toBeDisabled();
   await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,false,tall.anchor.x,tall.anchor.y,2);await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('500,000');
-  await page.setViewportSize({width:430,height:850});await expect(confirm).toBeInViewport();
+  await page.setViewportSize({width:430,height:850});await showTaskOptions(page);await expect(confirm).toBeInViewport();
   const camera=await map(page).getAttribute('data-camera');await page.getByRole('button',{name:'Inspect',exact:true}).focus();await page.keyboard.press('End');
   await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeInViewport();
   expect(await page.evaluate(()=>scrollX)).toBe(0);expect(await map(page).getAttribute('data-camera')).toBe(camera);await confirm.click();await expect(page.getByTestId('rail-route')).toHaveCount(0);

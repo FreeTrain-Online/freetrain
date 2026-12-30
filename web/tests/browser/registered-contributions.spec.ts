@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {registry,type Tool} from '../../src/lib/game-ui.ts';
+import {registry} from '../../src/lib/game-ui.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {openPanel,ready,openTask,expectTask,expectTaskDisabled,closePanel,localManual} from './browser-helpers.ts';
 const texts:Record<string,string>[]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
@@ -18,13 +18,21 @@ const genres=[['RailService','{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}'],['RoadSer
 const money=(v:string|bigint)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const tabs={today:'accountPeriodToday',thisYear:'accountPeriodThisYear'} as const;
 
-// Every browser destination of an implemented route closure.
-type Entry=(typeof registry)[keyof typeof registry];
-const implemented=(record.routes as {closure:string;destinations?:string[]}[]).filter(r=>r.closure==='runtime'||r.closure==='empty-extension');
-const destinations=[...new Set(implemented.flatMap(r=>r.destinations??[]))].map(d=>(registry as Record<string,Entry>)[d]);
-const panels=[...new Set(destinations.flatMap(d=>d.kind==='panel'?[d.panel]:[]))].filter(p=>p!=='inspector'&&p!=='catalog'&&p!=='help');
-const tools=[...new Set(destinations.flatMap(d=>d.kind==='tool'?[d.tool]:[]))] as Tool[];
-const panelTitle=(t:Record<string,string>,panel:string)=>t[(registry as Record<string,Entry>)[panel].labelKey];
+// Resolve routes when this test runs so a stale destination fails here with its route ID.
+function registeredRoutes() {
+ const routes: { id: string; closure: string; destinations?: string[] }[] = record.routes;
+ const implemented = routes.filter(route => route.closure === 'runtime' || route.closure === 'empty-extension');
+ const destinations = implemented.flatMap(route => (route.destinations ?? []).map(destination => {
+  if (!Object.hasOwn(registry, destination)) {
+   throw new Error(`Unknown browser destination "${destination}" in registered route "${route.id}"`);
+  }
+  return registry[destination as keyof typeof registry];
+ }));
+ const panels = [...new Set(destinations.flatMap(entry => entry.kind === 'panel' ? [entry.panel] : []))]
+  .filter(panel => panel !== 'inspector' && panel !== 'catalog' && panel !== 'help');
+ const tools = [...new Set(destinations.flatMap(entry => entry.kind === 'tool' ? [entry.tool] : []))];
+ return { panels, tools };
+}
 
 async function expectReport(p:Page,t:Record<string,string>){
  const panel=p.getByTestId('account-summary');
@@ -43,10 +51,10 @@ async function expectReport(p:Page,t:Record<string,string>){
 // Every panel opens for every role; tools are selectable for the Owner and present
 // but disabled for an Observer (role restriction, not a missing route), except the
 // read-only Inspect tool.
-async function tour(p:Page,t:Record<string,string>,language:'en'|'ja',owner:boolean){
+async function tour(p:Page,t:Record<string,string>,language:'en'|'ja',owner:boolean,{panels,tools}:ReturnType<typeof registeredRoutes>){
  for(const panel of panels){
   await openPanel(p,panel,language);
-  await expect(p.locator('#primary-panel h2')).toHaveText(panelTitle(t,panel));
+  await expect(p.locator('#primary-panel h2')).toHaveText(t[registry[panel].labelKey]);
  }
  await closePanel(p);
  // Online help is a dialog around the stand-alone manual site, not a panel.
@@ -66,11 +74,13 @@ async function tour(p:Page,t:Record<string,string>,language:'en'|'ja',owner:bool
 test('P8-22 registered contributions: EN Owner and JA narrow Observer reach every implemented route and read P4-P7 bookings and the P5 resale in their source genres',
  async({page,browser,baseURL,sessions})=>{
  test.setTimeout(240000);const [en,ja]=texts;
+ const routes = registeredRoutes();
+ expect(routes.panels.length).toBeGreaterThanOrEqual(15);
+ expect(routes.tools.length).toBeGreaterThanOrEqual(15);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  const context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},isMobile:true,hasTouch:true});
  const peer=await context.newPage();peer.on('pageerror',e=>errors.push(String(e)));
  try{
-  expect(panels.length).toBeGreaterThanOrEqual(15);expect(tools.length).toBeGreaterThanOrEqual(15);
   const owner=await sessions.observe(page,'owner');
   await page.goto('/');await ready(page);
   await sessions.replaceSave(owner,save,'P8-22 bookings world');
@@ -87,12 +97,12 @@ test('P8-22 registered contributions: EN Owner and JA narrow Observer reach ever
 
   // Every panel and tool an implemented route names opens: the EN desktop Owner,
   // the same Owner in Japanese at 390 px, and the JA narrow touch Observer.
-  await tour(page,en,'en',true);
+  await tour(page,en,'en',true,routes);
   await openPanel(page,'settings');
   await page.getByLabel('Language',{exact:true}).selectOption('ja');
   await page.setViewportSize({width:390,height:844});
-  await tour(page,ja,'ja',true);
-  await tour(peer,ja,'ja',false);
+  await tour(page,ja,'ja',true,routes);
+  await tour(peer,ja,'ja',false,routes);
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

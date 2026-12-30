@@ -508,7 +508,7 @@
   function openPanel(next: Panel, source?: HTMLElement) {
     if (next === 'help') { manualStart = manualUrl(view.locale, panel, tool); infoDialog = 'manual'; menu = undefined; return; }
     if (next === 'catalog' && reference) {
-      const nextOpen = !catalogOpen || !!panel || compactPlacement.active;
+      const nextOpen = !catalogOpen || !!panel || compactPlacement.minimized;
       request(() => {
         if (source) catalogLauncher = visibleLauncher();
         panel = undefined; catalogOpen = nextOpen; compactPlacement.stop();
@@ -559,12 +559,22 @@
   }
   // A task's Choose from catalog names its own category (P9-10).
   function showCatalog(category: CatalogCategory) {
-    catalogCategory = category; catalogReveal++;
+    catalogCategory = placedCategory = category; catalogReveal++; compactPlacement.stop();
     catalogLauncher = document.activeElement instanceof HTMLElement && document.activeElement.closest('.tool-card') ? document.activeElement : document.querySelector<HTMLElement>('.tool-card button') ?? undefined;
     catalogOpen = true;
   }
+  // The category of the open task's design; browsing the tree moves catalogCategory away from it.
+  let placedCategory: CatalogCategory = 'signal';
+  function reduceCatalog() {
+    if (toolCategory(tool)) catalogCategory = placedCategory;
+    if (placesObjects(tool)) compactPlacement.start(); else compactPlacement.options();
+    map?.focusMap();
+  }
+  // On a phone the catalog belongs to its task: leaving the task by any route closes it.
+  $effect(() => { if (tool === 'inspect') untrack(() => { if (compactPlacement.available) catalogOpen = false; }); });
   function closeCatalog() {
     catalogOpen = false;
+    if (compactPlacement.available) void tick().then(() => map?.frameTask());
     closeCatalogFocus();
   }
   function closeCatalogFocus() {
@@ -575,7 +585,7 @@
   function chooseCatalogItem(category: CatalogCategory, id: string, direction?: SignalDirection, place = false) {
     if (view.pending || saveBusy || synchronizing) return;
     const choose = () => {
-      catalogCategory = category;
+      catalogCategory = placedCategory = category;
       model.selectCatalogItem(category, id, direction);
       if (!clockDisabled && (terrain || mixed)) {
         panel = undefined;
@@ -584,7 +594,7 @@
         if (tool !== target.tool) map?.activateTool(target.tool, target.entry, false);
         else if (target.entry) map?.enterEntry(target.entry);
         if (category === 'station') void map?.selectStationBuilding();
-        // The choice is complete: a phone hides the panels and shows the map.
+        // A phone shrinks the catalog to its strip and shows the map.
         if (place && compactPlacement.available && placesObjects(tool)) { compactPlacement.start(); map?.focusMap(); }
       }
     };
@@ -592,12 +602,12 @@
   }
   function requestTool(next: Tool, entry?: ToolEntry, toggle = true) { request(() => {
     closeNow(); map?.activateTool(next, entry, toggle);
-    if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = tool; catalogOpen = true; catalogReveal++; }
+    if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = placedCategory = tool; catalogOpen = true; catalogReveal++; }
     // The passage/platform pages do not use the station-building catalog (P9-03).
-    else if (entry?.tool === 'station' && entry.tab !== 'building') { catalogCategory = entry.tab; catalogOpen = false; }
+    else if (entry?.tool === 'station' && entry.tab !== 'building') { catalogCategory = placedCategory = entry.tab; catalogOpen = false; }
     else {
       const category = entry?.tool === 'land' ? ({ buy: undefined, cover: 'ground', fence: 'fence' } as const)[entry.action] : toolCategory(tool);
-      if (category) catalogCategory = category;
+      if (category) catalogCategory = placedCategory = category;
       // An open catalog follows the task, or closes for one that has no designs there; Inspect leaves it.
       if (catalogOpen && tool !== 'inspect') { if (category && catalogBrowsableCategories.some(c => c.id === category)) catalogReveal++; else catalogOpen = false; }
     }
@@ -793,7 +803,7 @@
       </div>
     </div>
   {/if}
-  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing||!!mapDiagramId} class:with-catalog={live && catalogOpen && !panel} class:compact-placement={live && !panel && placesObjects(tool) && compactPlacement.active}>
+  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-placing={placing||!!mapDiagramId} class:with-catalog={live && catalogOpen && !panel} class:phone-catalog={live && catalogOpen && !panel && compactPlacement.available} class:catalog-minimized={live && catalogOpen && !panel && compactPlacement.minimized} class:compact-placement={live && !panel && placesObjects(tool) && compactPlacement.active}>
     <MapView bind:followingTrainId deploymentPicking={placing&&view.role!=='observer'} ondeploymentpick={(position,trainId)=>fleetControls?.pickOnMap(position,trainId)} ondeploymenthover={position=>fleetControls?.hoverOnMap(position)} {placementOutline} junctionArrows={diagramArrows} ondiagrampick={(picked,location)=>fleetControls?.pickDiagramTarget(picked,location)} directionTrainId={panel==='fleet'?placementTrainId:panel==='inspector'?fleetTrain?.id:undefined} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {smoothTrains} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} ontraininformation={openTrainInformation} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
@@ -843,7 +853,7 @@
       </nav>
     {/if}
     {#if live && catalogOpen && !panel}
-      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)],undefined,true)} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
+      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)],undefined,true)} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onreduce={reduceCatalog} task={placesObjects(tool)} onclose={closeCatalog}/>
     {/if}
     {#if live && panel && panel !== 'view'}
       <!-- A name applies when its field loses focus; Return leaves the field and Escape restores the name. -->

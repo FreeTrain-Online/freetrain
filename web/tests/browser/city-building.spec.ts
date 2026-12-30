@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Locator,type Page} from './fixtures.ts';
-import {openTask,showPanels,canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant} from './browser-helpers.ts';
+import {openTask,showPanels,canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity,showAllCatalogCards,catalogCard,catalogVariantIds,chooseCatalogVariant,showCatalog, showTaskOptions} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}-0:0';
 const stations=bundledProfilesData().stationProfile;
@@ -210,7 +210,7 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
 const chooseBuilding=async(cat:Locator,d:any)=>{
  const id=d.reference.recipeId,g=bundledProfilesData().genericStructures.find((g:any)=>g.reference.contributionId===d.generatedFrom);
  if(!g||g.colors===1||g.sprites===1){await chooseCatalogVariant(cat,id);return;}
- const card=catalogCard(cat,id);await card.locator('.catalog-item-main').click();
+ const card=catalogCard(cat,id);await card.locator('.catalog-item-main').click();await showPanels(cat.page());
  for(const [row,index] of [d.color,d.sprite].entries())await card.locator('.catalog-options').nth(row).getByRole('button').nth(index).click();
  await expect(card).toHaveAttribute('data-variant',id);
 };
@@ -227,18 +227,17 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  const ids=await catalogVariantIds(cat);
  expect(definitions).toHaveLength(130);
  expect([...ids].sort()).toEqual(definitions.map((d:any)=>d.reference.recipeId).sort());
- await page.getByLabel(t.cityX,{exact:true}).fill('14');await page.getByLabel(t.cityY,{exact:true}).fill('12');
+ await showTaskOptions(page);await page.getByLabel(t.cityX,{exact:true}).fill('14');await page.getByLabel(t.cityY,{exact:true}).fill('12');
  const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true}),check=page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true});
  for(const [i,d] of definitions.filter((d:any)=>d.kind!=='stadium').entries()){ // stadium.spec.ts places the stadium
   const id=d.reference.recipeId;
-  await chooseBuilding(cat,d);
+  await showCatalog(page);await chooseBuilding(cat,d);
   await expect(cat.locator('.catalog-active')).toHaveAttribute('data-variant',id);
-  await expect(confirm).toBeDisabled();
   const preview=cat.locator('.catalog-active .catalog-preview');await expect(preview).toHaveAttribute('data-preview-id',id);
   await preview.scrollIntoViewIfNeeded(); // a picture is drawn once it is on screen
   const image=preview.locator('img');await expect(image).toHaveCount(1);await image.evaluate(el=>(el as HTMLImageElement).decode());
   expect(await image.evaluate(el=>{const c=document.createElement('canvas');c.width=96;c.height=80;const ctx=c.getContext('2d')!;ctx.drawImage(el as HTMLImageElement,0,0);return ctx.getImageData(0,0,96,80).data.some((v,i)=>i%4===3&&v>0);})).toBe(true);
-  if(d.kind==='variable')await page.getByLabel(t.cityHeight,{exact:true}).fill(String((i%2?d.maximumHeight:d.minimumHeight)*4));
+  if(d.kind==='variable'){await showTaskOptions(page);await page.getByLabel(t.cityHeight,{exact:true}).fill(String((i%2?d.maximumHeight:d.minimumHeight)*4));}
   if(d.kind==='half'){
    const side=cat.locator('.catalog-active').getByRole('group',{name:new RegExp(`${t.cityHalfSide}$`)}).getByRole('button',{name:t[i%2?'cityHalfFore':'cityHalfBack'],exact:true});await side.click();await expect(side).toHaveAttribute('aria-pressed','true');
    const directions=cat.locator('.catalog-active .catalog-options').last().getByRole('button');
@@ -250,6 +249,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
    }
    await directions.nth(i%4).click();
   }
+  await showTaskOptions(page);await expect(confirm).toBeDisabled();
   const response=page.waitForResponse(r=>r.url().includes('/api/city/fixed/preview?'));await check.click();const quote=await(await response).json();
   expect(quote.legal,`${id}: ${quote.reason}`).toBe(true);expect(quote.query.definition).toEqual(d.reference);
   const height=d.kind==='variable'?(i%2?d.maximumHeight:d.minimumHeight):d.minimumHeight;
@@ -259,26 +259,25 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
   if(d.kind==='half'){expect(quote.query.half).toEqual({side:i%2?'fore':'back',direction:i%4*2,color:0});await expect(preview).toHaveAttribute('data-side',i%2?'fore':'back');}
   await expect(confirm).toBeEnabled();
   if(d.kind==='half'){
-   await cat.locator('.catalog-active .catalog-options').last().getByRole('button').nth((i+1)%4).click();
+   await showCatalog(page);await cat.locator('.catalog-active .catalog-options').last().getByRole('button').nth((i+1)%4).click();await showTaskOptions(page);
    await expect(confirm).toBeDisabled();
    await check.click();await expect(confirm).toBeEnabled();
   }
  }
  // The plugin's ExAV Single Houses category includes its authored old houses.
  const oldHouses=catalogNode('city','tax:0101');
- await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);await expect(confirm).toBeEnabled();
+ await showCatalog(page);await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);await showTaskOptions(page);await expect(confirm).toBeEnabled();await showCatalog(page);
  await search.fill(ja?'切妻二階建て':'Gabled roof two-story');await expect.poll(async()=>(await catalogVariantIds(cat)).length).toBe(8);
  await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();
  // P9-11-A05: the task's Choose from catalog reveals its current choice, which is not an old house: the node widens to City buildings.
- await expect(search).toHaveValue(ja?'切妻二階建て':'Gabled roof two-story');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
+ await expect(search).toHaveValue(ja?'切妻二階建て':'Gabled roof two-story');await expectCatalogNode(cat,'city');await showTaskOptions(page);await expect(confirm).toBeEnabled();await showCatalog(page);
  await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
  await search.fill('');await chooseCatalogNode(cat,'city');
  const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(1);await expect.poll(async()=>(await catalogVariantIds(cat)).length).toBe(2); // family contains both exact baked orientations
  await chooseBuilding(cat,manual);
  await search.fill('');
- // P9-11-A06: an open category tree already expands the phone sheet; close it first.
- if(ja){const tree=cat.locator('.catalog-tree-toggle');if(await tree.getAttribute('aria-expanded')==='true')await tree.click();await cat.getByRole('button',{name:t.expandPanel,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ if(ja){const tree=cat.locator('.catalog-tree-toggle');if(await tree.getAttribute('aria-expanded')==='true')await tree.click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-catalog-${locale}.png`});
  await assertExact(await bytes(page),before,"await bytes(page)");expect(errors).toEqual([]);
 });

@@ -273,9 +273,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .with-catalog .catalog-preview img { width: 72px; }
 }
 @media (max-width: 639px) {
-  .building-catalog { inset: calc(var(--strip) + 8px) 8px auto; width: auto; max-height: 34%; }
-  .building-catalog .sheet-toggle { display: block; }
-  .building-catalog.catalog-expanded { max-height: calc(100% - var(--strip) - 68px); bottom: 60px; z-index: 31; }
   .catalog-filters { grid-template-columns: 1fr 1fr; gap: 4px; }
   .catalog-filters .field { margin-top: 4px; font-size: 12px; }
   .catalog-filters select { width: 100%; }
@@ -283,17 +280,60 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .catalog-item .catalog-item-main { min-height: 72px; }
   .catalog-preview { height: 64px; flex-basis: 72px; }
   .catalog-preview img { width: 72px; height: 64px; }
-  .with-catalog .tool-card { width: calc(100% - 16px); max-height: 42%; }
+  .with-catalog .tool-card { width: calc(100% - 16px); }
 }
-/* compact-placement.svelte.ts: with an object picked on a phone, the catalog and all of the task card but its
-   review and buttons give way to the map. The map controls stand on the bar. */
+/* compact-placement.svelte.ts: on a phone an open catalog covers the map and the task card; the command bar and
+   tool strip stay. */
+.phone-catalog .building-catalog { inset: var(--strip) 0 0; width: auto; border-width: 0; box-shadow: none; z-index: 31; }
+.phone-catalog .catalog { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
+.catalog-reduce { white-space: nowrap; }
+.panel-title .catalog-reduce { flex: 0 0 auto; }
+.phone-catalog:not(.catalog-minimized) .tool-card, .catalog-minimized .building-catalog { display: none; }
+/* With an object picked, the catalog is a strip along the bottom edge, and all of the task card but its review
+   and buttons gives way to the map. The map controls stand on both. */
+.map-stage { --catalog-strip: 0px; }
+.catalog-minimized { --catalog-strip: calc(var(--target) + 9px); }
+.catalog-minimized:has(.catalog-strip-options .catalog-options) { --catalog-strip: calc(2 * var(--target) + 15px); }
+.catalog-strip { position: absolute; inset: auto 0 0; box-sizing: border-box; height: var(--catalog-strip); padding: 4px 8px; display: grid; gap: 6px; align-content: start; background: var(--ui-window-background); border-block-start: 1px solid var(--border); z-index: 21; }
+.catalog-strip-main { display: flex; gap: 4px; min-width: 0; height: var(--target); }
+.catalog-strip-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding-block: 0; text-align: start; }
+.catalog-strip-open .catalog-preview { flex: 0 0 44px; height: 36px; }
+.catalog-strip-open .catalog-preview img { width: 44px; height: 36px; }
+.catalog-strip-name { flex: 1; min-width: 0; }
+.catalog-strip-name > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-strip-name small { color: var(--muted); }
+.catalog-strip-cue { font-size: 20px; line-height: 1; }
+.catalog-strip-main > [aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* The chosen card's options on one line, which scrolls sideways. */
+.catalog-strip-options { display: flex; gap: 12px; overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: none; }
+.catalog-strip-options .catalog-options { display: flex; flex: none; align-items: center; gap: 6px; padding: 0; }
+.catalog-strip-options .hint { margin: 0; white-space: nowrap; }
+.catalog-strip-options .catalog-option-buttons { flex-wrap: nowrap; }
+.catalog-strip-options button { min-width: var(--target); min-height: var(--target); white-space: nowrap; }
+.catalog-minimized .tool-card { inset-block-end: calc(var(--catalog-strip) + 60px); max-height: calc(100% - var(--strip) - var(--catalog-strip) - 68px); }
+.catalog-minimized .map-navigation { inset-block-end: calc(var(--catalog-strip) + 8px); }
+.catalog-minimized .map-overview { inset-block-end: calc(var(--catalog-strip) + var(--target) + 16px); }
 .compact-placement { --placement-bar: calc(2lh + var(--target) + 27px); }
-.compact-placement .building-catalog, .compact-placement .tool-card > :not(.task-confirm, :has(.task-confirm)), .compact-placement .tool-card > :has(.task-confirm) > :not(.task-confirm) { display: none; }
+.compact-placement .catalog-strip { inset-block-end: var(--placement-bar); }
+.compact-placement .tool-card > :not(.task-confirm, :has(.task-confirm)), .compact-placement .tool-card > :has(.task-confirm) > :not(.task-confirm) { display: none; }
 .map-stage.compact-placement .tool-card { inset: auto 0 0; box-sizing: border-box; width: 100%; height: var(--placement-bar); max-height: none; padding: 4px 8px; border-width: 1px 0 0; overflow: hidden; }
 .compact-placement .task-confirm .form-actions { flex-wrap: nowrap; }
 .compact-placement .task-confirm .form-actions button { flex: 1 1 0; min-width: 0; min-height: var(--target); }
-.compact-placement .map-navigation { inset-block-end: calc(var(--placement-bar) + 8px); }
-.compact-placement .map-overview { inset-block-end: calc(var(--placement-bar) + var(--target) + 16px); }
+.compact-placement .map-navigation { inset-block-end: calc(var(--placement-bar) + var(--catalog-strip) + 8px); }
+.compact-placement .map-overview { inset-block-end: calc(var(--placement-bar) + var(--catalog-strip) + var(--target) + 16px); }
+/* A phone held sideways has the tool strip at the left; the catalog strip and the bar share the bottom edge. */
+@media (min-width: 640px) {
+  .phone-catalog .building-catalog { inset: 0 0 0 var(--strip); }
+  .catalog-minimized { --half: calc((100% - var(--strip)) / 2); }
+  .catalog-minimized .catalog-strip { inset-inline: var(--strip) auto; width: var(--half); }
+  .catalog-minimized .tool-card { inset-inline: auto 8px; width: calc(var(--half) - 16px); max-height: calc(100% - 76px); inset-block-end: 60px; }
+  .catalog-minimized .map-navigation { inset-block-end: 8px; }
+  .catalog-minimized .map-overview { inset-block-end: calc(var(--target) + 16px); }
+  .map-stage.compact-placement.catalog-minimized .tool-card { inset: auto 0 0 auto; width: var(--half); }
+  .compact-placement .catalog-strip { inset-block-end: 0; height: var(--placement-bar); }
+  .compact-placement.catalog-minimized .map-navigation { inset-block-end: calc(var(--placement-bar) + 8px); }
+  .compact-placement.catalog-minimized .map-overview { inset-block-end: calc(var(--placement-bar) + var(--target) + 16px); }
+}
 /* Transient overlays consume the complete gesture; native modal dialogs make
    the remaining document inert, including canvas and portalled controls. */
 .menu-dismiss { position: fixed; inset: var(--bar) 0 0; width: 100%; border: 0; padding: 0; background: transparent; box-shadow: none; z-index: 39; cursor: default; }

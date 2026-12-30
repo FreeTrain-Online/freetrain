@@ -92,8 +92,8 @@ translation metadata and authoritative preview/confirm boundary.
 - Desktop places the catalog on the right, the task card on the left and keeps
   the full map canvas underneath both overlays, with map targeting available
   between them. The catalog does not acquire the primary
-  panel's map-input lock. On phones it becomes an expandable, scrolling upper
-  sheet above the task card; initial task framing accounts for both sheets.
+  panel's map-input lock. On phones it covers the map and shrinks to a strip
+  once a card is pressed ([compact placement](web-game-ux.md)).
 - The catalog has labeled category/search fields, native keyboard-operable card
   buttons, selection indicators and focus return. Escape in the catalog closes
   it; Escape on the canvas retains the existing draft/tool behavior. Pending

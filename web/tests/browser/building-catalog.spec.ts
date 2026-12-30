@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { openTask, canonicalState,chooseCatalogNode,closePanel,expectCatalogNode,openPanel,ready,expectTask,catalogCard,catalogVariantIds,chooseCatalogVariant } from './browser-helpers.ts';
+import { openTask, canonicalState,chooseCatalogNode,closePanel,expectCatalogNode,openPanel,ready,expectTask,catalogCard,catalogVariantIds,chooseCatalogVariant, showPanels, showTaskOptions } from './browser-helpers.ts';
 import type { TestObservationWindow } from '../../src/lib/test-observation.ts';
 
 test.use({ actionTimeout: 10_000 });
@@ -91,12 +91,12 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     const shuntingDirection = catalog.getByRole('group', { name: `${ja ? '入替信号' : 'Shunting signal'} · ${ja ? '信号の向き' : 'Signal direction'}`, exact: true });
     const aspectDirection = catalog.getByRole('group', { name: `${ja ? '三灯式' : 'Three-aspect signal'} · ${ja ? '信号の向き' : 'Signal direction'}`, exact: true });
     await expect(aspectDirection).toBeVisible(); await expect(shuntingDirection).toHaveCount(0);
-    await catalog.getByRole('button', { name: ja ? '入替信号' : 'Shunting signal', exact: true }).click();
+    await catalog.getByRole('button', { name: ja ? '入替信号' : 'Shunting signal', exact: true }).click(); await showPanels(page);
     await expect(shuntingDirection).toBeVisible(); await expect(aspectDirection).toHaveCount(0);
     await expectTask(page,'signal');
     await expect(page.getByTestId('catalog-selection')).toContainText(ja ? '入替信号' : 'Shunting signal');
     await expect(page.locator('.track-task').getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: 鉄道用信号機' : 'Plugin: Rail Signals');
-    await shuntingDirection.getByRole('button', { name: ja ? '南 (4)' : 'South (4)', exact: true }).click();
+    await shuntingDirection.getByRole('button', { name: ja ? '南 (4)' : 'South (4)', exact: true }).click(); await showTaskOptions(page);
     for (const [label, value] of [[ja ? '始点 X' : 'Start X', '30'], [ja ? '始点 Y' : 'Start Y', '27'], [ja ? '線路の高さ' : 'Track level', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click();
     const confirm = page.getByRole('button', { name: ja ? '信号の変更を確定' : 'Confirm signal change', exact: true }); await expect(confirm).toBeEnabled();
@@ -149,10 +149,9 @@ test('catalog keyboard selection, narrow layout and observer browsing', async ({
     await empty(page); await page.setViewportSize({ width: 430, height: 850 });
     await map(page).focus(); await page.keyboard.press('f');
     const catalog = page.locator('#building-catalog'); await expect(catalog).toBeVisible();
-    await catalog.getByRole('button', { name: 'Expand panel', exact: true }).click();
     const shunting = catalog.getByRole('button', { name: 'Shunting signal', exact: true });
-    await shunting.focus(); await page.keyboard.press('Enter'); await expect(shunting).toHaveAttribute('aria-pressed', 'true');
-    await catalog.getByRole('button', { name: 'Reduce panel', exact: true }).click();
+    await shunting.focus(); await page.keyboard.press('Enter'); await expect(catalog).toBeHidden();
+    await expect(page.locator('.catalog-strip-open')).toContainText('Shunting signal');
     await expect(page.getByRole('button', { name: 'Confirm signal change', exact: true })).toBeInViewport();
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);

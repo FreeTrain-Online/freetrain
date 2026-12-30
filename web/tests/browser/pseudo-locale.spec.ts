@@ -6,7 +6,7 @@
 // Japanese falls back to English. The longer wording must also fit, as in localization-closure.spec.ts.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from './fixtures.ts';
-import { canonicalState as state, closeMenus, closePanel, localManual, openMenu, toolFlyout } from './browser-helpers.ts';
+import { canonicalState as state, closeMenus, closePanel, localManual, openMenu, showTaskOptions, toolFlyout } from './browser-helpers.ts';
 import { overflow } from './layout-checks.ts';
 import { pseudoLocale, pseudoText } from '../../src/lib/pseudo-locale.ts';
 import { menuGroups, toolStrip } from '../../src/lib/game-ui.ts';
@@ -128,7 +128,7 @@ for (const width of [1280, 360]) {
         if (!await button.count() || await button.isDisabled()) { await closeMenus(page); continue; }
         await button.click();
         if (target.kind === 'tool') {
-          await expect(canvas).toHaveAttribute('data-tool', target.tool);
+          await expect(canvas).toHaveAttribute('data-tool', target.tool); await showTaskOptions(page);
           await checkPages(page.locator('.map-stage .tool-card').first(), name);
           await closeCatalog();
         } else if (target.kind === 'panel' && target.panel === 'catalog') { await check(catalog, name); await closeCatalog(); }
@@ -169,7 +169,7 @@ for (const width of [1280, 360]) {
           await choice.click();
         }
         await expect(canvas).toHaveAttribute('data-tool', item.tool);
-        if (item.tool !== 'inspect') await check(page.locator('.map-stage .tool-card').first(), `strip ${item.id}`);
+        if (item.tool !== 'inspect') { await showTaskOptions(page); await check(page.locator('.map-stage .tool-card').first(), `strip ${item.id}`); }
         await closeCatalog();
       }
     }

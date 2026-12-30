@@ -502,17 +502,24 @@ side sheet, regardless of portrait breakpoint. The initial narrow rail card is
 a bottom sheet too; map remains visible above it. Sheet body scrolls; document
 does not. Modals may temporarily cover more map.
 
-**Compact placement (prototype, 29 December 2026).** On a phone (under 640 px wide, or at
-most 600 px high with a coarse pointer) the catalog and the task card give way to the map once an
-object is picked for placement: a bar along the bottom edge holds the card's review line, Confirm
-and Cancel, and the map navigation stands on it.
+**Compact placement (prototype, 30 December 2026).** On a phone (under 640 px wide, or at
+most 600 px high with a coarse pointer) the catalog, the map and the task card take turns.
 [compact-placement.svelte.ts](../../web/src/lib/compact-placement.svelte.ts) holds the state.
-A catalog design with nothing left to choose collapses the panels at once; one with variants,
-directions or task options shows **Place on map** on its card. With any placement tool the first tap
-on the map collapses them too. Confirm keeps the bar, for the next object. Cancel (and Escape) first
-drops the target, then brings the panels back; so do choosing a tool and View → Building catalog.
-The card stays mounted, so its options and quote are kept, and the camera does not move. Removal and
-terrain tools keep their cards.
+
+- The catalog always opens over the whole map; the command bar and tool strip stay.
+- Pressing a card picks it and shrinks the catalog to a strip along the bottom edge, above a bar with
+  the task card's review line, Confirm and Cancel. **Reduce panel** does the same without picking.
+  Held sideways, the strip and the bar share the bottom edge.
+- The strip shows the picked object and opens the catalog again, with its card in view. Variants,
+  colors and directions are on the strip, so changing them keeps the map in view. **Options** unfolds
+  the whole task card (height, level, removal); a tap on the map folds it.
+- Changing an option in the catalog leaves it open; **Place on map** on the card returns to the map.
+
+Confirm keeps the strip and the bar, for the next object. Cancel (and Escape) first drops the target,
+then opens the catalog; so do choosing a tool with a catalog and View → Building catalog. Returning to
+Inspect closes the catalog. Placement tools without an open catalog show their card, which the first
+tap on the map folds to the bar. The card stays mounted, so its options and quote are kept, and the
+camera does not move. Removal and terrain tools keep their cards.
 
 Use `100vh` then `100dvh`, bounded grid `minmax(0,1fr)`, zero min sizes and
 logical properties; account for safe areas and visualViewport/keyboard height.

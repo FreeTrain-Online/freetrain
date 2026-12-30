@@ -113,9 +113,27 @@ export async function showPanels(page: Page) {
     await expect(compact).toHaveCount(0, { timeout: 250 });
   }).toPass({ timeout: 10_000 });
 }
+// On a phone the open catalog covers the map and the task card. These move between the two; elsewhere both are
+// already shown and nothing is pressed.
+export async function showCatalog(page: Page) {
+  await expect(async () => {
+    if (await page.locator('.map-stage.catalog-minimized').count()) await page.locator('.catalog-strip-open').click({ timeout: 1000 });
+    await expect(page.locator('#building-catalog')).toBeVisible({ timeout: 250 });
+  }).toPass({ timeout: 10_000 });
+}
+export async function showTaskOptions(page: Page) {
+  const folded = page.locator('.map-stage.compact-placement');
+  await expect(async () => {
+    if (await page.locator('.map-stage.phone-catalog:not(.catalog-minimized)').count()) await page.locator('.catalog-reduce').click({ timeout: 1000 });
+    if (await folded.and(page.locator('.catalog-minimized')).count()) await page.locator('.catalog-strip-main > button').last().click({ timeout: 1000 });
+    await expect(folded).toHaveCount(0, { timeout: 250 });
+    await expect(page.locator('.map-stage .tool-card').first()).toBeVisible({ timeout: 250 });
+  }).toPass({ timeout: 10_000 });
+}
 // Selects a design as a player does: its card, then its button when the card holds several.
 export async function chooseCatalogVariant(catalog: Locator, id: string, press = (target: Locator) => target.click()) {
   const card = catalogCard(catalog, id), option = card.locator(`.catalog-options [data-catalog-variant="${id}"]`);
+  await showCatalog(catalog.page());
   if (!await option.count()) {
     await press(card.locator('.catalog-item-main'));
     await expect(card).toHaveClass(/catalog-active/);

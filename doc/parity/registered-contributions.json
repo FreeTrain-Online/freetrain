@@ -781,11 +781,11 @@
    ],
    "destinations": [
     "terrain",
-    "stadium"
+    "city"
    ],
    "production": [
     "web/src/RectangleTerrainControls.svelte",
-    "web/src/StadiumControls.svelte"
+    "web/src/FixedCityControls.svelte"
    ],
    "witnesses": [
     "web/tests/browser/rectangle-terrain.spec.ts",
@@ -797,7 +797,7 @@
     "doc/web-parity-terraces.md",
     "doc/web-parity-economy-stadium-construction.md"
    ],
-   "note": "The three special structures: Mountain2 and terraces in the terrain tool, the stadium as its own tool."
+   "note": "Mountain2 and terraces are in the terrain tool. The stadium is in the City buildings catalog."
   },
   {
    "id": "terrain-two",
@@ -850,13 +850,14 @@
     "P8-20"
    ],
    "destinations": [
-    "stadium"
+    "city"
    ],
    "deliveryRecord": "doc/parity/city-delivery.json",
    "production": [
     "src/FreeTrain.Online.Simulation/CityConstruction.cs",
     "src/FreeTrain.Online.Simulation/EconomyScheduler.cs",
-    "web/src/StadiumControls.svelte",
+    "web/src/BuildingCatalog.svelte",
+    "web/src/FixedCityControls.svelte",
     "web/src/StadiumProperties.svelte"
    ],
    "witnesses": [

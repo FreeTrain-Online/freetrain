@@ -375,18 +375,16 @@
     if (entry && entry.tool === tool) void tick().then(() => enterEntry(entry));
     // A small world must remain reachable above the narrow tool sheet. Shift
     // only when opening the task; previews/confirmations preserve the camera.
-    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage')){
-      const active=tool;
-      void tick().then(()=>{
-        const card=document.querySelector('.track-task');
-        if(!live||tool!==active||!card)return;
-        const r=canvas.getBoundingClientRect(),top=card.getBoundingClientRect().top-r.top;
-        const catalogBottom=document.querySelector('#building-catalog')?.getBoundingClientRect().bottom;
-        const visibleTop=catalogBottom===undefined?0:Math.min(top,Math.max(0,catalogBottom-r.top+8));
-        narrowRailOffset=(height/2-(visibleTop+Math.max(0,top))/2)/camera.zoom;
-        camera={...camera,y:camera.y+narrowRailOffset};dirty=true;
-      });
-    }
+    void tick().then(frameTask);
+  }
+  /** Moves the map above the open task card, once per task. A catalog over the whole map leaves a clear map behind it. */
+  export function frameTask() {
+    if(!live||!narrow||!railway||narrowRailOffset||!(tool==='land'||tool==='city'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='accessory'||tool==='signal'||tool==='garage'))return;
+    const card=document.querySelector('.track-task');
+    if(!card?.getClientRects().length)return;
+    const r=canvas.getBoundingClientRect(),top=card.getBoundingClientRect().top-r.top;
+    narrowRailOffset=(height/2-Math.max(0,top)/2)/camera.zoom;
+    camera={...camera,y:camera.y+narrowRailOffset};dirty=true;
   }
   function point(event: MouseEvent) { const r = canvas.getBoundingClientRect(); return { x: event.clientX - r.left, y: event.clientY - r.top }; }
   function move(event: PointerEvent) {

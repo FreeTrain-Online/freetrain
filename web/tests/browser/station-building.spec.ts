@@ -3,7 +3,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {openTask, canonicalState as state, ready, closePanel, setGameSpeed, stepClock, catalogCard, catalogVariantIds, chooseCatalogVariant } from './browser-helpers.ts';
+import {openTask, canonicalState as state, ready, closePanel, setGameSpeed, stepClock, catalogCard, catalogVariantIds, chooseCatalogVariant, showTaskOptions, exposeMapPoint } from './browser-helpers.ts';
 test.use({hasTouch:true});
 const profile=bundledProfilesData().stationProfile;
 const catalog=bundledCatalog();
@@ -29,9 +29,9 @@ async function pick(p:Page,b:any,touch=false){
  const q=await point(p,{x:16*(x+y)-f.anchor[0]+col+.5,y:8*(y-x)-16*(b.location.z+1)-f.anchor[1]+row+.5});
  if(touch)await p.touchscreen.tap(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
-async function task(p:Page,ja=false){await closePanel(p);await openTask(p,'station');await expect(p.locator('.station-task')).toBeVisible();await expect(p.getByLabel(ja?'駅舎の操作':'Building action',{exact:true})).toHaveCount(0);}
+async function task(p:Page,ja=false){await closePanel(p);await openTask(p,'station');await showTaskOptions(p);await expect(p.locator('.station-task')).toBeVisible();await expect(p.getByLabel(ja?'駅舎の操作':'Building action',{exact:true})).toHaveCount(0);}
 async function quote(p:Page,ja=false,x=25,y=25){
- if(!await p.locator('#building-catalog').count())await p.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
+ if(!await p.locator('#building-catalog').isVisible())await p.getByRole('button',{name:ja?'一覧から選択':'Choose from catalog',exact:true}).click();
  await chooseCatalogVariant(p.locator('#building-catalog'),type.reference.recipeId);
  await p.getByRole('button',{name:ja?'建物類別一覧を閉じる':'Close building catalog',exact:true}).click();
  await p.getByLabel(ja?'駅舎 X':'Station X',{exact:true}).fill(String(x));await p.getByLabel(ja?'駅舎 Y':'Station Y',{exact:true}).fill(String(y));
@@ -90,14 +90,7 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
   const original=await bytes(page);await quote(page,ja,30,30);
   await assertExact(await bytes(page),original,"await bytes(page)");await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-station-ghost-cells',String(type.sizeX*type.sizeY*type.height));
   await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();
-  if(ja){
-   // Closing the upper catalog lets the task sheet grow. Pan the target
-   // into the clear map area before tapping, as with other catalog tools.
-   const canvas=page.locator('canvas.world-canvas'),camera=await canvas.getAttribute('data-camera');
-   await canvas.dispatchEvent('wheel',{deltaX:1,deltaY:150.5,deltaMode:0});
-   await expect(canvas).not.toHaveAttribute('data-camera',camera!);
-  }
-  const target=await point(page,{x:16*(30-19+30)+16,y:8*19-32+8});
+  const spot=await point(page,{x:16*(30-19+30)+16,y:8*19-32+8}),target=ja?await exposeMapPoint(page,spot):spot;
   // A mouse hover quotes the building under the pointer (a click would build); touch taps.
   if(ja)await page.touchscreen.tap(target.x,target.y);else await page.mouse.move(target.x,target.y);
   await expect(page.getByRole('button',{name:ja?'駅舎の建設を確定':'Confirm station building',exact:true})).toBeEnabled();

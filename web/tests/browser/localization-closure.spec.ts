@@ -9,7 +9,7 @@
 // View → Building catalog at both widths, the path P9-15 observed left the catalog closed at 360 px.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from './fixtures.ts';
-import { canonicalState as state, closeMenus, closePanel, localManual, openMenu, openPanel, openTask, ready } from './browser-helpers.ts';
+import { canonicalState as state, closeMenus, closePanel, localManual, openMenu, openPanel, openTask, ready, showCatalog, showTaskOptions } from './browser-helpers.ts';
 import { overflow } from './layout-checks.ts';
 import type { Tool } from '../../src/lib/game-ui.ts';
 
@@ -146,12 +146,12 @@ for (const locale of ['en', 'ja'] as const) {
         // A catalog left open by an earlier task stays beside the map; close it so each card is captured alone.
         const open = page.locator('#building-catalog');
         if (await open.isVisible()) { await open.getByRole('button', { name: t.closeCatalog, exact: true }).click(); await expect(open).toBeHidden(); }
-        await openTask(page, tool);
+        await openTask(page, tool); await showTaskOptions(page);
         const card = page.locator('.map-stage .tool-card').first();
         await check(page, card, locale, width, `task-${tool}`, issues);
-        // The building catalog opens beside the map with the Signals task (its own surface, not a panel).
+        // The building catalog opens with the Signals task (its own surface, not a panel), over the map at 360 px.
         if (tool === 'signal') {
-          const catalog = page.locator('#building-catalog');
+          const catalog = page.locator('#building-catalog'); await showCatalog(page);
           await check(page, catalog, locale, width, 'catalog', issues);
           await catalog.getByRole('button', { name: t.closeCatalog, exact: true }).click(); await expect(catalog).toBeHidden();
         }
