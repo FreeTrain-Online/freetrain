@@ -6,6 +6,14 @@ namespace FreeTrain.Online.Content;
 // stationary accessories, and dummy cars by contribution type and implementation handler.
 public static class RailwayProfiles
 {
+    // The four signal types share one recipe handler; the type decides the rule.
+    private static readonly Dictionary<string, RailwayHandler> SignalHandlers = new(StringComparer.Ordinal)
+    {
+        ["railSignal"] = RailwayHandler.Signal,
+        ["singleTrackSignal"] = RailwayHandler.SingleTrackSignal,
+        ["passMonitorSignal"] = RailwayHandler.PassMonitorSignal,
+        ["monitoringPoint"] = RailwayHandler.MonitoringPoint
+    };
     private static readonly Lazy<RailwayProfile> bundled = new(() => Build(PreparedContentCatalog.Bundled, TerrainProfiles.Bundled));
     public static RailwayProfile Bundled => bundled.Value;
     /// <summary>The server's active composed profile (<see cref="ContentProfiles.Active"/>).</summary>
@@ -73,10 +81,10 @@ public static class RailwayProfiles
 
         foreach (var recipe in catalog.RenderRecipes.Where(r => r.Handler is "electric-pole" or "signal"))
         {
-            var expectedType = recipe.Handler == "signal" ? "railSignal" : "electricPole";
-            if (catalog.FindDefinition(catalog.PackId, recipe.Id)?.Type != expectedType)
-                throw new ArgumentException("Railway contribution type mismatch.");
-            Add(recipe.Id, recipe.Handler == "signal" ? RailwayHandler.Signal : RailwayHandler.Pole, recipeHandler: recipe.Handler);
+            var type = catalog.FindDefinition(catalog.PackId, recipe.Id)?.Type;
+            Add(recipe.Id, recipe.Handler == "signal" && type != null && SignalHandlers.TryGetValue(type, out var signal) ? signal :
+                recipe.Handler != "signal" && type == "electricPole" ? RailwayHandler.Pole :
+                throw new ArgumentException("Railway contribution type mismatch."), recipeHandler: recipe.Handler);
         }
 
         // RRCrossing resolves the system crossing picture contribution.
@@ -158,8 +166,8 @@ public static class RailwayProfiles
                 case "electricPole":
                     Try(d, () => { Ready(d.Id, "electric-pole"); return new(Ref(d.Id), RailwayHandler.Pole); });
                     break;
-                case "railSignal":
-                    Try(d, () => { Ready(d.Id, "signal"); return new(Ref(d.Id), RailwayHandler.Signal); });
+                case var type when SignalHandlers.TryGetValue(type, out var signal):
+                    Try(d, () => { Ready(d.Id, "signal"); return new(Ref(d.Id), signal); });
                     break;
                 case "railStationary":
                     Try(d, () =>

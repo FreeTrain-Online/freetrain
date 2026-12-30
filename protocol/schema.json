@@ -85,6 +85,12 @@
       "$ref": "#/$defs/StationInformation"
     },
     {
+      "$ref": "#/$defs/SignalStatusQuery"
+    },
+    {
+      "$ref": "#/$defs/SignalStatus"
+    },
+    {
       "$ref": "#/$defs/CityQuery"
     },
     {
@@ -907,6 +913,38 @@
             "kind",
             "expectedGeometryRevision",
             "enabled"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "linkSignal"
+            },
+            "signal": {
+              "$ref": "#/$defs/Position"
+            },
+            "expected": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Position"
+              },
+              "maxItems": 64
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Position"
+              },
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "kind",
+            "signal",
+            "expected",
+            "points"
           ]
         },
         {
@@ -3703,6 +3741,17 @@
         "weather": {
           "$ref": "#/$defs/Weather"
         },
+        "signalLinks": {
+          "$ref": "#/$defs/SignalLinkList"
+        },
+        "routeReservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RouteReservation"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -4474,6 +4523,109 @@
         "kind",
         "changedMinute"
       ]
+    },
+    "SignalLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "$ref": "#/$defs/Position"
+        },
+        "point": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "required": [
+        "signal",
+        "point"
+      ]
+    },
+    "SignalLinkList": {
+      "type": "array",
+      "description": "Pass-monitor signals and the monitoring points they watch, sorted by position.",
+      "items": {
+        "$ref": "#/$defs/SignalLink"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "RouteReservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trainId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "voxels": {
+          "type": "array",
+          "description": "The track up to the next single-track signal, in driving order.",
+          "items": {
+            "$ref": "#/$defs/Position"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "trainId",
+        "voxels"
+      ]
+    },
+    "LiveSignalLinksField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SignalLinkList"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveRouteReservationRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RouteReservation"
+          },
+          "maxItems": 128,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
     },
     "SpeedLimits": {
       "type": "object",
@@ -6562,6 +6714,69 @@
         "location"
       ]
     },
+    "SignalStatusQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedWorldEpoch": {
+          "$ref": "#/$defs/Counter"
+        },
+        "signal": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "required": [
+        "expectedWorldEpoch",
+        "signal"
+      ]
+    },
+    "SignalStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/SignalStatusQuery"
+        },
+        "cars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "trainId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "waitingFor": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counter"
+          },
+          "maxItems": 128
+        },
+        "routeLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "query",
+        "cars",
+        "trainId",
+        "waitingFor",
+        "routeLength",
+        "complete"
+      ]
+    },
     "StationInformationQuery": {
       "type": "object",
       "additionalProperties": false,
@@ -7919,6 +8134,17 @@
         },
         "waiting": {
           "$ref": "#/$defs/StationWaitingList"
+        },
+        "signalLinks": {
+          "$ref": "#/$defs/SignalLinkList"
+        },
+        "routeReservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RouteReservation"
+          },
+          "minItems": 1,
+          "maxItems": 128
         },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
@@ -9341,6 +9567,12 @@
         },
         "waiting": {
           "$ref": "#/$defs/LiveStationWaitingField"
+        },
+        "signalLinks": {
+          "$ref": "#/$defs/LiveSignalLinksField"
+        },
+        "routeReservations": {
+          "$ref": "#/$defs/LiveRouteReservationRows"
         },
         "speedLimits": {
           "$ref": "#/$defs/LiveSpeedLimitsField"

@@ -28,6 +28,8 @@ export type GameDocument =
   | PassagePreview
   | StationInformationQuery
   | StationInformation
+  | SignalStatusQuery
+  | SignalStatus
   | CityQuery
   | CityPreview
   | FixedCityPreview
@@ -62,6 +64,13 @@ export type Counter = string;
 export type Money = string;
 export type Heading = number;
 export type EntityId = string;
+/**
+ * Pass-monitor signals and the monitoring points they watch, sorted by position.
+ *
+ * @minItems 1
+ * @maxItems 4096
+ */
+export type SignalLinkList = [SignalLink, ...SignalLink[]];
 /**
  * @minItems 24
  * @maxItems 24
@@ -195,6 +204,18 @@ export type CommandPayload =
       kind: "setAuthoringMode";
       expectedGeometryRevision: Counter;
       enabled: boolean;
+    }
+  | {
+      kind: "linkSignal";
+      signal: Position;
+      /**
+       * @maxItems 64
+       */
+      expected: Position[];
+      /**
+       * @maxItems 64
+       */
+      points: Position[];
     }
   | {
       kind: "editRailway";
@@ -620,6 +641,12 @@ export interface Mixed {
   accounts: ConstructionAccounts;
   defaultBell?: Definition;
   weather?: Weather;
+  signalLinks?: SignalLinkList;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  routeReservations?: [RouteReservation, ...RouteReservation[]];
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -810,6 +837,20 @@ export interface AccountRecorder {
 export interface Weather {
   kind: "clear" | "rain" | "snow";
   changedMinute: Counter;
+}
+export interface SignalLink {
+  signal: Position;
+  point: Position;
+}
+export interface RouteReservation {
+  trainId: EntityId;
+  /**
+   * The track up to the next single-track signal, in driving order.
+   *
+   * @minItems 1
+   * @maxItems 1024
+   */
+  voxels: [Position, ...Position[]];
 }
 export interface SpeedLimits {
   /**
@@ -1868,6 +1909,12 @@ export interface LiveMixed {
   defaultBell?: Definition;
   weather?: Weather;
   waiting?: StationWaitingList;
+  signalLinks?: SignalLinkList;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  routeReservations?: [RouteReservation, ...RouteReservation[]];
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -2545,6 +2592,8 @@ export interface LiveMixedPatch {
   defaultBell?: LiveDefaultBellField;
   weather?: LiveWeatherField;
   waiting?: LiveStationWaitingField;
+  signalLinks?: LiveSignalLinksField;
+  routeReservations?: LiveRouteReservationRows;
   speedLimits?: LiveSpeedLimitsField;
   fleet?: LiveFleetPatch;
   queue?: LiveQueuePatch;
@@ -2742,6 +2791,26 @@ export interface LiveWeatherField {
 }
 export interface LiveStationWaitingField {
   value: StationWaitingList | null;
+}
+export interface LiveSignalLinksField {
+  value: SignalLinkList | null;
+}
+export interface LiveRouteReservationRows {
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  upsert?: [RouteReservation, ...RouteReservation[]];
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  order?: [string, ...string[]];
 }
 export interface LiveSpeedLimitsField {
   value: SpeedLimits | null;
@@ -3865,6 +3934,21 @@ export interface StationInformation {
   waitMinutes: number;
   observedRevision: Counter;
   observedMinute: Counter;
+}
+export interface SignalStatusQuery {
+  expectedWorldEpoch: Counter;
+  signal: Position;
+}
+export interface SignalStatus {
+  query: SignalStatusQuery;
+  cars: number;
+  trainId: Counter | null;
+  /**
+   * @maxItems 128
+   */
+  waitingFor: Counter[];
+  routeLength: number;
+  complete: boolean;
 }
 export interface CityPreview {
   query: CityQuery;

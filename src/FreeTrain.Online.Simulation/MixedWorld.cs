@@ -17,6 +17,7 @@ public sealed class MixedWorld
     public ImmutableArray<RailwayVoxel> Voxels { get; }
     public ImmutableArray<SlopeOwnership> Slopes { get; }
     public SpeedLimits SpeedLimits { get; }
+    public TrainSignals Signals { get; }
     public FleetGraph? Fleet { get; }
     public StationGraph? Stations { get; }
     public CityGraph? City { get; }
@@ -55,12 +56,13 @@ public sealed class MixedWorld
 
     public MixedWorld(RailwayProfile profile, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, long revision = 0, SpeedLimits? speedLimits = null,
-        FleetGraph? fleet = null, StationGraph? stations = null, CityGraph? city = null, EconomyGraph? economy = null)
-        : this(profile, terrain, spatial, voxels, slopes, revision, speedLimits, fleet, stations, city, economy, null) { }
+        FleetGraph? fleet = null, StationGraph? stations = null, CityGraph? city = null, EconomyGraph? economy = null,
+        TrainSignals? signals = null)
+        : this(profile, terrain, spatial, voxels, slopes, revision, speedLimits, fleet, stations, city, economy, signals, null) { }
 
     private MixedWorld(RailwayProfile profile, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, long revision, SpeedLimits? speedLimits,
-        FleetGraph? fleet, StationGraph? stations, CityGraph? city, EconomyGraph? economy, SpatialIndex? previousSpatial)
+        FleetGraph? fleet, StationGraph? stations, CityGraph? city, EconomyGraph? economy, TrainSignals? signals, SpatialIndex? previousSpatial)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(terrain);
@@ -143,22 +145,24 @@ public sealed class MixedWorld
         Stations?.ValidateWorld(this);
         City?.ValidateWorld(this);
         Economy?.ValidateWorld(this);
+        Signals = signals ?? TrainSignals.Empty;
+        Signals.Validate(this);
     }
 
     private MixedWorld(MixedWorld previous, SpatialIndex spatial, CityGraph city)
     {
         Profile = previous.Profile; Terrain = previous.Terrain; Spatial = spatial; Revision = checked(previous.Revision + 1);
-        Voxels = previous.Voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits;
+        Voxels = previous.Voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits; Signals = previous.Signals;
         Fleet = previous.Fleet; Stations = previous.Stations; City = city; Economy = previous.Economy;
         baseVoxels = previous.baseVoxels; voxelEdits = previous.voxelEdits; voxelIndices = previous.voxelIndices;
         byOwnerIndex = previous.byOwnerIndex; slopeOwners = previous.slopeOwners; terrainOwners = previous.terrainOwners;
     }
 
     private MixedWorld(MixedWorld previous, SpatialIndex spatial, ImmutableArray<RailwayVoxel> voxels,
-        ImmutableDictionary<Location, RailwayVoxel> voxelEdits, FleetGraph? fleet, StationGraph? stations)
+        ImmutableDictionary<Location, RailwayVoxel> voxelEdits, FleetGraph? fleet, StationGraph? stations, TrainSignals signals)
     {
         Profile = previous.Profile; Terrain = previous.Terrain; Spatial = spatial; Revision = checked(previous.Revision + 1);
-        Voxels = voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits;
+        Voxels = voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits; Signals = signals;
         Fleet = fleet; Stations = stations; City = previous.City; Economy = previous.Economy;
         voxelIndices = previous.voxelIndices;
         if (voxelEdits.Count > 4096)
@@ -183,12 +187,14 @@ public sealed class MixedWorld
     // and the revision counters of the touched spatial owners, without rebuilding full world indices
     // or re-validating unaffected terrain/city/economy/station/fleet graphs.
     // Returns null if any precondition does not hold so the caller falls back to full Replace().
-    internal MixedWorld? ReplaceTrainMove(long expectedRevision, FleetTrain train, StationBuilding? station = null)
+    internal MixedWorld? ReplaceTrainMove(long expectedRevision, FleetTrain train, StationBuilding? station = null, TrainSignals? signals = null)
     {
         if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
         if (Fleet == null || !Fleet.TryGetTrain(train.Id, out var beforeTrain) || beforeTrain == null) return null;
         var nextFleet = Fleet.ReplaceTrainFast(train);
         if (nextFleet == null) return null;
+        signals ??= Signals;
+        if (train.State == TrainOperationalState.Unplaced) signals = signals.Release(train.Id);
 
         StationGraph? nextStations = Stations;
         StationBuilding? updatedStation = null;
@@ -297,8 +303,9 @@ public sealed class MixedWorld
             nextSpatial = Spatial.WithEntities(updates);
         }
 
-        var candidate = new MixedWorld(this, nextSpatial, nextVoxels, nextVoxelEdits, nextFleet, nextStations);
+        var candidate = new MixedWorld(this, nextSpatial, nextVoxels, nextVoxelEdits, nextFleet, nextStations, signals);
         nextFleet.ValidateTrainInWorld(candidate, beforeTrain, train);
+        if (!ReferenceEquals(signals, Signals)) signals.Validate(candidate);
         candidate.previousValidationIdentity = validationIdentity;
         return candidate;
     }
@@ -326,7 +333,7 @@ public sealed class MixedWorld
             }
             if (count > 0) nextSpatial = Spatial.WithEntities(updates.AsSpan(0, count));
         }
-        var candidate = new MixedWorld(this, nextSpatial, Voxels, voxelEdits, Fleet, nextStations);
+        var candidate = new MixedWorld(this, nextSpatial, Voxels, voxelEdits, Fleet, nextStations, Signals);
         candidate.previousValidationIdentity = validationIdentity;
         return candidate;
     }
@@ -432,7 +439,7 @@ public sealed class MixedWorld
         {
             var b = Profile.Resolve(r.Definition);
             if (b.Handler is not (RailwayHandler.Normal or RailwayHandler.Junction or RailwayHandler.Slope or RailwayHandler.Bridge or
-                RailwayHandler.Girder or RailwayHandler.Tunnel or RailwayHandler.Garage or RailwayHandler.Signal) || r.Pattern is < 0 or >= 60 ||
+                RailwayHandler.Girder or RailwayHandler.Tunnel or RailwayHandler.Garage) && !b.Handler.IsSignal() || r.Pattern is < 0 or >= 60 ||
                 b.Handler is RailwayHandler.Normal or RailwayHandler.Junction or RailwayHandler.Slope && b.Variant != r.Pattern ||
                 b.Handler != RailwayHandler.Slope && r.Pattern >= 28 ||
                 b.Handler == RailwayHandler.Slope && !slopeOwners.ContainsKey(v.OwnerId) ||
@@ -441,7 +448,7 @@ public sealed class MixedWorld
                 b.Handler != RailwayHandler.Signal && r.ControllerId != null || r.Variant < 0 ||
                 b.Handler is RailwayHandler.Normal or RailwayHandler.Junction or RailwayHandler.Slope && (r.Variant != 0 || r.Direction != 0) ||
                 b.Handler is RailwayHandler.Bridge && r.Variant > 5 ||
-                b.Handler is RailwayHandler.Girder or RailwayHandler.Signal && r.Variant > 3 ||
+                (b.Handler == RailwayHandler.Girder || b.Handler.IsSignal()) && r.Variant > 3 ||
                 b.Handler is RailwayHandler.Tunnel or RailwayHandler.Garage && r.Variant > 1)
                 throw new ArgumentException("Invalid rail component.");
             if (r.TerrainBackup is {} backup)
@@ -453,12 +460,12 @@ public sealed class MixedWorld
                 if (Enumerable.Range(0,4).Any(c => backup[c] > maximum))
                     throw new ArgumentException("Tunnel backup exceeds world height.");
             }
-            if (b.Handler is RailwayHandler.Bridge or RailwayHandler.Girder or RailwayHandler.Tunnel or RailwayHandler.Garage or RailwayHandler.Signal)
+            if (b.Handler is RailwayHandler.Bridge or RailwayHandler.Girder or RailwayHandler.Tunnel or RailwayHandler.Garage || b.Handler.IsSignal())
             {
                 if (r.Pattern >= 12) throw new ArgumentException("Special rail must have two straight ports.");
                 var (firstPort, secondPort) = NormalRailPatterns.Ports[r.Pattern];
                 if ((firstPort + 4) % 8 != secondPort || b.Handler != RailwayHandler.Girder && firstPort % 2 != 0 ||
-                    b.Handler == RailwayHandler.Signal && (r.Direction % 2 != 0 || firstPort != r.Direction && secondPort != r.Direction))
+                    b.Handler.IsSignal() && (r.Direction % 2 != 0 || firstPort != r.Direction && secondPort != r.Direction))
                     throw new ArgumentException("Invalid special rail orientation.");
             }
         }
@@ -579,12 +586,13 @@ public sealed class MixedWorld
     public MixedWorld Replace(long expectedRevision, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, SpeedLimits? speedLimits = null, FleetGraph? fleet = null,
         StationGraph? stations = null, CityGraph? city = null, IEnumerable<Location>? roadNotifications = null,
-        EconomyGraph? economy = null)
+        EconomyGraph? economy = null, TrainSignals? signals = null)
     {
         if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
         if (spatial.NextEntityId < Spatial.NextEntityId) throw new ArgumentException("Allocator rewind.");
         var members=voxels.ToImmutableArray();
         var limits=speedLimits ?? SpeedLimits.Clean(members.Where(v=>v.Traffic!=null).Select(v=>v.Position).ToHashSet());
+        signals = (signals ?? Signals).Clean(Profile, members, fleet ?? Fleet);
         city ??= City;
         // P8-04 owner teardown: an omitted economy follows removed owners in
         // this same successor (EconomyGraph.Retaining); a named one is used as is.
@@ -605,14 +613,14 @@ public sealed class MixedWorld
                 city = new(city.Profile, city.State with { Fences = retained });
         }
         var candidate = new MixedWorld(Profile, terrain, spatial, members, slopes, checked(Revision + 1),limits,fleet ?? Fleet,stations ?? Stations,city,
-            economy,previousSpatial);
+            economy,signals,previousSpatial);
         if (City != null)
         {
             var columns = ConductivityChanges(candidate);
             if (roadNotifications != null) columns.UnionWith(roadNotifications.Select(p => p with { Z = 0 }));
             var notified=CityHeat.NotifyChanges(candidate,columns);
             if (!ReferenceEquals(notified,candidate.City)) candidate=new(Profile,terrain,spatial,members,candidate.Slopes,candidate.Revision,
-                limits,candidate.Fleet,candidate.Stations,notified,candidate.Economy,candidate.Spatial);
+                limits,candidate.Fleet,candidate.Stations,notified,candidate.Economy,signals,candidate.Spatial);
         }
         // A graph is trivially its own successor (every revision and payload
         // equal); only a changed graph needs the identity walk.

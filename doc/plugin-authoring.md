@@ -199,6 +199,7 @@ credits and its notices:
 
 Contributions of the types `commercial`, `varHeightBuilding`,
 `HalfVoxelStructure`, `station`, `railStationary`, `railSignal`,
+`singleTrackSignal`, `passMonitorSignal`, `monitoringPoint`,
 `electricPole`, `specialRail`, `road`, `DummyCar`, `land` and
 `specialStructure` need one or more `<category byid="…"/>` elements. They
 must be direct children of the contribution. The IDs come from the game's
@@ -347,7 +348,9 @@ code is loaded and `codebase` is ignored.
 | `HalfVoxelStructure` | Half-tile building | Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
 | `station` | Station building | Same sprite model as `commercial`. |
 | `railStationary` | Rail accessory or pier | Same sprite model as `commercial`. |
-| `railSignal` | Signal | `<side>` left or right. |
+| `railSignal` | Signal | `<side>` left or right. Stops trains only when their diagram says so. |
+| `singleTrackSignal` | Signal that waits for free track | `<side>` as above. Holds a train until the track to the next one is free. |
+| `passMonitorSignal`, `monitoringPoint` | Signal that waits for a car, and the point it watches | `<side>` as above. Players link them in the game. |
 | `electricPole` | Overhead-line pole | |
 | `specialRail` | Bridge, tunnel or girder rail | |
 | `road` | Road style | |

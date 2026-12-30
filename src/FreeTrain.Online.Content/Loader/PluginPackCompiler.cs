@@ -1110,8 +1110,9 @@ public static partial class PluginPackCompiler
             };
             if (kind != null) AddRail(sr.Id, kind);
         }
+        var signalHandlers = contribs.OfType<RailSignalContributionRecord>().ToDictionary(s => s.Id, s => s.RailHandler);
         foreach (var r in recipes.Where(r => r.Handler is "electric-pole" or "signal"))
-            AddRail(r.Id, r.Handler == "signal" ? "signal" : "pole");
+            AddRail(r.Id, r.Handler == "signal" ? signalHandlers[r.Id] : "pole");
         const string crossingId = "{F4380415-A2F2-41d8-8FCD-ED25A470A84D}";
         AddRail(crossingId, "crossing");
         var bridgeId = contribs.OfType<SpecialRailContributionRecord>()

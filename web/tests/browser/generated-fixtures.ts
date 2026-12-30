@@ -66,6 +66,12 @@ export const fixtureFamilies = {
     suffixes: [''],
     consumers: [{file:'city-building.spec.ts',title:/P7-09|P7-10|P7-11|P7-12/}],
   },
+  trainSignals: {
+    env: 'FREETRAIN_TRAIN_SIGNALS_OUTPUT',
+    producers: ['Signal_browser_input_has_a_train_waiting_at_both_kinds_of_signal'],
+    suffixes: [''],
+    consumers: ['train-signals.spec.ts'],
+  },
   controllers: {
     env: 'FREETRAIN_CONTROLLER_FLEET_OUTPUT',
     producers: ['Manager_browser_input_is_source_built_deployed_stock'],

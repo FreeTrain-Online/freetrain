@@ -439,6 +439,7 @@ public sealed partial class SessionHost : IDisposable
                             case SetAuthoringModeCommand mode: code = SetAuthoringMode(queued.Participant,mode); break;
                             case EditCornerCommand edit when edit.Query != null: code = AuthoringTerrain.IsAction(edit.Query.Action)?CommitAuthoring(edit.Query):CommitCorner(edit.Query); break;
                             case EditRailwayCommand edit when edit.Query != null: code = CommitRailway(edit.Query); break;
+                            case LinkSignalCommand link when link.Signal != null && link.Expected != null && link.Points != null: code = LinkSignal(link); break;
                             case RenameStationCommand rename when rename.Name != null: code = RenameStationBuilding(rename); break;
                             case TradeLandCommand trade when trade.Query != null: code = CommitLand(trade); break;
                             case EditFixedCityCommand edit when edit.Query != null: code = CommitFixedCity(edit); break;

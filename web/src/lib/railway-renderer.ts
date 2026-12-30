@@ -16,6 +16,7 @@ import { roadDrawOrder, roadLayer, roadMask, roadStyle } from './road-art.ts';
 import { crossingFlash, isCrossing } from './crossing-art.ts';
 import { bundledProfiles } from './content-profiles.ts';
 import {isImmutable} from './immutable-sharing.ts';
+import {isSignalRule} from './train-signals.ts';
 const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 
 export interface RailwayTarget {
@@ -278,7 +279,7 @@ export class RailwayRenderPlan {
       }
       if(c.rail) {
         const r=c.rail,b=binding(r.definition);
-        if(b.handler==='signal') {
+        if(isSignalRule(b.handler)) {
           add(r.definition,'rail',{direction:r.direction},r.controllerId??undefined);
           add({packId:systemPackId,contributionId:`system:pattern/${r.pattern}`,recipeId:`system:pattern/${r.pattern}`},'rail',undefined,r.controllerId??undefined,r.definition);
         }else add(r.definition,'rail',['bridge','girder','tunnel','garage'].includes(b.handler)?{index:r.variant}:undefined,r.controllerId??undefined);

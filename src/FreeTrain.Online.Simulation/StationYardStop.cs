@@ -7,15 +7,19 @@ public sealed record DepartureBellIntent(long TrainId, long PlatformId, Definiti
 
 internal static class StationYardStop
 {
+    // The station that stops this train here, or null where it passes along the platform.
+    internal static StationBuilding? Host(MixedWorld world, FleetTrain train, StationPlatform platform, PlatformYard yard, FleetCarState.Inside head)
+    {
+        var position=StationStopGeometry.Index(platform.Length,train.Cars.Length,platform.Direction,head.Heading);
+        return position==null ||
+            yard.Location!=head.Location || position<0 || position>=platform.Length || position!=yard.Index
+            ? null : world.Stations!.HostStation(platform.Id);
+    }
     internal static FleetStopResult Dispatch(MixedWorld world, FleetTrain train, StationPlatform platform,
         PlatformYard yard, FleetHarborHandler? handler, GameTime? time, WeatherKind weather = WeatherKind.Clear)
     {
         var head=(FleetCarState.Inside)train.Head.State;
-        var position=StationStopGeometry.Index(platform.Length,train.Cars.Length,platform.Direction,head.Heading);
-        if(position==null ||
-            yard.Location!=head.Location || position<0 || position>=platform.Length || position!=yard.Index ||
-            world.Stations!.HostStation(platform.Id) is not {} station)
-            return new(train,FleetStopDecision.Proceed);
+        if(Host(world,train,platform,yard,head) is not {} station)return new(train,FleetStopDecision.Proceed);
 
         // Capture incoming count before controller-side reversal/re-placement.
         var count=train.StopCallCount;
@@ -29,7 +33,7 @@ internal static class StationYardStop
         else if(count!=0 && result.Decision.Action!=FleetStopAction.Wait &&
             result.Decision.Action is not (FleetStopAction.Forwarding or FleetStopAction.ReverseForwarding))
             exchange=StationPassengerExchange.Board(station,result.Train,
-                StationCatchment.Demand(world.Stations,station.Id,time ?? throw new ArgumentException("Boarding requires game time."),weather),
+                StationCatchment.Demand(world.Stations!,station.Id,time ?? throw new ArgumentException("Boarding requires game time."),weather),
                 stock.Create(result.Train.Cars.Length).PackedCapacity,stock.Amenity);
         return result with {Train=exchange?.Train ?? result.Train,Exchange=exchange,
             Bell=count!=0 && result.Decision.Action!=FleetStopAction.Wait && result.Train.Head.State is FleetCarState.Inside current

@@ -13,6 +13,7 @@ import type {Definition,Position,RailwayVoxel,SpatialEntity} from '../generated/
 import {validTerrain,certifyMixedTerrain,shareTerrainValidation,terrainById} from './terrain-state.ts';
 import {WorldSpace,cellKey,move} from './map-geometry.ts';
 import {maximumGameMinute} from './game-time.ts';
+import {isSignalRule,signalRules} from './train-signals.ts';
 export const railwayProfile=profile;
 const same=(a:Definition|null,b:Definition|null)=>a===b||!!a&&!!b&&a.packId===b.packId&&a.contributionId===b.contributionId&&a.recipeId===b.recipeId;
 const samePosition=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
@@ -64,6 +65,20 @@ function sameFleetMembership(a:MixedRead['fleet'],b:MixedRead['fleet']):boolean 
  const sameIds=(x:{id:string}[],y:{id:string}[])=>x===y||x.length===y.length&&x.every((v,i)=>v.id===y[i].id);
  return sameIds(a.groups,b.groups)&&sameIds(a.controllers,b.controllers)&&sameIds(a.trains,b.trains)&&
   a.trains.every((t,i)=>(t.state==='unplaced')===(b.trains[i].state==='unplaced')&&sameIds(t.cars,b.trains[i].cars));
+}
+const sameSignals=(a:MixedRead,b:MixedRead)=>a.signalLinks===b.signalLinks&&a.routeReservations===b.routeReservations;
+/** As TrainSignals.Validate: sorted links with both ends in place, and routes on track that never overlap. */
+function validSignals(m:MixedRead):boolean {
+ const links=m.signalLinks??[],reservations=m.routeReservations??[];
+ if(!links.length&&!reservations.length)return true;
+ const named=new Set([...links.flatMap(l=>[l.signal,l.point]),...reservations.flatMap(r=>r.voxels)].map(cellKey)),rails=new Map<number,string|undefined>();
+ for(const v of m.voxels){const rail=v.traffic?.rail;if(rail){const cell=cellKey(v.position);if(named.has(cell))rails.set(cell,railwayBinding(rail.definition)?.handler);}}
+ const order=(a:Position,b:Position)=>a.x-b.x||a.y-b.y||a.z-b.z,reserved=new Set<number>();
+ return links.every((l,i)=>rails.get(cellKey(l.signal))==='passmonitorsignal'&&rails.get(cellKey(l.point))==='monitoringpoint'&&
+   (i===0||(order(links[i-1].signal,l.signal)||order(links[i-1].point,l.point))<0))&&
+  reservations.every((r,i)=>(i===0||BigInt(reservations[i-1].trainId)<BigInt(r.trainId))&&
+   !!m.fleet?.trains.some(t=>t.id===r.trainId&&t.state!=='unplaced')&&
+   r.voxels.every(p=>{const cell=cellKey(p),free=!reserved.has(cell);reserved.add(cell);return free&&rails.has(cell);}));
 }
 /** What a successor changed about the entities of its validated predecessor. */
 export interface EntityChanges {
@@ -134,15 +149,15 @@ function railwayChecks(read:Snapshot,entities:Pick<EntityIndex,'has'>,voxels:Vox
   const r=c.rail;
   if(r){
    const b=binding(r.definition),h=b?.handler;
-   if(!h||!['normal','junction','slope','bridge','girder','tunnel','garage','signal'].includes(h)||
+   if(!h||!['normal','junction','slope','bridge','girder','tunnel','garage',...signalRules].includes(h)||
       ['normal','junction','slope'].includes(h)&&b!.variant!==r.pattern||h!=='slope'&&r.pattern>=28||h==='slope'&&!slopes.has(v.ownerId)||
       (r.terrainBackup!==null)!==(h==='tunnel')||r.controllerId!==null||
-      ['normal','junction','slope'].includes(h)&&(r.variant!==0||r.direction!==0)||h==='girder'&&r.variant>3||h==='signal'&&r.variant>3||
+      ['normal','junction','slope'].includes(h)&&(r.variant!==0||r.direction!==0)||h==='girder'&&r.variant>3||isSignalRule(h)&&r.variant>3||
       ['tunnel','garage'].includes(h)&&r.variant>1)return false;
    if(r.terrainBackup&&Object.values(r.terrainBackup).some(c=>c>4*(read.map.levels-v.position.z)-1))return false;
-   if(['bridge','girder','tunnel','garage','signal'].includes(h)){
+   if(['bridge','girder','tunnel','garage',...signalRules].includes(h)){
     const p=ports.normalRailPorts[r.pattern];if(!p||(p[0]+4)%8!==p[1]||h!=='girder'&&p[0]%2!==0||
-      h==='signal'&&(r.direction%2!==0||!p.includes(r.direction)))return false;
+      isSignalRule(h)&&(r.direction%2!==0||!p.includes(r.direction)))return false;
    }
   }
   if(c.road&&(!m.city||!cityProfile.roads.some(d=>same(d,c.road!.definition))||c.road.edges<1||(c.road.edges&~0x55)!==0)||c.car&&!m.fleet&&binding(c.car.definition)?.handler!=='car'||
@@ -276,6 +291,7 @@ export function certifySpace(previous:Snapshot,read:Snapshot):EntityChanges|unde
  // A retained pier can lose the track it supports.
  if(rebuilt.size&&!b.voxels.every(v=>v.kind!=='pier'||check.voxel(v)))return;
  if((voxelsRebuilt||a.speedLimits!==b.speedLimits)&&!check.speedLimits())return;
+ if((voxelsRebuilt||!sameSignals(a,b))&&!validSignals(b))return;
  return {moved,rebuilt,stationTracks};
 }
 /** Validates everything that is not spatial. Every certify function proves its section
@@ -317,6 +333,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
   read.requiredPacks[0].id===trusted.requiredPacks[0].id?trusted:undefined;
  const moved=successor&&movedEntities(successor,read);
  if(moved){
+  if(!sameSignals(successor!.mixed!,m)&&!validSignals(m))return false;
   shareOccupancy(successor!.entities!,read.entities);
   if(!validSections(successor!,read,{moved,rebuilt:new Set(),stationTracks:false}))return false;
   shareTerrainValidation(successor!,read);validatedMixed.add(read);return true;
@@ -336,7 +353,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  const {voxels,owners}=index,slopes=new Map(m.slopes.map(s=>[s.entityId,s]));
  if(slopes.size!==m.slopes.length||[...slopes.keys()].some(id=>!owners.has(id)))return false;
  const check=railwayChecks(read,entities,voxels,owners,slopes),foreign=new Set(spatialOwners(m).flatMap(rows=>(rows??[]).map(o=>o.id)));
- if(!check.speedLimits())return false;
+ if(!check.speedLimits()||!validSignals(m))return false;
  for(const e of read.entities)if(!terrainIds.has(e.id)&&!foreign.has(e.id)&&!check.entity(e))return false;
  const cars=new Set<string>();
  for(const v of m.voxels){

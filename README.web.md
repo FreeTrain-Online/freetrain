@@ -239,6 +239,12 @@ the controller manager to configure its location in a chosen timetable. Simple
 passes without waiting; signals exchange no passengers. Save/reopen retains the
 settings and pending waits, with no controller assigned to the signal itself.
 
+Two more kinds of signal hold trains whatever their diagram. A **single-track signal** reserves the
+track up to the next one before it lets a train go. A **pass-monitor signal** (nanashi's plugin from ExAV
+2.0.2.1) holds a train until a car stands on a linked **monitoring point**; choose *Link monitoring points*
+in the Signals task to link them. While the task is open, or one of them is selected, the map shows the links and
+the reserved track.
+
 [P4-14 Tunnel](doc/parity/parity-tunnel-tool.md) adds the EN/JA **Tunnel** task (**U**):
 cardinal routes through actual Mountains, mixed tunnel/ordinary rail, saved
 corner restoration and source before/after artwork. Construction charges only

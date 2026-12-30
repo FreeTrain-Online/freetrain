@@ -31,6 +31,8 @@
   import TrainColorControls from './TrainColorControls.svelte';
   import TrainInformation from './TrainInformation.svelte';
   import StationInformation from './StationInformation.svelte';
+  import SignalInformation from './SignalInformation.svelte';
+  import {signalRule} from './lib/train-signals.ts';
   import StationList from './StationList.svelte';
   import { stationCatalog } from './lib/station-building-edit.ts';
   import FleetDeploymentControls from './FleetDeploymentControls.svelte';
@@ -87,7 +89,7 @@
   import { speedLimitAt } from './lib/speed-limit-display.ts';
   import { terrainDescription } from './lib/ground-cover.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  import {signalTypes,speedTypes,catalogBrowsableCategories,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
+  import {signalTitle,speedTypes,catalogBrowsableCategories,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import WorldLoading from './WorldLoading.svelte';
@@ -336,6 +338,7 @@
   const selectedRoadCar = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'accessory' ? roadCar(railwayVoxel?.traffic?.accessory?.definition.contributionId) : undefined);
   const selectedRoadAccessory = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'accessory' ? roadAccessory(railwayVoxel?.traffic?.accessory?.definition.contributionId) : undefined);
   const railwayDefinition = $derived(mapSelection?.kind === 'railway' ? mapSelection.component==='speedLimit' ? speedLimitAt(read?.mixed?.speedLimits,mapSelection.position,mapSelection.definition) : mapSelection.component==='rail' ? railwayVoxel?.traffic?.rail?.definition : mapSelection.component==='accessory' ? railwayVoxel?.traffic?.accessory?.definition : mapSelection.component==='platform' ? railwayVoxel?.traffic?.platform ?? (selectedPlatform?.kind==='wide'&&selectedPlatform.id===mapSelection.id ? read?.entities?.find(e=>e.id===selectedPlatform.id)?.definition : undefined) : railwayVoxel?.definition : undefined);
+  const selectedSignalRule = $derived(mapSelection?.kind==='railway'&&mapSelection.component==='rail'?signalRule(railwayDefinition?.contributionId):undefined);
   const selectedSpeed = $derived(mapSelection?.kind === 'railway' && mapSelection.component === 'speedLimit' ? speedTypes.find(s=>s.id===railwayDefinition?.contributionId) : undefined);
   const selectedTerrain = $derived(mapSelection?.kind === 'terrain' && read ? terrainDescription(read, mapSelection.position, mapSelection.surface, view.locale, inspectedCatalog) : undefined);
   const mapObjectPosition = $derived(fleetCar?.state.location ?? train?.position ?? mapSelection?.position);
@@ -930,10 +933,14 @@
               mapSelection.component==='accessory'&&selectedRoadCar?`${text.roadCarTask}: ${roadCarTitle(selectedRoadCar,view.locale)} · ${roadCarColorLabel(railwayVoxel?.traffic?.accessory?.color??0,view.locale)}`:
               mapSelection.component==='accessory'&&selectedRoadAccessory?`${text.roadAccessoryType}: ${roadAccessoryTitle(selectedRoadAccessory,view.locale,inspectedCatalog)}`:
               selectedSpeed?`${text.speedTask} · ${text[selectedSpeed.label]}`:
+              selectedSignalRule?signalTitle(railwayDefinition.contributionId,view.locale):
               text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
             <ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>
             {#if railwayVoxel?.traffic?.rail?.controllerId}<p>{text.controller}: {railwayVoxel?.traffic.rail.controllerId}</p>{/if}
-            {#if railwayVoxel?.traffic?.rail&&signalTypes.some(s=>s.id===railwayDefinition.contributionId)}
+            {#if railwayVoxel&&selectedSignalRule&&selectedSignalRule!=='signal'}
+              {#key `${read!.worldEpoch}/${railwayVoxel.position.x},${railwayVoxel.position.y},${railwayVoxel.position.z}`}<SignalInformation {model} {view} position={railwayVoxel.position} rule={selectedSignalRule} disabled={clockDisabled||synchronizing} onlink={()=>request(()=>{const p={...railwayVoxel!.position};panel=undefined;map.linkSignal(p);})}/>{/key}
+            {/if}
+            {#if railwayVoxel?.traffic?.rail&&selectedSignalRule==='signal'}
               <FleetControllerManager {model} {view} location={railwayVoxel?.position} disabled={clockDisabled||synchronizing}/>
             {/if}
             {#if railwayVoxel?.supportedOwnerId}<p>{text.railwaySupportedOwner}: {railwayVoxel?.supportedOwnerId}</p>{/if}

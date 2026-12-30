@@ -92,8 +92,8 @@ public static class LegacyWorldMapper
     };
 
     /// <summary>The signals of nanashi's PassMonitorSignal and BlockSystem plugins: ordinary straight track with a
-    /// <c>type</c> and a <c>direction</c>, as <c>SignalRailRoad</c>. The port has no such signals, so the cascade leaves
-    /// plain track (D1); without this the rails would go too. Neither plugin is part of ExAV's source.</summary>
+    /// <c>type</c> and a <c>direction</c>, as <c>SignalRailRoad</c>. The port has the first plugin's signals; block signals
+    /// leave plain track (D1), and without this their rails would go too. Neither plugin is part of ExAV's source.</summary>
     internal static readonly IReadOnlySet<string> PluginSignalTypes = new HashSet<string>(StringComparer.Ordinal)
     {
         Rail + "signal.passmonitor.PassMonitorSignal",
@@ -391,7 +391,7 @@ public static class LegacyWorldMapper
             var development = Development(root);
             var landValue = LandValue(Object(root, "landValue"));
             var account = Account(Object(root, "account"));
-            var (histories, markets, bank, stock, speed) = OtherObjects(root);
+            var (histories, markets, bank, stock, speed, links) = OtherObjects(root);
             var listeners = Listeners();
 
             return new LegacyWorldModel
@@ -427,6 +427,7 @@ public static class LegacyWorldMapper
                 Bank = bank,
                 StockMarket = stock,
                 SpeedLimit = speed,
+                SignalLinks = links,
                 // A plan can be read twice: as a construction site's completion and as a search plan's plan.
                 Contributions = contributions.DistinctBy(r => (r.HolderId, r.Slot)).OrderBy(r => r.HolderId).ThenBy(r => r.Slot, StringComparer.Ordinal).ToArray(),
                 Omissions = omissions.OrderBy(o => o.SourceId).ToArray(),
@@ -1167,13 +1168,14 @@ public static class LegacyWorldMapper
             return new(Long(c, "_liquidAssets"), Long(c, "_totalDebts"), debts);
         }
 
-        private (List<LegacyTransactionHistory>, List<LegacySubsidiaryMarket>, LegacyBank?, LegacyStockMarket?, LegacySpeedLimit?) OtherObjects(LegacyClass root)
+        private (List<LegacyTransactionHistory>, List<LegacySubsidiaryMarket>, LegacyBank?, LegacyStockMarket?, LegacySpeedLimit?, LegacySignalLinks?) OtherObjects(LegacyClass root)
         {
             var histories = new List<LegacyTransactionHistory>();
             var markets = new List<LegacySubsidiaryMarket>();
             LegacyBank? bank = null;
             LegacyStockMarket? stock = null;
             LegacySpeedLimit? speed = null;
+            LegacySignalLinks? links = null;
             LegacyRandomState? random = null;
             int? module = null;
             LegacyClass? economy = null;
@@ -1210,6 +1212,14 @@ public static class LegacyWorldMapper
                     case "freetrain.world.rail.SpeedLimit":
                         speed = new(id, Locations(v, "lowSpeedLimit"), Locations(v, "mediumSpeedLimit"), Locations(v, "fastSpeedLimit"));
                         break;
+                    case Rail + "signal.passmonitor.RelationHolder":
+                        // The field is "relationlist" in the test build of 2008 and "relations" in the plugin of 2010.
+                        links = new(id, ListItems(Object(v, Find(v, "relationlist") is null ? "relations" : "relationlist")).Select(item =>
+                        {
+                            var relation = Class(item, v);
+                            return (Ref(relation, "signal") ?? 0, Ref(relation, "point") ?? 0);
+                        }).ToArray());
+                        break;
                     case "freetrain.world.development.LandValue":
                         break; // the same object as World.landValue
                     default:
@@ -1219,7 +1229,7 @@ public static class LegacyWorldMapper
                 }
             }
             if (economy is not null) stock = Stock(economyId, economy, random, module);
-            return (histories.OrderBy(h => h.SourceId).ToList(), markets.OrderBy(m => m.SourceId).ToList(), bank, stock, speed);
+            return (histories.OrderBy(h => h.SourceId).ToList(), markets.OrderBy(m => m.SourceId).ToList(), bank, stock, speed, links);
         }
 
         private LegacyLocation[] Locations(LegacyClass c, string member) =>

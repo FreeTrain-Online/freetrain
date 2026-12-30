@@ -24,7 +24,7 @@ public static class PluginXmlParser
     public static readonly FrozenSet<string> CategoryRequiredTypes = new[]
     {
         "commercial", "varHeightBuilding", "HalfVoxelStructure", "station",
-        "railStationary", "railSignal", "electricPole", "specialRail",
+        "railStationary", "railSignal", "singleTrackSignal", "passMonitorSignal", "monitoringPoint", "electricPole", "specialRail",
         "road", "DummyCar", "land", "specialStructure"
     }.ToFrozenSet(StringComparer.Ordinal);
 
@@ -43,7 +43,7 @@ public static class PluginXmlParser
     public static readonly FrozenSet<string> KnownContributionTypes = new[]
     {
         "picture", "commercial", "varHeightBuilding", "HalfVoxelStructure",
-        "station", "railStationary", "railSignal", "electricPole",
+        "station", "railStationary", "railSignal", "singleTrackSignal", "passMonitorSignal", "monitoringPoint", "electricPole",
         "specialRail", "road", "DummyCar", "land", "trainCar", "train",
         "colorMapTrainPicture", "trainDepartureBell", "bgm", "specialStructure", "colorScheme",
         // Core-only reserved types
@@ -567,12 +567,12 @@ public static class PluginXmlParser
                 return new RailStationaryContributionRecord(id, pluginId, sourcePath, line, cats,
                     Str("name"), Str("group"), price, sx, sy, h, spr);
             }
-            case "railSignal":
+            case "railSignal" or "singleTrackSignal" or "passMonitorSignal" or "monitoringPoint":
             {
                 var side = Str("side");
                 if (side is not ("left" or "right")) throw new InvalidDataException($"<side> must be 'left' or 'right' (got '{side}').");
                 var pic = cel.Element("picture") ?? throw new InvalidDataException("Missing <picture>.");
-                return new RailSignalContributionRecord(id, pluginId, sourcePath, line, cats, Str("name"), side, pic);
+                return new RailSignalContributionRecord(id, pluginId, sourcePath, line, cats, Str("name"), side, pic, type);
             }
             case "electricPole":
             {

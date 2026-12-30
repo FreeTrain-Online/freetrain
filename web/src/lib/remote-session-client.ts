@@ -4,7 +4,7 @@ import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
 import { MoneyLimitError, type CheckpointError, type ConnectionStatus, type LoadingWorld, type Participants, type ReadState, type SessionClient } from './session-client.ts';
-import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseLandValueMap, parseAccountReport, parseAccountHistory, parseSubsidiaryMarket, parseBalanceSheet, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
+import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseSignalStatus, parseStationInformation, parseLandValueMap, parseAccountReport, parseAccountHistory, parseSubsidiaryMarket, parseBalanceSheet, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
 import {snapshotRead} from './live-mixed-state.ts';
@@ -342,6 +342,15 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       const map=parseLandValueMap(await response.json());
       if(disposed||join!==identity||status!=='ready'||map.query.expectedWorldEpoch!==query.expectedWorldEpoch)throw new Error('Stale land value map');
       return map;
+    },
+    async signalStatus(query,signal) {
+      const identity=join;
+      if(disposed||status!=='ready'||!identity)throw new Error('Unavailable');
+      const response=await fetch(`/api/railway/signal?${selectedCompatibility}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),credentials:'same-origin',signal:AbortSignal.any([signal,controller.signal,AbortSignal.timeout(10000)])});
+      if(!response.ok)throw new Error('Signal status unavailable');
+      const result=parseSignalStatus(await response.json());
+      if(disposed||join!==identity||status!=='ready'||JSON.stringify(result.query)!==JSON.stringify(query))throw new Error('Stale signal status');
+      return result;
     },
     async stationInformation(query,signal) {
       const identity=join;

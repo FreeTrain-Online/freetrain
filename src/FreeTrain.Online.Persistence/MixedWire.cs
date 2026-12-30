@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Simulation;
@@ -116,6 +117,8 @@ public static class MixedWire
     // A voxel's accessory colour depends on its profile, so rows are shared per profile.
     private static readonly ConditionalWeakTable<RailwayProfile, SharedRows<RailwayVoxel, RailwayVoxelRead>> voxels = new();
     private static readonly SharedRows<SpeedLimits, SpeedLimitsRead> speedLimits = new(l => new(l.Low.Select(P).ToArray(),l.Medium.Select(P).ToArray(),l.Fast.Select(P).ToArray()));
+    private static readonly SharedRows<SignalLink[], SignalLinkRead[]> signalLinks = new(l => l.Select(r => new SignalLinkRead(P(r.Signal),P(r.Point))).ToArray());
+    private static readonly SharedRows<RouteReservation, RouteReservationRead> reservations = new(r => new(r.TrainId,r.Voxels.Select(P).ToArray()));
     private static MixedRead Read(MixedConstructionState state, ConstructionAccountsRead accounts, bool share = false)
     {
         var w = state.World; var a = state.Accounts;
@@ -128,7 +131,9 @@ public static class MixedWire
             w.Slopes.OrderBy(s => s.EntityId).Select(s => new SlopeOwnerRead(s.EntityId,s.Climb.Index)).ToArray(),
             accounts,
             w.SpeedLimits.Locations.Any() ? speedLimits.Read(w.SpeedLimits,share) : null, FleetWire.Read(w.Fleet,share), StationGraph: StationWire.Read(w.Stations,share),
-            City: CityWire.Read(w.City,share), Economy: EconomyWire.Read(w.Economy,share));
+            City: CityWire.Read(w.City,share), Economy: EconomyWire.Read(w.Economy,share),
+            SignalLinks: w.Signals.Links.IsEmpty ? null : signalLinks.Read(ImmutableCollectionsMarshal.AsArray(w.Signals.Links)!,share),
+            RouteReservations: w.Signals.Reservations.IsEmpty ? null : w.Signals.Reservations.Select(r => reservations.Read(r,share)).ToArray());
     }
     public static IReadOnlyDictionary<string, Action> ConstructionBindings(MixedRead data) => data.Voxels
         .Where(v => v.Construction is {State: < 4}).ToDictionary(v => StationaryConstruction.Handler(new(
@@ -175,10 +180,21 @@ public static class MixedWire
             data.Slopes.Select(s => new SlopeOwnership(s.EntityId,new(s.Climb))),data.GeometryRevision,
             data.SpeedLimits is {} limits ? new SpeedLimits(Locations(limits.Low),Locations(limits.Medium),Locations(limits.Fast)) : null,
             FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(stations, profile.Stations), city,
-            EconomyWire.Restore(data.Economy));
+            EconomyWire.Restore(data.Economy),Signals(data));
         var accounts = ConstructionAccounts.Restore(new(data.Accounts.InitialCash,new(data.Accounts.BankruptcyIncrement,data.Accounts.HardBankruptcy ?? false),
             data.Accounts.Transactions.Select(RestoreTransaction).ToImmutableArray(),RestoreBaseline(data.Accounts.Baseline)));
         return new(world,accounts);
+    }
+    // An empty list is never written, so it is refused rather than read as absent.
+    private static TrainSignals? Signals(MixedRead data)
+    {
+        if (data.SignalLinks == null && data.RouteReservations == null) return null;
+        if (data.SignalLinks is { Length: 0 or > TrainSignals.MaximumLinks } || data.RouteReservations is { Length: 0 or > StockAdmission.MaximumFleetTrains } ||
+            data.RouteReservations?.Any(r => r.Voxels.Length > SingleTrackRoute.MaximumVoxels) == true)
+            throw new ArgumentException("Invalid train signal state.");
+        static Location L(PositionRead p) => new(p.X,p.Y,p.Z);
+        return new((data.SignalLinks ?? []).Select(l => new SignalLink(L(l.Signal),L(l.Point))).ToImmutableArray(),
+            (data.RouteReservations ?? []).Select(r => new RouteReservation(r.TrainId,r.Voxels.Select(L).ToImmutableArray())).ToImmutableArray());
     }
     public static MixedRead Read(MixedSessionState state)
     {
@@ -229,7 +245,8 @@ public static class MixedWire
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
                     city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback),
-                data.Economy, Read(state.DefaultBell), state.Construction.Accounts.Settings.Hard ? true : null, Read(state.Weather), Waiting(state))
+                data.Economy, Read(state.DefaultBell), state.Construction.Accounts.Settings.Hard ? true : null, Read(state.Weather), Waiting(state),
+                data.SignalLinks, data.RouteReservations)
         };
     }
     private static StationWaitingRead[]? Waiting(MixedSessionState state)

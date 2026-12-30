@@ -212,6 +212,7 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(EditCornerCommand), "editCorner")]
 [JsonDerivedType(typeof(SetAuthoringModeCommand), "setAuthoringMode")]
 [JsonDerivedType(typeof(EditRailwayCommand), "editRailway")]
+[JsonDerivedType(typeof(LinkSignalCommand), "linkSignal")]
 [JsonDerivedType(typeof(CancelCityConstructionCommand), "cancelCityConstruction")]
 [JsonDerivedType(typeof(TradeLandCommand), "tradeLand")]
 [JsonDerivedType(typeof(EditFixedCityCommand), "editFixedCity")]
@@ -387,6 +388,8 @@ public sealed record RailwayQuery(long ExpectedWorldEpoch, long ExpectedGeometry
     // contribution to place; null for removal.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AccessoryType = null);
 public sealed record EditRailwayCommand(RailwayQuery Query) : CommandPayload;
+// Points is the complete new set for this pass-monitor signal; Expected is the set it replaces.
+public sealed record LinkSignalCommand(PositionRead Signal, PositionRead[] Expected, PositionRead[] Points) : CommandPayload;
 public sealed record RoadPatternRead(DefinitionRead Definition, int Mask);
 public sealed record RailwayRouteCellRead(PositionRead Position, int? BeforePattern, int? AfterPattern, bool ProtectedByCar,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadPatternRead? BeforeRoad = null,
@@ -446,7 +449,12 @@ public sealed record MixedRead(long GeometryRevision, long NextEntityId, Railway
     // The default departure bell; absent means the standard bell.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null,
     // Shared seasonal weather; absent means initial Clear (changedMinute 0).
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WeatherRead? Weather = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WeatherRead? Weather = null,
+    // Absent when a world has none: links of pass-monitor signals, and track reserved by single-track signals.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SignalLinkRead[]? SignalLinks = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RouteReservationRead[]? RouteReservations = null);
+public sealed record SignalLinkRead(PositionRead Signal, PositionRead Point);
+public sealed record RouteReservationRead(long TrainId, PositionRead[] Voxels);
 public sealed record WeatherRead(string Kind, long ChangedMinute);
 public sealed record SpeedLimitsRead(PositionRead[] Low, PositionRead[] Medium, PositionRead[] Fast);
 
@@ -518,3 +526,11 @@ public sealed record StationInformationQuery(long ExpectedWorldEpoch, long Expec
     long StationId, long PlatformId, long TrainId, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Latest = false);
 public sealed record StationInformationRead(StationInformationQuery Query, int? Demand, int? Waiting,
     int? AverageBoarded, int? AverageAlighted, int? StopIndex, int? YardIndex, long? ControllerId, string Reason, int WaitMinutes, long ObservedRevision, long ObservedMinute);
+
+// Read-only: what a single-track signal answers the train standing at it now.
+public sealed record SignalStatusQuery(long ExpectedWorldEpoch, PositionRead Signal);
+/// <param name="Cars">Cars of a train stopped here that stand clear of the nearest junction behind the signal.</param>
+/// <param name="TrainId">The train standing at the signal and facing it.</param>
+/// <param name="WaitingFor">The trains on its way, nearest first. Empty when it may go.</param>
+/// <param name="Complete">False when the route is too long to find its end.</param>
+public sealed record SignalStatusRead(SignalStatusQuery Query, int Cars, long? TrainId, long[] WaitingFor, int RouteLength, bool Complete);

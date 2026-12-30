@@ -44,6 +44,9 @@ categoryRequiredType =
   | "station"
   | "railStationary"
   | "railSignal"
+  | "singleTrackSignal"
+  | "passMonitorSignal"
+  | "monitoringPoint"
   | "electricPole"
   | "specialRail"
   | "road"
@@ -63,6 +66,7 @@ contribution =
   | stationContribution
   | railStationaryContribution
   | railSignalContribution
+  | trainSignalContribution
   | electricPoleContribution
   | specialRailContribution
   | roadContribution
@@ -227,6 +231,20 @@ railSignalContribution =
     ( element name { text }
     & element side { "left" | "right" }?
     & element price { xsd:integer }?
+    & pictureElement
+    & category+
+    )
+  }
+
+# 7b. Signals that hold a train, and the point a pass-monitor signal watches
+trainSignalContribution =
+  element contribution {
+    ( attribute type { "singleTrackSignal" }
+    | attribute type { "passMonitorSignal" }
+    | attribute type { "monitoringPoint" } ),
+    contributionId,
+    ( element name { text }
+    & element side { "left" | "right" }?
     & pictureElement
     & category+
     )

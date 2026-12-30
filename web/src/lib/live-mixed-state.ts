@@ -160,6 +160,11 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
   if (patch.hardBankruptcy) next.hardBankruptcy = true;
   const limits = field(before.speedLimits, patch.speedLimits);
   if (limits) next.speedLimits = limits;
+  const signalLinks = field(before.signalLinks, patch.signalLinks);
+  if (signalLinks) next.signalLinks = signalLinks;
+  // The server omits the list when no train has a reservation.
+  const reservations = rows(before.routeReservations ?? [], patch.routeReservations, row => row.trainId);
+  if (reservations.length) next.routeReservations = reservations as typeof next.routeReservations;
   const defaultBell = field(before.defaultBell, patch.defaultBell);
   if (defaultBell) next.defaultBell = defaultBell;
   const weather = field(before.weather, patch.weather);

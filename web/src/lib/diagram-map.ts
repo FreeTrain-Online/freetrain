@@ -13,7 +13,7 @@ export interface DiagramTarget {kind:'harbor'|'junction';object:'station'|'signa
 export interface JunctionArrow {position:Position;heading:Heading;/** Rules can send trains another way. */ruled:boolean}
 type Diagram={readonly junctions?:readonly {readonly location:Position;readonly defaultRoute:'straight'|'curve';readonly rules?:readonly unknown[]}[]};
 const same=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
-const signals=new Set(signalTypes.map(s=>s.id));
+const signals=new Set(signalTypes.filter(s=>s.rule==='signal').map(s=>s.id));
 const isJunction=(pattern:number|undefined):pattern is number=>pattern!==undefined&&pattern>=12&&pattern<28;
 
 /** What a click sets up. `picked` is the picture under the pointer; `location` is the rail or ground there, so that a

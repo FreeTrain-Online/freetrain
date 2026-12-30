@@ -176,8 +176,9 @@ public static partial class PluginPackCompiler
             };
             if (kind != null) AddRail(sr.Id, kind);
         }
+        var signalHandlers = contribs.OfType<RailSignalContributionRecord>().ToDictionary(s => s.Id, s => s.RailHandler);
         foreach (var r in recipes.Where(r => r.Handler is "electric-pole" or "signal"))
-            AddRail(r.Id, r.Handler == "signal" ? "signal" : "pole");
+            AddRail(r.Id, r.Handler == "signal" ? signalHandlers[r.Id] : "pole");
         var groupCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         var stationaryTypes = new List<object>();
         foreach (var st in contribs.OfType<RailStationaryContributionRecord>())

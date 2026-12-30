@@ -41,6 +41,8 @@ export interface SessionClient {
   previewPassage?(query:import('../generated/contracts.ts').PassageQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').PassagePreview>;
   previewThinPlatform?(query:import('../generated/contracts.ts').ThinPlatformQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').ThinPlatformPreview>;
   landValueMap?(query:import('../generated/contracts.ts').LandValueMapQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').LandValueMap>;
+  /** What a single-track signal answers the train standing at it. */
+  signalStatus?(query:import('../generated/contracts.ts').SignalStatusQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').SignalStatus>;
   stationInformation?(query:import('../generated/contracts.ts').StationInformationQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').StationInformation>;
   accountReport?(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').AccountReport>;
   accountHistory?(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').AccountHistoryReport>;

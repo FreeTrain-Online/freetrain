@@ -406,6 +406,9 @@ public sealed record LegacyStockMarket(int SourceId, int? EventsId, LegacyTrend 
     public IReadOnlyList<long> NextEventDays { get; init; } = [];
 }
 
+/// <summary>nanashi's <c>RelationHolder</c>: each pair names the rail road of a pass-monitor signal and of a monitoring point.</summary>
+public sealed record LegacySignalLinks(int SourceId, IReadOnlyList<(int SignalId, int PointId)> Links);
+
 public sealed record LegacySpeedLimit(int SourceId, IReadOnlyList<LegacyLocation> Low, IReadOnlyList<LegacyLocation> Medium, IReadOnlyList<LegacyLocation> Fast);
 
 // ------------------------------------------------------------------------------------------------ omissions, dropped state, references
@@ -477,6 +480,7 @@ public sealed class LegacyWorldModel
     public required LegacyBank? Bank { get; init; }
     public required LegacyStockMarket? StockMarket { get; init; }
     public required LegacySpeedLimit? SpeedLimit { get; init; }
+    public LegacySignalLinks? SignalLinks { get; init; }
 
     public required IReadOnlyList<LegacyContributionReference> Contributions { get; init; }
     public required IReadOnlyList<LegacyOmission> Omissions { get; init; }

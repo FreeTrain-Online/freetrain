@@ -537,6 +537,27 @@ public static class NetworkEndpoints
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
+        app.MapPost("/api/railway/signal", async Task<IResult> (HttpContext context) =>
+        {
+            if (!Authorized(context)) return Results.Unauthorized();
+            if (!Compatible(context)) return Results.StatusCode(426);
+            try
+            {
+                using var buffer = new MemoryStream(); var chunk = new byte[1024]; int count;
+                while ((count = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
+                {
+                    if (buffer.Length + count > MaximumMessageBytes) return Results.StatusCode(413);
+                    buffer.Write(chunk,0,count);
+                }
+                var query = JsonSerializer.Deserialize<SignalStatusQuery>(buffer.ToArray(),NetworkSession.Json);
+                if (query == null) return Results.BadRequest(new { code = "invalidInput" });
+                return Results.Json(session.SignalStatus(query),NetworkSession.Json);
+            }
+            catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
+            { return Results.BadRequest(new { code = "invalidInput" }); }
+            catch (InvalidOperationException ex)
+            { return Results.Json(new { code = ex.Message },statusCode:409); }
+        });
         app.MapPost("/api/railway/preview", async Task<IResult> (HttpContext context) =>
         {
             if (!Authorized(context)) return Results.Unauthorized();
@@ -1131,6 +1152,8 @@ public static class NetworkEndpoints
             edit.Query.SignalDirection is 0 or 2 or 4 or 6 &&
             edit.Query.SignalType is {Length: > 0 and <= 512} &&
             edit.Query.TunnelRouting is "exact" or "portals" or "portals-auto",
+        LinkSignalCommand link => link.Signal != null && link.Expected is {Length: <= SessionHost.MaximumSignalPoints} && link.Points is {Length: <= SessionHost.MaximumSignalPoints} &&
+            !link.Expected.Contains(null) && !link.Points.Contains(null),
         EditCornerCommand edit => edit.Query != null && edit.Query.Position != null && edit.Query.ExpectedWorldEpoch >= 0 && edit.Query.ExpectedGeometryRevision >= 0 && (edit.Query.Action is "raise" or "lower" or "placeTerrace" or "removeTerrace" or "placeCut" or "removeCut" or "plantForest" or "placeCreek" || edit.Query.Action == "repair" && edit.Query.Rectangle != null),
         BuildTrackCommand build => build.Position != null && build.Shape != null,
         SetControllerCommand controller => controller.ExpectedRevision >= 0 && !string.IsNullOrWhiteSpace(controller.TrainId) && !string.IsNullOrWhiteSpace(controller.LeaseId) && controller.Controller is "manual" or "automatic",

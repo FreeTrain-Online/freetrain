@@ -69,7 +69,8 @@ internal static class LiveMixedDifference
             Section(before.Economy, after.Economy, Economy),
             Equal(before.Rescues, after.Rescues) ? null : after.Rescues,
             Field(before.DefaultBell, after.DefaultBell), after.HardBankruptcy, Field(before.Weather, after.Weather),
-            Field(before.Waiting, after.Waiting));
+            Field(before.Waiting, after.Waiting), Field(before.SignalLinks, after.SignalLinks),
+            Rows(before.RouteReservations ?? [], after.RouteReservations ?? [], row => Id(row.TrainId)));
 
     // Every car on a voxel belongs to the attached fleet, whose own changes place it.
     private static bool EqualButCar(RailwayVoxelRead left, RailwayVoxelRead right) => Equal(left, right) ||

@@ -293,7 +293,7 @@ public sealed class MixedSessionState
         if(World.Economy != null && candidate.World.Economy == null) throw new ArgumentException("Cannot discard economy graph.");
         if (!candidate.World.IsValidatedSuccessorOf(World))
             World.Replace(World.Revision,candidate.World.Terrain,candidate.World.Spatial.Capture(),candidate.World.Voxels,candidate.World.Slopes,
-                candidate.World.SpeedLimits,candidate.World.Fleet,candidate.World.Stations,candidate.World.City,economy:candidate.World.Economy);
+                candidate.World.SpeedLimits,candidate.World.Fleet,candidate.World.Stations,candidate.World.City,economy:candidate.World.Economy,signals:candidate.World.Signals);
         var before=Construction.Accounts; var after=candidate.Accounts;
         if (!ReferenceEquals(before, after) && (before.InitialCash != after.InitialCash || before.Settings != after.Settings || !ReferenceEquals(before.Baseline,after.Baseline) ||
             after.Transactions.Length < before.Transactions.Length ||

@@ -97,9 +97,9 @@ public static class FleetDeployment
 // Shared complete-consist publication for placement, withdrawal and movement.
 internal static class FleetOccupancy
 {
-    internal static MixedWorld ReplaceTrain(MixedWorld w,FleetTrain train,StationBuilding? station=null)
+    internal static MixedWorld ReplaceTrain(MixedWorld w,FleetTrain train,StationBuilding? station=null,TrainSignals? signals=null)
     {
-        if (w.ReplaceTrainMove(w.Revision, train, station) is {} fast) return fast;
+        if (w.ReplaceTrainMove(w.Revision, train, station, signals) is {} fast) return fast;
         var f=w.Fleet!;
         var graph=new FleetGraph(f.Profile,f.RootGroupId,f.Trains.Select(t=>t.Id==train.Id?train:t),f.Groups,f.Controllers,f.ColorTest);
         var slots=train.Cars.Where(c=>c.State is FleetCarState.Inside).ToDictionary(c=>((FleetCarState.Inside)c.State).Location);
@@ -121,7 +121,7 @@ internal static class FleetOccupancy
         }
         var spatial=new SpatialState(w.Spatial.NextEntityId,w.Spatial.Entities.Select(e=>e.Id==station?.Id
             ?e with {Revision=station.Revision}:changed.Contains(e.Id)?e with {Revision=checked(e.Revision+1)}:e).ToImmutableArray());
-        return w.Replace(w.Revision,w.Terrain,spatial,voxels,w.Slopes,w.SpeedLimits,graph,stations);
+        return w.Replace(w.Revision,w.Terrain,spatial,voxels,w.Slopes,w.SpeedLimits,graph,stations,signals:signals);
     }
 }
 

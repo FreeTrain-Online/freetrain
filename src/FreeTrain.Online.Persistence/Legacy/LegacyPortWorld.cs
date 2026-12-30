@@ -254,7 +254,7 @@ public static partial class LegacyPortWorldBuilder
             var entities = terrainWorld.Spatial.Entities.AddRange(railway.Entities).AddRange(stations.Entities).AddRange(city.Entities)
                 .Sort((a, b) => a.Id.CompareTo(b.Id));
             var world = new MixedWorld(profile, terrainWorld, new(nextId, entities), railway.Voxels.Values, railway.Slopes, revision: 1,
-                speedLimits: railway.SpeedLimits, fleet: fleet, stations: stations.Graph, city: city.Graph, economy: economy);
+                speedLimits: railway.SpeedLimits, fleet: fleet, stations: stations.Graph, city: city.Graph, economy: economy, signals: railway.Signals);
             var construction = new MixedConstructionState(world, accounts);
             return new MixedSessionState(construction, TerrainProvenance.From(request), clock: clock, paused: true, random: Random(), revision: 1);
         }

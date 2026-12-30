@@ -16,7 +16,7 @@ Deno.test('catalog groups all 54 exact variants without merging plugins, heights
   equal(ids,stationaryTypes.map(t=>t.id)); assert(new Set(ids).size===54);
   equal(en[0].title,'Brick pier'); equal(ja[0].title,'レンガ橋脚');
   assert(en[0].id!==en[6].id && en[0].title===en[6].title);
-  equal(catalogItems('signal','en',c).map(g=>g.variants.length),[1,1]);
+  equal(catalogItems('signal','en',c).map(g=>g.variants.length),[1,1,1,1,1]);
 });
 Deno.test('object provenance retains original XML plugin author/title and never guesses missing credits',()=>{
   equal(objectOrigin(c,'{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}'),{author:'川口耕介',plugin:'鉄道用信号機'});

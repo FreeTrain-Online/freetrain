@@ -139,13 +139,16 @@ public sealed class LegacyFreeTrainTests
     public void TheMapOfTheSignalTestBuildConverts()
     {
         var analysis = Analyse(File.ReadAllBytes(PathOf(Signals)), Path.GetFileName(Signals));
-        Assert.Equal("freetrain.world.rail.signal.passmonitor.RelationHolder", Assert.Single(analysis.Model.Omissions).TypeName);
-        // 22 signals, 25 monitoring points and an ordinary signal of an optional plugin.
-        Assert.Equal(48, analysis.Plan.Removals.Count(r => r.Kind == LegacyObjectKind.Signal));
-        Assert.Equal(48, analysis.Plan.Adjustments.Count(a => a.Kind == LegacyAdjustmentKind.PlainTrack));
+        Assert.Empty(analysis.Model.Omissions);
+        // Of 22 signals, 25 monitoring points and an ordinary signal of an optional plugin, only the last is lost.
+        Assert.Single(analysis.Plan.Removals, r => r.Kind == LegacyObjectKind.Signal);
+        Assert.Single(analysis.Plan.Adjustments, a => a.Kind == LegacyAdjustmentKind.PlainTrack);
         Assert.Equal(1823, analysis.Model.Development.Ulvs.Count);
         // More than twice the 8,192 objects a world could hold at first.
-        Assert.Equal(17_520, Build(analysis.Plan).State!.World.ObjectCount);
+        var world = Build(analysis.Plan).State!.World;
+        Assert.Equal(17_520, world.ObjectCount);
+        int Count(RailwayHandler handler) => world.Voxels.Count(v => v.Traffic?.Rail is {} rail && world.Profile.Resolve(rail.Definition).Handler == handler);
+        Assert.Equal((22, 25, 22), (Count(RailwayHandler.PassMonitorSignal), Count(RailwayHandler.MonitoringPoint), world.Signals.Links.Length));
     }
 
     // ------------------------------------------------------------------ what FreeTrain saves differently
@@ -212,6 +215,24 @@ public sealed class LegacyFreeTrainTests
         {
             var (id, node) = objects.Where(o => o.Value is LegacyClass c && c.TypeName == type).OrderBy(o => o.Key).First();
             objects[id] = new LegacyClass(type, null, members((LegacyClass)node), 0);
+        }
+
+        /// <summary>The pass-monitor plugin's list of links in World.otherObjects. An end can be null.</summary>
+        public int Link(string field, params (int? Signal, int? Point)[] links)
+        {
+            static LegacyValue End(int? id) => id is {} i ? LegacyValue.Reference(i) : LegacyValue.Null;
+            const string monitor = "freetrain.world.rail.signal.passmonitor.";
+            var items = links.Select((l, n) => (Key: (long)n, Value: LegacyValue.Reference(Add(monitor + "Relation", ("signal", End(l.Signal)), ("point", End(l.Point))))))
+                .ToDictionary(p => p.Key, p => p.Value);
+            var list = Add("System.Collections.ArrayList", ("_items", LegacyValue.Reference(AddArray(links.Length + 1, items))), ("_size", Int(links.Length)));
+            var holder = Add(monitor + "RelationHolder", (field, LegacyValue.Reference(list)));
+            var table = (LegacyClass)objects[((LegacyClass)objects[source.World.RootId]).Values("otherObjects").Single().ReferenceId];
+            foreach (var (name, value) in new[] { ("Keys", LegacyValue.InlineString("PassMonitorSignal")), ("Values", LegacyValue.Reference(holder)) })
+            {
+                var id = table.Values(name).Single().ReferenceId; var a = (LegacyArray)objects[id]; var length = a.Lengths[0];
+                objects[id] = new LegacyArray([length + 1], [0], a.ElementType, a.ElementInfo, length + 1, null, new(a.Values) { [length] = value }, a.Offset);
+            }
+            return holder;
         }
 
         public LegacyWorldModel Map() => LegacyWorldMapper.Map(new(source.Profile, source.Source, ".ftgd", source.Bgm,
@@ -353,25 +374,64 @@ public sealed class LegacyFreeTrainTests
         Assert.False(LegacyProfileTable.Default.VariableLayouts[holder].Fits(["Delegate"], null));
     }
 
+    private const string PassMonitor = "{39356D8C-87AB-479B-AD30-4F46892D6DFE}", MonitoringPoint = "{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}";
+
+    /// <summary>A signal of a plugin on straight north-south track (pattern 10), facing north or south.</summary>
+    private static int AddSignal(Patch patch, LegacyLocation at, string type, string contribution, int direction = 0)
+    {
+        LegacyValue Object(string name, string member, LegacyValue value) => LegacyValue.Reference(patch.Add(name, (member, value)));
+        var signal = patch.Add(Rail + "signal." + type, ("pattern", Object(Rail + "RailPattern+ReferenceImpl", "id", Patch.Int(10))),
+            ("type", Object("freetrain.framework.plugin.Contribution+ReferenceImpl", "id", LegacyValue.InlineString(contribution))),
+            ("direction", Object("freetrain.world.Direction+ReferenceImpl", "index", Patch.Int(direction))));
+        patch.Place(at, patch.Add("freetrain.world.TrafficVoxel", ("loc", patch.At(at)), ("_railRoad", LegacyValue.Reference(signal))));
+        return signal;
+    }
+
     [Theory]
-    [InlineData("passmonitor.PassMonitorSignal")]
-    [InlineData("passmonitor.MonitoringPoint")]
+    [InlineData("relationlist")] // the test build of 2008
+    [InlineData("relations")] // the plugin of 2010
+    public void PassMonitorSignalsKeepTheirPoints(string field)
+    {
+        var patch = new Patch();
+        LegacyLocation signalAt = SlopeBase, first = SlopeBase with { Y = SlopeBase.Y + 1 }, second = SlopeBase with { Y = SlopeBase.Y + 3 };
+        var signal = AddSignal(patch, signalAt, "passmonitor.PassMonitorSignal", PassMonitor);
+        int a = AddSignal(patch, first, "passmonitor.MonitoringPoint", MonitoringPoint, 4), b = AddSignal(patch, second, "passmonitor.MonitoringPoint", MonitoringPoint);
+        patch.Link(field, (signal, b), (signal, a), (signal, a));
+        var model = patch.Map();
+        Assert.Empty(model.Omissions);
+        var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value);
+        Assert.DoesNotContain(plan.Removals, r => r.Kind == LegacyObjectKind.Signal);
+        var built = Build(plan); var world = built.State!.World;
+        static Location At(LegacyLocation p) => new(p.X, p.Y, p.Z);
+        Assert.Equal([new SignalLink(At(signalAt), At(first)), new SignalLink(At(signalAt), At(second))], world.Signals.Links.AsEnumerable());
+        Assert.Equal([0, 4, 0], new[] { signalAt, first, second }.Select(p => world.At(At(p))!.Traffic!.Rail!.Direction));
+    }
+
+    [Fact]
+    public void ALinkThatLostAnEndIsReported()
+    {
+        var patch = new Patch();
+        var signal = AddSignal(patch, SlopeBase, "passmonitor.PassMonitorSignal", PassMonitor);
+        var other = AddSignal(patch, SlopeBase with { Y = SlopeBase.Y + 1 }, "blocksystem.BlockSystemSignal", "{00000000-0000-0000-0000-000000000001}");
+        var links = patch.Link("relations", (signal, other), (signal, null));
+        var model = patch.Map();
+        var built = Build(LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value));
+        Assert.Empty(built.State!.World.Signals.Links);
+        Assert.Contains(built.Notes, n => n.SourceId == links);
+    }
+
+    [Theory]
     [InlineData("blocksystem.BlockSystemSignal")]
     public void ASignalOfAPluginLeavesPlainTrack(string type)
     {
         var patch = new Patch();
-        LegacyValue Object(string name, string member, LegacyValue value) => LegacyValue.Reference(patch.Add(name, (member, value)));
-        // Straight north-south track (pattern 0), the signal facing north.
-        var signal = patch.Add(Rail + "signal." + type, ("pattern", Object(Rail + "RailPattern+ReferenceImpl", "id", Patch.Int(0))),
-            ("type", Object("freetrain.framework.plugin.Contribution+ReferenceImpl", "id", LegacyValue.InlineString("{39356D8C-87AB-479B-AD30-4F46892D6DFE}"))),
-            ("direction", Object("freetrain.world.Direction+ReferenceImpl", "index", Patch.Int(0))));
-        patch.Place(SlopeBase, patch.Add("freetrain.world.TrafficVoxel", ("loc", patch.At(SlopeBase)), ("_railRoad", LegacyValue.Reference(signal))));
+        var signal = AddSignal(patch, SlopeBase, type, "{00000000-0000-0000-0000-000000000001}");
         var model = patch.Map();
         Assert.Empty(model.Omissions);
         var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value);
         Assert.Contains(plan.Removals, r => r.SourceId == signal && r.Kind == LegacyObjectKind.Signal);
         var rail = Build(plan).State!.World.At(new(SlopeBase.X, SlopeBase.Y, SlopeBase.Z))!.Traffic!.Rail!;
-        Assert.Equal((RailwayHandler.Normal, 0), (RailwayProfiles.Bundled.Resolve(rail.Definition).Handler, rail.Pattern));
+        Assert.Equal((RailwayHandler.Normal, 10), (RailwayProfiles.Bundled.Resolve(rail.Definition).Handler, rail.Pattern));
     }
 
     [Fact]

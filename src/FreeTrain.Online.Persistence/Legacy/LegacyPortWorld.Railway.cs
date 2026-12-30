@@ -16,6 +16,7 @@ public static partial class LegacyPortWorldBuilder
             /// <summary>The port traffic owner of each legacy traffic voxel and rail road (by source ID).</summary>
             public readonly Dictionary<int, long> Owners = [];
             public SpeedLimits? SpeedLimits;
+            public TrainSignals? Signals;
         }
 
         private static readonly Footprint Transparent = new([new(new(0, 0, 0), true)]);
@@ -89,6 +90,17 @@ public static partial class LegacyPortWorldBuilder
                 var speed = new SpeedLimits(Locations(limits.Low), Locations(limits.Medium), Locations(limits.Fast));
                 part.SpeedLimits = speed.Locations.Any() ? speed : null;
             }
+            if (w.SignalLinks is { } holder)
+            {
+                var rails = w.Traffic.Where(t => t.Rail is not null).ToDictionary(t => t.Rail!.SourceId, t => L(t.Location));
+                Location? End(int id, RailwayHandler handler) => rails.TryGetValue(id, out var p) && part.Voxels[p].Traffic?.Rail is { } rail &&
+                    profile.Resolve(rail.Definition).Handler == handler ? p : null;
+                var links = new List<SignalLink>();
+                foreach (var (signalId, pointId) in holder.Links)
+                    if (End(signalId, RailwayHandler.PassMonitorSignal) is { } signal && End(pointId, RailwayHandler.MonitoringPoint) is { } point) links.Add(new(signal, point));
+                    else Note(LegacyPortNoteKind.UnrepresentedState, holder.SourceId, null, $"link of signal {signalId} and monitoring point {pointId} lost an end");
+                if (links.Count > 0) part.Signals = TrainSignals.Empty with { Links = TrainSignals.Sorted(links) };
+            }
             return part;
         }
 
@@ -120,7 +132,7 @@ public static partial class LegacyPortWorldBuilder
                 }
                 case LegacyRailKind.Signal:
                 {
-                    var signal = definitions.Rail(Resolve(r.SignalContribution!), RailwayHandler.Signal) ?? throw new ArgumentException($"signal {r.SignalContribution} has no port binding");
+                    var signal = definitions.Signal(Resolve(r.SignalContribution!)) ?? throw new ArgumentException($"signal {r.SignalContribution} has no port binding");
                     return (new(signal.Reference, pattern, Direction: r.SignalDirection?.Index ?? a), null);
                 }
                 case LegacyRailKind.PlatformLane:

@@ -24,7 +24,9 @@ public static class FleetMovement
         if (train.Id!=before.Id) throw new ArgumentException("Stop handler changed train identity.");
         if (stop.Decision.Action==FleetStopAction.Wait)
         {
-            train=train with {StopCallCount=checked(train.StopCallCount+1),State=TrainOperationalState.StoppingAtStation};
+            // A signal asks again every minute, perhaps for days: a train it holds changes once, not on each call.
+            train=stop.HeldAtSignal ? train with {StopCallCount=0,State=TrainOperationalState.StoppingAtSignal} :
+                train with {StopCallCount=checked(train.StopCallCount+1),State=TrainOperationalState.StoppingAtStation};
             return Result(Publish(session,before,train,false,stop:stop),stop.Decision.WaitMinutes,stop);
         }
         train=train with {Forwarding=false};
@@ -89,10 +91,12 @@ public static class FleetMovement
         train=FleetReversal.NormalizeCars(before,train);
         var changed=train with {Cars=before.Cars}!=before || !train.Cars.SequenceEqual(before.Cars);
         var candidate=session.Construction;
-        if (changed || stop?.Exchange!=null)
+        // A signal's answer, or the end of a reservation once the first car has left the reserved track.
+        var signals=stop?.Signals ?? session.World.Signals.Follow(before);
+        if (changed || stop?.Exchange!=null || !ReferenceEquals(signals,session.World.Signals))
         {
             train=train with {Revision=changed?checked(before.Revision+1):before.Revision};
-            var world=FleetOccupancy.ReplaceTrain(session.World,train,stop?.Exchange?.Station);
+            var world=FleetOccupancy.ReplaceTrain(session.World,train,stop?.Exchange?.Station,signals);
             var accounts=candidate.Accounts;
             if(stop?.Exchange?.Revenue is {} stationRevenue)
                 accounts=accounts.Earn(stationRevenue,world.Revision,session.Clock.Time,"stationUnload");

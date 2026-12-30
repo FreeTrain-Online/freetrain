@@ -109,6 +109,7 @@ export const browserSpecs = {
     'girder-construction.spec.ts',
     'garage-construction.spec.ts',
     'signal-construction.spec.ts',
+    'train-signals.spec.ts',
     'pole-construction.spec.ts',
     'speed-limit.spec.ts',
     'stationary-construction.spec.ts',

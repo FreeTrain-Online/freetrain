@@ -128,8 +128,12 @@ public sealed record RailStationaryContributionRecord(
 
 public sealed record RailSignalContributionRecord(
     string Id, string PluginId, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,
-    string Name, string Side, XElement PictureXml)
-    : TypedContribution(Id, PluginId, "railSignal", "freetrain.world.rail.signal.RailSignalContribution", SourcePath, Line, Categories, Name);
+    string Name, string Side, XElement PictureXml, string SignalType = "railSignal")
+    : TypedContribution(Id, PluginId, SignalType, "freetrain.world.rail.signal.RailSignalContribution", SourcePath, Line, Categories, Name)
+{
+    // The four types share the picture layout and recipe; only the rail binding tells their rules apart.
+    internal string RailHandler => SignalType == "railSignal" ? "signal" : SignalType.ToLowerInvariant();
+}
 
 public sealed record ElectricPoleContributionRecord(
     string Id, string PluginId, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,

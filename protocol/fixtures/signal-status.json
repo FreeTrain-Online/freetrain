@@ -1,0 +1,17 @@
+{
+  "query": {
+    "expectedWorldEpoch": "1",
+    "signal": {
+      "x": 46,
+      "y": 66,
+      "z": 2
+    }
+  },
+  "cars": 6,
+  "trainId": "12",
+  "waitingFor": [
+    "11"
+  ],
+  "routeLength": 31,
+  "complete": true
+}

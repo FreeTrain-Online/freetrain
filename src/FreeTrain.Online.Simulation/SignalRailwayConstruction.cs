@@ -27,18 +27,18 @@ public static class SignalRailwayConstruction
         NormalRailwayPlan Topology(string? reason=null)=>new(world,p,p,removal,reason,cells.ToImmutable());
         RailwayConstructionPlan Reject(string reason)=>new(Topology(reason),reason);
         if (direction is not (0 or 2 or 4 or 6) || string.IsNullOrWhiteSpace(type) || type.Length > 512) return Reject("invalidInput");
-        if (!removal && !world.Profile.Bindings.Any(b => b.Handler == RailwayHandler.Signal && b.Reference.ContributionId == type))
+        if (!removal && !world.Profile.Bindings.Any(b => b.Handler.IsSignal() && b.Reference.ContributionId == type))
             return Reject(type is ThreeAspect or Shunting ? "unavailableRailBinding" : "invalidInput");
         if(!world.Terrain.Space.ContainsVoxel(p))return Reject("outside");
         var before=world.At(p);var rail=before?.Traffic?.Rail;
         if(before?.Traffic?.Car!=null)return Reject("carOccupied");
         var handler=rail==null?(RailwayHandler?)null:world.Profile.Resolve(rail.Definition).Handler;
-        if(removal&&handler!=RailwayHandler.Signal)return Reject("signalNotFound");
+        if(removal&&handler?.IsSignal()!=true)return Reject("signalNotFound");
         if(!removal&&(before!=null&&before.Kind!=RailwayVoxelKind.Traffic||world.Spatial.At(p).Status==VoxelStatus.Occupied&&before==null))return Reject("obstacle");
         // SingleRailRoad includes curves, but JunctionRailRoad is a separate class.
         if(!removal&&handler!=null&&handler!=RailwayHandler.Normal)return Reject("signalTarget");
         var pattern=removal?rail!.Pattern:direction%4==0?10:4;
-        var binding=world.Profile.Bindings.SingleOrDefault(b=>removal?b.Handler==RailwayHandler.Normal&&b.Variant==pattern:b.Handler==RailwayHandler.Signal&&b.Reference.ContributionId==type);
+        var binding=world.Profile.Bindings.SingleOrDefault(b=>removal?b.Handler==RailwayHandler.Normal&&b.Variant==pattern:b.Handler.IsSignal()&&b.Reference.ContributionId==type);
         if(binding==null)return Reject("unavailableRailBinding");
         var after=new RailComponent(binding.Reference,pattern,Direction:removal?0:direction);
         cells.Add(new(p,new Heading(direction).Opposite,new(direction),rail,after,false));

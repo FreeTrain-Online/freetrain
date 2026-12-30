@@ -1227,6 +1227,17 @@
         "weather": {
           "$ref": "#/$defs/Weather"
         },
+        "signalLinks": {
+          "$ref": "#/$defs/SignalLinkList"
+        },
+        "routeReservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RouteReservation"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -1346,6 +1357,53 @@
       "required": [
         "kind",
         "changedMinute"
+      ]
+    },
+    "SignalLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "$ref": "#/$defs/Position"
+        },
+        "point": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "required": [
+        "signal",
+        "point"
+      ]
+    },
+    "SignalLinkList": {
+      "type": "array",
+      "description": "Pass-monitor signals and the monitoring points they watch, sorted by position.",
+      "items": {
+        "$ref": "#/$defs/SignalLink"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "RouteReservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trainId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "voxels": {
+          "type": "array",
+          "description": "The track up to the next single-track signal, in driving order.",
+          "items": {
+            "$ref": "#/$defs/Position"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "trainId",
+        "voxels"
       ]
     },
     "SpeedLimits": {

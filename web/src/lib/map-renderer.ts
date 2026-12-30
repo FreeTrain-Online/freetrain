@@ -93,7 +93,7 @@ export interface MapOptions {
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; /** Picked points of a route that nothing else on the map shows. */railPoints?:Position[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; directionTrainId?:string; placementOutline?:PlacementOutline; /** The links of pass-monitor signals and the track reserved by single-track ones. */signalOverlay?:import('./train-signals.ts').SignalOverlay; /** The default routes of the diagram being set up on the map. */junctionArrows?:readonly import('./diagram-map.ts').JunctionArrow[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; /** Picked points of a route that nothing else on the map shows. */railPoints?:Position[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; /** Draw the people waiting on platforms; default on. */showPassengers?:boolean; weather?:WeatherKind; weatherEffects?:WeatherEffectsChoice; reducedMotion?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualRead?:ReadState;
@@ -572,6 +572,26 @@ export class MapRenderer {
           const p=toScreen(cell,camera,width,height,this.space),rx=14*camera.zoom,ry=7*camera.zoom;
           ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();ctx.fill();ctx.stroke();
         }
+      }
+      const signals=options.signalOverlay;
+      this.canvas.dataset.reservedCells=String(signals?.reserved.length??0);
+      this.canvas.dataset.signalLinks=(signals?.links??[]).map(l=>[l.signal,l.point].map(p=>`${p.x},${p.y},${p.z}`).join('>')).join(' ');
+      ctx.fillStyle='#e8a01a66';
+      for(const cell of signals?.reserved??[]){
+        if(cell.z>options.heightCut)continue;
+        const p=toScreen(cell,camera,width,height,this.space),rx=14*camera.zoom,ry=7*camera.zoom;
+        if(p.x< -rx||p.x>width+rx||p.y< -ry||p.y>height+ry)continue;
+        ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();ctx.fill();
+      }
+      for(const {signal,point} of signals?.links??[]){
+        if(Math.min(signal.z,point.z)>options.heightCut)continue;
+        const a=toScreen(signal,camera,width,height,this.space),b=toScreen(point,camera,width,height,this.space);
+        // A light edge keeps the line visible on dark ground and at night. The dot marks the point.
+        for(const [stroke,lineWidth] of [['#fff',4],['#8a2be2',2]] as const){
+          ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+          ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.stroke();
+        }
+        ctx.fillStyle='#8a2be2';ctx.fill();
       }
       const drawnArrows:string[]=[];
       for(const {position,heading,ruled} of options.junctionArrows??[]){

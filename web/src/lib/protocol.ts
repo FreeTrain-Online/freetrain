@@ -417,6 +417,13 @@ export function parseLandValueMap(value:unknown):import('../generated/contracts.
  if(p.values.length!==p.horizontalSize*p.verticalSize||p.values.some(v=>v%10!==0))throw new Error('Inconsistent land value map');
  return p;
 }
+const validateSignalStatus=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/SignalStatus'});
+export function parseSignalStatus(value:unknown):import('../generated/contracts.ts').SignalStatus {
+ if(!validateSignalStatus(value))throw new Error('Invalid signal status');
+ const p=value as import('../generated/contracts.ts').SignalStatus;
+ if(p.trainId===null&&(p.waitingFor.length||p.routeLength||!p.complete)||p.waitingFor.includes(p.trainId!))throw new Error('Inconsistent signal status');
+ return p;
+}
 const validateStationInformation=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/StationInformation'});
 export function parseStationInformation(value:unknown):import('../generated/contracts.ts').StationInformation {
  if(!validateStationInformation(value))throw new Error('Invalid station information');

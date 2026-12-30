@@ -49,6 +49,7 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import TrainStrip from './TrainStrip.svelte';
+  import { signalOverlay, type SignalLinkDraft } from './lib/train-signals.ts';
   import { loadTrainStripPreference, saveTrainStripPreference, trainStripGroups } from './lib/train-strip.ts';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
   let { followingTrainId=$bindable(), model, view, live, smoothTrains, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,ondeploymentpick,ondeploymenthover,placementOutline,junctionArrows,ondiagrampick,directionTrainId,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, ontraininformation, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
@@ -163,7 +164,7 @@
       }).catch(()=>{if(landFetch===request)request.controller=undefined;});
     });
   });
-  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean,mouse?:boolean)=>void;hoverPosition?:(at?:()=>Position|undefined)=>void;hoverPlacement?:(p?:Position)=>void;placeAt?:(p:Position)=>boolean}>();
+  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean,mouse?:boolean)=>void;hoverPosition?:(at?:()=>Position|undefined)=>void;hoverPlacement?:(p?:Position)=>void;placeAt?:(p:Position)=>boolean;linkSignal?:(p:Position)=>void}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   export async function removeCity(position:Position){if(tool!=='remove')activateTool('remove');await tick();removePicked={...position};}
@@ -173,7 +174,9 @@
   let removeControls=$state<{cancelDraft:()=>boolean;pickMode:()=> 'object'|'auto'|'level';hoverPlacement:(target?:Selection|Position)=>void;placeAt:(target:Selection|Position)=>boolean}>(),removePicked=$state<Selection|Position>();
   let removeLevel=$state(1),removalPath=$state<Position[]>([]);
   let railPicked=$state<Position>(),railPreview=$state<RailwayPreview>(),slopePreview=$state<SlopePreview>();
+  let signalLinkDraft=$state.raw<SignalLinkDraft>();
   let railPoints=$state<Position[]>([]),railLevel=$state(1);
+  const signals=$derived(signalOverlay(view.read,live&&tool==='signal'&&!panel,selection?.kind==='railway'?selection.position:undefined,signalLinkDraft));
   let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void;enter:(scope:'paint'|'rectangle'|'terrace')=>void;hoverPlacement:(target?:CornerTarget)=>void;placeAt:(target:CornerTarget)=>boolean}>();
   let rectangleMode=false;
   let cornerSelection=$state<Position>();
@@ -379,6 +382,8 @@
   // A menu item always opens its task (no toggle back to Inspect) and may pick a
   // source mode; the toolbar button and letter shortcut toggle as before.
   // Open a source mode of the current task (a menu item or a catalog card, P9-03/P9-10).
+  /** Opens the Signals task to link this pass-monitor signal to its points. */
+  export function linkSignal(position: Position) { activateTool('signal', undefined, false); void tick().then(() => { if (tool === 'signal') railControls?.linkSignal?.(position); }); }
   export function enterEntry(entry: ToolEntry) {
     if (!live || tool !== entry.tool) return;
     if (entry.tool === 'station') stationControls?.enter(entry.tab);
@@ -719,7 +724,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void junctionArrows; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.showPassengers; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void directionTrainId;void placementOutline; void junctionArrows; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.showPassengers; void mapViewOptions.weatherEffects; void weatherKind; void smoothTrains; void night; void season; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void signals; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -775,7 +780,7 @@
         const drawStart=performance.now();
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, showPassengers:mapViewOptions.showPassengers, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,signalOverlay:signals,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, showPassengers:mapViewOptions.showPassengers, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
@@ -950,7 +955,7 @@
     {#key cornerGeneration}<StationControls {oncatalog} {onpassage} onframe={framePlatform} bind:this={stationControls} onplatformpreview={p=>{platformPreview=p;dirty=true;}} {model} {view} picked={stationPicked} bind:level={railLevel} {heightCut} onpreview={p=>{stationPreview=p;dirty=true;}} onclearpick={()=>{stationPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}}/>{/key}
   {/if}
   {#if railway && (tool === 'build' || tool === 'road' || tool === 'car' || tool === 'accessory' || tool === 'bridge' || tool === 'girder' || tool === 'tunnel' || tool === 'speed' || tool === 'stationary' || tool === 'pole' || tool === 'signal' || tool === 'garage') && !panel}
-    {#key cornerGeneration}<TrackControls {oncatalog} infrastructure={tool==='road'?'road':tool==='car'?'car':tool==='accessory'?'accessory':tool==='speed'?'speed':tool==='stationary'?'stationary':tool==='pole'?'pole':tool==='signal'?'signal':tool==='garage'?'garage':tool==='tunnel'?'tunnel':tool==='girder'?'girder':tool==='bridge'?'bridge':'normal'} bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{railPreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
+    {#key cornerGeneration}<TrackControls {oncatalog} infrastructure={tool==='road'?'road':tool==='car'?'car':tool==='accessory'?'accessory':tool==='speed'?'speed':tool==='stationary'?'stationary':tool==='pole'?'pole':tool==='signal'?'signal':tool==='garage'?'garage':tool==='tunnel'?'tunnel':tool==='girder'?'girder':tool==='bridge'?'bridge':'normal'} bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{railPreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={()=>{heightCut=railLevel;}} onlinkdraft={draft=>{signalLinkDraft=draft;}}/>{/key}
   {/if}
   {#if !railway && tool !== 'inspect' && tool !== 'terrain' && !panel}
     <section class="tool-card" use:primaryAction aria-label={reference ? text.spatialTarget : text[tool === 'build' ? 'buildTool' : 'removeTool']}>

@@ -39,7 +39,7 @@ public sealed partial class SessionHost
             !state.World.Profile.Bindings.Any(b => b.Handler == RailwayHandler.Pole && b.Reference.ContributionId == query.PoleType))
             throw new ArgumentException("invalidInput");
         if (query.Infrastructure == "signal" && query.Action == "lay" &&
-            !state.World.Profile.Bindings.Any(b => b.Handler == RailwayHandler.Signal && b.Reference.ContributionId == query.SignalType))
+            !state.World.Profile.Bindings.Any(b => b.Handler.IsSignal() && b.Reference.ContributionId == query.SignalType))
             throw new ArgumentException("invalidInput");
         return state;
     }

@@ -311,6 +311,7 @@ public sealed partial class NetworkSession
 
     public ThinPlatformPreviewRead PreviewThinPlatform(ThinPlatformQuery query) { lock (gate) return Live.PreviewThinPlatform(query); }
     public StationInformationRead StationInformation(StationInformationQuery query) { lock (gate) return Live.StationInformation(query); }
+    public SignalStatusRead SignalStatus(SignalStatusQuery query) { lock (gate) return Live.SignalStatus(query); }
     public PlatformPropertiesRead PlatformProperties(PlatformPropertiesQuery query) { lock (gate) return Live.PlatformProperties(query); }
     public WidePlatformPreviewRead PreviewWidePlatform(WidePlatformQuery query) { lock (gate) return Live.PreviewWidePlatform(query); }
     public LandPreviewRead PreviewLand(LandQuery query) { lock(gate) return Live.PreviewLand(query); }

@@ -25,7 +25,7 @@ Platform style, passage material and speed limit value are built in choices on
 their task controls, outside the building catalog.
 
 The catalog categories are **City buildings** (130 definitions in 51 cards),
-**Signals** (two contributions), **Railway accessories** (54 stationary
+**Signals** (five contributions), **Railway accessories** (54 stationary
 contributions), and **Stations** (35 authored building variants). City buildings
 include 66 fixed, 55 variable-height and eight half-voxel definitions, and the soccer stadium.
 P9-10 (8 December 2026) completes the catalog with nine more categories (platforms,
@@ -75,7 +75,7 @@ translation metadata and authoritative preview/confirm boundary.
   plugin, family, footprint, height and price. Inline numbered buttons choose the
   exact baked variant; different authors/plugins, heights and prices stay in
   separate entries. A card's preview, selected button and build tool update
-  together. The two signal entries offer four inline direction buttons instead
+  together. The signal entries offer four inline direction buttons instead
   of a direction dropdown. Preview artwork follows the selected direction.
   Accessory bitmap previews appear in the catalog; the building task shows the
   selected variant, dimensions and price without duplicating its bitmap.

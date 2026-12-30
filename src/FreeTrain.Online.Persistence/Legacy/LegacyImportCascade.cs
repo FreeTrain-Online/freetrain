@@ -303,6 +303,7 @@ public static class LegacyImportCascade
                 Bank = bank,
                 StockMarket = model.StockMarket,
                 SpeedLimit = model.SpeedLimit,
+                SignalLinks = model.SignalLinks,
                 Contributions = Contributions(),
                 Omissions = [],
                 Dropped = model.Dropped,
@@ -583,7 +584,7 @@ public static class LegacyImportCascade
             {
                 var rail = t.Rail;
                 if (rail is { Kind: LegacyRailKind.Signal } signal &&
-                    Check(signal.SourceId, "type", r => definitions.Rail(r, RailwayHandler.Signal) is null ? "no port signal binding" : null) is { } sf)
+                    Check(signal.SourceId, "type", r => definitions.Signal(r) is null ? "no port signal binding" : null) is { } sf)
                 {
                     // D1: the signal goes, plain track stays.
                     removals.Add(new(signal.SourceId, LegacyObjectKind.Signal, signal.TypeName, sf.Reason, sf.Family, t.Location, sf.Id, null, sf.Detail));

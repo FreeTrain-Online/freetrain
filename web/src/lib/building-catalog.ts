@@ -14,6 +14,7 @@ import {roadCars,roadCarModel,roadCarSourceModel,roadCarTitle} from './road-cars
 import {roadAccessories,roadAccessoryTitle} from './road-accessories.ts';
 import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './land-edit.ts';
 import {fenceDefinitions,fenceLabel} from './fence-edit.ts';
+import {isSignalRule,signalRules,type SignalRule} from './train-signals.ts';
 import type {Tool,ToolEntry} from './game-ui.ts';
 const exavCategories = bundledProfiles.categoryTree;
 const genericStructures = bundledProfiles.genericStructures;
@@ -49,10 +50,18 @@ export const emptyCatalogFilters = (): Record<CatalogCategory, CatalogFilter> =>
 const bundledSignalLabels: Record<string, keyof typeof messages.en> = {
   '{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}': 'signalThreeAspect',
   '{6FA55842-E693-414f-A120-0A3D0C613B21}': 'signalShunting',
+  '{6631E528-7B3B-4839-91BB-A0676EFD812B}': 'signalSingleTrack',
+  '{39356D8C-87AB-479B-AD30-4F46892D6DFE}': 'signalPassMonitor',
+  '{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}': 'signalMonitoringPoint',
+};
+const signalDescriptions: Record<SignalRule, keyof typeof messages.en> = {
+  signal: 'signalDescription', singletracksignal: 'signalSingleTrackDescription',
+  passmonitorsignal: 'signalPassMonitorDescription', monitoringpoint: 'signalMonitoringPointDescription',
 };
 export const signalTypes = railwayBindings
-  .filter(b => b.handler === 'signal')
-  .map(b => ({ id: b.reference.contributionId, label: bundledSignalLabels[b.reference.contributionId] }));
+  .flatMap(b => isSignalRule(b.handler) ? [{ id: b.reference.contributionId, label: bundledSignalLabels[b.reference.contributionId], rule: b.handler }] : [])
+  // The ones that follow the diagram first, as before the others existed.
+  .sort((a, b) => signalRules.indexOf(a.rule) - signalRules.indexOf(b.rule));
 export type SignalType = string;
 export function signalTitle(id: string, locale: Locale, content?: RenderCatalog): string {
   const key = bundledSignalLabels[id];
@@ -201,7 +210,7 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
     }
     return [...groups.values()];
   }
-  if (category === 'signal') return signalTypes.map(type => single(type.id, signalTitle(type.id, locale, content), text.signalDescription, { price: 0 }));
+  if (category === 'signal') return signalTypes.map(type => single(type.id, signalTitle(type.id, locale, content), text[signalDescriptions[type.rule]], { price: 0 }));
   if (category === 'station') {
     const groups = new Map<string, CatalogItem>();
     for (const type of content ? stationCatalog(content, locale) : []) {

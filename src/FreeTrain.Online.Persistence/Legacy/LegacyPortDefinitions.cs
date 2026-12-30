@@ -62,6 +62,8 @@ public sealed class LegacyPortDefinitions
     /// <summary>The bound departure bell (P10-08 port-world construction).</summary>
     public StationBell? BellDefinition(LegacyResolvedId r) => Find(bells, r);
     public RailwayBinding? Rail(LegacyResolvedId r, RailwayHandler handler) => Find(rails, r) is { } b && b.Handler == handler ? b : null;
+    /// <summary>A signal or monitoring point of any type (STRETCH-TRAIN-SIGNALS).</summary>
+    public RailwayBinding? Signal(LegacyResolvedId r) => Find(rails, r) is { } b && b.Handler.IsSignal() ? b : null;
     public CityStructureDefinition? Structure(LegacyResolvedId r) => Find(structures, r);
     public CityGroundDefinition? Ground(LegacyResolvedId r) => Find(ground, r);
     /// <summary>A placeable fence: a "fence" ground definition that is not the remover tool (as CityState

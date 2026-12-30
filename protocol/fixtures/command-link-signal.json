@@ -1,0 +1,32 @@
+{
+  "type": "command",
+  "requestId": "fixture-link-signal",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "linkSignal",
+    "signal": {
+      "x": 20,
+      "y": 64,
+      "z": 2
+    },
+    "expected": [
+      {
+        "x": 16,
+        "y": 64,
+        "z": 2
+      }
+    ],
+    "points": [
+      {
+        "x": 16,
+        "y": 64,
+        "z": 2
+      },
+      {
+        "x": 20,
+        "y": 74,
+        "z": 2
+      }
+    ]
+  }
+}

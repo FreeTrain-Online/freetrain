@@ -25,9 +25,11 @@
   import TaskPreview from './TaskPreview.svelte';
   import TaskReview from './TaskReview.svelte';
   import DirectionPictures from './DirectionPictures.svelte';
+  import SignalLinkControls from './SignalLinkControls.svelte';
+  import type { SignalLinkDraft } from './lib/train-signals.ts';
   import type { TaskSubject } from './lib/task-preview.ts';
-  let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
-    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'car'|'accessory'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:Position[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number}=$props();
+  let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut,onlinkdraft}:
+    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'car'|'accessory'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:Position[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number;onlinkdraft?:(draft?:SignalLinkDraft)=>void}=$props();
   const text=$derived(messages[view.locale]);
   let catalog=$state<RenderCatalog>();
   $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;}).catch(()=>{});return()=>{active=false;};});
@@ -59,7 +61,11 @@
   $effect(()=>{const c=car;untrack(()=>{carColor=clampRoadCarColor(c,carColor);});});
   const accessory=$derived(roadAccessory(view.catalogSelections.accessory)??roadAccessories[0]);
   const missingDesign=$derived(infrastructure==='car'&&!roadCars.length||infrastructure==='accessory'&&!roadAccessories.length);
-  let action=$state<'lay'|'remove'>('lay');
+  let action=$state<'lay'|'remove'|'link'>('lay');
+  // Linking pass-monitor signals to their points picks signals and points instead of a place to build.
+  const linking=$derived(infrastructure==='signal'&&action==='link');
+  let links=$state<ReturnType<typeof SignalLinkControls>>();
+  export function linkSignal(position:Position){changeAction('link');void tick().then(()=>links?.start(position));}
   // The picture ExAV's window of the task shows, of the design chosen in the catalog. A signal or a
   // sloped speed limit shows its four directions instead.
   const pictured=$derived.by(():TaskSubject|undefined=>{switch(infrastructure){
@@ -126,7 +132,8 @@
   }
   function edit(){reset();points();}
   function changeAction(value:string){
-    action=value==='remove'?'remove':'lay';
+    if(linking||value==='link')cancelDraft();
+    action=value==='remove'?'remove':value==='link'?'link':'lay';
     if(action==='remove'){
       via=[];hovering=false;
       if(removingTrack&&routing==='closest')routing='source';
@@ -135,7 +142,7 @@
   }
   export function usesSlopePick(){return infrastructure==='speed'&&speedSlope&&action==='remove';}
   export function isRemoving(){return action==='remove';}
-  export function usesAutomaticPick(){return autoLevel&&(point==='from'||(infrastructure==='girder'||infrastructure==='tunnel')&&action==='lay');}
+  export function usesAutomaticPick(){return linking||autoLevel&&(point==='from'||(infrastructure==='girder'||infrastructure==='tunnel')&&action==='lay');}
   function startLevel(position:Position){if(infrastructure==='stationary'&&view.read?.terrain){const space=new WorldSpace(view.read.map.width,view.read.map.height,view.read.map.levels);if(!space.containsHorizontal(position))return;const s=space.storage(position);return view.read.terrain.cells[s.v*space.horizontalSize+s.h].ground;}return view.read?railwayStartLevel(view.read,position,heightCut,infrastructure==='girder'&&action==='lay'?1:0,infrastructure==='speed'?'traffic':infrastructure==='road'||onRoad?'road':'rail'):undefined;}
   function editLevel(){const refresh=result!==undefined||status==='checking';edit();if((infrastructure==='girder'||infrastructure==='tunnel')&&hasA&&hasB&&refresh)void check();}
   function detectCoordinateLevel(){
@@ -147,9 +154,9 @@
   function editStart(){hasA=true;autoCoordinates=true;edit();}
   function changeLevelMode(enabled:boolean){const refresh=result!==undefined||status==='checking';autoLevel=enabled;reset();autoCoordinates=true;if(hasA)detectCoordinateLevel();points();if((infrastructure==='girder'||infrastructure==='tunnel')&&hasA&&hasB&&refresh)void check();}
   function choosePoint(next:'from'|'to'){reset();if(next==='to'&&hasA)detectCoordinateLevel();point=next;points();}
-  export function cancelDraft(){const had=hasA||hasB||status!=='idle';reset();via=[];hovering=false;hasA=false;hasB=false;point='from';autoCoordinates=true;onpoints([]);return had;}
+  export function cancelDraft(){if(linking)return links?.cancel()??false;const had=hasA||hasB||status!=='idle';reset();via=[];hovering=false;hasA=false;hasB=false;point='from';autoCoordinates=true;onpoints([]);return had;}
   async function check(live=false,place=false){
-    if(blocked)return;const currentHoverKey=hoverKey;reset();if(live)hoverKey=currentHoverKey;const read=view.read,revision=railwayRevision(read);if(!read||revision===undefined)return;
+    if(blocked||linking||action==='link')return;const currentHoverKey=hoverKey;reset();if(live)hoverKey=currentHoverKey;const read=view.read,revision=railwayRevision(read);if(!read||revision===undefined)return;
     detectCoordinateLevel();
     // Each automatic tunnel quote starts from the selected column again. The
     // last resolved display level must not accumulate one-level adjustments.
@@ -180,7 +187,7 @@
   // markers) follow the mouse and place or remove on click. With a mouse, the
   // marker quote follows the pointer and a left click places or removes it;
   // touch and typed coordinates keep Check/Confirm.
-  const placement=createPlacementHover({placing:()=>!blocked&&pointTool,key:()=>hoverKey,
+  const placement=createPlacementHover({placing:()=>!blocked&&pointTool&&!linking,key:()=>hoverKey,
     clear:cancelDraft,
     quote:(p,key,place)=>{
       reset();via=[];hovering=false;if(autoLevel)level=p.z;
@@ -206,6 +213,7 @@
   // and typed coordinates review the quote and confirm.
   export function pickPosition(p:Position,append=false,mouse=false){
     if(blocked)return;
+    if(linking){links?.pick(p);return;}
     reset();hovering=false;
     // The start is the loop-closing target, never a removable waypoint.
     if(multiNode&&hasA&&p.x===ax&&p.y===ay){
@@ -294,16 +302,16 @@
     {/if}
     {#if infrastructure==='pole'&&action==='lay'}<p data-testid="catalog-selection">{text.poleType}: {poleTitle(pole.id,view.locale,catalog)}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('pole')}>{text.chooseFromCatalog}</button><ObjectProvenance id={pole.id} locale={view.locale}/>{/if}
     {#if catalogCategory==='specialRail'}<button type="button" disabled={view.pending} onclick={()=>oncatalog('specialRail')}>{text.chooseFromCatalog}</button>{#if specialRailId}<ObjectProvenance id={specialRailId} locale={view.locale}/>{/if}{/if}
-    {#if infrastructure==='signal'}
+    {#if infrastructure==='signal'&&!linking}
       <p data-testid="catalog-selection">{text.signalType}: {signalTitle(signalType,view.locale,catalog)}</p><button type="button" onclick={()=>oncatalog('signal')}>{text.chooseFromCatalog}</button><ObjectProvenance id={signalType} locale={view.locale}/>
       <DirectionPictures label={text.signalDirection} options={directionOptions} value={signalDirection} subject={direction=>({kind:'signal',id:signalType,direction})} disabled={view.pending} unavailable={text.catalogPreviewUnavailable} onchoose={d=>model.selectCatalogItem('signal',signalType,d)}/>
     {/if}
     <div class="form-actions">
-      <label>{text[infrastructure==='road'||onRoad?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'||onRoad?'roadAction':'railAction']} value={action} disabled={view.pending||missingDesign} onchange={event=>changeAction(event.currentTarget.value)}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':onRoad?'roadCarPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>
-      <label>{levelLabel}<input aria-label={levelLabel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
+      <label>{text[infrastructure==='road'||onRoad?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'||onRoad?'roadAction':'railAction']} value={action} disabled={view.pending||missingDesign} onchange={event=>changeAction(event.currentTarget.value)}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':onRoad?'roadCarPlace':'railLay']}</option><option value="remove">{text.railRemove}</option>{#if infrastructure==='signal'}<option value="link">{text.signalLink}</option>{/if}</select></label>
+      {#if !linking}<label>{levelLabel}<input aria-label={levelLabel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>{/if}
     </div>
-    <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
-    {#if coordinateFields}<fieldset disabled={view.pending}><legend>{text.railFrom}</legend><div class="form-actions">
+    {#if !linking}<label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>{/if}
+    {#if coordinateFields&&!linking}<fieldset disabled={view.pending}><legend>{text.railFrom}</legend><div class="form-actions">
       <label>X<input aria-label={text.railFromX} type="number" step="1" bind:value={ax} oninput={editStart}/></label>
       <label>Y<input aria-label={text.railFromY} type="number" step="1" bind:value={ay} oninput={editStart}/></label>
       <button type="button" aria-pressed={point==='from'} onclick={()=>choosePoint('from')}>{text.railPickFrom}</button>
@@ -315,10 +323,10 @@
     </div></fieldset>
     {/if}{/if}
     {#if infrastructure==='normal'}<label>{text.railRouting}<select aria-label={text.railRouting} bind:value={routing} disabled={view.pending} onchange={edit}>{#if layingTrack}<option value="closest">{text.railClosest}</option>{/if}<option value="source">{text.railSource}</option><option value="alternate">{text.railAlternate}</option></select></label>{/if}
-    {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.railCheck}</button>{/if}
+    {#if coordinateFields&&!linking}<button disabled={blocked||status==='checking'}>{text.railCheck}</button>{/if}
   </form>
   {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
-  <TaskReview {view} drafted={hasA||hasB||!!result} oncancel={cancelDraft} idle={status==='idle'} {help} onreveal={level>heightCut?onreveal:undefined} testid="rail-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}>
+  {#if linking}<SignalLinkControls bind:this={links} {model} {view} ondraft={draft=>onlinkdraft?.(draft)}/>{:else}<TaskReview {view} drafted={hasA||hasB||!!result} oncancel={cancelDraft} idle={status==='idle'} {help} onreveal={level>heightCut?onreveal:undefined} testid="rail-status" problem={status==='failed'||status==='stale'||!!result&&!result.legal} status={status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[infrastructure==='accessory'&&result.reason==='accessoryOccupied'?'roadAccessoryOccupied':railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}>
     {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'}{' · '}{text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
     {#if stationaryTarget}<p>{text.stationaryTarget}: {rowText(stationaryTarget,'group',view.locale)} · {stationaryTarget.variant}</p>{/if}
     {#if infrastructure==='speed'&&(result||coordinateFields)}<p data-testid="speed-membership">{text.speedMembership}: {result ? coordinateFields ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : [...new Set(result.cells.map(c=>speedNames(c.position)))].join(' · ') : text.speedMembershipHint}</p>{/if}
@@ -330,5 +338,5 @@
     {#if multiNode&&coordinateFields}<p class="hint" data-testid="rail-nodes">{text.railNodes}: {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
     {#if coordinateFields}<p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>{/if}
     {#snippet actions()}<button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal||missingDesign} onclick={commit}>{text[wording.confirm]}</button>{/snippet}
-  </TaskReview>
+  </TaskReview>{/if}
 </section>
