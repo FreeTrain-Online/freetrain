@@ -20,7 +20,8 @@ public static partial class LegacyPortWorldBuilder
 
         // ExAV World.groundLevels is byte[H, V] indexed by isometric (h, v): index h * V + v. The port's
         // cells are row-major by V: index v * H + h. MountainVoxel, TerraceVoxel (terrace plugin),
-        // CreekVoxel and ForestVoxel become the port's terrain occupants (they were ported as such);
+        // CreekVoxel and ForestVoxel become the port's terrain occupants (they were ported as such). ExAV's
+        // forests are trees on a MountainVoxel, as in the port; nothing creates ForestVoxel. Otherwise
         // their corner/connection/tree encodings are the same (corners NE, SE, SW, NW; creek bits
         // N=8 E=4 S=2 W=1; trees (dx, dy, sprite)).
         private TerrainPart Terrain(string name)
@@ -50,6 +51,8 @@ public static partial class LegacyPortWorldBuilder
                 occupants.Add(occupant);
                 owners[p] = id;
             }
+            static ImmutableArray<TerrainTree> Trees(IReadOnlyList<byte> b) =>
+                [.. Enumerable.Range(0, b.Count / 3).Select(i => new TerrainTree(b[3 * i], b[3 * i + 1], b[3 * i + 2]))];
             int Ground(Location p) { var s = space.ToStorage(p); return ground[s.V * h + s.H]; }
 
             bool Buried(LegacyTerraceVoxel t) => Ground(L(t.Location)) > t.Location.Z + 1;
@@ -63,9 +66,10 @@ public static partial class LegacyPortWorldBuilder
                     continue;
                 }
                 var corners = new QuarterCorners(m.NorthEast, m.SouthEast, m.SouthWest, m.NorthWest);
-                if (m.TreePrice != 0) Note(LegacyPortNoteKind.UnrepresentedState, m.SourceId, m.Location, $"mountain tree price {m.TreePrice}: ExAV trees on mountains are forest voxels in the port");
                 var id = Allocate(m.SourceId);
-                Add(m.SourceId, p, mountain, new(id, TerrainOccupantKind.Mountain, corners), m.Owned, false, 0, corners.Flat);
+                var forest = m.Trees is null ? null : definitions.Forest(m.Trees.Contribution!) ?? throw new ArgumentException($"forest {m.Trees.Contribution} has no port binding");
+                var decoration = forest is null ? null : new ForestDecoration(forest.Reference, Trees(m.Trees!.Patterns));
+                Add(m.SourceId, p, mountain, new(id, TerrainOccupantKind.Mountain, corners, decoration), m.Owned, false, forest?.Price ?? 0, corners.Flat);
             }
             foreach (var t in w.Terraces)
             {
@@ -108,9 +112,8 @@ public static partial class LegacyPortWorldBuilder
                 {
                     var bytes = land.ForestPatterns ?? [];
                     if (bytes.Count % 3 != 0) throw new ArgumentException($"forest {land.SourceId} patterns are not (dx, dy, sprite) triples");
-                    var trees = Enumerable.Range(0, bytes.Count / 3).Select(i => new TerrainTree(bytes[3 * i], bytes[3 * i + 1], bytes[3 * i + 2])).ToImmutableArray();
                     // ForestVoxel.entityValue is the builder's price; the port's forest is a flat Mountain occupant.
-                    Add(land.SourceId, p, mountain, new(id, TerrainOccupantKind.Mountain, default, new(d.Reference, trees)), land.Owned, false, td.Price, true);
+                    Add(land.SourceId, p, mountain, new(id, TerrainOccupantKind.Mountain, default, new(d.Reference, Trees(bytes))), land.Owned, false, td.Price, true);
                 }
             }
 

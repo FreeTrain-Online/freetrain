@@ -110,7 +110,7 @@ public sealed class LegacySubstitutes
     private readonly (StockTrain Train, LegacyTrainHint? Hint, int Speed, int Fare)[] trains;
     private readonly Dictionary<(string Role, string Id, string Place), object?> answers = new();
     private readonly Dictionary<string, HashSet<string>> bigrams = new(StringComparer.Ordinal);
-    private readonly Func<DefinitionReference, int> treeSprites;
+    private readonly Func<DefinitionReference, TerrainDefinition> forest;
 
     public LegacySubstitutionOptions Options { get; }
 
@@ -143,7 +143,7 @@ public sealed class LegacySubstitutes
                 t.Create(t.PermittedLengths[0]).Cars.All(c => c.Handler != StockCarHandler.ColorTest))
             .Select(t => (t, hints.Train(t.Binding.ContributionId), Math.Clamp(4 - t.MinutesPerVoxel, 0, 3), t.Fare)).ToArray();
         var terrain = profile.Terrain;
-        treeSprites = r => terrain.Resolve(r).TreeSpriteCount;
+        forest = terrain.Resolve;
         string HintName(DefinitionReference r) => hints.Object(r.ContributionId)?.Name.For("en") ?? r.ContributionId;
     }
 
@@ -211,12 +211,14 @@ public sealed class LegacySubstitutes
 
     // -------------------------------------------------------------------------------------------- single voxels
 
-    /// <summary>Land of the same kind. A static tile of an unknown plugin can be anything, so it gets none.</summary>
-    public LegacySubstitute? Ground(string id, string handler, int lastTreeSprite = -1) => Remember("ground", id, $"{handler},{lastTreeSprite}", () =>
+    /// <summary>Land of the same kind. A static tile of an unknown plugin can be anything, so it gets none. A forest
+    /// must have the pictures and permit the number of trees that the original has on a voxel.</summary>
+    public LegacySubstitute? Ground(string id, string handler, int lastTreeSprite = -1, int trees = 0) => Remember("ground", id, $"{handler},{lastTreeSprite},{trees}", () =>
     {
         var hint = hints.Object(id);
         if (hint is null && handler == "land-0d") return null;
-        return Simple(id, ground, c => c.Definition.Handler == handler && (handler != "forest" || treeSprites(c.Definition.Reference) > lastTreeSprite), sameKind: handler != "land-0d");
+        return Simple(id, ground, c => c.Definition.Handler == handler && (handler != "forest" ||
+            forest(c.Definition.Reference) is var f && f.TreeSpriteCount > lastTreeSprite && 2 * f.TreeDensity >= trees), sameKind: handler != "land-0d");
     });
 
     public LegacySubstitute? Fence(string id) => Remember("fence", id, "", () => Simple(id, fences, _ => true, sameKind: true));

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace FreeTrain.Online.Persistence.Legacy;
 
 // P10-04: the typed legacy world model. LegacyWorldMapper fills it from an adapted
@@ -52,7 +54,15 @@ public sealed record LegacyMountainVoxel(int SourceId, LegacyLocation Location, 
     public int SouthEast => (HeightData >> 8) & 15;
     public int SouthWest => (HeightData >> 4) & 15;
     public int NorthWest => HeightData & 15;
+    /// <summary>The trees planted here, or null. Flat ground with trees is a terrain voxel too.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public LegacyTrees? Trees { get; init; }
 }
+
+/// <summary>Trees on a terrain voxel (<c>MountainVoxel.setTrees</c>), as (dx, dy, sprite) triples. ExAV's ForestBuilder
+/// saves the pictures it draws, not its contribution ID: <see cref="Picture"/> is that of the trees (null if it cannot be
+/// read) and <see cref="GroundPicture"/> that of the ground under them, if any.</summary>
+/// <param name="Contribution">The installed forest the cascade matched to the pictures.</param>
+public sealed record LegacyTrees(string? Picture, string? GroundPicture, IReadOnlyList<byte> Patterns, string? Contribution = null);
 
 public sealed record LegacyTerraceVoxel(int SourceId, LegacyLocation Location, IReadOnlyList<byte> Heights, LegacyFences Fences);
 

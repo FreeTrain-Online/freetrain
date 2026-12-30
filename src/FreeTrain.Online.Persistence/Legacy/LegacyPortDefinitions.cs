@@ -20,6 +20,8 @@ public sealed class LegacyPortDefinitions
     private readonly Dictionary<(string Pack, string Id), CityRoadDefinition> roads = new();
     private readonly HashSet<(string Pack, string Id)> fenceRemovers = new();
     private readonly Dictionary<(string Pack, string Id), StockTrain> trains = new();
+    private readonly Dictionary<string, TerrainDefinition> forests = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Trees, string? Ground), TerrainDefinition> forestPictures = new();
     private readonly HashSet<string> genres = Enum.GetValues<AccountGenre>().Select(g => g.SourceId()).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The packs the profile holds.</summary>
@@ -32,6 +34,11 @@ public sealed class LegacyPortDefinitions
         ArgumentNullException.ThrowIfNull(profile);
         var d = new LegacyPortDefinitions(profile.Terrain.Packs.Select(p => p.Id).ToArray());
         foreach (var b in profile.Bindings) d.rails.TryAdd(Key(b.Reference), b);
+        foreach (var forest in profile.Terrain.Definitions.Where(f => f.TreeSpriteCount > 0))
+        {
+            d.forests.TryAdd(forest.Reference.ContributionId, forest);
+            if (forest.TreePicture is { } picture) d.forestPictures.TryAdd((picture, forest.GroundPicture), forest);
+        }
         if (profile.Stations is { } s)
         {
             foreach (var station in s.Definitions) d.stations.TryAdd(Key(station.Reference), station);
@@ -66,6 +73,9 @@ public sealed class LegacyPortDefinitions
     public RailwayBinding? Signal(LegacyResolvedId r) => Find(rails, r) is { } b && b.Handler.IsSignal() ? b : null;
     public CityStructureDefinition? Structure(LegacyResolvedId r) => Find(structures, r);
     public CityGroundDefinition? Ground(LegacyResolvedId r) => Find(ground, r);
+    /// <summary>The forest that draws these pictures (<see cref="LegacyTrees"/>).</summary>
+    public TerrainDefinition? Forest(string trees, string? ground) => forestPictures.GetValueOrDefault((trees, ground));
+    public TerrainDefinition? Forest(string contribution) => forests.GetValueOrDefault(contribution);
     /// <summary>A placeable fence: a "fence" ground definition that is not the remover tool (as CityState
     /// validates fence decorations).</summary>
     public bool Fence(LegacyResolvedId r) => Ground(r) is { Handler: "fence" } && !Has(fenceRemovers, r);

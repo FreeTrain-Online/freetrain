@@ -359,7 +359,7 @@ public static class LegacyWorldMapper
                     switch (v.Kind)
                     {
                         case LegacyVoxelKind.Mountain:
-                            mountains.Add(new(v.SourceId, v.Location, (short)Long(c, "heightData"), Long(c, "treePrice"), Bool(c, "owned"), Fences(v.SourceId, c)));
+                            mountains.Add(new(v.SourceId, v.Location, (short)Long(c, "heightData"), Long(c, "treePrice"), Bool(c, "owned"), Fences(v.SourceId, c)) { Trees = Trees(c) });
                             break;
                         case LegacyVoxelKind.Terrace:
                             terraces.Add(new(v.SourceId, v.Location, Bytes(c, "heights"), Fences(v.SourceId, c)));
@@ -678,6 +678,22 @@ public static class LegacyWorldMapper
                 LegacyLandKind.RiceField => voxel with { RiceX = (int)Long(c, "xIndex"), RiceY = (int)Long(c, "yIndex") },
                 _ => voxel,
             };
+        }
+
+        // ForestBuilder.create plants on MountainVoxel (setTrees); no ExAV code creates a ForestVoxel.
+        private LegacyTrees? Trees(LegacyClass c)
+        {
+            if (Find(c, "indices") is not { Kind: LegacyValueKind.Reference } || Bytes(c, "indices") is not { Length: > 0 } patterns) return null;
+            // Every sprite of a forest is cut from one picture.
+            var sprites = Find(c, "patterns") is { Kind: LegacyValueKind.Reference } ? Array(c, "patterns").Values : null;
+            return new(sprites is not null && sprites.TryGetValue(0, out var first) ? Picture(first) : null, Picture(Find(c, "ground")), patterns);
+        }
+
+        /// <summary>The ID of a sprite's picture, or null without one.</summary>
+        private string? Picture(LegacyValue? sprite)
+        {
+            LegacyClass? At(LegacyValue? v) => v is { Kind: LegacyValueKind.Reference } r && graph.Objects.TryGetValue(r.ReferenceId, out var n) ? n as LegacyClass : null;
+            return At(sprite) is { } s && At(Find(s, "picture")) is { } picture && Find(picture, "id") is not null ? String(picture, "id") : null;
         }
 
         private byte[] GroundLevels(LegacyClass root, LegacyLocation size)

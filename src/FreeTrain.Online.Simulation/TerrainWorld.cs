@@ -36,7 +36,13 @@ public sealed record ForestDecoration(DefinitionReference Definition, ImmutableA
 public sealed record TerrainOccupant(long EntityId, TerrainOccupantKind Kind, QuarterCorners Corners,
     ForestDecoration? Forest = null, int CreekConnections = 0);
 public sealed record TerrainDefinition(DefinitionReference Reference, TerrainOccupantKind Kind,
-    int TreeSpriteCount = 0, int TreeDensity = 0, long Price = 0);
+    int TreeSpriteCount = 0, int TreeDensity = 0, long Price = 0)
+{
+    /// <summary>The pictures of a forest's trees and of the ground under them (null: the terrain's own). An ExAV save
+    /// names a planted forest only by these (MountainVoxel.setTrees).</summary>
+    public string? TreePicture { get; init; }
+    public string? GroundPicture { get; init; }
+}
 public sealed record TerrainPack(string Id, string Version);
 
 // Trusted portable handler table supplied by Content. Art inventory alone is not registration.

@@ -42,7 +42,11 @@ public static class TerrainProfiles
                     var definition = new TerrainDefinition(new(catalog.PackId, recipe.Id, recipe.Id), kind,
                         recipe.Handler == "forest" ? Number("count") : 0,
                         recipe.Handler == "forest" ? Number("density") : 0,
-                        recipe.Handler == "forest" ? Number("price") : 0);
+                        recipe.Handler == "forest" ? Number("price") : 0)
+                    {
+                        TreePicture = recipe.Handler == "forest" ? Picture(recipe, "tree/0") : null,
+                        GroundPicture = recipe.Handler == "forest" ? Picture(recipe, "ground") : null,
+                    };
                     if (definition.TreeSpriteCount < 0 || definition.TreeDensity is < 0 or > ForestTerrain.MaxDensity || definition.Price < 0)
                         throw new ArgumentException("Invalid terrain handler values.");
                     definitions.Add(definition);
@@ -54,6 +58,9 @@ public static class TerrainProfiles
             }
         return new(new[] { system }.Concat(optional).Select(c => new TerrainPack(c.PackId, c.Version)), ground, definitions);
     }
+    private static string? Picture(RenderRecipe recipe, string frame) => recipe.Data.GetProperty("frames").EnumerateArray()
+        .Where(f => f.GetProperty("key").GetString() == frame)
+        .Select(f => f.TryGetProperty("pictureId", out var id) ? id.GetString() : null).FirstOrDefault();
     private static void RequireReady(RenderRecipe? recipe, string handler)
     {
         if (recipe is null || recipe.Handler != handler || recipe.Data.GetProperty("status").GetString() != "ready" ||

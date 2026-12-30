@@ -104,7 +104,8 @@ public sealed class LegacyImportReport
     public required LegacyLocation Size { get; init; }
     public required int WaterLevel { get; init; }
     public required LegacyReportTotals Totals { get; init; }
-    /// <summary>Kept objects, for the confirmation (P10-09): fixed keys in a fixed order.</summary>
+    /// <summary>Kept objects, for the confirmation (P10-09): fixed keys in a fixed order,
+    /// with <c>forests</c> (voxels with trees) only when there are any.</summary>
     public required IReadOnlyList<LegacyReportCount> Kept { get; init; }
     /// <summary>Objects removed because a plugin is missing or does not fit, by kind.</summary>
     public required IReadOnlyList<LegacyReportCount> Removed { get; init; }
@@ -184,6 +185,9 @@ public sealed class LegacyImportReport
         // A bell the resolver gave the default bell but the port does not bind is removed instead (no default bell).
         foreach (var r in plan.Removals.Where(r => r is { Kind: LegacyObjectKind.Bell, Reason: LegacyRemovalReason.Unresolved, Contribution: not null }))
             Add(LegacyReportOutcome.Omitted, r.Rule, r.Contribution!, r.SourceId);
+        // Trees have no contribution reference: their ID is the picture's.
+        foreach (var r in plan.Removals.Where(r => r is { Kind: LegacyObjectKind.Forest, Reason: LegacyRemovalReason.Unresolved, Contribution: not null }))
+            Add(LegacyReportOutcome.Omitted, r.Rule, r.Contribution!, r.SourceId);
         var referenced = resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted).Select(o => o.Reference.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var p in resolution.Populations.Where(p => !p.Resolution.Kept && !referenced.Contains(p.Resolution.Id)))
             Add(LegacyReportOutcome.Omitted, PopulationFamily, p.Resolution.Id, p.ListenerId);
@@ -238,8 +242,9 @@ public sealed class LegacyImportReport
         var idsIncompatible = instances.Keys.Where(k => k.Outcome == LegacyReportOutcome.Incompatible).Select(k => k.Id).ToHashSet(StringComparer.Ordinal);
         var idsSubstituted = instances.Keys.Where(k => k.Outcome == LegacyReportOutcome.Substituted).Select(k => k.Id).ToHashSet(StringComparer.Ordinal);
         var affected = idsOmitted.Concat(idsIncompatible).Concat(idsSubstituted).ToHashSet(StringComparer.Ordinal);
+        var ids = resolution.Ids.Select(i => i.Id).Concat(affected).ToHashSet(StringComparer.Ordinal).Count;
         var totals = new LegacyReportTotals(resolution.Outcomes.Count, resolution.Outcomes.Count(o => o.Resolution.Kept), plan.World.Contributions.Count,
-            resolution.Ids.Count, resolution.Ids.Count(i => !affected.Contains(i.Id)), idsOmitted.Count, idsIncompatible.Count, idsSubstituted.Count);
+            ids, resolution.Ids.Count(i => !affected.Contains(i.Id)), idsOmitted.Count, idsIncompatible.Count, idsSubstituted.Count);
 
         static IReadOnlyList<LegacyReportCount> Count(IEnumerable<string> keys) =>
             keys.GroupBy(k => k, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => new LegacyReportCount(g.Key, g.Count())).ToArray();
@@ -259,6 +264,7 @@ public sealed class LegacyImportReport
         var substitutedKinds = replaced.GroupBy(s => s.Kind!.Value).OrderBy(g => g.Key).Select(g => new LegacyReportCount(g.Key.ToString(),
             g.Key == LegacyObjectKind.Fence ? g.Count() : g.Select(s => s.PartOf ?? s.HolderId).Distinct().Count())).ToArray();
         var w = plan.World;
+        var forests = w.Mountains.Count(m => m.Trees is not null);
         var bgm = model.Dropped.CurrentBgmContribution;
         return new LegacyImportReport
         {
@@ -278,6 +284,7 @@ public sealed class LegacyImportReport
                 new("cars", w.Trains.Sum(t => t.Cars.Count)),
                 new("roads", w.Traffic.Count(t => t.Road is not null)),
                 new("land", w.Land.Count),
+                .. forests > 0 ? new LegacyReportCount[] { new("forests", forests) } : [],
                 new("structures", w.Structures.Count),
                 new("sites", w.ConstructionSites.Count),
             ],

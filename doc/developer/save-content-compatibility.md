@@ -129,6 +129,14 @@ server restart, and it can be confirmed only by the same server build with the s
 [`LegacyImports`](../../src/FreeTrain.Online.Server/LegacyImports); the settings are in the
 [deployment guide](deployment.md#transfer-and-storage-limits).
 
+## Forests
+
+The original game keeps planted trees on the terrain voxel (`MountainVoxel`), on flat ground too. A save holds each
+tree's position and sprite, and the IDs of the pictures to draw, but not which forest was planted. The importer
+therefore finds the forest by its pair of pictures: the trees and the ground below them. Every bundled forest has a
+pair of its own. Trees without an installed forest are left out and listed in the report by plugin, or by picture ID
+if no known plugin has that picture; the terrain stays.
+
 ## Substitutes
 
 By default an import removes what it has no plugin for. Before the import, the Owner can choose to replace
@@ -156,6 +164,7 @@ ID, so that a street keeps some variety. A substitute never takes a voxel the or
 | Station | Any that fits, because its platforms need one. |
 | Road | By the style in the save. A road without a style needs a similar name, since plugins also made ballast and water of that class. |
 | Signal, fence, parked car | Always one of the same kind. |
+| Forest | Always another forest, one that permits as many trees per voxel. |
 | Electric pole | One of the same kind, unless its name says it was something else, such as a tunnel portal. |
 | Rail-side structure, land | Only of a common narrow category or with a similar name. |
 | Stadium, creek, development plan | None. |

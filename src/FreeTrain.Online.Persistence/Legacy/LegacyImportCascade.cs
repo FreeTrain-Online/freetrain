@@ -20,7 +20,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 /// <summary>What a removal or adjustment record is about.</summary>
 public enum LegacyObjectKind
 {
-    PlacedObject, Voxel, DerivedVoxel, Signal, Road, Accessory, Land, Fence, Bell, Station, Platform, Listener, Structure,
+    PlacedObject, Voxel, DerivedVoxel, Signal, Road, Accessory, Land, Forest, Fence, Bell, Station, Platform, Listener, Structure,
     ConstructionSite, Subsidiary, Train, TrainController, TransactionHistory, Debt, BankInstrument, SearchPlan, DevelopmentPlan,
     ClockEntry, RepeatedTimer,
 }
@@ -156,6 +156,7 @@ public static class LegacyImportCascade
     public const string ControllerFallback = "controller-fallback";
     public const string UnknownPlacedType = "unknown-placed-type";
 
+    private const string TreeFamily = "plugin-land";
     private const string SingleRailRoad = "freetrain.world.rail.SingleRailRoad";
     private const string LandPropertyType = "freetrain.world.land.LandPropertyVoxel";
 
@@ -327,7 +328,7 @@ public static class LegacyImportCascade
                 GroundLevels = model.GroundLevels,
                 Clock = clock,
                 Voxels = voxels,
-                Mountains = model.Mountains.Select(m => m with { Fences = Fences(m.SourceId, m.Fences, m.Location) }).ToArray(),
+                Mountains = Mountains(),
                 Terraces = model.Terraces.Select(t => t with { Fences = Fences(t.SourceId, t.Fences, t.Location) }).ToArray(),
                 Traffic = traffic,
                 DerivedVoxels = derived,
@@ -651,7 +652,7 @@ public static class LegacyImportCascade
                     continue;
                 }
                 // A creek's pictures join up, so only its own kind could continue it.
-                if (v.Kind != LegacyLandKind.Creek && objects?.Ground(f.Id, handler, LastTreeSprite(v)) is { } g)
+                if (v.Kind != LegacyLandKind.Creek && objects?.Ground(f.Id, handler, LastTreeSprite(v.ForestPatterns ?? []), (v.ForestPatterns?.Count ?? 0) / 3) is { } g)
                 {
                     Replace(v.SourceId, LegacyObjectKind.Land, g.Id, g.Name, null, "contrib");
                     populated[(v.SourceId, null)] = g;
@@ -666,9 +667,54 @@ public static class LegacyImportCascade
             return (kept, property, hosts);
         }
 
-        /// <summary>The highest tree picture a forest voxel uses (its patterns are dx, dy, sprite triples), else -1.</summary>
-        private static int LastTreeSprite(LegacyLandVoxel v) =>
-            (v.ForestPatterns ?? []).Where((_, i) => i % 3 == 2).Select(b => (int)b).DefaultIfEmpty(-1).Max();
+        // ---------------------------------------------------------------------------- terrain
+
+        private LegacyMountainVoxel[] Mountains()
+        {
+            // One forest gets one substitute, which must do for its densest voxel.
+            var needs = model.Mountains.Where(m => m.Trees is not null).GroupBy(m => (m.Trees!.Picture, m.Trees.GroundPicture))
+                .ToDictionary(g => g.Key, g => (Trees: g.Max(m => m.Trees!.Patterns.Count / 3), LastSprite: g.Max(m => LastTreeSprite(m.Trees!.Patterns))));
+            return model.Mountains.Select(m => m with
+            {
+                Fences = Fences(m.SourceId, m.Fences, m.Location),
+                Trees = m.Trees is { } trees ? Trees(m, trees, needs[(trees.Picture, trees.GroundPicture)]) : null,
+            }).ToArray();
+        }
+
+        /// <summary>The trees with the installed forest that draws them, else null: the terrain stays without them.</summary>
+        private LegacyTrees? Trees(LegacyMountainVoxel m, LegacyTrees trees, (int Trees, int LastSprite) need)
+        {
+            var forest = trees.Picture is { } picture ? definitions.Forest(picture, trees.GroundPicture) : null;
+            var malformed = MalformedTrees(trees.Patterns);
+            var detail = malformed ?? (forest is null ? null : trees.Patterns.Count / 3 > 2 * forest.TreeDensity
+                ? $"{trees.Patterns.Count / 3} trees on a voxel, the definition permits {2 * forest.TreeDensity}"
+                : LastTreeSprite(trees.Patterns) is var last && last >= forest.TreeSpriteCount ? $"tree picture {last}, the definition has {forest.TreeSpriteCount}" : null);
+            if (forest is not null && detail is null) return trees with { Contribution = forest.Reference.ContributionId };
+
+            var reason = detail is null ? LegacyRemovalReason.Unresolved : LegacyRemovalReason.Incompatible;
+            if (detail is not null && trees.Picture is not null) incompatible.Add(new(m.SourceId, TreeFamily, trees.Picture, detail));
+            if (malformed is null && trees.Picture is { } id && objects?.Ground(id, "forest", need.LastSprite, need.Trees) is { } b)
+            {
+                substitutions.Add(new(m.SourceId, TreeFamily, id, b.Id, reason) { Kind = LegacyObjectKind.Forest, TargetName = b.Name });
+                return trees with { Contribution = b.Id };
+            }
+            // Not Remove(): the terrain voxel itself stays.
+            removals.Add(new(m.SourceId, LegacyObjectKind.Forest, "freetrain.world.terrain.MountainVoxel", reason, TreeFamily, m.Location, trees.Picture, null, detail));
+            return null;
+        }
+
+        /// <summary>Patterns no forest draws (ForestBuilder.createRandomTrees keeps x in 0–30 and y in 0–15), else null.</summary>
+        private static string? MalformedTrees(IReadOnlyList<byte> patterns)
+        {
+            if (patterns.Count % 3 != 0) return "tree patterns are not (dx, dy, sprite) triples";
+            for (var i = 0; i < patterns.Count; i += 3)
+                if (patterns[i] > 30 || patterns[i + 1] > 15) return $"tree at ({patterns[i]}, {patterns[i + 1]}) is outside its voxel";
+            return null;
+        }
+
+        /// <summary>The highest tree picture that (dx, dy, sprite) triples use, else -1.</summary>
+        private static int LastTreeSprite(IReadOnlyList<byte> patterns) =>
+            patterns.Where((_, i) => i % 3 == 2).Select(b => (int)b).DefaultIfEmpty(-1).Max();
 
         /// <summary>The port ground handler a placed land voxel's contribution must have (CityProfiles).</summary>
         private static string LandHandler(LegacyLandKind kind) => kind switch
