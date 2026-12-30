@@ -63,6 +63,7 @@
   import EmptyWorldControls from './EmptyWorldControls.svelte';
   import DevScenarioControls from './DevScenarioControls.svelte';
   import SaveControls from './SaveControls.svelte';
+  import { pendingImport } from './lib/legacy-import.ts';
   import FleetControllerManager from './FleetControllerManager.svelte';
   import {junctionArrows,junctionVoxels} from './lib/diagram-map.ts';
   import FleetControllerAssignment from './FleetControllerAssignment.svelte';
@@ -297,6 +298,11 @@
   // The connection screen before a game, as opposed to an interruption of one that was entered.
   let entered = $state(false);
   $effect(() => { if (live) entered = true; else if (!read) entered = false; });
+  // The Open and save panel continues an import after a reload or a reconnection.
+  $effect(() => {
+    if (!live || view.role !== 'owner') return;
+    untrack(() => { if (panel === 'saves' || !pendingImport()) return; replacingWorld = gameOver; openPanel('saves'); });
+  });
   const connecting = $derived(!live && !entered && !view.leaving);
   $effect(() => { void connecting; untrack(syncMusic); });
   $effect(() => { music.setActive(live || connecting); });

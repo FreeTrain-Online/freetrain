@@ -1,6 +1,6 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled';
+export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -37,18 +37,16 @@ export interface LegacyCount { key: string; count: number }
 export interface LegacyAnalysis { digest: string; epoch: number; kept: LegacyCount[]; removed: LegacyCount[]; text: string; importable: boolean }
 export class SaveError extends Error { constructor(readonly code: SaveFeedback) { super(code); } }
 
-// P10-08/09: legacy imports (.ftgd/.ftgt) and D4 current-format saves with changed content share one
-// analyse → confirm flow. The request asks for progress=1: the server streams NDJSON phase lines and a final
+// D4 current-format saves with changed content: analyse, then confirm with the same file. (Legacy files are jobs:
+// legacy-import.ts.) The request asks for progress=1: the server streams NDJSON phase lines and a final
 // result or error line. XMLHttpRequest also reports the upload. Aborting the signal cancels the server's work.
-export type ImportKind = 'legacy' | 'partial';
 export interface ImportProgress { phase: string; fraction: number; step?: number; steps?: number }
-/** A source file, or a server slot ID (D4 only). */
+/** A source file, or a server slot ID. */
 export type ImportSource = File | string;
-const importLimits: Record<ImportKind, number> = { legacy: 64 * 1024 * 1024, partial: 256 * 1024 * 1024 };
+const maximumBytes = 256 * 1024 * 1024;
 const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave']);
-function importError(kind: ImportKind, code: unknown): SaveError {
+function importError(code: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');
-  if (kind === 'legacy' && code === 'saveTooLarge') return new SaveError('legacySaveTooLarge');
   return new SaveError(importCodes.has(code as SaveFeedback) ? code as SaveFeedback : 'saveFailed');
 }
 /** Complete NDJSON lines from a growing response text, from a character offset; returns the lines and the next offset. */
@@ -61,9 +59,23 @@ export function importLines(text: string, offset: number): { lines: Record<strin
   }
   return { lines, offset };
 }
-export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', source: ImportSource, epoch: string, locale: string,
+/** The lines of a streamed NDJSON response as they arrive. */
+export async function* readLines(response: Response): AsyncGenerator<Record<string, unknown>> {
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      const next = importLines(pending += value, 0);
+      pending = pending.slice(next.offset);
+      yield* next.lines;
+    }
+  } finally { void reader.cancel().catch(() => {}); }
+}
+export function importRequest(action: 'analyse' | 'confirm', source: ImportSource, epoch: string, locale: string,
   options: { digest?: string; onprogress?: (progress: ImportProgress) => void; signal?: AbortSignal } = {}): Promise<LegacyAnalysis> {
-  if (typeof source !== 'string' && source.size > importLimits[kind]) return Promise.reject(importError(kind, 'saveTooLarge'));
+  if (typeof source !== 'string' && source.size > maximumBytes) return Promise.reject(importError('saveTooLarge'));
   const query = new URLSearchParams({ expectedWorldEpoch: epoch, locale, progress: '1' });
   if (typeof source === 'string') query.set('slot', source); else query.set('fileName', source.name);
   if (options.digest) query.set('digest', options.digest);
@@ -76,10 +88,10 @@ export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', s
       for (const line of next.lines) {
         if (line.progress) options.onprogress?.(line.progress as ImportProgress);
         else if (line.result) result = line.result as LegacyAnalysis;
-        else if (line.error) failure = importError(kind, (line.error as { code?: unknown }).code);
+        else if (line.error) failure = importError((line.error as { code?: unknown }).code);
       }
     };
-    request.open('POST', `/api/saves/${kind}/${action}?${query}`);
+    request.open('POST', `/api/saves/partial/${action}?${query}`);
     request.withCredentials = true;
     request.upload.onprogress = event => { if (event.lengthComputable) options.onprogress?.({ phase: 'upload', fraction: event.loaded / event.total }); };
     request.onprogress = read;
@@ -87,7 +99,7 @@ export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', s
       if (request.status !== 200) {
         let code: unknown;
         try { code = JSON.parse(request.responseText).code; } catch { /* no body */ }
-        reject(importError(kind, code)); return;
+        reject(importError(code)); return;
       }
       try { read(); } catch { reject(new SaveError('saveFailed')); return; }
       if (result) resolve(result); else reject(failure ?? new SaveError('saveFailed'));
@@ -100,7 +112,7 @@ export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', s
   });
 }
 export async function saveRequest(path: string, epoch: string, body?: File): Promise<void> {
-  if (body && body.size > 256 * 1024 * 1024) throw new SaveError('saveTooLarge');
+  if (body && body.size > maximumBytes) throw new SaveError('saveTooLarge');
   let response: Response;
   try { response = await fetch(`/api/saves/${path}?expectedWorldEpoch=${encodeURIComponent(epoch)}`, {
     method: 'POST', headers: body ? { 'Content-Type': 'application/json' } : undefined, body,
@@ -127,7 +139,7 @@ export async function listSaveSlots(): Promise<SaveSlot[]> {
   if (!response.ok) throw new SaveError('saveFailed');
   return response.json();
 }
-export interface SaveStatus { savingAvailable:boolean;loadingAvailable:boolean;startupError:SaveFeedback|null }
+export interface SaveStatus { savingAvailable:boolean;loadingAvailable:boolean;startupError:SaveFeedback|null;legacyImportBytes:number }
 export async function saveStatus():Promise<SaveStatus> {
   const response=await fetch('/api/saves/status',{signal:AbortSignal.timeout(5000),credentials:'same-origin'});
   if(!response.ok)throw new SaveError('saveFailed');

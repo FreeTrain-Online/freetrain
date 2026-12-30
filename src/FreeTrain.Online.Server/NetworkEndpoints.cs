@@ -670,7 +670,8 @@ public static class NetworkEndpoints
         app.MapGet("/api/saves", (HttpContext context) => Identity(context) is { } participant
             ? Results.Ok(session.SaveSlots(participant.Role == ParticipantRole.Owner)) : Results.Unauthorized());
         app.MapGet("/api/saves/status", (HttpContext context) => Authorized(context)
-            ? Results.Ok(new { savingAvailable = session.SavingAvailable, loadingAvailable = session.SavingAvailable, startupError = session.StartupSaveError }) : Results.Unauthorized());
+            ? Results.Ok(new { savingAvailable = session.SavingAvailable, loadingAvailable = session.SavingAvailable, startupError = session.StartupSaveError,
+                legacyImportBytes = app.Services.GetService<ImportJobs>()?.Options.MaximumBytes ?? 0 }) : Results.Unauthorized());
         app.MapGet("/api/saves/download", async (HttpContext context) =>
         {
             if (!Authorized(context)) return Results.Unauthorized();
@@ -773,30 +774,6 @@ public static class NetworkEndpoints
             }
             finally { saveInputs.Release(); }
         }
-        Task<byte[]> LegacyInput(HttpContext context) => ImportBody(context, 64 * 1024 * 1024);
-        async Task<object> Legacy(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
-        {
-            // L1 (follows W1): the converted world requires the enabled set; it binds what any enabled pack provides.
-            var registry = context.RequestServices.GetService<PluginRegistryHolder>()?.Current ?? OptionalPluginRegistry.Empty;
-            var profile = registry.Profile;
-            var catalog = LegacyImportCommand.ImportCatalog(registry);
-            var analysis = await Task.Run(() => LegacyImportAnalysis.Run(bytes, context.Request.Query["fileName"], catalog,
-                LegacyPortDefinitions.FromProfile(profile), progress: progress.Report, cancellation: token), token);
-            session.Limits.Require(new(analysis.Plan.World.Size.X, analysis.Plan.World.Size.Y, analysis.Plan.World.Size.Z));
-            if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
-            var digest = analysis.Report.Source.Sha256;
-            var locale = context.Request.Query["locale"].ToString();
-            if (!confirm) return new { report = analysis.Report, text = analysis.Report.ToText(locale), digest,
-                kept = analysis.Report.Kept, removed = analysis.Report.Removed, epoch, importable = true };
-            var converted = await Task.Run(() => LegacyPortWorldBuilder.Build(analysis.Plan, catalog,
-                profile, digest, token, progress.Report, admit: false), token);
-            await session.LoadSave(converted.Save, epoch, participant, token, progress.Report);
-            return new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(locale), notes = converted.Notes };
-        }
-        app.MapPost("/api/saves/legacy/analyse", async Task<IResult> (HttpContext context) => await ImportOperation(context, false,
-            ImportProgress.LegacyAnalyse, (b, e, p, r, t) => Legacy(context, false, b, e, p, r, t), LegacyInput));
-        app.MapPost("/api/saves/legacy/confirm", async Task<IResult> (HttpContext context) => await ImportOperation(context, true,
-            ImportProgress.LegacyConfirm, (b, e, p, r, t) => Legacy(context, true, b, e, p, r, t), LegacyInput));
         // P10-08 D4 (OWNER-IMPORT-D4, rebind + verify): a current-format save, uploaded or in a server slot
         // (?slot=), whose packs differ from this server's. Analysis reports every reference checked by ID and
         // runs the load admission as a dry run; confirmation loads the rebound bytes. Not a D4 case (format,

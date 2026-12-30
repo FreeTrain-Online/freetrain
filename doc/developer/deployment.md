@@ -359,8 +359,7 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 
 | Operation | Limit |
 | --- | --- |
-| ExAV upload (`.ftgd` binary or `.ftgt` SOAP) | 64 MiB per file for analysis and confirmation. The reader also bounds object counts, array sizes and nesting. |
-| Staged legacy import | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB by default, 64 MiB in Compose. The object and record limits grow with it. |
+| ExAV upload (`.ftgd` binary or `.ftgt` SOAP) | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB per file by default, 64 MiB in Compose. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
 | Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
 | Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |

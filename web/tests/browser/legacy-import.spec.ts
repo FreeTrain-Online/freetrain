@@ -141,10 +141,9 @@ test('legacy file analyses, cancels, then imports and shows a selectable report'
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect((await canonicalState(page)).worldEpoch).toBe(before.worldEpoch);
   await input.setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
-  const confirmation = page.waitForResponse(response => response.url().includes('/api/saves/legacy/confirm'));
+  const confirmation = page.waitForResponse(response => /\/api\/saves\/legacy\/jobs\/[0-9a-f]+\/confirm/.test(response.url()));
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
-  const response = await confirmation;
-  expect(response.ok(), await response.text()).toBe(true);
+  expect((await confirmation).ok()).toBe(true);
   const report = page.getByRole('dialog', { name: 'Import report' });
   await expect(report.getByRole('textbox', { name: 'Import report' })).not.toBeEmpty();
   await expect.poll(async () => (await canonicalState(page)).worldEpoch).not.toBe(before.worldEpoch);
@@ -197,7 +196,7 @@ test('import progress shows its phase and Cancel leaves the world unchanged', as
   await openPanel(page, 'saves');
   const buffer = readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd');
   // Hold the confirmation so the progress dialog stays up; Cancel aborts the request.
-  await page.route('**/api/saves/legacy/confirm?*', () => {});
+  await page.route('**/api/saves/legacy/jobs/*/confirm?*', () => {});
   await page.getByLabel('Upload save', { exact: true }).setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
   const dialog = page.getByRole('dialog', { name: 'Import this game?' });
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
@@ -209,6 +208,42 @@ test('import progress shows its phase and Cancel leaves the world unchanged', as
   await page.keyboard.press('Escape');
   await expect(progress).toHaveCount(0);
   await expect(page.getByTestId('save-feedback')).toHaveText('Cancelled. The current game is unchanged.');
+  expect((await canonicalState(page)).worldEpoch).toBe(before.worldEpoch);
+});
+
+test('an import continues after a reload, and Cancel during the conversion deletes it', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const before = await canonicalState(page);
+  await openPanel(page, 'saves');
+  const sample = { name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer: readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd') };
+  const input = page.getByLabel('Upload save', { exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Import this game?' });
+  const progress = page.getByRole('dialog', { name: 'Checking the file' });
+  // Hold the progress stream so that the page is still waiting when it reloads.
+  const events = '**/api/saves/legacy/jobs/*/events';
+  await page.route(events, () => {});
+  let watching = page.waitForRequest(events);
+  await input.setInputFiles(sample);
+  await watching;
+  await expect(progress).toBeVisible();
+  await page.unroute(events);
+  await page.reload(); await ready(page);
+  await expect(dialog).toContainText('sample.ftgd');
+  await page.reload(); await ready(page);
+  await expect(dialog).toContainText('Kept');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.route(events, () => {});
+  watching = page.waitForRequest(events);
+  await expect(input).toBeEnabled();
+  await input.setInputFiles(sample);
+  const job = (await watching).url().replace(/\/events$/, '');
+  expect((await page.request.get(job)).status()).toBe(200);
+  await progress.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByTestId('save-feedback')).toHaveText('Cancelled. The current game is unchanged.');
+  await expect.poll(async () => (await page.request.get(job)).status()).toBe(404);
+  await page.reload(); await ready(page);
+  await expect(page.locator('.decision-dialog')).toHaveCount(0);
   expect((await canonicalState(page)).worldEpoch).toBe(before.worldEpoch);
 });
 

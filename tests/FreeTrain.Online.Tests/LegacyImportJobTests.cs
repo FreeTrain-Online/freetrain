@@ -135,6 +135,7 @@ public sealed class LegacyImportJobTests : IDisposable
     {
         await using var server = await Server(Options() with { MaximumBytes = 1_000_000 });
         var epoch = (await server.Bootstrap()).WorldEpoch;
+        Assert.Contains("\"legacyImportBytes\":1000000", await server.Http.GetStringAsync("/api/saves/status"));
         Assert.Equal("saveTooLarge", await Code(await Create(server.Http, 1_000_001, epoch), HttpStatusCode.RequestEntityTooLarge));
         Assert.Equal("staleEpoch", await Code(await Create(server.Http, 10, epoch + 1), HttpStatusCode.Conflict));
         Assert.Equal("invalidInput", await Code(await Create(server.Http, 0, epoch), HttpStatusCode.BadRequest));

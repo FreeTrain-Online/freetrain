@@ -60,7 +60,7 @@ try {
   const anonymous=await browser.newContext({ignoreHTTPSErrors:true});expect((await anonymous.request.get(url+boot)).status()).toBe(401);
   // Strangers can neither read nor replace the world.
   for(const path of ['/api/saves','/api/saves/download','/api/saves/status'])expect((await anonymous.request.get(url+path)).status(),path).toBe(401);
-  for(const path of ['/api/saves/upload?expectedWorldEpoch=1','/api/saves/legacy/analyse?expectedWorldEpoch=1&fileName=a.ftgd','/api/worlds/generated/preview'])
+  for(const path of ['/api/saves/upload?expectedWorldEpoch=1','/api/saves/legacy/jobs','/api/worlds/generated/preview'])
     expect((await anonymous.request.post(url+path,{data:'{}'})).status(),path).toBe(401);
   await anonymous.close();
   async function resources(){

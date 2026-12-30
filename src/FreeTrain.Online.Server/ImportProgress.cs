@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http.Features;
 
 namespace FreeTrain.Online.Server;
 
-// P10-08/09: progress for the import requests (legacy analyse/confirm, D4 partial analyse/confirm).
+// P10-08/09: progress for the import requests (staged legacy jobs, D4 partial analyse/confirm).
 // With ?progress=1 the response is NDJSON: one {"progress":{"phase","step","steps","fraction"}} line as each
 // phase starts, then one {"result":…} or {"error":{"code",…}} line. Checks that need no work (authority, epoch,
 // size, digest) answer with an HTTP status before the stream starts. Without the flag the response is the
@@ -21,11 +21,9 @@ internal sealed class ImportProgress
         ["terrain"] = 1240, ["railway"] = 25, ["stations"] = 10, ["city"] = 50, ["fleet"] = 10, ["economy"] = 1170,
         ["encode"] = 950, ["scan"] = 300, ["verify"] = 2000, ["load"] = 2400, ["apply"] = 200,
     };
-    public static readonly string[] LegacyAnalyse = ["read", "map", "resolve", "cascade", "report"];
     /// <summary>A staged job's phases (ImportJobWorker); its confirmation is <see cref="LegacyLoad"/>.</summary>
-    public static readonly string[] LegacyConvert = [.. LegacyAnalyse, "terrain", "railway", "stations", "city", "fleet", "economy", "encode"];
+    public static readonly string[] LegacyConvert = ["read", "map", "resolve", "cascade", "report", "terrain", "railway", "stations", "city", "fleet", "economy", "encode"];
     public static readonly string[] LegacyLoad = ["load", "apply"];
-    public static readonly string[] LegacyConfirm = [.. LegacyConvert, .. LegacyLoad];
     public static readonly string[] PartialAnalyse = ["scan", "verify"];
     public static readonly string[] PartialConfirm = ["scan", "load", "apply"];
 

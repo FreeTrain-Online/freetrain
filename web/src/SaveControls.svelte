@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
   import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale, type Messages } from './lib/localization.ts';
-  import { downloadSave, importRequest, listSaveSlots, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportKind, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, importRequest, listSaveSlots, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { confirmImport, discardImport, pendingImport, resumeImport, startImport, type RunningImport } from './lib/legacy-import.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
   import { formatMoney } from './lib/account-report.ts';
   import { formatGameTime } from './lib/game-time.ts';
@@ -32,16 +34,39 @@
   let slots = $state<SaveSlot[]>([]);
   let savingAvailable=$state(false),loadingAvailable=$state(false),availabilityKnown=$state(false);
   let startupError=$state<SaveFeedback|null>(null);
-  // P10-08/09: one analyse → confirm flow for legacy ExAV files and (D4) current-format saves written with other
-  // content, uploaded or in a server slot. The analysis shows what is kept and omitted before anything is replaced.
-  let legacy = $state<{ kind: ImportKind; source: ImportSource; name: string; analysis: LegacyAnalysis }>();
+  let legacyImportBytes = $state(512 * 1024 * 1024);
+  const legacyLimit = $derived(Math.max(1, Math.floor(legacyImportBytes / (1024 * 1024))).toLocaleString(locale));
+  const feedbackText = $derived(feedback === 'idle' ? '' : text[feedback].replace('{limit}', legacyLimit));
+  // P10-08/09: one analyse → confirm flow for legacy ExAV files (jobs, without a source) and (D4) current-format saves
+  // written with other content, uploaded or in a server slot. The analysis shows what is kept and omitted
+  // before anything is replaced.
+  let legacy = $state<{ kind: 'legacy' | 'partial'; source?: ImportSource; name: string; analysis: LegacyAnalysis }>();
   let legacyEpoch = $state<string>();
   // The running request: its phase (upload, then the server's), and the abort that cancels it. Cancel is
   // offered until the server reports "apply", when the replacement is already in the host's hands.
   let importing = $state<{ title: string; progress?: ImportProgress; controller: AbortController }>();
   let handledDrop: File | undefined;
-  $effect(() => { if (droppedFile && droppedFile !== handledDrop) { const file = droppedFile; handledDrop = file; ondrophandled(); void chooseFile(file); } });
-  $effect(() => { if (legacy && (disabled || epoch !== legacyEpoch)) { legacy = undefined; feedback = 'staleEpoch'; } });
+  $effect(() => { if (droppedFile && droppedFile !== handledDrop) { const file = droppedFile; handledDrop = file; resumed = true; ondrophandled(); void chooseFile(file); } });
+  $effect(() => {
+    if (!legacy || (!disabled && epoch === legacyEpoch)) return;
+    // The server keeps a converted import. It is offered again once this page can act on it.
+    if (legacy.kind === 'partial' || (epoch && epoch !== legacyEpoch)) feedback = 'staleEpoch';
+    legacy = undefined;
+  });
+  // An import of this tab outlives the panel, the connection and the page (legacy-import.ts).
+  let resumed = false, destroyed = false, watching: RunningImport | undefined;
+  $effect(() => {
+    if (disabled || !epoch) { resumed = false; return; }
+    untrack(() => {
+      if (resumed || busy || legacy) return;
+      resumed = true;
+      if (pendingImport()) void analyseLegacy(resumeImport);
+    });
+  });
+  onDestroy(() => {
+    destroyed = true;
+    if (watching) { watching.onprogress = undefined; onbusy(false); }
+  });
   const slotName = (id: string) => id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${id.slice(-1)}`;
   const defaultSlots: SaveSlot[] = ['checkpoint', 'slot1', 'slot2', 'slot3'].map(id => ({ id, exists: false }));
   function slotLabel(item: SaveSlot) {
@@ -56,13 +81,13 @@
     finally { if (importing?.controller === controller) importing = undefined; }
   }
   /** Analyse; true when a candidate (importable or not) is shown, false on a refusal the caller explains. */
-  async function analyse(kind: ImportKind, source: ImportSource, quiet = false) {
+  async function analyse(source: ImportSource, quiet = false) {
     if (!epoch) return false;
     const captured = epoch;
     try {
-      const analysis = await track(text.importAnalysing, options => importRequest(kind, 'analyse', source, captured, locale, options));
+      const analysis = await track(text.importAnalysing, options => importRequest('analyse', source, captured, locale, options));
       if (epoch !== captured || disabled) { feedback = 'staleEpoch'; return true; }
-      legacyEpoch = captured; legacy = { kind, source, name: typeof source === 'string' ? slotName(source) : source.name, analysis }; feedback = 'idle'; onmodal();
+      legacyEpoch = captured; legacy = { kind: 'partial', source, name: typeof source === 'string' ? slotName(source) : source.name, analysis }; feedback = 'idle'; onmodal();
       return true;
     } catch (error) {
       const code = error instanceof SaveError ? error.code : 'saveFailed';
@@ -70,12 +95,36 @@
       feedback = code; return true;
     }
   }
+  /** Follows a legacy import to its analysis. Its conversion may take minutes, so the world it will replace is
+   * the one at the end. */
+  async function analyseLegacy(begin: () => RunningImport | undefined) {
+    const run = begin();
+    if (!run) return;
+    watching = run;
+    busy = true; onbusy(true); feedback = 'saving'; diagnosis = undefined;
+    importing = { title: text.importAnalysing, progress: run.progress, controller: run.controller }; onmodal();
+    run.onprogress = progress => { if (importing?.controller === run.controller) importing = { ...importing, progress }; };
+    try {
+      const analysis = await run.result;
+      if (destroyed) return;
+      feedback = 'idle';
+      if (disabled || !epoch) resumed = false;
+      else { legacyEpoch = epoch; legacy = { kind: 'legacy', name: run.name, analysis }; onmodal(); }
+    } catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
+    finally {
+      if (!destroyed) { importing = undefined; watching = undefined; busy = false; onbusy(false); }
+    }
+  }
+  function declineLegacy() {
+    if (legacy?.kind === 'legacy') discardImport();
+    legacy = undefined;
+  }
   async function chooseFile(file: File) {
     legacy = undefined; upload = undefined;
     if (/\.(ftgd|ftgt)$/i.test(file.name)) {
       if (busy || disabled || !epoch) return;
-      busy = true; onbusy(true); feedback = 'saving'; diagnosis = undefined;
-      try { await analyse('legacy', file); } finally { busy = false; onbusy(false); }
+      const captured = epoch;
+      await analyseLegacy(() => startImport(file, captured, locale, legacyImportBytes));
       return;
     }
     upload = file; checkOrConfirm();
@@ -86,8 +135,9 @@
     legacy = undefined;
     busy = true; onbusy(true); feedback = 'saving';
     try {
-      const result = await track(text.importRunning, options => importRequest(candidate.kind, 'confirm', candidate.source, legacyEpoch!, locale,
-        { ...options, digest: candidate.analysis.digest }));
+      const result = await track(text.importRunning, options => candidate.source
+        ? importRequest('confirm', candidate.source, legacyEpoch!, locale, { ...options, digest: candidate.analysis.digest })
+        : confirmImport(legacyEpoch!, candidate.analysis.digest, options.onprogress, options.signal));
       onreport(result.text); feedback = 'loaded'; await refresh(); onmodal();
     } catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
     finally { busy = false; onbusy(false); }
@@ -95,7 +145,7 @@
   /** D4: a save the plain load refused as incompatible may only have been written with other content. */
   async function analyseChanged(source: ImportSource) {
     busy = true; onbusy(true); feedback = 'saving';
-    try { if (!await analyse('partial', source, true)) feedback = 'incompatibleSave'; }
+    try { if (!await analyse(source, true)) feedback = 'incompatibleSave'; }
     finally { busy = false; onbusy(false); }
   }
 
@@ -124,6 +174,7 @@
       savingAvailable = status.savingAvailable;
       loadingAvailable = status.loadingAvailable;
       startupError = status.startupError;
+      legacyImportBytes = status.legacyImportBytes;
     } catch {
       if (sequence === refreshSequence) feedback = 'saveFailed';
     }
@@ -203,10 +254,10 @@
   <label class="field upload-field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,application/json" aria-describedby="upload-save-help" disabled={busy || disabled || !availabilityKnown} onchange={event => {
     const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
   }} /></label>
-  <p class="hint" id="upload-save-help">{text.uploadSaveFormats}</p>
+  <p class="hint" id="upload-save-help">{text.uploadSaveFormats.replace('{limit}', legacyLimit)}</p>
   {#if legacy}
     {@const candidate = legacy}
-    <DecisionModal title={candidate.kind === 'legacy' ? text.legacyImportTitle : text.changedContentTitle} oncancel={() => { legacy = undefined; }}>
+    <DecisionModal title={candidate.kind === 'legacy' ? text.legacyImportTitle : text.changedContentTitle} oncancel={declineLegacy}>
       <p>{candidate.name}</p>
       {#if candidate.kind === 'partial'}<p>{text.changedContentHint}</p>{/if}
       {#if candidate.analysis.importable}<p>{text.legacyImportWarning}</p>{:else}<p role="alert">{text.changedContentBlocked}</p>{/if}
@@ -219,7 +270,7 @@
           <!-- Read the report first: {@const candidate} follows legacy, so it is undefined once legacy is cleared. -->
           <button onclick={() => { const report = candidate.analysis.text; legacy = undefined; onreport(report); }}>{text.legacyReportTitle}</button>
         {/if}
-        <button onclick={() => { legacy = undefined; }}>{text.cancel}</button>
+        <button onclick={declineLegacy}>{text.cancel}</button>
       {/snippet}
     </DecisionModal>
   {/if}
@@ -242,7 +293,7 @@
       {/snippet}
     </DecisionModal>
   {/if}
-  <p data-testid="save-feedback" aria-live="polite">{feedback === 'idle' ? '' : text[feedback]}</p>
+  <p data-testid="save-feedback" aria-live="polite">{feedbackText}</p>
   {#if diagnosis && feedback === 'incompatibleSave'}
     <section class="save-diagnosis" aria-labelledby="save-diagnosis-title" data-testid="save-diagnosis" data-verdict={diagnosis.result?.verdict ?? 'unreadable'}>
       <h3 id="save-diagnosis-title">{text.saveDiagnosisHeading}</h3>

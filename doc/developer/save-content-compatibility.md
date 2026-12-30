@@ -11,7 +11,7 @@ credits and original notices.
 
 | Input or symptom | What to check |
 | --- | --- |
-| ExAV `.ftgd` or `.ftgt` | The Owner can analyse UC-format files from 0.4, 0.6.x and stable 2.1.1.12, up to 64 MiB in the browser. The import uses bundled gameplay definitions. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
+| ExAV `.ftgd` or `.ftgt` | The Owner can analyse UC-format files from 0.4, 0.6.x and stable 2.1.1.12, up to the size the server accepts. The import uses bundled gameplay definitions. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
 | Save 16 JSON from another catalog revision | An upload or slot load can enter the changed-content check. It resolves pack and contribution IDs, updates compatible catalog bindings, then runs a dry-run admission check. A building whose original plugin was replaced by a GenericStructure conversion binds the converted building through `StructureContributionAliases`. Missing referenced IDs or failed admission block the load. An unused absent pack can be dropped from the bindings. Browser uploads are limited to 256 MiB. |
 | Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. Original FreeTrain and BZ input belong to STRETCH-OG-SAVES. FreeTrain Ex and `.ftgd3` are outside the P10 importer. |
 | Pack fails at startup | Check the selected source or prepared directories and the logged manifest and contribution. Verify the declared dependency set and catalog hashes. Check duplicates among pack IDs, plugin directories, factories and explicit/generated contribution IDs, along with missing recipes and media. Startup validates registration before publishing the session. |
@@ -57,6 +57,10 @@ All paths are below `/api/saves/legacy/jobs` and need the Owner role.
 | `GET /{id}/events` | The same as NDJSON `progress` lines, then one `result` or `error` line. Closing it does not stop the job. |
 | `POST /{id}/confirm` with `{expectedWorldEpoch, digest}` | Loads the converted save, then deletes the job. |
 | `DELETE /{id}` | Stops the upload or conversion and deletes the job. |
+
+The browser keeps the job ID in `sessionStorage` ([`legacy-import.ts`](../../web/src/lib/legacy-import.ts)),
+so a reloaded or reconnected tab rejoins its job. The report appears when the whole conversion is
+ready. Cancelling deletes the job.
 
 The server holds one job at a time. While one is being worked on, others are refused with
 `queueFull` and its `activeJobId`. A job is deleted after 24 hours. Only a `ready` job survives a
