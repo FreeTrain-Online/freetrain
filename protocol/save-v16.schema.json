@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Canonical reference, packed terrain and mixed railway Save 12",
+  "title": "Canonical reference, packed terrain and mixed railway Save 16",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -384,8 +384,8 @@
       "$ref": "#/$defs/Mixed"
     }
   },
-  "description": "Save 13 only. Validate actual terrain, complete mixed graph, booking, allocator, provenance, clock and random bank before replacement. No migration or regeneration.",
-  "$id": "https://freetrain-online.invalid/save-v13.schema.json",
+  "description": "Save 16 only. Validate actual terrain, complete mixed graph, booking, allocator, provenance, clock and random bank before replacement. No migration or regeneration.",
+  "$id": "https://freetrain-online.invalid/save-v16.schema.json",
   "$defs": {
     "EntityId": {
       "type": "string",
