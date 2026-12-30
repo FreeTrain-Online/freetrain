@@ -14,7 +14,9 @@
     if (smallScreen.current) return;
     const light = { season: shownAppearance.season, night: shownAppearance.night }, current = JSON.parse(key) as TaskSubject;
     let active = true; failed = false;
-    if (shown !== key) { shown = key; picture = undefined; }
+    // Another form of the same design keeps the old picture until its own is drawn, so the card does not jump.
+    const shows = current.kind === 'design' ? current.id : key;
+    if (shown !== shows) { shown = shows; picture = undefined; }
     void taskPreview(current, size, light).then(value => { if (active) { picture = value; variant = `${light.season}/${light.night ? 'night' : 'day'}`; } }).catch(() => { if (active) { picture = undefined; failed = true; } });
     return () => { active = false; };
   });

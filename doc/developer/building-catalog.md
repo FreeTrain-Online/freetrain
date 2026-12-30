@@ -47,8 +47,10 @@ translation metadata and authoritative preview/confirm boundary.
   definition's art, footprint and price. Only half-voxel buildings expose cardinal
   direction buttons inside their catalog card, synchronized with the task's
   direction and Back/Front controls. Variable buildings expose supported heights
-  in four-floor increments. These choices update the card artwork and task quote
-  together, and changing a choice invalidates confirmation. Each definition retains
+  in four-floor increments. These choices update the card and task quote
+  together, and changing a choice invalidates confirmation. The card's artwork
+  ignores the height: it always shows the lowest form, and only the task's own
+  picture follows the chosen height. Each definition retains
   its local choices across tool switches and peer updates.
 - City filters (since P9-11, nodes of the catalog's [Category tree](../parity/parity-workflow-categories.md)) retain the original XML group/subgroup values and their reviewed
   translations. Search includes names, source groups, descriptions, exact IDs,

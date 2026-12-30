@@ -255,7 +255,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
   const height=d.kind==='variable'?(i%2?d.maximumHeight:d.minimumHeight):d.minimumHeight;
   expect(quote.cost).toBe(String(BigInt(d.unitPrice)*BigInt(d.kind==='variable'?height:1)));
   expect(quote.positions.length).toBe(d.kind==='half'?1:d.sizeX*d.sizeY*height);
-  if(d.kind==='variable'){expect(quote.query.height).toBe(height);await expect(preview).toHaveAttribute('data-height',String(height));}
+  if(d.kind==='variable'){expect(quote.query.height).toBe(height);await expect(preview).toHaveAttribute('data-height',String(d.minimumHeight));} // the card's picture keeps its lowest form
   if(d.kind==='half'){expect(quote.query.half).toEqual({side:i%2?'fore':'back',direction:i%4*2,color:0});await expect(preview).toHaveAttribute('data-side',i%2?'fore':'back');}
   await expect(confirm).toBeEnabled();
   if(d.kind==='half'){
@@ -297,8 +297,10 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
   await expect(viewer.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewer.locator('.city-task')).toHaveCount(0);
   await openTask(page,'city');const cat=page.locator('#building-catalog');await chooseCatalogVariant(cat,variable.reference.recipeId);
   await page.getByLabel(t.cityHeight,{exact:true}).fill('12');await quote(page,t);const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
-  const source=await cat.locator('.catalog-active img').getAttribute('src');await page.getByLabel(t.cityHeight,{exact:true}).fill('16');await expect(confirm).toBeDisabled();
-  await expect.poll(()=>cat.locator('.catalog-active img').getAttribute('src')).not.toBe(source);await quote(page,t);
+  // The task's picture follows the height; the catalog card keeps its own.
+  const card=cat.locator('.catalog-active img'),task=page.locator('.city-task .task-preview img');
+  const cardSource=await card.getAttribute('src'),taskSource=await task.getAttribute('src');await page.getByLabel(t.cityHeight,{exact:true}).fill('16');await expect(confirm).toBeDisabled();
+  await expect.poll(()=>task.getAttribute('src')).not.toBe(taskSource);await expect(card).toHaveAttribute('src',cardSource!);await quote(page,t);
   await chooseCatalogNode(cat,'signal');await expect(confirm).toBeEnabled();await chooseCatalogNode(cat,'city');
   await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');await expect(confirm).toBeEnabled();
   await openTask(operator,'city');await chooseCatalogVariant(operator.locator('#building-catalog'),half.reference.recipeId);await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();

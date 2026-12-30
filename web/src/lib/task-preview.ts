@@ -5,7 +5,7 @@ import { platformStyles, specialRails, type PassageMaterial, type PlatformStyle,
 import { catalogPreviewLayers, drawPreviewGround } from './catalog-preview.ts';
 import { drawDirectionArrow } from './direction-arrow.ts';
 import { coverChance, forestCellLayers } from './land-edit.ts';
-import type { CityCatalogChoice } from './fixed-city-edit.ts';
+import { cityCatalogChoice, fixedCityDefinition, type CityCatalogChoice } from './fixed-city-edit.ts';
 import { landPropertyArt, landPropertyRecipe } from './land-property-art.ts';
 import { offset } from './map-geometry.ts';
 import { roadCatalogLayers, roadLayer, roadStyles } from './road-art.ts';
@@ -36,6 +36,10 @@ export interface TaskScene {
   layers: Layer[];
   /** Voxels the picture centers; the rest may run off its edges. */
   focus: Vec3[];
+  /** Frames the voxels alone, so one road style's streetlights do not make its picture taller. */
+  flat?: boolean;
+  /** The tallest form of a building of variable height. It alone sets the frame and zoom, so both stay the same at every height. */
+  tallest?: Layer[];
   ground?: 'grass' | 'water';
   arrow?: { heading: number; position: Vec3 };
   /** Voxels marked in red below the art, as the bulldozer's target is. */
@@ -113,7 +117,10 @@ export function taskScene(content: RenderCatalog, subject: TaskSubject): TaskSce
     case 'road': {
       const recipe = content.renderRecipes.find(r => r.id === subject.id);
       if (!recipe) throw new Error('Task preview unavailable: ' + subject.id);
-      return designScene(roadCatalogLayers(recipe));
+      // Framing the whole pattern makes the card far taller than the others, so the picture
+      // centers its junctions and the roads leading north-east run off the top edge.
+      const layers = roadCatalogLayers(recipe);
+      return { layers, focus: layers.map(l => l.position).filter(([x, y]) => x - y <= 7), flat: true };
     }
     case 'car': {
       // DummyCarContribution.createPreview shows the car on bare ground; the port puts it on a road.
@@ -130,8 +137,12 @@ export function taskScene(content: RenderCatalog, subject: TaskSubject): TaskSce
       return { layers: range(-1, 1).flatMap(x => range(-1, 1).flatMap(y => place(landPropertyRecipe, [x, y, 0]))), focus: [[-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]] };
     case 'cover':
       return coverScene(content, place, subject.id);
-    case 'design':
-      return designScene(catalogPreviewLayers(content, subject.id, undefined, subject.choice));
+    case 'design': {
+      const scene = designScene(catalogPreviewLayers(content, subject.id, undefined, subject.choice)), definition = fixedCityDefinition(subject.id);
+      if (definition?.kind !== 'variable') return scene;
+      const choice = { ...cityCatalogChoice(subject.id), ...subject.choice, height: definition.maximumHeight };
+      return { ...scene, tallest: catalogPreviewLayers(content, subject.id, undefined, choice) };
+    }
     case 'remove':
       return { layers: [], focus: [[0, 0, 0]], marked: range(-1, 1).flatMap(x => range(-1, 1).map((y): Vec3 => [x, y, 0])), picture: { ...bulldozerPicture, position: [0, 0, 0] } };
   }
@@ -189,16 +200,20 @@ function bounds(layers: readonly Layer[]) {
 }
 /** Owner direction 29 December: every task picture shows its subject at this one zoom. */
 export const taskZoom = 2;
+/** The exception (owner direction 30 December): a building whose tallest form would make a
+ *  picture higher than this at `taskZoom` is shown at zoom 1, whatever its chosen height. */
+export const tallestPicture = 256;
 /** A picture's width and least height; a taller subject makes it taller unless its size is `fixed`. */
 export interface TaskPictureSize { width: number; height: number; fixed?: boolean }
 /** Where the picture looks, and its height. */
 export function taskFrame(scene: TaskScene, { width, height: least, fixed }: TaskPictureSize): { x: number; y: number; zoom: number; height: number } {
-  const keys = new Set(scene.focus.map(p => p.join()));
-  const shown = scene.layers.filter(l => keys.has(l.position.join()));
-  const cells = scene.focus.map(project).map(p => ({ left: p.x, top: p.y, right: p.x + 32, bottom: p.y + 16 }));
+  const focus = scene.tallest?.map(l => l.position) ?? scene.focus, keys = new Set(focus.map(p => p.join()));
+  const shown = scene.flat ? [] : scene.tallest ?? scene.layers.filter(l => keys.has(l.position.join()));
+  const cells = focus.map(project).map(p => ({ left: p.x, top: p.y, right: p.x + 32, bottom: p.y + 16 }));
   const boxes = shown.length ? [...cells, bounds(shown)] : cells;
   const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right)), top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom));
-  const zoom = taskZoom, height = fixed ? least : Math.max(least, (bottom - top) * zoom + 8);
+  const zoom = scene.tallest && (bottom - top) * taskZoom + 8 > tallestPicture ? 1 : taskZoom;
+  const height = fixed ? least : Math.max(least, (bottom - top) * zoom + 8);
   return { x: Math.round((width - (left + right) * zoom) / 2), y: Math.round((height - (top + bottom) * zoom) / 2), zoom, height };
 }
 async function subjectContent(subject: TaskSubject): Promise<RenderCatalog> {

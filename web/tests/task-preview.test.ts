@@ -9,7 +9,8 @@ import { landPropertyArt } from '../src/lib/land-property-art.ts';
 import { roadCars } from '../src/lib/road-cars.ts';
 import { roadStyles } from '../src/lib/road-art.ts';
 import { speedLimitCatalog } from '../src/lib/speed-limit-display.ts';
-import { taskFrame, taskScene, taskZoom, type TaskSubject } from '../src/lib/task-preview.ts';
+import { cityCatalogChoice, fixedCityDefinitions } from '../src/lib/fixed-city-edit.ts';
+import { tallestPicture, taskFrame, taskScene, taskZoom, type TaskSubject } from '../src/lib/task-preview.ts';
 
 const catalog = speedLimitCatalog(landPropertyArt(bundledCatalog()));
 const directions = [0, 2, 4, 6] as const;
@@ -36,6 +37,8 @@ Deno.test('every task picture draws ready source art and frames its subject', ()
     // One zoom for every picture; a tall subject makes its picture taller instead.
     const view = taskFrame(scene, { width: 800, height: 128 });
     assert.equal(view.zoom, taskZoom, name); assert(view.height >= 128, name);
+    // Every road style has a picture as tall as the tunnel's, though its pattern is larger.
+    if (subject.kind === 'road') assert.equal(view.height, 136, name);
     for (const p of scene.focus) {
       const top = view.y + project(p).y * view.zoom;
       assert(top >= 0 && top + 16 * view.zoom <= view.height, name);
@@ -43,6 +46,25 @@ Deno.test('every task picture draws ready source art and frames its subject', ()
     const tile = taskFrame(scene, { width: 480, height: 104, fixed: true });
     assert.deepEqual([tile.zoom, tile.height], [taskZoom, 104], name);
   }
+});
+
+Deno.test('a building of variable height keeps one frame, which holds it at every height', () => {
+  const zooms = new Set<number>();
+  for (const d of fixedCityDefinitions.filter(d => d.kind === 'variable')) {
+    const id = d.reference.recipeId, size = { width: 800, height: 128 };
+    const scene = (height: number) => taskScene(catalog, { kind: 'design', id, choice: { ...cityCatalogChoice(id), height } });
+    const frame = taskFrame(scene(d.maximumHeight), size); zooms.add(frame.zoom);
+    assert(frame.height <= tallestPicture, `${id}: ${frame.height}`);
+    assert.deepEqual(taskFrame(taskScene(catalog, { kind: 'design', id }), size), frame);
+    for (let height = d.minimumHeight; height <= d.maximumHeight; height++) {
+      const { layers } = scene(height); assert.deepEqual(taskFrame(scene(height), size), frame, `${id}/${height}`);
+      for (const l of layers) {
+        const top = frame.y + (project(l.position).y - l.frame.anchor![1]) * frame.zoom;
+        assert(top >= 0 && top + l.frame.rectangle![3] * frame.zoom <= frame.height, `${id}/${height}`);
+      }
+    }
+  }
+  assert.deepEqual([...zooms].sort(), [1, taskZoom]); // Low buildings keep the common zoom.
 });
 
 Deno.test('slope and signal pictures show the chosen direction, and a scene never changes by itself', () => {

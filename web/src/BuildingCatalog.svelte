@@ -110,7 +110,8 @@
         {@const generic = cardCategory === 'city' ? chosen.generic : undefined}
         <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id} data-variants={item.variants.map(variant => variant.id).join(' ')}>
           <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id, undefined, !hasOptions(cardCategory, item, chosen.id))}>
-            {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
+            <!-- A card always shows its lowest form; the task's own picture follows the chosen height. -->
+            {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} choice={choice && { ...choice, height: fixedCityDefinition(chosen.id)!.minimumHeight }} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
             <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
           {#if open}

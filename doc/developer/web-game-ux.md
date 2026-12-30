@@ -46,12 +46,15 @@ Task cards show an illustration of their subject, as ExAV's building panels do.
 [task-preview.ts](../../web/src/lib/task-preview.ts) composes it from the same
 installed sprites as the map, so it follows the season and the time of day.
 Every picture uses the same zoom (`taskZoom`); a tall subject gets a taller picture.
+A city building of variable height is framed by its tallest form, so its picture keeps
+one size at every height; a form too tall for that zoom is shown at zoom 1.
 [TaskPreview.svelte](../../web/src/TaskPreview.svelte) shows one picture, and
 [DirectionPictures.svelte](../../web/src/DirectionPictures.svelte) offers one per
 direction in place of a list. Small screens (at most 639 px wide or 600 px high,
 [small-screen.ts](../../web/src/lib/small-screen.ts)) neither show nor draw these
 pictures; the direction buttons keep their places and show only their names. A road design has a single preview: the pattern of
-ExAV's road panel.
+ExAV's road panel. Its task card centers the junctions and crops the outer roads,
+so that the picture is about as tall as the others.
 
 The first playable slice includes picked train/station/building/track inspectors,
 clock controls, explicit rail/removal Confirm and Cancel, and access to every
