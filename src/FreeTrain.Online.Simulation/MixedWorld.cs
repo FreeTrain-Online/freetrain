@@ -34,8 +34,10 @@ public sealed class MixedWorld
     // Built eagerly by the validating constructor; a progress successor (which
     // changes one entity's revision only) builds it on first use.
     private FrozenDictionary<long, SpatialEntity>? entityIndex;
+    /// <summary>The most objects a save can hold (ProtocolIdentity.MaximumWorldObjects). ExAV has no such limit.</summary>
+    public const int MaximumObjects = 65_536;
     /// <summary>Everything but the terrain's own forests, mountains and rivers: the objects a save can hold
-    /// <see cref="NormalRailwayConstruction.MaximumRailwayVoxels"/> of.</summary>
+    /// <see cref="MaximumObjects"/> of.</summary>
     public int ObjectCount => Spatial.Entities.Length - Terrain.Spatial.Entities.Length;
     private FrozenDictionary<long, SpatialEntity> entities => entityIndex ??= Spatial.Entities.ToFrozenDictionary(e => e.Id);
     // Share membership across replacements of the same immutable terrain. Weak
@@ -129,7 +131,7 @@ public sealed class MixedWorld
         foreach (var v in Voxels) ValidateVoxel(v);
         SpeedLimits=speedLimits ?? SpeedLimits.Empty;
         if(SpeedLimits.Low.IsDefault||SpeedLimits.Medium.IsDefault||SpeedLimits.Fast.IsDefault||
-            new[]{SpeedLimits.Low.Length,SpeedLimits.Medium.Length,SpeedLimits.Fast.Length}.Any(n=>n>NormalRailwayConstruction.MaximumRailwayVoxels)||
+            new[]{SpeedLimits.Low.Length,SpeedLimits.Medium.Length,SpeedLimits.Fast.Length}.Any(n=>n>MixedWorld.MaximumObjects)||
             SpeedLimits.Locations.Any(p=>At(p)?.Traffic==null))throw new ArgumentException("Invalid speed-limit membership.");
         foreach (var (p, backup) in terrain.TunnelBackups)
             if (At(p)?.Traffic?.Rail is not {} r || profile.Resolve(r.Definition).Handler != RailwayHandler.Tunnel || r.TerrainBackup != backup)

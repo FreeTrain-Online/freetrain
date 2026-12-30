@@ -186,10 +186,10 @@ public class CityConstructionTests
             b.Clock with {Pending=b.Clock.Pending.Replace(c.Callback!,delayed)},b.Random));
     }
     [Fact]
-    public void Queue_admission_counts_existing_timers_and_rejects_the_whole_site_without_draws()
+    public void The_largest_site_fits_the_queue_beside_other_timers()
     {
-        // Synthetic valid content at the existing world/content maxima; a heat
-        // timer leaves only 65,535 slots for this 65,536-voxel site.
+        // Synthetic valid content at the existing world/content maxima: 65,536 voxels,
+        // each with a timer of its own. The queue has room for every timer of a full world.
         var bundled=RailwayProfiles.Bundled;var original=bundled.City!;
         var definition=Definition with {SizeX=32,SizeY=32,MinimumHeight=64,MaximumHeight=64};
         var profile=new CityProfile(original.Packs,original.Bindings,
@@ -201,10 +201,9 @@ public class CityConstructionTests
         var graph=new CityGraph(profile,CityGraph.Empty(profile,terrain.Space).State with {HeatCallback=heat});
         var world=new MixedWorld(rail,terrain,new(1,[]),[],[],city:graph);
         var a=new CityCandidate(new(world),new(1980,1,[heat]),new RandomStreams(7).Capture());
-        var clock=Json(a.Clock);var random=Json(a.Random);
-        var error=Assert.Throws<ArgumentException>(()=>CityConstruction.Start(a,new(100,100,0),definition.Reference,64,CityConstructionCaller.CatalogPlayer));
-        Assert.Contains("queue capacity",error.Message);Assert.Equal(clock,Json(a.Clock));Assert.Equal(random,Json(a.Random));
-        Assert.Empty(a.Construction.Accounts.Transactions);Assert.Equal(1,a.Construction.World.Spatial.NextEntityId);
+        var started=CityConstruction.Start(a,new(100,100,0),definition.Reference,64,CityConstructionCaller.CatalogPlayer);
+        Assert.Equal(65_537,started.Clock.Pending.Length);Assert.Contains(started.Clock.Pending,t=>t.HandlerId==CityHandlers.Heat);
+        Assert.Equal(65_536,Assert.Single(started.Construction.World.City!.State.Structures).Construction.Length);
     }
     [Fact]
     public void Variable_completion_uses_selected_height_price_multiplier_and_no_completion_charge()

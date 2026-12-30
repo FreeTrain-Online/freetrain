@@ -1,3 +1,4 @@
+import { maximumWorldObjects } from './world-limits.ts';
 import { actionOrder, type SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {rowChanges,sameExcept} from './immutable-sharing.ts';
 import type {EntityChanges} from './mixed-state.ts';
@@ -150,8 +151,8 @@ export const validDefaultBell=(read:Snapshot)=>{const b=read.mixed!.defaultBell;
 export function validStations(read:Snapshot):boolean {
  const m=read.mixed!,g=m.stationGraph;
  if(!g)return !m.voxels.some(v=>v.traffic?.platform);
- if(g.buildings.length+g.platforms.length+g.passages.length>8192||g.platforms.reduce((n,p)=>n+p.yards.length,0)>8192||
-  g.buildings.reduce((n,b)=>n+b.children.length,0)+g.platforms.reduce((n,p)=>n+p.children.length,0)>8192||
+ if(g.buildings.length+g.platforms.length+g.passages.length>maximumWorldObjects||g.platforms.reduce((n,p)=>n+p.yards.length,0)>maximumWorldObjects||
+  g.buildings.reduce((n,b)=>n+b.children.length,0)+g.platforms.reduce((n,p)=>n+p.children.length,0)>maximumWorldObjects||
   g.listenerMemberships.reduce((n,l)=>n+l.providers.length,0)>32768)return false;
  const members=[...g.buildings,...g.platforms],ids=new Set(members.map(b=>b.id));
  const fleetIds=new Set([...(m.fleet?.trains??[]),...(m.fleet?.trains??[]).flatMap(t=>t.cars),...(m.fleet?.groups??[]),...(m.fleet?.controllers??[])].map(x=>x.id));

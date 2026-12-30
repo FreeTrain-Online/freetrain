@@ -12,7 +12,12 @@ public static class ProtocolIdentity
     public const int StateChunkBytes = 48 * 1024;
     public const string MixedRuleset = "mixed-railway-1";
     public const string MixedContent = "mixed-railway-content-1";
-    public const int MaximumRailwayVoxels = 8192;
+    // Everything a world holds besides its terrain: buildings, covered ground, road and track voxels.
+    // Other bounds follow from it (MixedWire.MaximumMixedBytes, Clock.MaximumPending, protocol/schema.json,
+    // web/src/lib/world-limits.ts).
+    public const int MaximumWorldObjects = 65_536;
+    // Loans and deposits together, which take no place in the world.
+    public const int MaximumBankAssets = 8192;
     public const int MaximumAccountTransactions = 8192;
     // P8-08: rescue receipts published in the live projection.
     public const int MaximumRescues = 16;

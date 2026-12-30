@@ -3685,14 +3685,14 @@
           "items": {
             "$ref": "#/$defs/RailwayVoxel"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "slopes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/SlopeOwner"
           },
-          "maxItems": 1024
+          "maxItems": 8192
         },
         "accounts": {
           "$ref": "#/$defs/ConstructionAccounts"
@@ -4074,7 +4074,7 @@
         },
         "addedPiers": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/Position"
           }
@@ -4278,7 +4278,7 @@
         },
         "addedPiers": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/Position"
           }
@@ -4384,7 +4384,7 @@
         },
         "positions": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/Position"
           }
@@ -4398,7 +4398,7 @@
         },
         "skipped": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/RemovalSkip"
           }
@@ -4484,21 +4484,21 @@
           "items": {
             "$ref": "#/$defs/Position"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "medium": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Position"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "fast": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Position"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         }
       },
       "required": [
@@ -4955,7 +4955,7 @@
             "$ref": "#/$defs/MixedAction"
           },
           "minItems": 0,
-          "maxItems": 65536
+          "maxItems": 262144
         }
       },
       "required": [
@@ -5512,7 +5512,7 @@
           "items": {
             "$ref": "#/$defs/EntityId"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "passengers": {
           "$ref": "#/$defs/StationPassengers"
@@ -5694,14 +5694,14 @@
           "items": {
             "$ref": "#/$defs/EntityId"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "yards": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/PlatformYard"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "ownBell": {
           "type": "boolean",
@@ -5788,35 +5788,35 @@
           "items": {
             "$ref": "#/$defs/StationBuilding"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "platforms": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StationPlatform"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "passages": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StationPassage"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "listeners": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StationListener"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "listenerMemberships": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StationListenerMembership"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         }
       },
       "required": [
@@ -5864,7 +5864,7 @@
           "items": {
             "$ref": "#/$defs/EntityId"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         }
       },
       "required": [
@@ -6265,7 +6265,7 @@
         },
         "candidates": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/PlatformHostCandidate"
           }
@@ -6923,7 +6923,7 @@
           "items": {
             "$ref": "#/$defs/CityConstructionVoxel"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "caller": {
           "type": "string",
@@ -7267,35 +7267,35 @@
           "items": {
             "$ref": "#/$defs/CityProperty"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "structures": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityStructure"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "ground": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityGround"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "producers": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityProducer"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "fences": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityFence"
           },
-          "maxItems": 32768
+          "maxItems": 262144
         },
         "heat": {
           "$ref": "#/$defs/CityHeat"
@@ -7308,7 +7308,7 @@
           "items": {
             "$ref": "#/$defs/CitySearchPlan"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "landCache": {
           "type": "array",
@@ -7322,7 +7322,7 @@
           "items": {
             "$ref": "#/$defs/CityFenceHost"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "heatCallback": {
           "anyOf": [
@@ -7902,14 +7902,14 @@
           "items": {
             "$ref": "#/$defs/RailwayVoxel"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "slopes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/SlopeOwner"
           },
-          "maxItems": 1024
+          "maxItems": 8192
         },
         "defaultBell": {
           "$ref": "#/$defs/Definition"
@@ -7981,35 +7981,35 @@
           "items": {
             "$ref": "#/$defs/CityProperty"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "structures": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityStructure"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "ground": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityGround"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "producers": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityProducer"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "fences": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CityFence"
           },
-          "maxItems": 32768
+          "maxItems": 262144
         },
         "settings": {
           "$ref": "#/$defs/CitySettings"
@@ -8019,7 +8019,7 @@
           "items": {
             "$ref": "#/$defs/CitySearchPlan"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "landCache": {
           "type": "array",
@@ -8033,7 +8033,7 @@
           "items": {
             "$ref": "#/$defs/CityFenceHost"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "heatCallback": {
           "anyOf": [
@@ -8322,7 +8322,7 @@
             "$ref": "#/$defs/MixedAction"
           },
           "minItems": 1,
-          "maxItems": 65536
+          "maxItems": 262144
         },
         "remove": {
           "type": "array",
@@ -8332,7 +8332,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 65536,
+          "maxItems": 262144,
           "uniqueItems": true
         }
       },
@@ -8363,7 +8363,7 @@
           "items": {
             "$ref": "#/$defs/StationBuilding"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8374,7 +8374,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8385,7 +8385,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8400,7 +8400,7 @@
           "items": {
             "$ref": "#/$defs/StationPlatform"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8411,7 +8411,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8422,7 +8422,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8437,7 +8437,7 @@
           "items": {
             "$ref": "#/$defs/StationPassage"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8448,7 +8448,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8459,7 +8459,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8474,7 +8474,7 @@
           "items": {
             "$ref": "#/$defs/StationListener"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8485,7 +8485,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8496,7 +8496,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8511,7 +8511,7 @@
           "items": {
             "$ref": "#/$defs/StationListenerMembership"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8522,7 +8522,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8533,7 +8533,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8621,7 +8621,7 @@
           "items": {
             "$ref": "#/$defs/CityProperty"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8632,7 +8632,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8643,7 +8643,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8658,7 +8658,7 @@
           "items": {
             "$ref": "#/$defs/CityStructure"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8669,7 +8669,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8680,7 +8680,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8695,7 +8695,7 @@
           "items": {
             "$ref": "#/$defs/CityGround"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8706,7 +8706,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8717,7 +8717,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8732,7 +8732,7 @@
           "items": {
             "$ref": "#/$defs/CityProducer"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8743,7 +8743,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8754,7 +8754,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8769,7 +8769,7 @@
           "items": {
             "$ref": "#/$defs/CityFence"
           },
-          "maxItems": 32768,
+          "maxItems": 262144,
           "minItems": 1
         },
         "remove": {
@@ -8780,7 +8780,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 32768,
+          "maxItems": 262144,
           "uniqueItems": true
         },
         "order": {
@@ -8791,7 +8791,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 32768,
+          "maxItems": 262144,
           "uniqueItems": true
         }
       },
@@ -8806,7 +8806,7 @@
           "items": {
             "$ref": "#/$defs/CitySearchPlan"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8817,7 +8817,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8828,7 +8828,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -8880,7 +8880,7 @@
           "items": {
             "$ref": "#/$defs/CityFenceHost"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -8891,7 +8891,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -8902,7 +8902,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -9011,7 +9011,7 @@
         "$ref": "#/$defs/StationWaiting"
       },
       "minItems": 1,
-      "maxItems": 8192
+      "maxItems": 65536
     },
     "LiveStationWaitingField": {
       "type": "object",
@@ -9248,7 +9248,7 @@
           "items": {
             "$ref": "#/$defs/RailwayVoxel"
           },
-          "maxItems": 8192,
+          "maxItems": 65536,
           "minItems": 1
         },
         "remove": {
@@ -9259,7 +9259,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         },
         "order": {
@@ -9270,7 +9270,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 8192,
+          "maxItems": 65536,
           "uniqueItems": true
         }
       },
@@ -9285,7 +9285,7 @@
           "items": {
             "$ref": "#/$defs/SlopeOwner"
           },
-          "maxItems": 1024,
+          "maxItems": 8192,
           "minItems": 1
         },
         "remove": {
@@ -9296,7 +9296,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 1024,
+          "maxItems": 8192,
           "uniqueItems": true
         },
         "order": {
@@ -9307,7 +9307,7 @@
             "maxLength": 256
           },
           "minItems": 1,
-          "maxItems": 1024,
+          "maxItems": 8192,
           "uniqueItems": true
         }
       },
@@ -9592,14 +9592,14 @@
           "items": {
             "$ref": "#/$defs/SubsidiaryListing"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         },
         "ownedHalves": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/EntityId"
           },
-          "maxItems": 8192
+          "maxItems": 65536
         }
       },
       "description": "P8-05 subsidiary market: the BUY list ordered by listing minute then id, and half owners owned as subsidiaries. SELL is derived."
@@ -11445,14 +11445,14 @@
         },
         "sell": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/SubsidiaryQuote"
           }
         },
         "buy": {
           "type": "array",
-          "maxItems": 8192,
+          "maxItems": 65536,
           "items": {
             "$ref": "#/$defs/SubsidiaryQuote"
           }

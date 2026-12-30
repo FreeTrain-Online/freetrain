@@ -279,7 +279,7 @@ public class FleetPersistenceTests
         var provider=f.Profile.Providers.Single(p=>p.Kind==FleetControllerKind.Timetable);
         var harbors=System.Collections.Immutable.ImmutableArray.CreateRange(Enumerable.Range(0,8192)
             .Select(n=>new FleetHarborSetting(new(n,999,2),FleetHarborKind.Fixed,10,false)));
-        const int extraControllers=32; // Exceed the 16 MiB mixed-state ceiling.
+        const int extraControllers=128; // Exceed the 64 MiB mixed-state ceiling.
         var extra=Enumerable.Range(0,extraControllers).Select(n=>new FleetController(w.Spatial.NextEntityId+n,0,"Timetable",provider.Kind,provider.Binding,harbors));
         var fleet=new FleetGraph(f.Profile,f.RootGroupId,f.Trains,f.Groups,f.Controllers.Concat(extra));
         var world=w.Replace(w.Revision,w.Terrain,new(w.Spatial.NextEntityId+extraControllers,w.Spatial.Entities),w.Voxels,w.Slopes,fleet:fleet);

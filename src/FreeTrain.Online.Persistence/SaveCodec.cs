@@ -209,18 +209,18 @@ public static class SaveCodec
     private static void CheckEnvelope(JsonElement root, bool terrain, bool mixed)
     {
         ArrayBound(root, "requiredPacks", 32); ArrayBound(root, "rails", 1024);
-        ArrayBound(ObjectProperty(root, "spatial"), "entities", mixed ? ProtocolIdentity.MaximumRailwayVoxels : terrain ? 0 : 1024);
+        ArrayBound(ObjectProperty(root, "spatial"), "entities", mixed ? ProtocolIdentity.MaximumWorldObjects : terrain ? 0 : 1024);
         ArrayBound(ObjectProperty(root, "clock"), "pending", Clock.MaximumPending);
         foreach (var stream in ArrayBound(ObjectProperty(root, "random"), "streams", RandomStreams.Ids.Length).EnumerateArray())
             ArrayBound(ObjectProperty(stream, "state"), "values", 55);
         if (mixed)
         {
             var state = ObjectProperty(root,"mixed");
-            ArrayBound(state,"voxels",ProtocolIdentity.MaximumRailwayVoxels);
-            ArrayBound(state,"slopes",ProtocolIdentity.MaximumRailwayVoxels / 8);
+            ArrayBound(state,"voxels",ProtocolIdentity.MaximumWorldObjects);
+            ArrayBound(state,"slopes",ProtocolIdentity.MaximumWorldObjects / 8);
             if(state.TryGetProperty("city",out var city))
             {
-                const int max=ProtocolIdentity.MaximumRailwayVoxels;
+                const int max=ProtocolIdentity.MaximumWorldObjects;
                 var structures=ArrayBound(city,"structures",max);
                 var count=ArrayBound(city,"properties",max).GetArrayLength()+(long)structures.GetArrayLength()+
                     ArrayBound(city,"ground",max).GetArrayLength()+ArrayBound(city,"fenceHosts",max).GetArrayLength();
@@ -232,7 +232,7 @@ public static class SaveCodec
                     ArrayBound(structure,"halves",2);
                 }
                 if(cells>max) throw new JsonException("City construction limit.");
-                ArrayBound(city,"producers",max); ArrayBound(city,"fences",4*max); ArrayBound(city,"landCache",max);
+                ArrayBound(city,"producers",max); ArrayBound(city,"fences",4*max); ArrayBound(city,"landCache",CityDevelopment.MaximumCachedSurfaces);
                 foreach(var plan in ArrayBound(city,"plans",max).EnumerateArray()) ArrayBound(plan,"work",4);
                 var heat=ObjectProperty(city,"heat");
                 foreach(var field in new[]{"q","back","rho"})
@@ -242,7 +242,7 @@ public static class SaveCodec
             }
             if (state.TryGetProperty("stationGraph", out var stations))
             {
-                const int max = ProtocolIdentity.MaximumRailwayVoxels;
+                const int max = ProtocolIdentity.MaximumWorldObjects;
                 var buildings = ArrayBound(stations,"buildings",max);
                 var platforms = ArrayBound(stations,"platforms",max);
                 var passages = ArrayBound(stations,"passages",max);

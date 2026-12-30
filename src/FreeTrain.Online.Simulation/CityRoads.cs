@@ -36,8 +36,8 @@ public static class CityRoads
     public const int LayingHours = 3;
     // Roads share the world's voxel limit with track. The city stops at a quarter
     // of it, and earlier once a quarter is all that is left for the player.
-    public const int MaximumRoads = NormalRailwayConstruction.MaximumRailwayVoxels / 4;
-    public const int MaximumVoxels = NormalRailwayConstruction.MaximumRailwayVoxels - MaximumRoads;
+    public const int MaximumRoads = MixedWorld.MaximumObjects / 4;
+    public const int MaximumVoxels = MixedWorld.MaximumObjects - MaximumRoads;
     private const int MaximumAttempts = 8, MaximumTracks = 2;
     // Bundled streets with sprites for every junction (road.dh and road.syosei).
     private const string TwoLane = "{7254CD19-38B1-42DB-84E3-88F9A5C88E42}", OneLane = "{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}";

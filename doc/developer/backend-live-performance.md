@@ -256,6 +256,7 @@ with its inclusive boundary regression updated accordingly. This admits the
 roughly 12.5 MiB initial heat buffers activated by passenger service on a
 1500×1090 map. Complete-state and 16 MiB delta limits remain unchanged; these
 historical performance samples do not qualify arbitrary larger city workloads.
+The ceiling has been 64 MiB since a world may hold 65,536 objects (30 December).
 
 Three alternating local Release samples against clean `b0383e8c834c` passed all
 ten standard benchmark checks per process, with matching save hashes and operation

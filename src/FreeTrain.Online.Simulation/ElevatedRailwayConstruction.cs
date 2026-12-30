@@ -119,7 +119,7 @@ internal static class ElevatedRailwayConstruction
                     elect=!elect;
                 }
             }
-            if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count > MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var booking=RailwayBooking.Elevated(charges,from.Z,charges[0].Ground,world.Terrain.WaterLevel,removal);
             var candidate=world.Replace(world.Revision,world.Terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes);
             return new(Topology(),candidate,booking,[],removed,elected,losses);

@@ -163,7 +163,7 @@ Deno.test('speed lists validate Traffic eligibility, preserve duplicate order an
  for(const p of [pier.position,{...traffic.position,z:7},{x:-999,y:0,z:0}]){
   const invalid=structuredClone(read);invalid.mixed!.speedLimits!.low=[p];assert.throws(()=>parseMessage(JSON.stringify(invalid)));
  }
- const oversized=structuredClone(read);oversized.mixed!.speedLimits!.low=Array(8193).fill(traffic.position);assert.throws(()=>parseMessage(JSON.stringify(oversized)));
+ const oversized=structuredClone(read);oversized.mixed!.speedLimits!.low=Array(65537).fill(traffic.position);assert.throws(()=>parseMessage(JSON.stringify(oversized)));
 });
 
 Deno.test('shared playback rates validate and update clock-only deltas without rebuilding geometry',async()=>{

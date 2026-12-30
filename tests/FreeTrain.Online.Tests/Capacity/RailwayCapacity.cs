@@ -40,7 +40,7 @@ static class RailwayCapacity
             saveSha256=Convert.ToHexStringLower(SHA256.HashData(bytes)),contentSha256=PreparedContentCatalog.Bundled.CatalogHash,
             managedRetainedBytes=GC.GetTotalMemory(true),samples,
             bindings=state.World.Voxels.Select(v=>v.Traffic?.Rail?.Definition??v.Definition).Where(d=>d!=null).Distinct(),
-            limits=new{railwayVoxels=8192,accountTransactions=8192,routeCells=NormalRailway.MaximumRouteCells}};
+            limits=new{railwayVoxels=MixedWorld.MaximumObjects,accountTransactions=8192,routeCells=NormalRailway.MaximumRouteCells}};
         File.WriteAllText(Path.Combine(directory,"measurement.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions(WireJson.CreateOptions()){WriteIndented=true})+"\n");
         Console.WriteLine(JsonSerializer.Serialize(new{mode,report.railwayVoxels,report.transactions,saveMs,readMs}));
     }
@@ -50,7 +50,7 @@ static class RailwayCapacity
         var state=SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
         using var report=JsonDocument.Parse(File.ReadAllText(Path.Combine(directory,"measurement.json")));
         var r=report.RootElement;var mode=r.GetProperty("mode").GetString();
-        var graph=CapacityRailwayScene.ValidateGraph(state.World,r.GetProperty("rings").GetInt32(),mode is "empty" or "heavy" or "network",mode is "limit" or "voxel-edge" or "route" or "journal");
+        var graph=CapacityRailwayScene.ValidateGraph(state.World,r.GetProperty("rings").GetInt32(),mode is "empty" or "heavy" or "network",CapacityRailwayScene.Lines(mode));
         if(!bytes.SequenceEqual(SaveCodec.Write(state)))throw new Exception("Nonexact capacity save.");
         var hash=Convert.ToHexStringLower(SHA256.HashData(bytes));
         if(hash!=r.GetProperty("saveSha256").GetString())throw new Exception("Fixture drift.");

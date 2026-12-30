@@ -125,7 +125,7 @@ internal static class PlatformConstruction
             }
             foreach (var identity in changed.Identities)
                 if (entities.TryGetValue(identity.Id,out var owner)) entities[identity.Id] = owner with {Revision=identity.Revision};
-            if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count > MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var candidate = world.Replace(world.Revision,world.Terrain,new(next,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),
                 voxels.Values,world.Slopes,stations:changed);
             var centers = kind == PlatformKind.Wide

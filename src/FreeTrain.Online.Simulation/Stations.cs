@@ -93,7 +93,7 @@ public sealed class StationGraph
         {
             Name(p.Name); Children(p.Children); Profile.Bell(p.Bell);
             if (p.OwnBell && p.Bell.ContributionId != StationBell.StandardId) throw new ArgumentException("Invalid platform bell choice.");
-            if (!Enum.IsDefined(p.Kind) || !p.Direction.IsCardinal || p.Length < 1 || p.Length > NormalRailwayConstruction.MaximumRailwayVoxels ||
+            if (!Enum.IsDefined(p.Kind) || !p.Direction.IsCardinal || p.Length < 1 || p.Length > NormalRailway.MaximumRouteCells ||
                 p.Kind == PlatformKind.Thin && (!p.Lane0 || p.Lane1) || p.Kind == PlatformKind.Wide && p.Roof || p.Yards.IsDefault ||
                 p.Yards.Length != p.Length * ((p.Lane0 ? 1 : 0) + (p.Lane1 ? 1 : 0)) ||
                 p.HostId == p.Id || p.HostId is {} host && !this.buildings.ContainsKey(host) && !this.platforms.ContainsKey(host))

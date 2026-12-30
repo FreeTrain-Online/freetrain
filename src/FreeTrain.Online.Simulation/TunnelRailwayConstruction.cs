@@ -82,7 +82,7 @@ public static class TunnelRailwayConstruction
                 cells.Add(new(p,d.Opposite,d,rail,after,car));
             }
             if(!removal && !mountainFound) return Reject("tunnelMountainRequired");
-            if(voxels.Count>NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if(voxels.Count>MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var terrain=world.Terrain;
             if(terrainChanged) terrain=terrain.Replace(terrain.Revision,terrain.Cells,terrain.WaterLevel,
                 new(nextId,terrainEntities.Values.OrderBy(e=>e.Id).ToImmutableArray()),occupants.Values,backups);

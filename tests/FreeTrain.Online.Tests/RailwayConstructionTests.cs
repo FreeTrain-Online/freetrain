@@ -306,7 +306,7 @@ public class RailwayConstructionTests
         var plan=NormalRailwayConstruction.PreviewBuild(w,P,End);
         Assert.True(plan.Legal);Assert.Throws<MoneyLimitException>(()=>NormalRailwayConstruction.Apply(state,plan,new(GameTime.StartMinute)));
         Assert.Empty(w.Voxels);Assert.Empty(accounts.Transactions);Assert.Equal(1,w.Spatial.NextEntityId);
-        Assert.Equal(ProtocolIdentity.MaximumRailwayVoxels,NormalRailwayConstruction.MaximumRailwayVoxels);
+        Assert.Equal(ProtocolIdentity.MaximumWorldObjects,MixedWorld.MaximumObjects);
         Assert.Equal(ProtocolIdentity.MaximumAccountTransactions,NormalRailwayConstruction.MaximumAccountTransactions);
     }
 
@@ -384,13 +384,13 @@ public class RailwayConstructionTests
     [Fact]
     public void Voxel_budget_admits_the_boundary_and_rejects_before_publication_while_a_full_journal_slides()
     {
-        var terrain=new TerrainWorld(Profile.Terrain,"Capacity",new(128,128,8),0,
-            Enumerable.Repeat(new TerrainCell(2),128*128),new(1,[]),[]);
+        var terrain=new TerrainWorld(Profile.Terrain,"Capacity",new(256,320,8),0,
+            Enumerable.Repeat(new TerrainCell(2),256*320),new(1,[]),[]);
         var a=terrain.Space.ToLocation(new(50,64,2));var b=a.Move(Heading.East).Move(Heading.East);
-        var existing=Enumerable.Range(0,8190).Select(i=>(terrain.Space.ToLocation(new(i%128,i/128,4)),new TrafficComponents(Rail()))).ToArray();
+        var existing=Enumerable.Range(0,MixedWorld.MaximumObjects-2).Select(i=>(terrain.Space.ToLocation(new(i%256,i/256,4)),new TrafficComponents(Rail()))).ToArray();
         var full=World(terrain,traffic:existing);Rejected(NormalRailwayConstruction.PreviewBuild(full,a,b),"railwayCapacityLimit");
-        var fits=World(terrain,traffic:existing[..8189]);var plan=NormalRailwayConstruction.PreviewBuild(fits,a,b);
-        Assert.True(plan.Legal,plan.Reason);Assert.Equal(8192,Apply(fits,plan).World.Voxels.Length);
+        var fits=World(terrain,traffic:existing[..^1]);var plan=NormalRailwayConstruction.PreviewBuild(fits,a,b);
+        Assert.True(plan.Legal,plan.Reason);Assert.Equal(MixedWorld.MaximumObjects,Apply(fits,plan).World.Voxels.Length);
 
         var entries=Enumerable.Range(1,8192).Select(i=>new AccountTransaction(i,1,GameTime.StartMinute,
             "capacity",AccountGenre.RailService,0,0,ConstructionAccounts.DefaultInitialCash)).ToImmutableArray();

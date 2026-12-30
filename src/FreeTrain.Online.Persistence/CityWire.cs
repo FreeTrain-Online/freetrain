@@ -160,9 +160,9 @@ public static class CityWire
             .Concat(new[]{c.HeatCallback,c.DevelopmentCallback}).OfType<MixedActionRead>();
     public static void ValidateLimits(CityRead c)
     {
-        const int max=ProtocolIdentity.MaximumRailwayVoxels;
+        const int max=ProtocolIdentity.MaximumWorldObjects;
         if(c.Format!=Format || c.Properties.Length+(long)c.Structures.Length+c.Ground.Length+c.FenceHosts.Length>max ||
-            c.Producers.Length>max || c.Fences.Length>4L*max || c.Plans.Length>max || c.LandCache.Length>max ||
+            c.Producers.Length>max || c.Fences.Length>4L*max || c.Plans.Length>max || c.LandCache.Length>CityDevelopment.MaximumCachedSurfaces ||
             c.Structures.Any(s=>s.Halves.Length>2 || s.Construction.Length>max) ||
             c.Structures.Sum(s=>(long)s.Construction.Length)>max || c.Plans.Any(p=>p.Work.Length!=4) ||
             c.Heat.HorizontalSize<1 || c.Heat.VerticalSize<1 || c.Heat.HorizontalSize>WorldCreationProfile.MaxSide || c.Heat.VerticalSize>WorldCreationProfile.MaxSide ||

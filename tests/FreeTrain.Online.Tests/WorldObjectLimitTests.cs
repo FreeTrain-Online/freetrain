@@ -1,6 +1,8 @@
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
+using FreeTrain.Online.Persistence.Legacy;
+using FreeTrain.Online.Server;
 using FreeTrain.Online.Session;
 using FreeTrain.Online.Simulation;
 using Xunit;
@@ -8,16 +10,16 @@ using static FreeTrain.Online.Tests.CityDevelopmentBuildTests;
 
 namespace FreeTrain.Online.Tests;
 
-// A save holds at most 8,192 objects. City development stops well before that,
+// A save holds at most 65,536 objects. City development stops well before that,
 // and no world with more may be saved, since it could not be opened again.
 public class WorldObjectLimitTests
 {
-    const int Limit = ProtocolIdentity.MaximumRailwayVoxels, Width = 128, Rows = 96;
+    const int Limit = ProtocolIdentity.MaximumWorldObjects, Width = 256, Rows = 288;
     static readonly CityGroundDefinition Field = Profile.Ground.First(g => g.Handler == "land-0d");
     static readonly WorldSpace Space = new(Width, Rows, 16);
     // The top rows are the player's land; the station and its new buildings are below them.
     static Location At(int h, int v) => Space.ToLocation(new(h, v, 2));
-    static readonly Location Station = At(60, 85), Site = At(70, 85);
+    static readonly Location Station = At(60, 277), Site = At(70, 277);
 
     static MixedSessionState World(int objects)
     {
@@ -76,7 +78,11 @@ public class WorldObjectLimitTests
         Exact(s);
 
         var over = World(Limit + 1);
-        Assert.Equal("saveTooLarge", Assert.Throws<InvalidDataException>(() => SaveCodec.Write(over)).Message);
+        var refused = Assert.Throws<InvalidDataException>(() => SaveCodec.Write(over));
+        Assert.Equal("saveTooLarge", refused.Message);
+        // An import that ends here says so, rather than calling the file invalid.
+        Assert.Equal(("worldObjectLimit", null), ImportJobWorker.Failure(new LegacyConversionException("admission: " + refused.Message, refused)));
+        Assert.Equal("invalidSave", ImportJobWorker.Failure(new LegacyConversionException("admission: saveTooLarge", new InvalidDataException("saveTooLarge"))).Code);
 
         // The player may fill the last place, then gets a reason and loses nothing.
         using var h = new SessionHost(World(Limit - 1), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);

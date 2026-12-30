@@ -15,7 +15,8 @@ public static class MixedWire
     // HeatUpperBound within the whole state limit instead of being serialized on every
     // command (a heated 1500x1090 field reaches ~70 MiB of JSON numbers). Transitions
     // still enforce the full delta cap.
-    internal const int MaximumMixedBytes = 16 * 1024 * 1024;
+    // Real cities take 600 to 1,000 bytes an object, so this leaves room for a full world.
+    internal const int MaximumMixedBytes = 64 * 1024 * 1024;
     // Longest System.Text.Json Single ("-1.23456789E-38") plus its separator. The
     // compact save form (HeatCodec) is always shorter, so one bound covers saves and
     // full snapshots.
@@ -119,7 +120,7 @@ public static class MixedWire
     {
         var w = state.World; var a = state.Accounts;
         if (w.Voxels.Any(v => v.Traffic?.Rail?.ControllerId != null)) throw new ArgumentException("Reserved signal controller must be null (TRAIN-D010).");
-        if (w.Voxels.Length > ProtocolIdentity.MaximumRailwayVoxels || a.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions)
+        if (w.Voxels.Length > ProtocolIdentity.MaximumWorldObjects || a.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions)
             throw new InvalidDataException("saveTooLarge");
         var profile = w.Profile;
         var rows = voxels.GetValue(profile, p => new(v => Voxel(v, p)));
@@ -146,8 +147,8 @@ public static class MixedWire
             });
     public static MixedConstructionState Restore(MixedRead data, RailwayProfile profile, TerrainWorld terrain, SpatialEntityRead[] railwayEntities)
     {
-        if (data.Voxels.Length > ProtocolIdentity.MaximumRailwayVoxels || data.Slopes.Length > ProtocolIdentity.MaximumRailwayVoxels / 8 ||
-            data.Accounts.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions || railwayEntities.Length > ProtocolIdentity.MaximumRailwayVoxels)
+        if (data.Voxels.Length > ProtocolIdentity.MaximumWorldObjects || data.Slopes.Length > ProtocolIdentity.MaximumWorldObjects / 8 ||
+            data.Accounts.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions || railwayEntities.Length > ProtocolIdentity.MaximumWorldObjects)
             throw new ArgumentException("Mixed state limit.");
         if (data.Voxels.Any(v => v.Traffic?.Rail?.ControllerId != null)) throw new ArgumentException("Reserved signal controller must be null (TRAIN-D010).");
         var voxels = data.Voxels.Select(v => new RailwayVoxel(new(v.Position.X,v.Position.Y,v.Position.Z),v.OwnerId,
@@ -165,7 +166,7 @@ public static class MixedWire
             return (profile.Resolve(definition).Handler == RailwayHandler.DummyCar) == (a.Color != null)
                 ? new(definition, a.Direction, a.Color ?? 0) : throw new ArgumentException("Invalid accessory colour.");
         }
-        static ImmutableArray<Location> Locations(PositionRead[] list) => list.Length<=ProtocolIdentity.MaximumRailwayVoxels ? list.Select(p=>new Location(p.X,p.Y,p.Z)).ToImmutableArray() : throw new ArgumentException("Speed-limit list limit.");
+        static ImmutableArray<Location> Locations(PositionRead[] list) => list.Length<=ProtocolIdentity.MaximumWorldObjects ? list.Select(p=>new Location(p.X,p.Y,p.Z)).ToImmutableArray() : throw new ArgumentException("Speed-limit list limit.");
         // Buildings whose contribution ID was replaced take the installed definition everywhere they are recorded.
         var city = CityWire.Restore(data.City,profile.City);
         var stations = StationWire.RebindProviders(data.StationGraph,CityWire.ReboundProducers(data.City,city),(id,landValue) => city!.Provider(id,landValue));
@@ -250,7 +251,7 @@ public static class MixedWire
     public static void ValidateAdmission(MixedSessionState state)
     {
         // Loading refuses more objects than this, so such a world must never be saved.
-        if (state.World.ObjectCount > ProtocolIdentity.MaximumRailwayVoxels)
+        if (state.World.ObjectCount > ProtocolIdentity.MaximumWorldObjects)
             throw new InvalidDataException("saveTooLarge") { Data = { [ObjectLimit] = true } };
         var sizes = AdmissionBytes(state);
         if (SaveCodec.TerrainSaveUpperBound(state.CaptureTerrain()) +

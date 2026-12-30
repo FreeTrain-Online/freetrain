@@ -204,13 +204,13 @@ public sealed class MixedAdmissionTests
         }
     }
 
-    // Without heat, nothing small reaches 16 MiB (operations are at most 128
+    // Without heat, nothing small reaches 64 MiB (operations are at most 128
     // characters, transactions 8192), so the inclusive comparison is tested directly;
     // Counting_stream_* covers the counter's own inclusive boundary.
     [Fact]
-    public void Mixed_limit_accepts_exactly_sixteen_MiB_and_rejects_one_byte_more()
+    public void Mixed_limit_accepts_exactly_sixty_four_MiB_and_rejects_one_byte_more()
     {
-        const int maximum = 16 * 1024 * 1024;
+        const int maximum = 64 * 1024 * 1024;
         Assert.Equal(maximum,MixedWire.MaximumMixedBytes);
         MixedWire.CheckMixed(maximum - 1);
         MixedWire.CheckMixed(maximum);

@@ -42,7 +42,6 @@ public static class NormalRailwayConstruction
 {
     // Current durable mixed-world budget; P4-23 owns measured capacity. Keep
     // transport constants aligned without introducing a Simulation dependency.
-    public const int MaximumRailwayVoxels = 8192;
     public const int MaximumAccountTransactions = 8192;
 
     public static bool IsUsableStart(MixedWorld world, Location p)
@@ -152,7 +151,7 @@ public static class NormalRailwayConstruction
                     }
                 }
             }
-            if (voxels.Count > MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count > MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var terrain=world.Terrain;
             if (reclaimed.Values.Any(r => r.Occupant != null))
                 terrain=terrain.Replace(terrain.Revision,terrain.Cells,terrain.WaterLevel,

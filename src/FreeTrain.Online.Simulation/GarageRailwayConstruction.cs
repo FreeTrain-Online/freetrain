@@ -67,7 +67,7 @@ public static class GarageRailwayConstruction
                     voxels.Add(p,new(p,id,RailwayVoxelKind.Traffic,traffic));
                 }
             }
-            if(voxels.Count>NormalRailwayConstruction.MaximumRailwayVoxels)return Reject("railwayCapacityLimit");
+            if(voxels.Count>MixedWorld.MaximumObjects)return Reject("railwayCapacityLimit");
             var candidate=world.Replace(world.Revision,world.Terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes);
             return new(Topology(),candidate,removal?RailwayBooking.GarageRemoval(matches):RailwayBooking.GarageBuild(length+1),[],[],[],losses,RailwayHandler.Garage);
         }

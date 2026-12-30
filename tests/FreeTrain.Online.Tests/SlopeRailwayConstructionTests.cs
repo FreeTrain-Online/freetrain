@@ -271,23 +271,24 @@ public class SlopeRailwayConstructionTests
     [Fact]
     public void Voxel_budget_counts_the_entire_ramp_and_every_elected_pier()
     {
-        var terrain=new TerrainWorld(Profile.Terrain,"Capacity",new(128,128,8),0,
-            Enumerable.Repeat(new TerrainCell(2),128*128),new(1,[]),[]);
-        var b=terrain.Space.ToLocation(new(50,100,2));
+        var terrain=new TerrainWorld(Profile.Terrain,"Capacity",new(256,320,8),0,
+            Enumerable.Repeat(new TerrainCell(2),256*320),new(1,[]),[]);
+        var b=terrain.Space.ToLocation(new(50,300,2));
         MixedWorld Fill(int count)
         {
             var entities=new List<SpatialEntity>();var voxels=new List<RailwayVoxel>();
             for(var i=0;i<count;i++)
             {
-                var p=terrain.Space.ToLocation(new(i%128,i/128,2));var id=i+1;
+                var p=terrain.Space.ToLocation(new(i%256,i/256,2));var id=i+1;
                 entities.Add(new(id,0,Profile.TrafficOwner,p,new([new(new(0,0,0),true)]),true,false,0));
                 voxels.Add(new(p,id,RailwayVoxelKind.Traffic,new(new(Ref("system:pattern/4"),4))));
             }
             return new(Profile,terrain,new(count+1,entities.ToImmutableArray()),voxels,[]);
         }
-        var fits=Fill(8184);Assert.Equal(8192,Apply(fits,SlopeRailwayConstruction.PreviewBuild(fits,b,Heading.East)).World.Voxels.Length);
-        var full=Fill(8185);Reject(SlopeRailwayConstruction.PreviewBuild(full,b,Heading.East),"railwayCapacityLimit");
-        Assert.Equal(8185,full.Voxels.Length);
+        const int limit=MixedWorld.MaximumObjects;
+        var fits=Fill(limit-8);Assert.Equal(limit,Apply(fits,SlopeRailwayConstruction.PreviewBuild(fits,b,Heading.East)).World.Voxels.Length);
+        var full=Fill(limit-7);Reject(SlopeRailwayConstruction.PreviewBuild(full,b,Heading.East),"railwayCapacityLimit");
+        Assert.Equal(limit-7,full.Voxels.Length);
     }
 
     [Fact]

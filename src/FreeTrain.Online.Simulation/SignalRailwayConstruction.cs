@@ -53,7 +53,7 @@ public static class SignalRailwayConstruction
                 entities.Add(id,new(id,0,world.Profile.TrafficOwner,p,new([new(new(0,0,0),true)]),true,false,0));
                 voxels.Add(p,new(p,id,RailwayVoxelKind.Traffic,traffic));
             }
-            if(voxels.Count>NormalRailwayConstruction.MaximumRailwayVoxels)return Reject("railwayCapacityLimit");
+            if(voxels.Count>MixedWorld.MaximumObjects)return Reject("railwayCapacityLimit");
             var candidate=world.Replace(world.Revision,world.Terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes);
             return new(Topology(),candidate,ConstructionBooking.None,[],[],[],losses,RailwayHandler.Signal);
         }

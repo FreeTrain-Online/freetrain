@@ -87,7 +87,7 @@ public static class StationaryConstruction
                 }
                 booking = ConstructionBooking.None;
             }
-            if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count > MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var candidate = world.Replace(world.Revision,terrain,new(nextId,entities.Values.OrderBy(e => e.Id).ToImmutableArray()),voxels.Values,world.Slopes,city:world.City?.ReclaimFenceHosts(reclaimed.Keys));
             return new(Topology(),candidate,booking,reclaimed.Values,[],[],[],RailwayHandler.Stationary);
         }

@@ -94,9 +94,16 @@ public static class CapacityRailwayScene
         string? overflowReason=null;
         if(mode is "limit" or "voxel-edge")
         {
+            // Straight lines fill the world up to the last 20 voxels, beside the rings.
+            int left=MixedWorld.MaximumObjects-20-ringCells.Count;
+            for(int row=560;left>0;row+=8)
+            {
+                int length=Math.Min(left,1300);left-=length;var start=space.ToLocation(new(180,row,2));
+                Rail("normal",start,start with {X=start.X+length-1,Y=start.Y+length-1});
+            }
             var p=space.ToLocation(new(500,500,2));int last=mode=="limit"?19:18;
             Rail("normal",p,p with {X=p.X+last});
-            if(state.World.Voxels.Length!=(mode=="limit"?8192:8191))throw new Exception("Railway capacity boundary mismatch.");
+            if(state.World.Voxels.Length!=MixedWorld.MaximumObjects-(mode=="limit"?0:1))throw new Exception("Railway capacity boundary mismatch.");
             if(mode=="limit")
             {
                 var overflow=NormalRailwayConstruction.PreviewBuild(state.World,p with {X=p.X+19},p with {X=p.X+20});
@@ -117,12 +124,14 @@ public static class CapacityRailwayScene
             var p=space.ToLocation(new(0,400,2));Rail("normal",p,p with {X=p.X+2047,Y=p.Y+2047});
             if(state.World.Voxels.Length!=2048)throw new Exception("Long route count mismatch.");
         }
-        var (components,openPorts)=ValidateGraph(state.World,rings,networkOrigin!=null,mode is "limit" or "voxel-edge" or "route" or "journal");
+        var (components,openPorts)=ValidateGraph(state.World,rings,networkOrigin!=null,Lines(mode));
         var session=new MixedSessionState(state,TerrainProvenance.From(request),revision:state.World.Revision);
         return new(mode,request,rings,ringCells.Count,networkOrigin,overflowReason,components,openPorts,session,samples);
     }
 
-    public static (int Components,int OpenPorts) ValidateGraph(MixedWorld world,int rings,bool network,bool limit)
+    /// <summary>The separate straight lines of a mode, each with two open ends.</summary>
+    public static int Lines(string? mode)=>mode switch {"limit" or "voxel-edge"=>46,"route" or "journal"=>1,_=>0};
+    public static (int Components,int OpenPorts) ValidateGraph(MixedWorld world,int rings,bool network,int lines)
     {
         var rails=world.Voxels.Where(v=>v.Traffic?.Rail!=null).ToDictionary(v=>v.Position);
         var remaining=rails.Keys.ToHashSet();int components=0,openPorts=0;
@@ -145,7 +154,7 @@ public static class CapacityRailwayScene
             components++;var queue=new Queue<Location>();var first=remaining.First();remaining.Remove(first);queue.Enqueue(first);
             while(queue.TryDequeue(out var p))foreach(var q in Neighbors(p))if(remaining.Remove(q))queue.Enqueue(q);
         }
-        if(components!=rings+(!network?0:1)+(limit?1:0)||openPorts!=(limit?2:!network?0:4))throw new Exception($"Network graph: {components} components, {openPorts} open ports.");
+        if(components!=rings+(!network?0:1)+lines||openPorts!=2*lines+(!network?0:4))throw new Exception($"Network graph: {components} components, {openPorts} open ports.");
         return (components,openPorts);
     }
 }

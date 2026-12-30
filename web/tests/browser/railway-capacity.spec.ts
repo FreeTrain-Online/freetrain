@@ -240,7 +240,7 @@ for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper 
  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  await expect(page.getByRole('button',{name:text.confirmTrack,exact:true})).toBeDisabled();
  const full=await snapshot(),saved=JSON.parse(full.toString());
- expect(saved.mixed.voxels.length).toBe(kind==='journal'?3:8192);
+ expect(saved.mixed.voxels.length).toBe(kind==='journal'?3:65536);
  expect(saved.mixed.accounts.transactions.length).toBe(initial.mixed.accounts.transactions.length+1);
  if(kind==='journal')expect(saved.mixed.accounts.transactions.length).toBe(8192);
  const rejected=await preview(x+1),reason=kind==='journal'?'accountCapacityLimit':'railwayCapacityLimit';

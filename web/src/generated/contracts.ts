@@ -100,7 +100,7 @@ export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2 | 8;
  * Passengers waiting now at each station where somebody waits; derived, never saved.
  *
  * @minItems 1
- * @maxItems 8192
+ * @maxItems 65536
  */
 export type StationWaitingList = [StationWaiting, ...StationWaiting[]];
 /**
@@ -610,11 +610,11 @@ export interface Mixed {
   geometryRevision: Counter;
   nextEntityId: EntityId;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   voxels: RailwayVoxel[];
   /**
-   * @maxItems 1024
+   * @maxItems 8192
    */
   slopes: SlopeOwner[];
   accounts: ConstructionAccounts;
@@ -813,15 +813,15 @@ export interface Weather {
 }
 export interface SpeedLimits {
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   low: Position[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   medium: Position[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   fast: Position[];
 }
@@ -991,7 +991,7 @@ export interface MixedQueue {
   nextOrder: Counter;
   /**
    * @minItems 0
-   * @maxItems 65536
+   * @maxItems 262144
    */
   pending: MixedAction[];
 }
@@ -1006,23 +1006,23 @@ export interface StationGraph {
   nextStationName: number;
   nextPlatformName: number;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   buildings: StationBuilding[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   platforms: StationPlatform[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   passages: StationPassage[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   listeners: StationListener[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   listenerMemberships: StationListenerMembership[];
 }
@@ -1033,7 +1033,7 @@ export interface StationBuilding {
   location: Position;
   name: string;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   children: EntityId[];
   passengers: StationPassengers;
@@ -1068,11 +1068,11 @@ export interface StationPlatform {
   bell: Definition;
   hostId: EntityId | null;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   children: EntityId[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   yards: PlatformYard[];
   /**
@@ -1259,36 +1259,36 @@ export interface Population {
 export interface StationListenerMembership {
   stationId: EntityId;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   providers: EntityId[];
 }
 export interface City {
   format: 1;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   properties: CityProperty[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   structures: CityStructure[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   ground: CityGround[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   producers: CityProducer[];
   /**
-   * @maxItems 32768
+   * @maxItems 262144
    */
   fences: CityFence[];
   heat: CityHeat;
   settings: CitySettings;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   plans: CitySearchPlan[];
   /**
@@ -1296,7 +1296,7 @@ export interface City {
    */
   landCache: CityLandCache[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   fenceHosts: CityFenceHost[];
   heatCallback: MixedAction | null;
@@ -1320,7 +1320,7 @@ export interface CityStructure {
    */
   halves: [] | [CityHalf] | [CityHalf, CityHalf];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   construction: CityConstructionVoxel[];
   caller: "legacyplayer" | "catalogplayer" | "automated";
@@ -1454,11 +1454,11 @@ export interface Economy {
  */
 export interface SubsidiaryMarket {
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   listed: SubsidiaryListing[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   ownedHalves: EntityId[];
 }
@@ -1858,11 +1858,11 @@ export interface LiveMixed {
   geometryRevision: Counter;
   nextEntityId: EntityId;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   voxels: RailwayVoxel[];
   /**
-   * @maxItems 1024
+   * @maxItems 8192
    */
   slopes: SlopeOwner[];
   defaultBell?: Definition;
@@ -2034,28 +2034,28 @@ export interface StationWaiting {
 export interface LiveCity {
   format: 1;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   properties: CityProperty[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   structures: CityStructure[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   ground: CityGround[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   producers: CityProducer[];
   /**
-   * @maxItems 32768
+   * @maxItems 262144
    */
   fences: CityFence[];
   settings: CitySettings;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   plans: CitySearchPlan[];
   /**
@@ -2063,7 +2063,7 @@ export interface LiveCity {
    */
   landCache: CityLandCache[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   fenceHosts: CityFenceHost[];
   heatCallback: MixedAction | null;
@@ -2703,34 +2703,34 @@ export interface LiveMixedPatch {
 export interface LiveVoxelRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [RailwayVoxel, ...RailwayVoxel[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveSlopeRows {
   /**
    * @minItems 1
-   * @maxItems 1024
+   * @maxItems 8192
    */
   upsert?: [SlopeOwner, ...SlopeOwner[]];
   /**
    * @minItems 1
-   * @maxItems 1024
+   * @maxItems 8192
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 1024
+   * @maxItems 8192
    */
   order?: [string, ...string[]];
 }
@@ -2867,12 +2867,12 @@ export interface LiveQueueChanges {
 export interface LiveQueueRows {
   /**
    * @minItems 1
-   * @maxItems 65536
+   * @maxItems 262144
    */
   upsert?: [MixedAction, ...MixedAction[]];
   /**
    * @minItems 1
-   * @maxItems 65536
+   * @maxItems 262144
    */
   remove?: [string, ...string[]];
 }
@@ -2891,85 +2891,85 @@ export interface LiveStationChanges {
 export interface LiveStationBuildingRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [StationBuilding, ...StationBuilding[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LivePlatformRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [StationPlatform, ...StationPlatform[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LivePassageRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [StationPassage, ...StationPassage[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveListenerRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [StationListener, ...StationListener[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveMembershipRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [StationListenerMembership, ...StationListenerMembership[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
@@ -2992,102 +2992,102 @@ export interface LiveCityChanges {
 export interface LiveCityPropertyRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [CityProperty, ...CityProperty[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveCityStructureRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [CityStructure, ...CityStructure[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveGroundRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [CityGround, ...CityGround[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveProducerRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [CityProducer, ...CityProducer[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
 export interface LiveFenceRows {
   /**
    * @minItems 1
-   * @maxItems 32768
+   * @maxItems 262144
    */
   upsert?: [CityFence, ...CityFence[]];
   /**
    * @minItems 1
-   * @maxItems 32768
+   * @maxItems 262144
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 32768
+   * @maxItems 262144
    */
   order?: [string, ...string[]];
 }
 export interface LivePlanRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [CitySearchPlan, ...CitySearchPlan[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
@@ -3111,17 +3111,17 @@ export interface LiveLandCacheRows {
 export interface LiveFenceHostRows {
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   upsert?: [CityFenceHost, ...CityFenceHost[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   remove?: [string, ...string[]];
   /**
    * @minItems 1
-   * @maxItems 8192
+   * @maxItems 65536
    */
   order?: [string, ...string[]];
 }
@@ -3647,7 +3647,7 @@ export interface RailwayPreview {
    */
   cells: RailwayRouteCell[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   addedPiers: Position[];
   /**
@@ -3705,7 +3705,7 @@ export interface SlopePreview {
     | [SlopeRailPosition, SlopeRailPosition, SlopeRailPosition]
     | [SlopeRailPosition, SlopeRailPosition, SlopeRailPosition, SlopeRailPosition];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   addedPiers: Position[];
   /**
@@ -3733,7 +3733,7 @@ export interface RemovalPreview {
   reason: string | null;
   objectKind: "terrain" | "forest" | "creek" | "terrace" | "slope" | "pier" | "railway" | "line" | "groundCover";
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   positions: Position[];
   /**
@@ -3741,7 +3741,7 @@ export interface RemovalPreview {
    */
   path: Position[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   skipped: RemovalSkip[];
 }
@@ -3808,7 +3808,7 @@ export interface WidePlatformPreview {
 export interface PlatformProperties {
   query: PlatformPropertiesQuery;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   candidates: PlatformHostCandidate[];
 }
@@ -4151,11 +4151,11 @@ export interface AccountWindows {
 export interface SubsidiaryMarketReport {
   query: AccountReportQuery;
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   sell: SubsidiaryQuote[];
   /**
-   * @maxItems 8192
+   * @maxItems 65536
    */
   buy: SubsidiaryQuote[];
   observedRevision: Counter;

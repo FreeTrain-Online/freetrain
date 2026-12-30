@@ -1,3 +1,4 @@
+import { maximumWorldObjects } from './world-limits.ts';
 import type { MixedRead, SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {certifyCity,cityProfile,validCity} from './city-state.ts';
 import {certifyEconomy,validEconomy} from './economy-state.ts';
@@ -163,7 +164,7 @@ function railwayChecks(read:Snapshot,entities:Pick<EntityIndex,'has'>,voxels:Vox
   }
   return true;
  };
- const speedLimits=()=>!m.speedLimits||[m.speedLimits.low,m.speedLimits.medium,m.speedLimits.fast].every(list=>list.length<=8192&&list.every(p=>at(p)?.traffic));
+ const speedLimits=()=>!m.speedLimits||[m.speedLimits.low,m.speedLimits.medium,m.speedLimits.fast].every(list=>list.length<=maximumWorldObjects&&list.every(p=>at(p)?.traffic));
  return {entity,voxel,speedLimits};
 }
 /** The spatial owners outside the railway. City and station validators check them. Thin

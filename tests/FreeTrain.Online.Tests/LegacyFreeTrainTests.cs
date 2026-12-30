@@ -1,10 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using FreeTrain.Online.Content;
-using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
-using FreeTrain.Online.Server;
 using FreeTrain.Online.Simulation;
 using Xunit;
 
@@ -146,7 +144,8 @@ public sealed class LegacyFreeTrainTests
         Assert.Equal(48, analysis.Plan.Removals.Count(r => r.Kind == LegacyObjectKind.Signal));
         Assert.Equal(48, analysis.Plan.Adjustments.Count(a => a.Kind == LegacyAdjustmentKind.PlainTrack));
         Assert.Equal(1823, analysis.Model.Development.Ulvs.Count);
-        Assert.True(analysis.Plan.Valid);
+        // More than twice the 8,192 objects a world could hold at first.
+        Assert.Equal(17_520, Build(analysis.Plan).State!.World.ObjectCount);
     }
 
     // ------------------------------------------------------------------ what FreeTrain saves differently
@@ -403,31 +402,5 @@ public sealed class LegacyFreeTrainTests
         var world = Build(LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value));
         Assert.StartsWith("mountain voxel off ground level", Assert.Single(world.Notes, n => n.SourceId == slope).Detail);
         Assert.Empty(world.State!.World.City!.State.Fences);
-    }
-
-    [Fact]
-    public void AMapWithTooManyObjectsIsNotAnInvalidSave()
-    {
-        var patch = new Patch();
-        var model = patch.Map();
-        var space = new WorldSpace(model.Size.X, model.Size.Y, model.Size.Z);
-        var taken = model.Voxels.Select(v => v.Location).ToHashSet();
-        var added = 0;
-        for (var v = 0; v < space.VerticalSize && added <= ProtocolIdentity.MaximumRailwayVoxels; v++)
-            for (var h = 0; h < space.HorizontalSize && added <= ProtocolIdentity.MaximumRailwayVoxels; h++)
-            {
-                var ground = model.GroundLevels[h * space.VerticalSize + v];
-                var at = space.ToLocation(new(h, v, ground));
-                var p = new LegacyLocation(at.X, at.Y, at.Z);
-                if (ground < model.WaterLevel || taken.Contains(p)) continue;
-                patch.Place(p, patch.Add("freetrain.world.land.LandPropertyVoxel", ("loc", patch.At(p)), ("fence", LegacyValue.Null)));
-                added++;
-            }
-        Assert.Equal(ProtocolIdentity.MaximumRailwayVoxels + 1, added);
-        model = patch.Map();
-        var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value);
-        var refused = Assert.Throws<LegacyConversionException>(() => Build(plan));
-        Assert.Equal(("worldObjectLimit", null), ImportJobWorker.Failure(refused));
-        Assert.Equal("invalidSave", ImportJobWorker.Failure(new LegacyConversionException("conversion: other")).Code);
     }
 }

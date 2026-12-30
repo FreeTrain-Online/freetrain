@@ -183,7 +183,7 @@ public static class SlopeRailwayConstruction
                         foreach (var pier in RailwaySupports.Teardown(world,Column(@base,climb,i)))
                         { removed.Add(pier); voxels.Remove(pier.Position); entities.Remove(pier.OwnerId); }
             }
-            if (voxels.Count>NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count>MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var booking=operation switch {
                 SlopeOperation.Build=>RailwayBooking.SlopeBuild(@base.Z,world.Terrain.WaterLevel),
                 SlopeOperation.Remove=>RailwayBooking.SlopeRemoval(@base.Z,world.Terrain.WaterLevel),

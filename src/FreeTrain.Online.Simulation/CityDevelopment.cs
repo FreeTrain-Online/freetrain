@@ -110,8 +110,8 @@ public enum CityReplacementKind { Subsidiary, Land, Other }
 public static class CityDevelopment
 {
     public const int LandAverageSize = 4, LandFlexSize = 2; // source const F_LandAveSize/F_LandFlexSize
-    // Bounded like every other saved city row array (CityWire limits).
-    public const int MaximumCachedSurfaces = NormalRailwayConstruction.MaximumRailwayVoxels;
+    // Every lookup searches the whole list, so it stays shorter than the world may be large.
+    public const int MaximumCachedSurfaces = 8192;
     // CITY-D008: the source static Random becomes the named saved world stream.
     public const string RandomStream = "development";
 

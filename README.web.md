@@ -290,7 +290,7 @@ moving-train runtime acceptance remains P5.
 
 [P4-23 Railway capacity](doc/parity/parity-railway-capacity.md) validates the proposed
 city ring modules and a connected railway-only network at1500×1090×45. The current
-limits are8,192 railway voxels and8,192 durable accounting entries, also subject
+limits are 65,536 railway voxels and 8,192 durable accounting entries, also subject
 to route, occupancy and byte admission. These are separate from future train,
 station and population budgets. Rejected edits preserve the world and show
 separate EN/JA railway-space and construction-history messages; reopening a save
@@ -387,7 +387,8 @@ These limits apply separately to each world:
 | --- | --- |
 | Map width and length (stored H/V dimensions) | Up to 2,048 cells each, with **width × length no greater than 1,700,000 cells** |
 | Map height (Z) | Up to 64 levels |
-| Railway space | **8,192 occupied 3D cells (voxels)**, including tracks, piers, slope members and railway objects; larger footprints use multiple cells |
+| Objects | **65,536**: every building counts as one, and so does every voxel of covered ground, road and track. Forests, slopes and rivers do not count. City growth stops at 56,000 |
+| Railway space | **65,536 occupied 3D cells (voxels)**, including tracks, piers, slope members and railway objects; larger footprints use multiple cells |
 | Construction accounting history | **8,192 entries**, retained with the saved world |
 
 For example, a 2,048 × 2,048 map exceeds the total-cell limit. Maps measuring
@@ -732,7 +733,7 @@ matches the current save format.
 - **Countryside:** before the buildings, the lower half of the map gets farming
   hot spots (one per 1,024 cells): clusters of small fields of farmland, rice,
   greenhouses, mixed land or forest, with a path between fields. Every covered
-  cell counts towards the city save's 8,192 owners, so large has smaller hot
+  cell counts towards the scene's 8,192 owners, so large has smaller hot
   spots. With optional content such as
   AdditionalPluginSet, its player-only parts (sloped roads, piers, breakwaters)
   are never placed.

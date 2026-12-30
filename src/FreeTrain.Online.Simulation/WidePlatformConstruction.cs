@@ -76,7 +76,7 @@ public static class WidePlatformConstruction
             entities[platform.Id] = entities[platform.Id] with {Revision=platform.Revision};
             var changed = new StationGraph(graph!.Profile,graph.Buildings,graph.Platforms.Select(p=>p.Id == platform.Id ? platform : p),
                 graph.Passages,graph.NextStationName,graph.NextPlatformName,graph.Listeners,graph.ListenerMemberships);
-            if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count > MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
             var candidate = world.Replace(world.Revision,world.Terrain,new(next,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),
                 voxels.Values,world.Slopes,stations:changed);
             return new(world,candidate,null,removal,platform,positions,StationBooking.LaneChange);

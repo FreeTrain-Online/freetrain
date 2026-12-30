@@ -12,13 +12,13 @@ namespace FreeTrain.Online.Persistence;
 public static class EconomyWire
 {
     public const int Format = 1;
-    // City owners are bounded by 8192 (P7-05), so listings and owned halves are too.
-    public const int MaximumListings = ProtocolIdentity.MaximumRailwayVoxels;
-    public const int MaximumBankAssets = ProtocolIdentity.MaximumRailwayVoxels;
+    // City owners are bounded by the world's objects (P7-05), so listings and owned halves are too.
+    public const int MaximumListings = ProtocolIdentity.MaximumWorldObjects;
+    public const int MaximumBankAssets = ProtocolIdentity.MaximumBankAssets;
     // Bundled content declares 39 business types and 71 companies (P8-01).
     public const int MaximumBusinesses = 256, MaximumCompanies = 1024;
     // A stadium encodes to at most about 40 KB (64 games with four callbacks);
-    // 256 keep the family well inside the 16 MiB mixed component.
+    // 256 keep the family well inside the 64 MiB mixed component.
     public const int MaximumStadiums = 256;
     public const int MaximumStockId = 64;
 

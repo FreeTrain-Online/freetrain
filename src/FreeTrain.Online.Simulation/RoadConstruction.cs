@@ -104,7 +104,7 @@ public static class RoadConstruction
             var next = alongX ? node with { Y = previous.Y } : node with { X = previous.X };
             if (next == previous) return Reject("samePoint");
             var length = Math.Abs(alongX ? dx : dy) + 1;
-            if (route.Count + length > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("routeWorkLimit");
+            if (route.Count + length > NormalRailway.MaximumRouteCells) return Reject("routeWorkLimit");
             var leg = Heading.FromOffset(next.X.CompareTo(previous.X), next.Y.CompareTo(previous.Y));
             direction = leg;
             for (int i = 0; i < length; i++)
@@ -252,7 +252,7 @@ public static class RoadConstruction
                         Definition: placement.Definition, Sprite: placement.Sprite, SupportedOwnerId: ownerId));
                 }
             }
-            if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
+            if (voxels.Count > MixedWorld.MaximumObjects) return Reject("railwayCapacityLimit");
 
             var genre = !removal && style!.Style == "railballast" ? AccountGenre.RailService : AccountGenre.RoadService;
             var candidate = source.Replace(world.Revision, world.Terrain, new(nextId, entities.Values.OrderBy(e => e.Id).ToImmutableArray()),

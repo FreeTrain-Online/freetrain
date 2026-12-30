@@ -86,7 +86,7 @@ public static class StationWire
     }
     private static void ValidateLimits(StationGraphRead g)
     {
-        const int max = ProtocolIdentity.MaximumRailwayVoxels;
+        const int max = ProtocolIdentity.MaximumWorldObjects;
         if (g.Buildings.Length + (long)g.Platforms.Length + g.Passages.Length > max || g.Listeners.Length > max || g.ListenerMemberships.Length > max ||
             g.Listeners.Any(l => l.Stations.Length > 4) || g.ListenerMemberships.Any(l => l.Providers.Length > max) ||
             g.Buildings.Any(b => b.Children.Length > max) || g.Platforms.Any(p => p.Children.Length > max || p.Yards.Length > max) ||

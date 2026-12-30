@@ -21,7 +21,8 @@ public sealed class Clock
     private ScheduledAction? executing;
     private bool advancing;
     private bool faulted;
-    public const int MaximumPending = 65536;
+    // Every building of a full world can have a timer, and so can every voxel under construction.
+    public const int MaximumPending = 4 * MixedWorld.MaximumObjects;
     public GameTime Time { get; private set; }
     public long NextOrder { get; private set; }
     public event Action? DayNightChanged;

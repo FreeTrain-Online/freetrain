@@ -31,9 +31,11 @@ public static class DevCityScene
     // taking up to two hours of the 09-17 working day: a four-floor site placed
     // Wednesday completes by the accepted minute (Friday 23:00), however wide.
     const int MaximumFloors = 4;
+    // A world may hold far more; the scenes keep the size their measurements were made at.
+    const int MaximumOwners = 8192;
 
     // Small and medium take the capacity cities' budgets. Large has 4,000
-    // structures, half medium's density, within the city wire's 8,192 owners.
+    // structures, half medium's density, within 8,192 owners.
     public static CityBudget For(string mode) => mode == "large" ? new(0, 8, 4000, 1024, 32, false) : CapacityCityScene.For(mode);
 
     public static CityScene Build(string mode, int seed = CapacityCityScene.Seed, int? costHours = null, CityBuildHooks? hooks = null,
@@ -95,17 +97,16 @@ public static class DevCityScene
         var sequence = Sequence().GetEnumerator();
         IEnumerable<CityStructureDefinition> Continue() { while (sequence.MoveNext()) yield return sequence.Current; }
         // An open site holds one construction cell per cell of its volume, and the
-        // city wire carries at most MaximumRailwayVoxels of them (the unfinished
-        // scene has every site open at once).
+        // unfinished scene has every site open at once.
         // The city grows round the stations.
-        return new(buildable, (_, _) => Continue(), EachOnce: false, MaximumVolume: ProtocolIdentity.MaximumRailwayVoxels, AroundStations: true);
+        return new(buildable, (_, _) => Continue(), EachOnce: false, MaximumVolume: MaximumOwners, AroundStations: true);
     }
 
     // Farming hot spots on the lower half of the map, mostly past the trains'
     // border: each a cluster of small fields of one cover (farmland, rice,
     // greenhouses, mixed land or forest) with a cell of path between fields.
     // Every covered cell is a city ground entry; with the structures, properties
-    // and fence hosts they stay within the city wire's MaximumRailwayVoxels.
+    // and fence hosts they stay within MaximumOwners.
     static MixedSessionState Countryside(MixedSessionState s, int seed, CityBudget budget, CancellationToken cancel)
     {
         var city = s.World.City!; var space = s.World.Terrain.Space;
@@ -117,7 +118,7 @@ public static class DevCityScene
         if (kinds == 0) return s;
         int size = space.HorizontalSize, spots = Math.Max(3, size * space.VerticalSize / 1024), radius = 5 + size / 32;
         var state = city.State;
-        long left = ProtocolIdentity.MaximumRailwayVoxels - budget.Structures - state.Properties.Length - state.Ground.Length -
+        long left = MaximumOwners - budget.Structures - state.Properties.Length - state.Ground.Length -
             state.FenceHosts.Length - CountrysideMargin;
         long share = left / spots;
         var random = new Random(seed);

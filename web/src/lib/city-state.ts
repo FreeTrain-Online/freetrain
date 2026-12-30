@@ -1,3 +1,4 @@
+import { maximumWorldObjects } from './world-limits.ts';
 import type { SnapshotRead as Snapshot, CityRead as City } from './live-mixed-state.ts';
 import type {Definition,MixedAction} from '../generated/contracts.ts';
 import {bundledProfiles} from './content-profiles.ts';
@@ -135,8 +136,8 @@ export function validCity(read:Snapshot):boolean {
  const reserved=new Set([...(read.mixed!.stationGraph?.buildings??[]).map(o=>o.id),
   ...(read.mixed!.stationGraph?.platforms??[]).map(o=>o.id),...(read.mixed!.fleet?.trains??[]).flatMap(t=>[t.id,...t.cars.map(v=>v.id)]),
   ...(read.mixed!.fleet?.groups??[]).map(o=>o.id),...(read.mixed!.fleet?.controllers??[]).map(o=>o.id)]);
- if(c.format!==1||owners.length>8192||ids.size!==owners.length||owners.some(o=>reserved.has(o.id)||terrainById(read.terrain!.occupants,o.id,v=>v.entityId)||BigInt(o.id)<1n||BigInt(o.revision)<0n)||
-  producers.size!==c.producers.length||c.structures.reduce((n,s)=>n+s.construction.length,0)>8192)return false;
+ if(c.format!==1||owners.length>maximumWorldObjects||ids.size!==owners.length||owners.some(o=>reserved.has(o.id)||terrainById(read.terrain!.occupants,o.id,v=>v.entityId)||BigInt(o.id)<1n||BigInt(o.revision)<0n)||
+  producers.size!==c.producers.length||c.structures.reduce((n,s)=>n+s.construction.length,0)>maximumWorldObjects)return false;
  // City owners and railway voxels are disjoint. Check the whole set once
  // instead of scanning the railway for every building and parcel.
  if(ids.size&&read.mixed!.voxels.some(v=>ids.has(v.ownerId)))return false;
@@ -185,7 +186,7 @@ export function certifyCity(previous:Snapshot,read:Snapshot,{moved,rebuilt}:Enti
   for(const id of left){resized=true;related.add(id);}
   if((moved.size||related.size)&&rows.some(o=>!fresh.has(o)&&(moved.has(o.id)||related.has(o.id)&&!valid(o))))return false;
  }
- if(resized&&cityOwners(c).length>8192||c.structures!==p.structures&&c.structures.reduce((n,s)=>n+s.construction.length,0)>8192)return false;
+ if(resized&&cityOwners(c).length>maximumWorldObjects||c.structures!==p.structures&&c.structures.reduce((n,s)=>n+s.construction.length,0)>maximumWorldObjects)return false;
  // An owner without the row that a producer belongs to must have no producer.
  if(resized||c.producers!==p.producers){
   const producers=producersById(c.producers),hosts=new Set([...c.structures,...c.ground].map(o=>o.id));

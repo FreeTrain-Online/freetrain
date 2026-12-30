@@ -94,7 +94,7 @@ public class MixedPersistenceTests
             case "bookingRevision":mixed["geometryRevision"]="4";break;
             case "bookingTime":node["clock"]!["absoluteMinute"]="130080";break;
             case "mode":node["packedTerrain"]!["constructionMode"]="true";break;
-            case "tooMany":var a=mixed["voxels"]!.AsArray();while(a.Count<=ProtocolIdentity.MaximumRailwayVoxels)a.Add(a[0]!.DeepClone());break;
+            case "tooMany":var a=mixed["voxels"]!.AsArray();while(a.Count<=ProtocolIdentity.MaximumWorldObjects)a.Add(a[0]!.DeepClone());break;
         }
         var text=node.ToJsonString();if(change=="duplicate")text=text.Replace("\"saveVersion\":16","\"saveVersion\":16,\"saveVersion\":16");
         using var host=SessionComposition.CreateSavedHost(bytes);
@@ -191,11 +191,11 @@ public class MixedPersistenceTests
     [Fact]
     public void Maximum_railway_count_is_admitted_and_a_full_journal_slides_into_its_saved_baseline()
     {
-        var request=new EmptyWorldRequest(WorldCreationProfile.Id,"Admission",new(128,128,8),0);
+        var request=new EmptyWorldRequest(WorldCreationProfile.Id,"Admission",new(256,256,8),0);
         var terrain=TerrainWorld.Empty(request,TerrainProfiles.Bundled);var profile=RailwayProfiles.Bundled;
         var e=new List<SpatialEntity>();var v=new List<RailwayVoxel>();var rail=new RailComponent(profile.Bindings.First(b=>b.Handler==RailwayHandler.Normal).Reference,0);
-        for(var i=0;i<ProtocolIdentity.MaximumRailwayVoxels;i++){
-            var p=terrain.Space.ToLocation(new(i%128,i/128,1));var id=i+1;
+        for(var i=0;i<ProtocolIdentity.MaximumWorldObjects;i++){
+            var p=terrain.Space.ToLocation(new(i%256,i/256,1));var id=i+1;
             e.Add(new(id,0,profile.TrafficOwner,p,new([new(new(0,0,0),true)]),true,false,0));
             v.Add(new(p,id,RailwayVoxelKind.Traffic,new(rail)));
         }
@@ -203,7 +203,7 @@ public class MixedPersistenceTests
         var world=new MixedWorld(profile,terrain,new(e.Count+1,e.ToImmutableArray()),v,[],1);
         var state=new MixedSessionState(new(world,accounts),TerrainProvenance.From(request),revision:1);
         MixedWire.ValidateAdmission(state);var loaded=Decode(SaveCodec.Write(state));
-        Assert.Equal(8192,loaded.World.Voxels.Length);Assert.Equal(8192,loaded.Construction.Accounts.Transactions.Length);
+        Assert.Equal(ProtocolIdentity.MaximumWorldObjects,loaded.World.Voxels.Length);Assert.Equal(8192,loaded.Construction.Accounts.Transactions.Length);
         var nextAccounts=accounts.Book(ConstructionBooking.Spend(0),2,new(GameTime.StartMinute),"bound");
         var successor=world.Replace(1,terrain,world.Spatial.Capture(),v,[]);
         var next=new MixedSessionState(new(successor,nextAccounts),state.Provenance,revision:2);

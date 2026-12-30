@@ -1048,9 +1048,9 @@ public static class NetworkEndpoints
         // cash, selection and payout and names its refusal.
         BorrowBankCommand borrow => Economy(borrow.Query) && borrow.Amount > 0 && borrow.Years > 0,
         DepositBankCommand deposit => Economy(deposit.Query) && deposit.Amount > 0 && deposit.Years > 0,
-        RepayBankCommand repay => Economy(repay.Query) && repay.Amount > 0 && repay.Loans is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
+        RepayBankCommand repay => Economy(repay.Query) && repay.Amount > 0 && repay.Loans is {Length: > 0 and <= ProtocolIdentity.MaximumBankAssets},
         CancelDepositCommand cancel => Economy(cancel.Query) && cancel.Mode != null && cancel.ExpectedAmount >= 0 &&
-            cancel.Deposits is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
+            cancel.Deposits is {Length: > 0 and <= ProtocolIdentity.MaximumBankAssets},
         // P8-15: the session revalidates subject, action, price, quantity and cash.
         TradeStockCommand stock => Economy(stock.Query) && stock.Action != null && stock.Amount > 0 && stock.ExpectedPrice >= 0,
         // P8-19: the session trims, bounds and fences the names.

@@ -305,11 +305,11 @@ public class CityRoadsTests
     [Fact]
     public void The_city_leaves_most_of_the_shared_voxel_limit_to_the_player_and_still_builds_houses()
     {
-        var space = new WorldDimensions(64, 128, 16);
+        var space = new WorldDimensions(256, 256, 16);
         var request = new EmptyWorldRequest(WorldCreationProfile.Id, "Cap", space, 0);
-        var terrain = new TerrainWorld(TerrainProfiles.Bundled, request.Name, space, 0, Enumerable.Repeat(new TerrainCell(2), 64 * 128), new(1, []), []);
+        var terrain = new TerrainWorld(TerrainProfiles.Bundled, request.Name, space, 0, Enumerable.Repeat(new TerrainCell(2), 256 * 256), new(1, []), []);
         var world = new MixedWorld(B.Rail, terrain, new(1, []), [], [], city: CityGraph.Empty(B.Profile, terrain.Space));
-        var center = terrain.Space.ToLocation(new(32, 64, 2));
+        var center = terrain.Space.ToLocation(new(128, 200, 2));
         var s = new MixedSessionState(new(world), TerrainProvenance.From(request));
         s = StationBuildingConstruction.Commit(s, StationBuildingConstruction.Preview(s.World, center,
             B.Rail.Stations!.Definitions.First(d => d.SizeX == 1 && d.SizeY == 1 && d.Height == 1).Reference));
@@ -317,7 +317,7 @@ public class CityRoadsTests
         var left = CityRoads.MaximumRoads - 1;
         for (var y = center.Y - 2; left > 0; y--)
         {
-            var row = Enumerable.Range(0, 200).Select(x => new Location(x, y, 2)).Where(p => terrain.Space.ContainsHorizontal(p)).Take(left).ToArray();
+            var row = Enumerable.Range(0, 700).Select(x => new Location(x, y, 2)).Where(p => terrain.Space.ContainsHorizontal(p)).Take(left).ToArray();
             Assert.True(row.Length > 1);
             s = Road(s, row[0], row[^1]); left -= row.Length;
         }
@@ -327,7 +327,7 @@ public class CityRoadsTests
         var laid = CityRoads.Lay(s.World, B.Id(s), target)!;
         Assert.False(CityRoads.CanLay(laid, B.Id(s), target));
         Assert.Null(CityRoads.Lay(laid, B.Id(s), target));
-        Assert.True(CityRoads.MaximumVoxels + 2 * CityRoads.Block < NormalRailwayConstruction.MaximumRailwayVoxels);
+        Assert.True(CityRoads.MaximumVoxels + 2 * CityRoads.Block < MixedWorld.MaximumObjects);
         // With no road to wait for, the building keeps its own place.
         var far = target with { Site = target.Site with { Y = target.Site.Y + 12 } };
         Assert.Equal(far.Site, Place(laid, far));

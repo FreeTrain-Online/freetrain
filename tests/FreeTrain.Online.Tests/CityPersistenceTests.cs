@@ -445,7 +445,7 @@ public class CityPersistenceTests
     public void City_wire_admission_rejects_aggregate_owner_cell_and_buffer_overflow_before_publication()
     {
         var data=MixedWire.Read(Fixture()).City!;
-        Assert.Throws<ArgumentException>(()=>CityWire.ValidateLimits(data with {Properties=Enumerable.Repeat(data.Properties[0],8193).ToArray()}));
+        Assert.Throws<ArgumentException>(()=>CityWire.ValidateLimits(data with {Properties=Enumerable.Repeat(data.Properties[0],ProtocolIdentity.MaximumWorldObjects+1).ToArray()}));
         Assert.Throws<ArgumentException>(()=>CityWire.ValidateLimits(data with {Heat=data.Heat with {Q=[]}}));
         Assert.Throws<ArgumentException>(()=>CityWire.ValidateLimits(data with {Format=2}));
     }
