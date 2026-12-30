@@ -11,9 +11,9 @@ credits and original notices.
 
 | Input or symptom | What to check |
 | --- | --- |
-| ExAV `.ftgd` or `.ftgt` | The Owner can analyse UC-format files from 0.4, 0.6.x and stable 2.1.1.12, up to the size the server accepts. The import uses bundled gameplay definitions. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
+| Desktop `.ftgd` or `.ftgt` | The Owner can analyse files from the original FreeTrain and FreeTrain Ex (`FreeTrain.Core` 1.0.*) and from ExAV 0.4, 0.6.x and stable 2.1.1.12, up to the size the server accepts. The import uses the bundled and enabled packs. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
 | Save 16 JSON from another catalog revision | An upload or slot load can enter the changed-content check. It resolves pack and contribution IDs, updates compatible catalog bindings, then runs a dry-run admission check. A building whose original plugin was replaced by a GenericStructure conversion binds the converted building through `StructureContributionAliases`. Missing referenced IDs or failed admission block the load. An unused absent pack can be dropped from the bindings. Browser uploads are limited to 256 MiB. |
-| Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. Original FreeTrain and BZ input belong to STRETCH-OG-SAVES. FreeTrain Ex and `.ftgd3` are outside the P10 importer. |
+| Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. ExAV Release1.0 (`FreeTrain.Core` 1.0.1.0), `.ftgd3` and other ExAV versions are not imported. |
 | Pack fails at startup | Check the selected source or prepared directories and the logged manifest and contribution. Verify the declared dependency set and catalog hashes. Check duplicates among pack IDs, plugin directories, factories and explicit/generated contribution IDs, along with missing recipes and media. Startup validates registration before publishing the session. |
 | Object still present with a red X, or sound is silent | Check Missing pictures and sounds in Installed plugins. The browser lists the set, plugin, contribution, file and whether fetching, content verification or decoding failed. Reload to retry. |
 | Checkpoint failed after a restart | Check the startup error and server logs. A rejected checkpoint is discarded and fresh checkpointing can continue. Retain the named slots and independent downloads, then restore a compatible copy using the deployment procedure. |
@@ -26,7 +26,7 @@ support remains qualified. See the [startup and packaging guide](../parity/parit
 the [conversion and rebinding notes](../parity/parity-legacy-import-conversion.md)
 and the [restore procedure](deployment.md#restore-and-rollback).
 
-To inspect an ExAV file offline or write a converted Save 16 file, run the
+To inspect a desktop save offline or write a converted Save 16 file, run the
 built server with an input and separate output paths:
 
 ```sh
@@ -36,8 +36,30 @@ dotnet src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Server.d
 
 Omit `--save` for the JSON report alone. The command reads files of up to 512 MiB;
 `--max-bytes N` changes that. The browser report is selectable
-plain text and is shown after import. Conversion details and limits are in
+plain text and is shown after import. To convert with an optional pack, add
+`--plugin-dir DIR` and `--plugin-cache DIR`. Conversion details and limits are in
 the [report specification](../parity/parity-legacy-import-report.md).
+
+## FreeTrain and FreeTrain Ex saves
+
+Both programs build `FreeTrain.Core` 1.0.* with automatic build numbers, so a save does not say
+which one wrote it. They share one profile, `freetrain-1.0`. Its class layouts are in
+[`legacy-profiles-freetrain.json`](../../src/FreeTrain.Online.Persistence/Legacy/legacy-profiles-freetrain.json),
+which extends the reviewed ExAV table for these saves only. They were measured on saves from
+3 September 2005 and 4 June 2007 and on a large FreeTrain Ex world from 2008. A layout outside
+the table rejects the file with `unknownLayout`; add it there after checking the source.
+
+What these saves do differently:
+
+- Slope track and bridge piers do not name what they belong to. The mapper finds it from the voxels
+  above and below them.
+- A plugin object the importer does not know in `World.otherObjects` is omitted and reported. In an
+  ExAV save it rejects the file.
+- A tile can hold several stacked terraces. The game keeps the top one.
+- Files written on .NET 1.1 use older forms of delegates and empty lists.
+
+Many FreeTrain Ex worlds use plugins that are now in AdditionalPluginSet. Without that pack their
+objects are omitted and named in the report.
 
 ## Staged imports
 

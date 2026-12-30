@@ -54,6 +54,18 @@ internal static class LegacyLayoutAdapters
         ["freetrain.world.development.SearchPlan"] = [("finalPrice", Rule.Widen)],
     };
 
+    /// <summary>FreeTrain and FreeTrain Ex 1.0.*: the 0.4 rules, except that Station never had the old event and
+    /// Train has no <c>_forwarding</c> (ExAV added non-stop orders in 2008; false is "not forwarding").
+    /// The .NET 1.1 Comparer has no members.</summary>
+    public static readonly IReadOnlyDictionary<string, (string Member, Rule Rule)[]> FreeTrainRules = new Dictionary<string, (string, Rule)[]>(Rules, StringComparer.Ordinal)
+    {
+        ["System.Collections.Comparer"] = [("CompareInfo", Rule.Default)],
+        ["freetrain.world.rail.Station"] =
+            [("repeatHandler1", Rule.Default), ("repeatHandler24", Rule.Default), ("repeatHandler1just", Rule.Default),
+             ("repeatHandler24just", Rule.Default), ("speciallisteners", Rule.Default)],
+        ["freetrain.world.rail.Train"] = [("boughtThisTrain", Rule.Default), ("_forwarding", Rule.Default)],
+    };
+
     /// <summary>The summary view each repaired TransactionHistory member holds.</summary>
     public static readonly IReadOnlyDictionary<string, string> HistorySummaries = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -72,9 +84,9 @@ internal static class LegacyLayoutAdapters
     };
 
     /// <summary>The rules must equal the difference between the two layouts exactly.</summary>
-    public static void Verify(string type, LegacyLayoutVariant from, LegacyLayoutVariant to)
+    public static void Verify(IReadOnlyDictionary<string, (string Member, Rule Rule)[]> table, string type, LegacyLayoutVariant from, LegacyLayoutVariant to)
     {
-        if (!Rules.TryGetValue(type, out var rules)) throw new InvalidOperationException($"No adapter for {from} → {to}");
+        if (!table.TryGetValue(type, out var rules)) throw new InvalidOperationException($"No adapter for {from} → {to}");
         var a = Slots(from.Members);
         var b = Slots(to.Members);
         var expected = new List<(string, string)>();

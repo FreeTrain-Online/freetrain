@@ -12,12 +12,10 @@ namespace FreeTrain.Online.Persistence.Legacy;
 /// offset (and SOAP line and column) of the object concerned and its type.</para></summary>
 public static class LegacyImport
 {
-    /// <summary>FreeTrain.Core is missing or of a version outside OWNER-IMPORT-D6.</summary>
+    /// <summary>FreeTrain.Core is missing or of a version that is not imported.</summary>
     public const string UnknownProfile = "unknownProfile";
     /// <summary>ExAV ALPHA3 (FreeTrain.Core 3.x, the .ftgd3 format).</summary>
     public const string Alpha3Unsupported = "alpha3SaveUnsupported";
-    /// <summary>FreeTrain or FreeTrain Ex (FreeTrain.Core 1.0.x other than ExAV's 1.0.1.0).</summary>
-    public const string FreeTrainExUnsupported = "freeTrainExSaveUnsupported";
     /// <summary>A root, World member or World.otherObjects entry of an unknown type.</summary>
     public const string UnknownRootType = "unknownRootType";
     /// <summary>A known type whose layout matches no reviewed variant.</summary>
@@ -40,9 +38,9 @@ public static class LegacyImport
     public static LegacyWorld Adapt(LegacySaveDocument document, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var table = LegacyProfileTable.Default;
         var log = new AdaptationLog();
-        var profile = DetectProfile(document, table);
+        var profile = DetectProfile(document, LegacyProfileTable.Default);
+        var table = LegacyProfileTable.For(profile.Id);
         CheckBgmRoot(document.Bgm, table);
         var extension = fileName is null ? null : Path.GetExtension(fileName);
         if (extension is not null && (extension == ".ftgd") != (document.Encoding == LegacySaveEncoding.Binary))
@@ -74,19 +72,17 @@ public static class LegacyImport
             (0, 4) => LegacyProfileId.Exav04,
             (0, 6) => LegacyProfileId.Exav06,
             _ when v == new Version(2, 1, 1, 12) => LegacyProfileId.Exav21112,
+            // FreeTrain and FreeTrain Ex both build FreeTrain.Core 1.0.* (automatic build numbers); ExAV
+            // Release1.0 is exactly 1.0.1.0. The core version cannot tell FreeTrain from Ex.
+            (1, 0) when v != new Version(1, 0, 1, 0) => LegacyProfileId.FreeTrain10,
             _ => null,
         };
         if (profile is not null) return new(profile.Value, LegacyProfile.NameOf(profile.Value), version, document.Encoding);
         if (v.Major == 3)
             throw Error(Alpha3Unsupported, root,
                 $"ExAV ALPHA3 save (FreeTrain.Core {version}, the .ftgd3 format) is not an import profile (OWNER-IMPORT-D6)");
-        if (v.Major == 1 && v.Minor == 0 && v != new Version(1, 0, 1, 0))
-            // FreeTrain and FreeTrain Ex both build FreeTrain.Core 1.0.* (auto build numbers); ExAV
-            // Release1.0 is exactly 1.0.1.0. The core version cannot tell FreeTrain from Ex.
-            throw Error(FreeTrainExUnsupported, root,
-                $"FreeTrain or FreeTrain Ex save (FreeTrain.Core {version}): FreeTrain Ex saves are not imported (OWNER-IMPORT-D6); original FreeTrain saves wait for STRETCH-OG-SAVES");
         throw Error(UnknownProfile, root,
-            $"FreeTrain.Core {version} is not an import profile; ExAV 0.4.*, 0.6.* and 2.1.1.12 are (OWNER-IMPORT-D6)");
+            $"FreeTrain.Core {version} is not an import profile; ExAV 0.4.*, 0.6.* and 2.1.1.12 (OWNER-IMPORT-D6) and FreeTrain or FreeTrain Ex 1.0.* are");
     }
 
     private static void CheckBgmRoot(LegacyGraph bgm, LegacyProfileTable table)
@@ -257,7 +253,9 @@ public static class LegacyImport
                 nodes[otherObjects.ReferenceId] is LegacyClass hashtable)
             {
                 CheckEntries(hashtable, "Keys", table.OtherObjectKeys);
-                CheckEntries(hashtable, "Values", table.OtherObjectValues);
+                // FreeTrain Ex plugins of its time stored their own objects here (the block signals'
+                // BlockAreaHolder); P10-04 omits those it does not know.
+                if (profile.Id != LegacyProfileId.FreeTrain10) CheckEntries(hashtable, "Values", table.OtherObjectValues);
             }
         }
 
@@ -414,9 +412,9 @@ public static class LegacyImport
         /// <summary>Rebuilds the members of one object in the stable order with the explicit rules.</summary>
         private LegacyMember[] Lift(int id, LegacyClass c, LegacyLayoutVariant from, LegacyLayoutVariant to, LegacyMember[] values)
         {
-            if (!LegacyLayoutAdapters.Rules.TryGetValue(c.TypeName, out var rules))
+            if (!table.Rules.TryGetValue(c.TypeName, out var rules))
                 throw new InvalidOperationException($"No adapter for {from} → {to}");
-            if (checkedRules.Add((c.TypeName, from))) LegacyLayoutAdapters.Verify(c.TypeName, from, to);
+            if (checkedRules.Add((c.TypeName, from))) LegacyLayoutAdapters.Verify(table.Rules, c.TypeName, from, to);
             var rule = rules.ToDictionary(r => r.Member, r => r.Rule, StringComparer.Ordinal);
             var source = LegacyLayoutAdapters.Slots(from.Members);
             var result = new List<LegacyMember>(to.Members.Count);

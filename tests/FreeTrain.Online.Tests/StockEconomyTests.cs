@@ -182,6 +182,21 @@ public class StockEconomyTests
         }
     }
 
+    // A FreeTrain Ex world of 2008 reached market scale × sales past Int64, where ExAV's cast yields Int64.MinValue.
+    [Fact]
+    public void Accounting_past_Int64_scales_like_the_market()
+    {
+        StockMarketCompany Account(long size)
+        {
+            var type=new StockBusinessDefinition("T",0.3,size,90,0,0,5,5,4,3);
+            var profile=Synthetic([type],[new("C","T",0,size,9,9,9,9,1,1_000_000,500_000)]);
+            return Assert.Single(StockEconomy.UpdateAccounts(StockEconomy.Open(profile,Start,Zero),profile).Companies);
+        }
+        var small=Account(1_000_000_000);var large=Account(10_000_000_000);
+        Assert.True(small.Dividend>0);
+        Assert.Equal(10,large.Dividend/small.Dividend,6);
+    }
+
     // ---- P8-02 effects, tables and the nine bundled event flows ----
     static StockMarketState Neutral => StockEconomy.Open(Bundled,Start,Zero);
     static StockEventDefinition Event(StockTarget target, params StockEffect[] effects) => new("t",1,[new StockTargetedAction([target],[..effects])],null);

@@ -5,13 +5,14 @@ import { canonicalState, closePanel, openPanel, ready, stepClock } from './brows
 import { assertExact } from './assertions.ts';
 
 const acceptanceSamples = [
-  { label: 'stable binary', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd', size: [127, 127], partial: false },
-  { label: 'stable SOAP', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt', size: [127, 127], partial: false },
-  { label: 'ExAV 0.6.2', path: '../tmp/チョココロネB400x600x16.ftgd', size: [400, 600], partial: false },
-  { label: 'ExAV 0.4', path: '../tmp/000-001-sample-save/データ０１.ftgd', size: [1500, 1090], partial: true },
+  { label: 'stable binary', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd', size: [127, 127], missing: 0 },
+  { label: 'stable SOAP', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt', size: [127, 127], missing: 0 },
+  { label: 'FreeTrain Ex', path: '../tests/fixtures/legacy-samples/freetrainex-20050903.ftgt', size: [127, 127], missing: 7 },
+  { label: 'ExAV 0.6.2', path: '../tmp/チョココロネB400x600x16.ftgd', size: [400, 600], missing: 0 },
+  { label: 'ExAV 0.4', path: '../tmp/000-001-sample-save/データ０１.ftgd', size: [1500, 1090], missing: 35 },
 ];
 
-for (const { label, path, size: [width, height], partial } of acceptanceSamples) {
+for (const { label, path, size: [width, height], missing } of acceptanceSamples) {
   test(`P10-13 accepts and renders the ${label} sample`, async ({ page, sessions }, testInfo) => {
     test.skip(!existsSync(path), `Requires the ExAV sample at ${path}`);
     test.setTimeout(120_000);
@@ -26,7 +27,7 @@ for (const { label, path, size: [width, height], partial } of acceptanceSamples)
 
     const report = page.getByRole('dialog', { name: 'Import report' });
     const text = report.getByRole('textbox', { name: 'Import report' });
-    await expect(text).toHaveValue(partial ? /Plugins not imported \(35\)/ : /Every object of the save is imported\./, { timeout: 60_000 });
+    await expect(text).toHaveValue(missing ? new RegExp(`Plugins not imported \\(${missing}\\)`) : /Every object of the save is imported\./, { timeout: 60_000 });
     await report.getByRole('button', { name: 'Close', exact: true }).click();
     const imported = await owner.publication({ worldEpoch: String(BigInt(original.worldEpoch) + 1n), revision: '0', tick: '0' });
     expect(imported.paused).toBe(true);

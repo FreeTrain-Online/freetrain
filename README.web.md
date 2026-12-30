@@ -869,7 +869,7 @@ project's over the original FreeTrain splash screen; its **License** button
 displays the full LGPL 2.1 text and the third-party notices.
 
 **Save 15 is the current canonical format.** The Open and save panel also imports
-supported ExAV binary and SOAP files. It previews what can be kept and shows an
+binary and SOAP saves of the original FreeTrain, FreeTrain Ex and supported ExAV versions. It previews what can be kept and shows an
 import report after replacement. The server sets the size limit for legacy uploads:
 512 MiB by default, 64 MiB in Compose. Current
 save uploads, downloads, snapshots and checkpoints have a 256 MiB limit.

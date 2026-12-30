@@ -1,0 +1,92 @@
+FreeTrain Online import report (FreeTrain save)
+
+File: freetrainex-20050903.ftgd (280,792 bytes)
+SHA-256: 1bb8671c1c7f9981d6ca4de3bf8a7ed9c947e34b9ec6c3bd0e98bfda42e42013
+Format: FreeTrain / FreeTrain Ex 1.0 (FreeTrain.Core 1.0.2072.24972), binary
+World: ftex1, 127 × 127 × 12, water level 2
+
+Summary
+  Plugin IDs: 18; imported 11, omitted 7, incompatible 0, substituted 0
+  Plugin references: 41; 22 found, 22 kept in the imported world
+  Kept: track voxels 65, platforms 2, trains 3, cars 15
+  Removed (missing or incompatible plugin): stations 2, buildings and structures 7, construction sites 1
+  Removed with them: voxels 60, population sources 3, subsidiaries 7, scheduled events 23, repeating timers 4
+
+Plugins not imported (7)
+Counts include every object of the save that uses the plugin, also those listed under "Other removals".
+
+1. FreeTrainExAVer用建物総合(建築) (finito-web.freetrain.g_structure.standard)
+   Author: HEUER
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 4 instances
+     ID: {HEUER-0004-BREAKWATER-STRUCTURE-0001}-0:0
+     At (75,26,2), (75,27,2), (75,28,2), …
+
+2. 建物セット1号館・拡張セット用 (jp.co.infoseek.hp.efa-typoon.builtb)
+   Author: たいふ～ん
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {TYPHOON-Military-F-15DJ2B-7567171D3CEF}-0:0
+     At (64,20,2)
+
+3. DC-10型旅客機 (jp.co.tripod.chiname.aircrafts.dc10)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {7606EA2B-5FD5-497B-9111-9D34B8F183C0}-00-0:0
+     At (57,21,2)
+
+4. 赤煉瓦の駅舎 (jp.co.tripod.chiname.station.depart)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 1 instance
+     ID: {887ABEEE-7E7A-418D-C477-5369442C431B}-a0
+     At (61,9,2)
+
+5. 学園セット (jp.co.tripod.chiname.structure.campus2)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Construction sites: 1 instance
+     ID: {6D4CDDD5-83BB-486A-C477-F29BAF479A27}-l0-0:0
+     At (44,32,2)
+
+6. 鉄道施設（FreeTrain-想作館） (jp.ne.seikyou.Go-Ro.stationary)
+   Author: haru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 1 instance
+     ID: {station_001-station-C001-000e-4C8B212Dharu}
+     At (41,31,2)
+
+7. 建物(公共) (shikashika.freetrain.structure.publicfacilities)
+   Author: しかしか
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {FreeTrain-Shika-structure-shrine-shinto-shintoshrine01}-0:0
+     At (63,13,2)
+
+Adjusted
+  Platforms left without a station: 2
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state FreeTrain does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the FreeTrain world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as FreeTrain code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations keep their saved hourly and daily timing.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State FreeTrain rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

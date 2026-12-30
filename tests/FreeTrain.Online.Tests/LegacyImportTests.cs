@@ -99,7 +99,7 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
             if (layouts.Stable is not { } stable) continue;
             foreach (var variant in layouts.Variants.Where(v => v != stable))
             {
-                LegacyLayoutAdapters.Verify(layouts.Name, variant, stable);
+                LegacyLayoutAdapters.Verify(LegacyLayoutAdapters.Rules, layouts.Name, variant, stable);
                 lifted++;
             }
         }
@@ -261,7 +261,6 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
 
     [Theory]
     [InlineData("3.1.1.40", LegacyImport.Alpha3Unsupported, ".ftgd3")]
-    [InlineData("1.0.2345", LegacyImport.FreeTrainExUnsupported, "STRETCH-OG-SAVES")]
     [InlineData("1.0.1.00", LegacyImport.UnknownProfile, "1.0.1.00")]
     [InlineData("2.0.2.11", LegacyImport.UnknownProfile, "OWNER-IMPORT-D6")]
     [InlineData("0.5.3326", LegacyImport.UnknownProfile, "0.5.3326")]
@@ -319,17 +318,6 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
         var soap = Rejects(Patch(Sample(StableSoap), "<boughtThisTrain ", "<boughtThisTraiX "));
         Assert.Equal(LegacyImport.UnknownLayout, soap.Code);
         Assert.True(soap.Line > 0);
-    }
-
-    [Fact]
-    public void BzipAndUnknownWrappersStayReaderRejections()
-    {
-        var data = Sample(Stable);
-        data[0] = (byte)'B';
-        data[1] = (byte)'Z';
-        var error = Rejects(data, "old.ftgd");
-        Assert.Equal(LegacySaveReader.BzipUnsupported, error.Code);
-        Assert.Contains("STRETCH-OG-SAVES", error.Message);
     }
 
     [Fact]

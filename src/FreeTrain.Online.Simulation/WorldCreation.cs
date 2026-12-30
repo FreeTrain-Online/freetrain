@@ -47,8 +47,8 @@ public sealed record HeightmapWorldRequest(string Profile, string Name, WorldDim
     : WorldCreationRequest(Profile, Name, Dimensions, WaterLevel);
 public sealed record GeneratedWorldRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel, GeneratedOptions Options)
     : WorldCreationRequest(Profile, Name, Dimensions, WaterLevel);
-// P10-08: a world converted from a legacy ExAV save. A description, never a recipe: it
-// names the source profile (exav-0.4, exav-0.6, exav-2.1.1.12) and the SHA-256 of the
+// P10-08: a world converted from a legacy desktop save. A description, never a recipe: it
+// names the source profile (exav-0.4, exav-0.6, exav-2.1.1.12, freetrain-1.0) and the SHA-256 of the
 // file. No creation job accepts it; only the legacy importer writes it.
 public sealed record ImportedWorldRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel,
     string SourceProfile, string SourceSha256)

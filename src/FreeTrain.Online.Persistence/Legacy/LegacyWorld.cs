@@ -6,8 +6,9 @@ namespace FreeTrain.Online.Persistence.Legacy;
 
 // P10-03: the adapted legacy world. See doc/parity/parity-legacy-import-profiles.md.
 
-/// <summary>The in-scope ExAV save profiles (OWNER-IMPORT-D6).</summary>
-public enum LegacyProfileId { Exav04, Exav06, Exav21112 }
+/// <summary>The in-scope save profiles: ExAV (OWNER-IMPORT-D6), and FreeTrain and FreeTrain Ex, which both build
+/// FreeTrain.Core 1.0.* with the same layouts.</summary>
+public enum LegacyProfileId { Exav04, Exav06, Exav21112, FreeTrain10 }
 
 /// <summary>The profile a save was identified as: the FreeTrain.Core version plus layout
 /// signatures (IMPORT-F02), and the encoding read from its content (IMPORT-F03).</summary>
@@ -17,6 +18,7 @@ public sealed record LegacyProfile(LegacyProfileId Id, string Name, string CoreV
     {
         LegacyProfileId.Exav04 => "exav-0.4",
         LegacyProfileId.Exav06 => "exav-0.6",
+        LegacyProfileId.FreeTrain10 => "freetrain-1.0",
         _ => LegacyProfileTable.StableProfile,
     };
 }

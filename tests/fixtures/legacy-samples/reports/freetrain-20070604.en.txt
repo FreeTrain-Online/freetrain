@@ -1,0 +1,32 @@
+FreeTrain Online import report (FreeTrain save)
+
+File: freetrain-20070604.ftgd (471,198 bytes)
+SHA-256: 223b642925f034b2a19897664b185b15bbb25b75a8220b3e87b589d94678f82d
+Format: FreeTrain / FreeTrain Ex 1.0 (FreeTrain.Core 1.0.2711.20970), binary
+World: ftse1, 127 × 127 × 12, water level 2
+
+Summary
+  Plugin IDs: 18; imported 18, omitted 0, incompatible 0, substituted 0
+  Plugin references: 34; 34 found, 34 kept in the imported world
+  Kept: track voxels 67, stations 3, platforms 2, trains 3, cars 15, buildings and structures 4, construction sites 1
+  Every object of the save is imported.
+
+Adjusted
+  Population reach not in the save, taken from its builder: 1
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state FreeTrain does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the FreeTrain world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as FreeTrain code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations keep their saved hourly and daily timing.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State FreeTrain rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

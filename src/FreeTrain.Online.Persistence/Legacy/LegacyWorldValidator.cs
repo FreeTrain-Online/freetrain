@@ -72,7 +72,7 @@ public static class LegacyWorldValidator
                 LegacyVoxelKind.HalfVoxel => e.OwnerId is int o && structures.TryGetValue(o, out var s) && s.Kind == LegacyStructureKind.HalfVoxel,
                 LegacyVoxelKind.FatPlatform => e.OwnerId is int o && platforms.ContainsKey(o),
                 LegacyVoxelKind.ConstructionSite => e.OwnerId is int o && sites.ContainsKey(o),
-                LegacyVoxelKind.BridgePier => e.OwnerId is int o && railVoxels.Contains(o),
+                LegacyVoxelKind.BridgePier => e.OwnerId is int o && (railVoxels.Contains(o) || slopeEntities.Contains(o)),
                 LegacyVoxelKind.SlopeFiller or LegacyVoxelKind.SlopeSupport => e.OwnerId is int o && slopeEntities.Contains(o),
                 _ => true,
             };

@@ -39,7 +39,12 @@ internal sealed record LegacyEnumDeclaration(string Name, LegacyPrimitiveType Un
 /// repeated groups such as DelegateSerializationHolder's target{i}/method{i}).</summary>
 internal sealed record LegacyVariableLayout(IReadOnlyList<LegacyLayoutMember> Fixed, IReadOnlyList<LegacyLayoutMember> Repeated)
 {
-    public bool Fits(IReadOnlyList<string> names, IReadOnlyList<LegacyMemberKind>? kinds)
+    /// <summary>Another accepted form of the layout.</summary>
+    public LegacyVariableLayout? Or { get; init; }
+
+    public bool Fits(IReadOnlyList<string> names, IReadOnlyList<LegacyMemberKind>? kinds) => FitsThis(names, kinds) || Or?.Fits(names, kinds) == true;
+
+    private bool FitsThis(IReadOnlyList<string> names, IReadOnlyList<LegacyMemberKind>? kinds)
     {
         var rest = names.Count - Fixed.Count;
         if (rest < Repeated.Count || rest % Repeated.Count != 0) return false;
@@ -68,16 +73,61 @@ internal sealed class LegacyProfileTable
     /// <see cref="LegacyLayoutAdapters"/> must mirror.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<(string Member, string Rule)>> AdapterRules { get; }
 
-    private static readonly Lazy<LegacyProfileTable> Embedded = new(Load);
-    public static LegacyProfileTable Default => Embedded.Value;
+    /// <summary>The adapter rules that lift this table's layouts to the stable one.</summary>
+    public IReadOnlyDictionary<string, (string Member, LegacyLayoutAdapters.Rule Rule)[]> Rules { get; }
 
-    private static LegacyProfileTable Load()
+    private static readonly Lazy<LegacyProfileTable> Embedded = new(() => { using var json = Resource("LegacyProfiles"); return new(json.RootElement); });
+    private static readonly Lazy<LegacyProfileTable> EmbeddedFreeTrain = new(() => { using var json = Resource("LegacyProfilesFreeTrain"); return new(Embedded.Value, json.RootElement); });
+    /// <summary>The ExAV profiles.</summary>
+    public static LegacyProfileTable Default => Embedded.Value;
+    /// <summary>The ExAV layouts plus those of FreeTrain and FreeTrain Ex 1.0.*, for their saves only.</summary>
+    public static LegacyProfileTable FreeTrain => EmbeddedFreeTrain.Value;
+    public static LegacyProfileTable For(LegacyProfileId id) => id == LegacyProfileId.FreeTrain10 ? FreeTrain : Default;
+
+    private static JsonDocument Resource(string name)
     {
-        using var stream = typeof(LegacyProfileTable).Assembly.GetManifestResourceStream("LegacyProfiles")
-            ?? throw new InvalidOperationException("LegacyProfiles resource missing");
-        using var json = JsonDocument.Parse(stream);
-        return new LegacyProfileTable(json.RootElement);
+        using var stream = typeof(LegacyProfileTable).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"{name} resource missing");
+        return JsonDocument.Parse(stream);
     }
+
+    /// <summary>legacy-profiles-freetrain.json on top of the ExAV table: the reviewed layouts the profile shares, the
+    /// layouts only it has, and its enums.</summary>
+    private LegacyProfileTable(LegacyProfileTable exav, JsonElement root)
+    {
+        var profile = root.GetProperty("profile").GetString()!;
+        var layouts = new Dictionary<string, LegacyTypeLayouts>(exav.Layouts, StringComparer.Ordinal);
+        foreach (var shared in root.GetProperty("shared").EnumerateObject())
+        {
+            var type = layouts[shared.Name];
+            var same = type.Variants.Single(v => v.Profiles.Contains(shared.Value.GetString()!));
+            layouts[shared.Name] = type with { Variants = type.Variants.Select(v => v == same ? v with { Profiles = [.. v.Profiles, profile] } : v).ToArray() };
+        }
+        foreach (var added in root.GetProperty("layouts").EnumerateObject())
+        {
+            var variants = added.Value.GetProperty("variants").EnumerateArray().Select(v => new LegacyLayoutVariant(added.Name, [profile],
+                v.GetProperty("evidence").GetString()!, v.GetProperty("members").EnumerateArray().Select(Member).ToArray()));
+            layouts[added.Name] = layouts.TryGetValue(added.Name, out var known) ? known with { Variants = [.. known.Variants, .. variants] }
+                : new(added.Name, added.Value.GetProperty("assembly").GetString(), variants.ToArray());
+        }
+        Layouts = layouts;
+        // .NET 1.1 wrote a delegate's targets without their methods, which the entries name either way.
+        VariableLayouts = exav.VariableLayouts.ToDictionary(p => p.Key,
+            p => p.Value with { Or = p.Value with { Repeated = p.Value.Repeated.Where(m => m.Name.StartsWith("target", StringComparison.Ordinal)).ToArray() } });
+        Enums = exav.Enums.Concat(ReadEnums(root)).ToDictionary(StringComparer.Ordinal);
+        WorldType = exav.WorldType;
+        BgmElement = exav.BgmElement;
+        WorldMembers = exav.WorldMembers;
+        OtherObjectKeys = exav.OtherObjectKeys;
+        OtherObjectValues = exav.OtherObjectValues;
+        AdapterRules = exav.AdapterRules;
+        Rules = LegacyLayoutAdapters.FreeTrainRules;
+    }
+
+    private static Dictionary<string, LegacyEnumDeclaration> ReadEnums(JsonElement root) =>
+        root.GetProperty("enums").EnumerateObject().ToDictionary(p => p.Name, p => new LegacyEnumDeclaration(p.Name,
+            (LegacyPrimitiveType)p.Value.GetProperty("underlying").GetInt32(), p.Value.GetProperty("flags").GetBoolean(),
+            p.Value.GetProperty("members").EnumerateArray().Select(m => (m[0].GetString()!, m[1].GetInt64())).ToArray()), StringComparer.Ordinal);
 
     private LegacyProfileTable(JsonElement root)
     {
@@ -95,9 +145,8 @@ internal sealed class LegacyProfileTable
         VariableLayouts = root.GetProperty("variableLayouts").EnumerateObject().ToDictionary(p => p.Name, p => new LegacyVariableLayout(
             p.Value.GetProperty("fixed").EnumerateArray().Select(Member).ToArray(),
             p.Value.GetProperty("repeated").EnumerateArray().Select(Member).ToArray()), StringComparer.Ordinal);
-        Enums = root.GetProperty("enums").EnumerateObject().ToDictionary(p => p.Name, p => new LegacyEnumDeclaration(p.Name,
-            (LegacyPrimitiveType)p.Value.GetProperty("underlying").GetInt32(), p.Value.GetProperty("flags").GetBoolean(),
-            p.Value.GetProperty("members").EnumerateArray().Select(m => (m[0].GetString()!, m[1].GetInt64())).ToArray()), StringComparer.Ordinal);
+        Enums = ReadEnums(root);
+        Rules = LegacyLayoutAdapters.Rules;
         var roots = root.GetProperty("rootTypes");
         WorldType = roots.GetProperty("world").GetString()!;
         BgmElement = roots.GetProperty("bgmElement").GetString()!;

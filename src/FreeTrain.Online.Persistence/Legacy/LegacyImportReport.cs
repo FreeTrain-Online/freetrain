@@ -342,15 +342,20 @@ public sealed class LegacyImportReport
         void Line(string text = "") => b.Append(text).Append('\n');
         string Kinds(IEnumerable<LegacyReportCount> counts) => t.Counts(counts.Select(c => (t.Name("kind", c.Key), c.Count)));
 
-        Line(t["import/title"]);
+        // The program the save comes from, for what it did differently. Some texts have a version of their own.
+        var freeTrain = Profile.Id == LegacyProfileId.FreeTrain10;
+        var app = ("app", (object)(freeTrain ? "FreeTrain" : "ExAV"));
+        string Own(string key) => freeTrain && t.Keys.Contains("freetrain/" + key) ? "freetrain/" + key : key;
+
+        Line(t.Format("import/title", app));
         Line();
         Line(t.Format("import/file", ("name", Source.FileName ?? t["import/unnamedFile"]), ("bytes", Source.Bytes)));
         Line("SHA-256: " + Source.Sha256);
         Line(t.Format("import/format", ("profile", ProfileName(Profile.Id)), ("version", Profile.CoreVersion),
             ("encoding", Profile.Encoding == LegacySaveEncoding.Binary ? t["import/binary"] : "SOAP")));
         Line(t.Format("import/world", ("name", WorldName), ("x", $"{Size.X}"), ("y", $"{Size.Y}"), ("z", $"{Size.Z}"), ("water", $"{WaterLevel}")));
-        if (Source.TrailingBytes > 0) Line(t.Format("import/trailingBytes", ("bytes", Source.TrailingBytes)));
-        if (Source.FormatterFromContent) Line(t["import/formatFromContent"]);
+        if (Source.TrailingBytes > 0) Line(t.Format("import/trailingBytes", ("bytes", Source.TrailingBytes), app));
+        if (Source.FormatterFromContent) Line(t.Format("import/formatFromContent", app));
 
         Line();
         Line(t["import/summary"]);
@@ -364,8 +369,8 @@ public sealed class LegacyImportReport
         if (OldEdge is { } edge)
         {
             var at = string.Join(", ", edge.Locations) + (edge.Tracks > edge.Locations.Count ? ", …" : "");
-            Line("  " + t.Format("import/oldEdge", ("count", edge.Tracks), ("locations", at)));
-            Line("    " + t["import/oldEdgeHelp"]);
+            Line("  " + t.Format("import/oldEdge", ("count", edge.Tracks), ("locations", at), app));
+            Line("    " + t.Format("import/oldEdgeHelp", app));
         }
 
         if (Plugins.Count > 0)
@@ -421,7 +426,7 @@ public sealed class LegacyImportReport
         {
             Line();
             Line(t["import/adjusted"]);
-            foreach (var a in Adjustments) Line("  " + t.Name("adjustment", a.Key) + ": " + t.N(a.Count));
+            foreach (var a in Adjustments) Line("  " + t[Own("adjustment/" + a.Key)] + ": " + t.N(a.Count));
         }
 
         Line();
@@ -433,13 +438,13 @@ public sealed class LegacyImportReport
         if (Dropped.VoxelChangeListeners > 0) Line("  " + t.Format("import/subscriptions", ("count", Dropped.VoxelChangeListeners)));
 
         Line();
-        Line(t["import/defaults"]);
+        Line(t.Format("import/defaults", app));
         Line("  " + t[Defaults.GrowthEnabled ? "import/growthOn" : "import/growthOff"]);
         Line("  " + t[Defaults.ColorTestOverride ? "import/colorTestOn" : "import/colorTestOff"]);
 
         Line();
-        Line(t["import/limits"]);
-        foreach (var id in ContinuationLimits) Line("  " + id + ": " + t.Name("limit", id));
+        Line(t.Format("import/limits", app));
+        foreach (var id in ContinuationLimits) Line("  " + id + ": " + t.Format(Own("limit/" + id), app));
 
         if (Unreviewed.Count > 0)
         {
@@ -461,6 +466,7 @@ public sealed class LegacyImportReport
     {
         LegacyProfileId.Exav04 => "ExAV 0.4",
         LegacyProfileId.Exav06 => "ExAV 0.6",
+        LegacyProfileId.FreeTrain10 => "FreeTrain / FreeTrain Ex 1.0",
         _ => "ExAV 2.1.1.12",
     };
 }

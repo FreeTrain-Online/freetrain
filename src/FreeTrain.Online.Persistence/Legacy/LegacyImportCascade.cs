@@ -524,7 +524,7 @@ public static class LegacyImportCascade
         {
             var kept = new List<LegacyLandVoxel>();
             var property = model.LandProperty.Select(p => p with { Fences = Fences(p.SourceId, p.Fences, p.Location) }).ToList();
-            var hosts = new List<LegacyFenceHost>();
+            var hosts = model.FenceHosts.Select(h => h with { Fences = Fences(h.SourceId, h.Fences, h.Location) }).Where(h => h.Fences.Any).ToList();
             foreach (var v in model.Land)
             {
                 var fences = Fences(v.SourceId, v.Fences, v.Location);
@@ -892,7 +892,7 @@ public static class LegacyImportCascade
                 }).Where(id => !removed.Contains(id)));
             var railTraffic = traffic.Where(t => t.Rail is not null).Select(t => t.SourceId).ToHashSet();
             var slopeEntities = traffic.Where(t => t.Rail?.SlopeEntityId is not null).Select(t => t.Rail!.SlopeEntityId!.Value).ToHashSet();
-            bool DerivedKept(LegacyVoxelKind kind, int owner) => kind == LegacyVoxelKind.BridgePier ? railTraffic.Contains(owner) : slopeEntities.Contains(owner);
+            bool DerivedKept(LegacyVoxelKind kind, int owner) => kind == LegacyVoxelKind.BridgePier && railTraffic.Contains(owner) || slopeEntities.Contains(owner);
 
             var voxels = new List<LegacyVoxelEntry>();
             foreach (var v in model.Voxels)

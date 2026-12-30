@@ -1,0 +1,531 @@
+{
+ "description": "FreeTrain and FreeTrain Ex 1.0.* layouts on top of legacy-profiles.json. 'shared' names the reviewed profile whose layout a type has; 'sample' layouts are measured in tests/fixtures/legacy-samples/freetrain*.ftgd, 'soap-sample' ones by member name in a FreeTrain Ex .ftgt (types from the source).",
+ "profile": "freetrain-1.0",
+ "shared": {
+  "System.Collections.ArrayList": "exav-2.1.1.12",
+  "System.Collections.Comparer": "exav-2.1.1.12",
+  "System.Collections.Hashtable": "exav-2.1.1.12",
+  "System.Collections.SortedList": "exav-2.1.1.12",
+  "System.DelegateSerializationHolder+DelegateEntry": "exav-2.1.1.12",
+  "System.Globalization.CompareInfo": "exav-2.1.1.12",
+  "System.Reflection.MemberInfoSerializationHolder": "exav-2.1.1.12",
+  "freetrain.contributions.common.StructureContribution+PopulationReferenceImpl": "exav-2.1.1.12",
+  "freetrain.contributions.population.PersistentPopulation+SerializationHelper": "exav-2.1.1.12",
+  "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl": "exav-0.4",
+  "freetrain.finance.stock.ArrayedEffect": "exav-2.1.1.12",
+  "freetrain.finance.stock.BranchedTable": "exav-2.1.1.12",
+  "freetrain.finance.stock.BranchedTable+_Item": "exav-2.1.1.12",
+  "freetrain.finance.stock.BusinessType": "exav-2.1.1.12",
+  "freetrain.finance.stock.BusinessTypes": "exav-2.1.1.12",
+  "freetrain.finance.stock.Company": "exav-2.1.1.12",
+  "freetrain.finance.stock.DataRange": "exav-2.1.1.12",
+  "freetrain.finance.stock.EconomicalEvent": "exav-2.1.1.12",
+  "freetrain.finance.stock.Economy": "exav-0.6",
+  "freetrain.finance.stock.EffectedField": "exav-2.1.1.12",
+  "freetrain.finance.stock.EventManager": "exav-2.1.1.12",
+  "freetrain.finance.stock.ForEachTable": "exav-2.1.1.12",
+  "freetrain.finance.stock.ListedCompanies": "exav-2.1.1.12",
+  "freetrain.finance.stock.RandTableType": "exav-2.1.1.12",
+  "freetrain.finance.stock.RandomEffect": "exav-2.1.1.12",
+  "freetrain.finance.stock.RandomEx": "exav-2.1.1.12",
+  "freetrain.finance.stock.RandomTarget": "exav-2.1.1.12",
+  "freetrain.finance.stock.SingleAction": "exav-2.1.1.12",
+  "freetrain.finance.stock.SingleEffect": "exav-2.1.1.12",
+  "freetrain.finance.stock.SingleTarget": "exav-2.1.1.12",
+  "freetrain.finance.stock.StockCompanyModule": "exav-2.1.1.12",
+  "freetrain.finance.stock.StockData": "exav-2.1.1.12",
+  "freetrain.finance.stock.StockPrice": "exav-2.1.1.12",
+  "freetrain.finance.stock.StockPriceLogger": "exav-2.1.1.12",
+  "freetrain.finance.stock.TargetType": "exav-2.1.1.12",
+  "freetrain.finance.stock.Trend": "exav-2.1.1.12",
+  "freetrain.framework.graphics.Picture+ReferenceImpl": "exav-0.4",
+  "freetrain.framework.graphics.SimpleSprite": "exav-0.4",
+  "freetrain.framework.plugin.Contribution+ReferenceImpl": "exav-2.1.1.12",
+  "freetrain.framework.plugin.generic.MultiSelectorController+CompletionHandler": "exav-2.1.1.12",
+  "freetrain.util.PriorityQueue": "exav-2.1.1.12",
+  "freetrain.util.PriorityQueue+Entry": "exav-2.1.1.12",
+  "freetrain.util.Set": "exav-2.1.1.12",
+  "freetrain.views.GlobalViewOptions": "exav-2.1.1.12",
+  "freetrain.views.NightSpriteMode": "exav-2.1.1.12",
+  "freetrain.views.bank.BankModule": "exav-2.1.1.12",
+  "freetrain.world.CarState+Inside": "exav-2.1.1.12",
+  "freetrain.world.CarState+Outside": "exav-0.4",
+  "freetrain.world.CarState+Unplaced": "exav-2.1.1.12",
+  "freetrain.world.Clock": "exav-2.1.1.12",
+  "freetrain.world.Clock+RepeatedTimer": "exav-2.1.1.12",
+  "freetrain.world.Cube": "exav-2.1.1.12",
+  "freetrain.world.Direction+ReferenceImpl": "exav-2.1.1.12",
+  "freetrain.world.Distance": "exav-2.1.1.12",
+  "freetrain.world.Location": "exav-2.1.1.12",
+  "freetrain.world.SparseVoxelArray": "exav-2.1.1.12",
+  "freetrain.world.TimeLength": "exav-2.1.1.12",
+  "freetrain.world.TrafficVoxel": "exav-2.1.1.12",
+  "freetrain.world.World": "exav-2.1.1.12",
+  "freetrain.world.World+StationCollection": "exav-2.1.1.12",
+  "freetrain.world.World+TrainControllerCollection": "exav-2.1.1.12",
+  "freetrain.world.accounting.AccountManager": "exav-2.1.1.12",
+  "freetrain.world.accounting.TransactionHistory": "exav-0.4",
+  "freetrain.world.accounting.TransactionHistory+DayTransactionSummary": "exav-2.1.1.12",
+  "freetrain.world.accounting.TransactionHistory+MonthTransactionSummary": "exav-2.1.1.12",
+  "freetrain.world.accounting.TransactionHistory+Recorder": "exav-0.4",
+  "freetrain.world.accounting.TransactionHistory+YearTransactionSummary": "exav-2.1.1.12",
+  "freetrain.world.development.CommercialStructurePlan": "exav-2.1.1.12",
+  "freetrain.world.development.DevelopmentAlgorithm": "exav-2.1.1.12",
+  "freetrain.world.development.LandValue": "exav-2.1.1.12",
+  "freetrain.world.development.SearchPlan": "exav-0.4",
+  "freetrain.world.development.ULV": "exav-2.1.1.12",
+  "freetrain.world.land.StaticLandVoxel": "exav-0.4",
+  "freetrain.world.land.creek.eikichiya.CreekVoxel": "exav-0.4",
+  "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail": "exav-0.4",
+  "freetrain.world.rail.DelegationTrainControllerImpl+ReferenceImpl": "exav-2.1.1.12",
+  "freetrain.world.rail.FatPlatform": "exav-0.4",
+  "freetrain.world.rail.FatPlatform+FatPlatformVoxel": "exav-2.1.1.12",
+  "freetrain.world.rail.FatPlatform+RailRoadImpl": "exav-2.1.1.12",
+  "freetrain.world.rail.JunctionRailRoad": "exav-0.4",
+  "freetrain.world.rail.RailPattern+ReferenceImpl": "exav-2.1.1.12",
+  "freetrain.world.rail.RailStationaryStructure": "exav-0.4",
+  "freetrain.world.rail.RailStationaryStructure+StationaryVoxel": "exav-0.4",
+  "freetrain.world.rail.SimpleTrainControllerImpl+ReferenceImpl": "exav-2.1.1.12",
+  "freetrain.world.rail.SingleRailRoad": "exav-2.1.1.12",
+  "freetrain.world.rail.SlopeRailRoad+SlopeFillerVoxel": "exav-0.4",
+  "freetrain.world.rail.SlopeRailRoad+SlopeSupportVoxel": "exav-0.4",
+  "freetrain.world.rail.Station+ListenerSet": "exav-2.1.1.12",
+  "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl": "exav-0.4",
+  "freetrain.world.rail.ThinPlatform": "exav-0.4",
+  "freetrain.world.rail.ThinPlatform+PassagewayPlatform": "exav-0.4",
+  "freetrain.world.rail.ThinPlatform+PlainPlatform+ReferenceImpl": "exav-0.4",
+  "freetrain.world.rail.ThinPlatform+RailRoadImpl": "exav-0.4",
+  "freetrain.world.rail.ThinPlatform+StairPlatform": "exav-0.4",
+  "freetrain.world.rail.Train+State": "exav-2.1.1.12",
+  "freetrain.world.rail.Train+TrainCar": "exav-2.1.1.12",
+  "freetrain.world.rail.TrainGroup": "exav-2.1.1.12",
+  "freetrain.world.rail.TrainGroup+TrainCollection": "exav-2.1.1.12",
+  "freetrain.world.rail.TransportLog": "exav-0.4",
+  "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail": "exav-0.4",
+  "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail": "exav-0.4",
+  "freetrain.world.rail.pole.ElectricPole": "exav-0.4",
+  "freetrain.world.rail.signal.SignalRailRoad": "exav-0.4",
+  "freetrain.world.rail.tattc.AdvStationRule": "exav-0.4",
+  "freetrain.world.rail.tattc.AdvancedStationHandler": "exav-0.4",
+  "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection": "exav-0.4",
+  "freetrain.world.rail.tattc.FixedDurationStationHandler": "exav-0.4",
+  "freetrain.world.rail.tattc.Junction": "exav-0.4",
+  "freetrain.world.rail.tattc.Junction+RuleCollection": "exav-0.4",
+  "freetrain.world.rail.tattc.PassStationHandler": "exav-0.4",
+  "freetrain.world.rail.tattc.TATTrainController": "exav-0.4",
+  "freetrain.world.structs.Commercial": "exav-2.1.1.12",
+  "freetrain.world.structs.ConstructionSite": "exav-2.1.1.12",
+  "freetrain.world.structs.ConstructionSite+VoxelImpl": "exav-2.1.1.12",
+  "freetrain.world.structs.ConstructionSite+VoxelImpl+Ground": "exav-2.1.1.12",
+  "freetrain.world.structs.ConstructionSite+VoxelImpl+State": "exav-2.1.1.12",
+  "freetrain.world.structs.PThreeDimStructure+VoxelImpl": "exav-2.1.1.12",
+  "freetrain.world.structs.StationListenerImpl": "exav-0.4",
+  "freetrain.world.subsidiaries.SubsidiaryCompany": "exav-2.1.1.12",
+  "freetrain.world.subsidiaries.SubsidiaryMarket": "exav-2.1.1.12",
+  "freetrain.world.subsidiaries.SubsidiaryMarket+Events": "exav-2.1.1.12",
+  "freetrain.world.terrain.MountainVoxel": "exav-0.6",
+  "freetrain.world.terrain.terrace.TerraceVoxel": "exav-0.4"
+ },
+ "layouts": {
+  "System.Collections.Comparer": {
+   "assembly": null,
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": []
+    }
+   ]
+  },
+  "System.Drawing.Color": {
+   "assembly": "System.Drawing",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["name", "string"],
+      ["value", "p", 9],
+      ["knownColor", "p", 7],
+      ["state", "p", 7]
+     ]
+    },
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["value", "p", 9],
+      ["knownColor", "p", 7],
+      ["state", "p", 7],
+      ["name", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.contributions.fence.FenceBuilder+DummyVoxel": {
+   "assembly": "Fence",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["onEntityRemoved", "class", "System.EventHandler"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.contributions.land.StaticLandBuilder+PopulationReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.contributions.population.MultiplierPopulation": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["factor", "p", 8],
+      ["core", "class", "freetrain.contributions.population.PersistentPopulation+SerializationHelper"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.RRCrossing": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["owner", "class", "freetrain.world.TrafficVoxel"],
+      ["railDirIndex", "p", 8],
+      ["neighbor1Location", "class", "freetrain.world.Location"],
+      ["neighbor2Location", "class", "freetrain.world.Location"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.development.LandPlan": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["loc", "class", "freetrain.world.Location"],
+      ["size", "class", "freetrain.world.SIZE"],
+      ["ulv", "class", "freetrain.world.development.ULV"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.LandPropertyVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["onEntityRemoved", "class", "System.EventHandler"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.rice.RiceFieldBuilder+PopulationReferenceImpl": {
+   "assembly": "FreeTrain.RiceField",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.rice.RiceFieldVoxel": {
+   "assembly": "FreeTrain.RiceField",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["stationListener", "class", "freetrain.world.structs.StationListenerImpl"],
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["xIndex", "p", 8],
+      ["yIndex", "p", 8],
+      ["owned", "p", 1],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["LandVoxel+owned", "p", 1],
+      ["LandVoxel+onEntityRemoved", "class", "System.EventHandler"],
+      ["LandVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["LandVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.vinylhouse.VinylHouseBuilder+PopulationReferenceImpl": {
+   "assembly": "FreeTrain.VinylHouse",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.vinylhouse.VinylHouseVoxel": {
+   "assembly": "FreeTrain.VinylHouse",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["stationListener", "class", "freetrain.world.structs.StationListenerImpl"],
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["index", "p", 8],
+      ["owned", "p", 1],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["LandVoxel+owned", "p", 1],
+      ["LandVoxel+onEntityRemoved", "class", "System.EventHandler"],
+      ["LandVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["LandVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.BridgePierVoxel+DefaultImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["BridgePierVoxel+onEntityRemoved", "class", "System.EventHandler"],
+      ["BridgePierVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["BridgePierVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SlopeEntity": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SlopeRailRoad": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Station": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["_name", "string"],
+      ["nodes", "class", "freetrain.util.Set"],
+      ["listeners", "class", "freetrain.world.rail.Station+ListenerSet"],
+      ["gonePassengers", "p", 8],
+      ["accumulatedUnloadedPassengers", "p", 8],
+      ["accumulatedLoadedPassengers", "p", 8],
+      ["trains", "class", "freetrain.world.rail.TransportLog"],
+      ["import", "class", "freetrain.world.rail.TransportLog"],
+      ["export", "class", "freetrain.world.rail.TransportLog"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Train": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["cars", "class", "freetrain.world.rail.Train+TrainCar[]"],
+      ["__state", "class", "freetrain.world.rail.Train+State"],
+      ["persistentStateListeners", "class", "freetrain.world.rail.TrainHandler"],
+      ["stopCallCount", "p", 8],
+      ["moveCount", "p", 8],
+      ["isReversed", "p", 1],
+      ["_passenger", "p", 8],
+      ["passengerSourceState", "class", "*"],
+      ["name", "string"],
+      ["controller", "class", "freetrain.world.rail.SimpleTrainControllerImpl+ReferenceImpl"],
+      ["TrainItem+_ownerGroup", "class", "freetrain.world.rail.TrainGroup"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.road.accessory.RoadAccessory": {
+   "assembly": "RoadAccessory",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["index", "p", 2],
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.road.dummycar.DummyCar": {
+   "assembly": "DummyCars",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["index", "p", 2],
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["color", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.VarHeightBuilding": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["voxels", "class", "freetrain.world.structs.VarHeightBuilding+VoxelImpl[,,]"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["subsidiary", "class", "freetrain.world.subsidiaries.SubsidiaryCompany"],
+      ["height", "p", 8],
+      ["heightCutColor", "class", "System.Drawing.Color"],
+      ["onEntityRemoved", "class", "System.DelegateSerializationHolder"],
+      ["stationListener", "class", "freetrain.world.structs.StationListenerImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.VarHeightBuilding+VoxelImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["x", "p", 2],
+      ["y", "p", 2],
+      ["z", "p", 2],
+      ["owner", "class", "freetrain.world.structs.VarHeightBuilding"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["StructureVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["StructureVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.hv.ContributionReference": {
+   "assembly": "HalfVoxelStructure",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["patternIdx", "p", 8],
+      ["colorIdx", "p", 8],
+      ["hilightIdx", "p", 8],
+      ["placeSide", "class", "freetrain.world.structs.hv.PlaceSide"],
+      ["frontface", "class", "freetrain.world.Direction+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.hv.HVStructure": {
+   "assembly": "HalfVoxelStructure",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["fore", "class", "freetrain.world.structs.hv.ContributionReference"],
+      ["back", "class", "freetrain.world.structs.hv.ContributionReference"],
+      ["stationListener", "class", "freetrain.world.structs.StationListenerImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["onEntityRemoved", "class", "System.DelegateSerializationHolder"],
+      ["subsidiary", "class", "freetrain.world.subsidiaries.SubsidiaryCompany"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.hv.HalfDividedVoxel": {
+   "assembly": "HalfVoxelStructure",
+   "variants": [
+    {
+     "evidence": "soap-sample",
+     "members": [
+      ["owner", "class", "freetrain.world.structs.hv.HVStructure"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  }
+ },
+ "enums": {
+  "freetrain.world.structs.hv.PlaceSide": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["Fore", 0],
+    ["Back", 1]
+   ]
+  }
+ }
+}

@@ -273,15 +273,6 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ wrapper and headers
 
-    [Fact]
-    public void BzWrapperIsRejectedNamingTheStretchGoal()
-    {
-        var error = Rejects("BZh91AY&SY"u8.ToArray());
-        Assert.Equal(LegacySaveReader.BzipUnsupported, error.Code);
-        Assert.Equal(0, error.Offset);
-        Assert.Contains("STRETCH-OG-SAVES", error.Message);
-    }
-
     [Theory]
     [InlineData(new byte[0], "truncated")]
     [InlineData(new byte[] { (byte)'U' }, "truncated")]

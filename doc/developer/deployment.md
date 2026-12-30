@@ -359,7 +359,7 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 
 | Operation | Limit |
 | --- | --- |
-| ExAV upload (`.ftgd` binary or `.ftgt` SOAP) | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB per file by default, 64 MiB in Compose. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
+| Desktop save upload (`.ftgd` binary or `.ftgt` SOAP) | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB per file by default, 64 MiB in Compose. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
 | Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
 | Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |
@@ -369,7 +369,8 @@ These are transfer and storage ceilings. Import, decompression of packed world
 data, and save validation also require working memory. The default Compose
 memory cap above is a separate constraint.
 A staged import runs in its own process but inside the same container, so its memory counts
-towards the container's limit. Reading a 315 MiB SOAP file alone took 1 GB. Before you raise the
+towards the container's limit. Converting a 315 MiB SOAP file (a 1000 × 1000 map) took 13 seconds and 2.6 GB on a
+development machine, and 3.5 GB with AdditionalPluginSet. Compose therefore keeps 64 MiB. Before you raise the
 size limit, set `FreeTrainOnline__LegacyImport__WorkerMemoryBytes` so that a conversion that needs
 too much fails instead of the game. Jobs are staged in `imports` in the save directory
 (`FreeTrainOnline__LegacyImport__Directory`), and backups leave them out.

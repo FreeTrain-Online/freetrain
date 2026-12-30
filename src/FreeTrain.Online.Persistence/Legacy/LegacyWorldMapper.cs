@@ -29,7 +29,8 @@ public static class LegacyWorldMapper
     public static LegacyWorldModel Map(LegacyWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
-        return new Mapper(world).Run();
+        try { return new Mapper(world).Run(); }
+        catch (MemberException e) { throw new LegacySaveFormatException(InvalidMember, e.At.Offset, e.At.Line, e.At.Column, e.Message, e); }
     }
 
     // ------------------------------------------------------------------------------------ type registry
@@ -38,8 +39,7 @@ public static class LegacyWorldMapper
     private const string Structs = "freetrain.world.structs.";
 
     /// <summary>Voxel types by kind. ExAV stores exactly these in <c>World.voxels</c> (every
-    /// <c>AbstractVoxelImpl</c> subclass of the pinned tree that is placed; <c>FenceBuilder+DummyVoxel</c>
-    /// is a preview only).</summary>
+    /// <c>AbstractVoxelImpl</c> subclass of the pinned tree that is placed), and <see cref="FenceVoxel"/>.</summary>
     internal static readonly IReadOnlyDictionary<string, LegacyVoxelKind> VoxelTypes = new Dictionary<string, LegacyVoxelKind>(StringComparer.Ordinal)
     {
         ["freetrain.world.terrain.MountainVoxel"] = LegacyVoxelKind.Mountain,
@@ -108,6 +108,9 @@ public static class LegacyWorldMapper
         ["freetrain.world.soccerstadium.StadiumStructure"] = LegacyStructureKind.Stadium,
     };
 
+    /// <summary>The placeholder ExAV and FreeTrain Ex put on empty ground to carry its fences: a fence host, not a voxel, in the port.</summary>
+    internal const string FenceVoxel = "freetrain.contributions.fence.FenceBuilder+DummyVoxel";
+    private const string MultipliedPopulation = "freetrain.contributions.population.MultiplierPopulation";
     private const string RoadImpl = "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl";
     private const string ThinPlatform = Rail + "ThinPlatform";
     private const string FatPlatform = Rail + "FatPlatform";
@@ -297,6 +300,9 @@ public static class LegacyWorldMapper
         private readonly Dictionary<int, int> listenerHolders = new();
         private readonly Dictionary<int, LegacyListenerReach> listenerReach = new();
 
+        private readonly List<LegacyFenceHost> fenceHosts = new();
+        /// <summary>For saves whose slope rails and piers do not name their owner (FreeTrain 1.0).</summary>
+        private Dictionary<LegacyLocation, LegacyVoxelEntry> voxelsAt = new();
         private Dictionary<string, List<int>>? byType;
         private LegacyClock? parsedClock;
 
@@ -323,6 +329,10 @@ public static class LegacyWorldMapper
             var root = world.WorldRoot;
             var size = Location(root, "size");
             var voxels = MapVoxelIndex(root, size);
+            voxelsAt = voxels.ToDictionary(v => v.Location);
+            for (var i = 0; i < voxels.Count; i++)
+                if (voxels[i] is { Kind: LegacyVoxelKind.BridgePier, OwnerId: null } pier && !omitted.Contains(pier.SourceId))
+                    voxels[i] = PierOwner(pier);
 
             var mountains = new List<LegacyMountainVoxel>();
             var terraces = new List<LegacyTerraceVoxel>();
@@ -413,8 +423,37 @@ public static class LegacyWorldMapper
                 Dropped = Dropped(root),
                 Defaults = new(GrowthEnabled: true, ColorTestOverride: false),
                 ContinuationLimits = Limits,
+                FenceHosts = fenceHosts.OrderBy(h => h.SourceId).ToArray(),
             };
         }
+
+        /// <summary>FreeTrain 1.0 piers do not name what they carry: it is the first voxel above that is not a pier
+        /// (<c>BridgePierVoxel.electBridgeSupport</c> stacks them down from it). A pier under nothing is omitted.</summary>
+        private LegacyVoxelEntry PierOwner(LegacyVoxelEntry pier)
+        {
+            var at = pier.Location;
+            LegacyVoxelEntry? above;
+            do
+            {
+                at = at with { Z = at.Z + 1 };
+                above = voxelsAt.GetValueOrDefault(at);
+            } while (above is { Kind: LegacyVoxelKind.BridgePier });
+            int? owner = above?.Kind switch
+            {
+                LegacyVoxelKind.Traffic => Object((LegacyClass)graph.Objects[above.SourceId], "_railRoad", optional: true) is not { } rail ? null
+                    : rail.TypeName == Rail + "SlopeRailRoad" ? SlopeEntity(rail, at) : above.SourceId,
+                LegacyVoxelKind.SlopeFiller or LegacyVoxelKind.SlopeSupport => above.OwnerId,
+                _ => null,
+            };
+            if (owner is null) Omit(pier.SourceId, pier.TypeName, LegacyOmissionReason.UnexpectedLayout, "World.voxels: pier under nothing", pier.Location);
+            return pier with { OwnerId = owner };
+        }
+
+        /// <summary>The slope a rail belongs to. FreeTrain 1.0 does not save it with the rail; the slope's filler
+        /// (above its two lower rails) or support (below its two upper ones) names it.</summary>
+        private int? SlopeEntity(LegacyClass rail, LegacyLocation at) => Find(rail, "entity") is not null ? Ref(rail, "entity")
+            : voxelsAt.GetValueOrDefault(at with { Z = at.Z + (Pattern(rail).Level < 2 ? 1 : -1) }) is
+                { Kind: LegacyVoxelKind.SlopeFiller or LegacyVoxelKind.SlopeSupport } other ? other.OwnerId : null;
 
         /// <summary>Maps one placed object. A known (sample-measured) type with a member problem is a
         /// structural error; a source-derived type is omitted instead.</summary>
@@ -467,6 +506,14 @@ public static class LegacyWorldMapper
                     var id = value.ReferenceId;
                     if (Find(voxel, "loc") is { } own && own.Kind == LegacyValueKind.Reference && Location(own, voxel) != location)
                         throw Error(VoxelLocationMismatch, voxel, $"{voxel.TypeName} at {Location(own, voxel)} stored at {location}");
+                    if (voxel.TypeName == FenceVoxel)
+                    {
+                        Guard(id, voxel, "World.voxels", location, () =>
+                        {
+                            if (Fences(id, voxel) is { Any: true } fences) fenceHosts.Add(new(id, location, fences));
+                        });
+                        continue;
+                    }
                     if (!VoxelTypes.TryGetValue(voxel.TypeName, out var kind))
                     {
                         Omit(id, voxel.TypeName, LegacyOmissionReason.UnknownPlacedType, "World.voxels", location);
@@ -517,7 +564,7 @@ public static class LegacyWorldMapper
             {
                 var id = Ref(c, "_railRoad")!.Value;
                 if (!RailTypes.TryGetValue(r.TypeName, out var kind)) Omit(id, r.TypeName, LegacyOmissionReason.UnknownPlacedType, "TrafficVoxel._railRoad", v.Location);
-                else Guard(id, r, "TrafficVoxel._railRoad", v.Location, () => rail = MapRail(id, r, kind));
+                else Guard(id, r, "TrafficVoxel._railRoad", v.Location, () => rail = MapRail(id, r, kind, v.Location));
             }
             if (Object(c, "_road", optional: true) is { } road0)
             {
@@ -544,17 +591,18 @@ public static class LegacyWorldMapper
         private static LegacyRoadStyle Style(LegacyClass s) =>
             new((byte)Long(s, "Type"), (byte)Long(s, "Sidewalk"), (byte)Long(s, "_lanes"), (byte)Long(s, "_option"));
 
-        private LegacyRail MapRail(int id, LegacyClass r, LegacyRailKind kind)
+        private LegacyRail MapRail(int id, LegacyClass r, LegacyRailKind kind, LegacyLocation at)
         {
             var rail = new LegacyRail(id, kind, r.TypeName, Pattern(r));
             switch (kind)
             {
                 case LegacyRailKind.Slope:
-                    var entity = Object(r, "entity");
-                    var cube = Object(entity, "cube");
+                    rail = rail with { SlopeEntityId = SlopeEntity(r, at) ?? throw Missing(r, "entity") };
+                    // FreeTrain 1.0 does not save the slope's box; the port takes it from the rails.
+                    if (Object((LegacyClass)graph.Objects[rail.SlopeEntityId.Value], "cube", optional: true) is not { } cube) return rail;
                     return rail with
                     {
-                        SlopeEntityId = Ref(r, "entity"), SlopeCorner = Location(cube, "corner"),
+                        SlopeCorner = Location(cube, "corner"),
                         SlopeSize = new((int)Long(cube, "sx"), (int)Long(cube, "sy"), (int)Long(cube, "sz")),
                     };
                 case LegacyRailKind.Bridge or LegacyRailKind.Garage:
@@ -708,7 +756,11 @@ public static class LegacyWorldMapper
             {
                 var stations = ListItems(Object(c, "stations")).Where(s => s.Kind == LegacyValueKind.Reference).Select(s => s.ReferenceId).ToArray();
                 string? population = null;
-                if (Object(c, "population", optional: true) is { } helper && Object(helper, "reference", optional: true) is { } reference)
+                var helper = Object(c, "population", optional: true);
+                // FreeTrain Ex wraps a contribution's population (MultiplierPopulation: factor, core); the port
+                // takes the factor from the contribution, as ExAV does.
+                if (helper is { TypeName: MultipliedPopulation }) helper = Object(helper, "core", optional: true);
+                if (helper is not null && Object(helper, "reference", optional: true) is { } reference)
                     population = String(reference, "id");
                 int xy = (int)Long(c, "XYSize"), z = (int)Long(c, "ZSize");
                 // MODEL-F01 (PROFILE-F04): stable ExAV loads a 0.4 listener with XYSize = ZSize = 0
@@ -769,8 +821,12 @@ public static class LegacyWorldMapper
             if (Object(c, member, optional: true) is not { } part) return null;
             var id = Ref(c, member)!.Value;
             return new(id, ContributionMember(part, "contrib", id), (int)Long(part, "patternIdx"), (int)Long(part, "colorIdx"), (int)Long(part, "hilightIdx"),
-                (int)Long(part, "placeSide"), Direction(part, "frontface"));
+                PlaceSide(Get(part, "placeSide"), part), Direction(part, "frontface"));
         }
+
+        // SOAP writes PlaceSide by name, and it has no measured declaration to translate it.
+        private static int PlaceSide(LegacyValue v, LegacyNode at) => v is { Kind: LegacyValueKind.Text, Text: "Fore" } ? 0
+            : v is { Kind: LegacyValueKind.Text, Text: "Back" } ? 1 : (int)Long(v, at);
 
         private LegacyStadiumState Stadium(LegacyClass c, int id)
         {
@@ -875,7 +931,7 @@ public static class LegacyWorldMapper
             var groups = new List<LegacyTrainGroup>();
             foreach (var (id, c) in OfType(TrainGroup))
                 groups.Add(new(id, String(c, "name") ?? "", Ref(c, "_ownerGroup"), ControllerRef(Find(c, "controller"), c),
-                    ListItems(Object(Object(c, "items"), "list")).Where(v => v.Kind == LegacyValueKind.Reference).Select(v => v.ReferenceId)
+                    CollectionItems(Object(c, "items")).Where(v => v.Kind == LegacyValueKind.Reference).Select(v => v.ReferenceId)
                         .Where(i => !omitted.Contains(i)).ToArray()));
             return (trains, groups);
         }
@@ -910,7 +966,7 @@ public static class LegacyWorldMapper
         private List<LegacyTrainController> Controllers(LegacyClass root)
         {
             var result = new List<LegacyTrainController>();
-            foreach (var value in ListItems(Object(Object(root, "trainControllers"), "list")))
+            foreach (var value in CollectionItems(Object(root, "trainControllers")))
             {
                 if (value.Kind != LegacyValueKind.Reference) continue;
                 var id = value.ReferenceId;
@@ -963,7 +1019,7 @@ public static class LegacyWorldMapper
             return result;
         }
 
-        private List<LegacyTatRule> Rules(LegacyClass collection, string member) => ListItems(Object(collection, "list"))
+        private List<LegacyTatRule> Rules(LegacyClass collection, string member) => CollectionItems(collection)
             .Where(v => v.Kind == LegacyValueKind.Reference).Select(v =>
             {
                 var r = Class(v, collection);
@@ -1046,6 +1102,7 @@ public static class LegacyWorldMapper
             var ulvs = new List<LegacyUlv>();
             foreach (var (key, value) in HashtableEntries(Object(dev, "ULVs")))
             {
+                if (value.IsNull) continue; // ULV.create's "nothing to value here"
                 var u = Class(value, dev);
                 LegacyLocation? location = key.Kind == LegacyValueKind.Reference && graph.Objects[key.ReferenceId] is LegacyClass k && Find(k, "x") is not null
                     ? Location(key, dev) : null;
@@ -1137,7 +1194,12 @@ public static class LegacyWorldMapper
                     case "freetrain.world.rail.SpeedLimit":
                         speed = new(id, Locations(v, "lowSpeedLimit"), Locations(v, "mediumSpeedLimit"), Locations(v, "fastSpeedLimit"));
                         break;
-                    // LandValue: the same object as World.landValue.
+                    case "freetrain.world.development.LandValue":
+                        break; // the same object as World.landValue
+                    default:
+                        // A plugin of a FreeTrain Ex save (P10-03 refuses unknown types in ExAV saves).
+                        Omit(id, v.TypeName, LegacyOmissionReason.UnknownPlacedType, "World.otherObjects", null);
+                        break;
                 }
             }
             if (economy is not null) stock = Stock(economyId, economy, random, module);
@@ -1383,6 +1445,10 @@ public static class LegacyWorldMapper
             var items = Array(list, "_items");
             for (var i = 0; i < size; i++) yield return items.Values.TryGetValue(i, out var v) ? v : LegacyValue.Null;
         }
+
+        /// <summary>A <c>CollectionBase</c>'s items. .NET 1.1 makes its list on first use, so an unused one is null.</summary>
+        private IEnumerable<LegacyValue> CollectionItems(LegacyClass collection) =>
+            Object(collection, "list", optional: Get(collection, "list").IsNull) is { } list ? ListItems(list) : [];
 
         /// <summary>A <c>Hashtable</c>'s entries in bucket order, null keys skipped.</summary>
         private IEnumerable<(LegacyValue Key, LegacyValue Value)> HashtableEntries(LegacyClass table)

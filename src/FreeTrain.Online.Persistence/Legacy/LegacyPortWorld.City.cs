@@ -116,7 +116,8 @@ public static partial class LegacyPortWorldBuilder
                 }
             }
             foreach (var m in w.Mountains) Fences(m.SourceId, m.Location, m.Fences);
-            foreach (var t in w.Terraces) Fences(t.SourceId, t.Location, t.Fences);
+            // A buried terrace (Terrain) is not in the world, nor are its fences.
+            foreach (var t in w.Terraces.Where(t => owners.ContainsKey(L(t.Location)))) Fences(t.SourceId, t.Location, t.Fences);
             foreach (var t in w.Traffic) Fences(t.SourceId, t.Location, t.Fences);
             foreach (var d in w.DerivedVoxels) Fences(d.SourceId, d.Location, d.Fences);
             foreach (var l in w.Land) Fences(l.SourceId, l.Location, l.Fences);
@@ -237,7 +238,10 @@ public static partial class LegacyPortWorldBuilder
                     phase = CitySearchPhase.Start;
                 }
                 var work = p.Work.Count == 4 ? p.Work.Select(x => Math.Max(0, x)).ToImmutableArray() : [0, 0, 0, 0];
-                result.Add(new(station, phase, p.Strength, Math.Max(0, p.Vie), work, L(p.Scanning), null));
+                // Location.UNPLACED (int.MinValue) or another pick outside the world: the search starts over.
+                var scanning = L(p.Scanning);
+                if (!space.ContainsVoxel(scanning)) (phase, scanning) = (CitySearchPhase.Start, CityDevelopmentSearch.InitialScanning);
+                result.Add(new(station, phase, p.Strength, Math.Max(0, p.Vie), work, scanning, null));
             }
             return result;
         }

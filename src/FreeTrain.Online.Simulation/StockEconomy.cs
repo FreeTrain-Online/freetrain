@@ -575,7 +575,10 @@ public static class StockEconomy
             else
             {
                 real = ToLong(c.Sales * (c.Score + 1.5) / 2);
-                real = ToLong(type.Scale * c.Score * real) / type.TotalScore;
+                // After years of play market scale times sales can pass Int64 (a 2008 FreeTrain Ex world does);
+                // ExAV's cast then yields Int64.MinValue. Divide first there; other results are ExAV's.
+                var weighted = type.Scale * c.Score * real;
+                real = weighted < long.MaxValue ? ToLong(weighted) / type.TotalScore : ToLong(weighted / type.TotalScore);
             }
             var fixedExpense = ToLong(c.Sales * d.AccountFixed);
             var benefit = checked((real - fixedExpense) * c.Rationality / 10);

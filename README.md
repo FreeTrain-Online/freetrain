@@ -29,7 +29,7 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 - BGM recorded with free and open-source sound banks from midi originals
 - External content pack schema to package plugins
 - [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version
-- Import worlds in FreeTrain EX A-version format (v0.4 or later)
+- Import worlds in FreeTrain SE, FreeTrain EX, and FreeTrain EX A-version format (.ftgd, .ftgt)
 - English and Japanese localizations
 - Smooth train movement
 - Seamless zooming of the game map

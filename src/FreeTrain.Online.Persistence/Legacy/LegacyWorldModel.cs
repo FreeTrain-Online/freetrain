@@ -484,6 +484,6 @@ public sealed class LegacyWorldModel
     public required LegacyPortDefaults Defaults { get; init; }
     public required IReadOnlyList<LegacyContinuationLimit> ContinuationLimits { get; init; }
     /// <summary>P10-06: fences left on unowned bare ground after its land content was omitted (cascade
-    /// land-ownership). The port keeps them on a fence host. Empty in a mapped model.</summary>
+    /// land-ownership), or saved on empty ground (<c>FenceBuilder+DummyVoxel</c>). The port keeps them on a fence host.</summary>
     public IReadOnlyList<LegacyFenceHost> FenceHosts { get; init; } = [];
 }

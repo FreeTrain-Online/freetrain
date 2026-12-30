@@ -52,6 +52,7 @@ public static partial class LegacyPortWorldBuilder
             }
             int Ground(Location p) { var s = space.ToStorage(p); return ground[s.V * h + s.H]; }
 
+            bool Buried(LegacyTerraceVoxel t) => Ground(L(t.Location)) > t.Location.Z + 1;
             foreach (var m in w.Mountains)
             {
                 var p = L(m.Location);
@@ -66,6 +67,12 @@ public static partial class LegacyPortWorldBuilder
                 // TerraceVoxel.create raises the ground; the voxel stays at the old level (ground - 1).
                 var p = L(t.Location);
                 if (terraceDefinition is null) throw new ArgumentException("the profile binds no terrace");
+                if (Buried(t))
+                {
+                    // A terrace on a hill built on another terrace: the port keeps the top one of a tile.
+                    Note(LegacyPortNoteKind.UnrepresentedState, t.SourceId, t.Location, $"terrace buried under ground {Ground(p)}: plain ground");
+                    continue;
+                }
                 if (Ground(p) != p.Z + 1) throw new ArgumentException($"terrace {t.SourceId} at {t.Location} is not one below ground {Ground(p)}");
                 var hs = t.Heights;
                 var id = Allocate(t.SourceId);
