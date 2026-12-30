@@ -208,6 +208,7 @@ on the target host. Record those host checks separately from local emulation res
 | `FREETRAIN_ONLINE_MEMORY` | Game container memory; default `3200m` |
 | `FREETRAIN_ONLINE_MAXIMUM_MAP_CELLS` | Largest map (width × length) that can be created, uploaded, imported or loaded; 65,536 to 1,700,000, default 1,700,000 |
 | `FREETRAIN_ONLINE_MAXIMUM_FOREST_CELLS` | Most forest cells a newly generated map may ask for; default 400,000. Existing saves and planting during play are not limited |
+| `FREETRAIN_ONLINE_LEGACY_IMPORT_BYTES` | Largest legacy file a [staged import](save-content-compatibility.md#staged-imports) accepts; default 64 MiB in Compose |
 | `FREETRAIN_ONLINE_STARTUP_WIDTH`, `FREETRAIN_ONLINE_STARTUP_HEIGHT` | Map generated when there is no checkpoint; default 400 × 600 |
 | `deploy/players.env` | Keys of [invited players](#invited-players) |
 | `FreeTrainOnline__Network__<Property>` | Optional backend lifecycle/queue settings defined in [NetworkOptions](../../src/FreeTrain.Online.Server/NetworkSession.cs) |
@@ -359,6 +360,7 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 | Operation | Limit |
 | --- | --- |
 | ExAV upload (`.ftgd` binary or `.ftgt` SOAP) | 64 MiB per file for analysis and confirmation. The reader also bounds object counts, array sizes and nesting. |
+| Staged legacy import | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB by default, 64 MiB in Compose. The object and record limits grow with it. |
 | Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
 | Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |
@@ -367,6 +369,11 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 These are transfer and storage ceilings. Import, decompression of packed world
 data, and save validation also require working memory. The default Compose
 memory cap above is a separate constraint.
+A staged import runs in its own process but inside the same container, so its memory counts
+towards the container's limit. Reading a 315 MiB SOAP file alone took 1 GB. Before you raise the
+size limit, set `FreeTrainOnline__LegacyImport__WorkerMemoryBytes` so that a conversion that needs
+too much fails instead of the game. Jobs are staged in `imports` in the save directory
+(`FreeTrainOnline__LegacyImport__Directory`), and backups leave them out.
 See the [legacy reader limits](../parity/parity-legacy-import-reader.md),
 [wire limits](../../src/FreeTrain.Online.Contracts/WireContracts.cs) and
 [save storage implementation](../../src/FreeTrain.Online.Persistence/SaveStorage.cs).

@@ -430,7 +430,7 @@ public class NetworkTests
         public HttpClient Http => http;
         public CookieContainer Cookies => cookies;
         public Uri SocketUri => new(new Uri(http.BaseAddress!.ToString().Replace("http:", "ws:")), "/api/session?protocolVersion=20&contentVersion=" + CanonicalVersions);
-        public static async Task<Harness> Start(string? secret = null, string? saveDirectory = null, string? trustedProxy = null, Dictionary<string, string?>? participants = null, bool canonical = false, bool referenceFixture = false, WorldLimits? limits = null)
+        public static async Task<Harness> Start(string? secret = null, string? saveDirectory = null, string? trustedProxy = null, Dictionary<string, string?>? participants = null, bool canonical = false, bool referenceFixture = false, WorldLimits? limits = null, LegacyImportOptions? imports = null)
         {
             var builder = WebApplication.CreateBuilder(); builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["FreeTrainOnline:OperatorSecret"] = secret, ["FreeTrainOnline:TrustedProxy"] = trustedProxy });
@@ -439,6 +439,7 @@ public class NetworkTests
             builder.Services.AddSingleton(new NetworkOptions()); builder.Services.AddSingleton<NetworkSession>(services => new(new NetworkOptions(), services.GetService<SaveStorage>(),
                 hostFactory: referenceFixture || !canonical ? (epoch,expiry) => SessionComposition.CreateReferenceHost(epoch,expiry) : null,
                 startupWorld: TestWorlds.SmallStartup(), limits: limits)); builder.Services.AddHostedService<SessionDriver>();
+            if (imports != null) builder.Services.AddLegacyImports(imports, saveDirectory ?? Path.GetTempPath(), [], null);
             builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = SaveCodec.MaximumBytes);
             var app = builder.Build(); app.UseDeployment(); app.MapNetwork(); await app.StartAsync();
             var cookies = new CookieContainer();

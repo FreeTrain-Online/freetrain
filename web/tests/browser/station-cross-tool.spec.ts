@@ -1,7 +1,7 @@
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import { canonicalState as state,ready,closePanel,openPanel,openTask } from './browser-helpers.ts';
+import { canonicalState as state,ready,closePanel,openPanel,openTask,showTaskOptions } from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -28,7 +28,7 @@ for(const locale of ['en','ja'] as const)test(`P6-24 ${locale} station cross-too
   server.onMessage(m=>{const d=JSON.parse(String(m));if(['accepted','rejected'].includes(d.type)){receipts.push(d);if(lose&&d.requestId===last?.requestId)return;}route.send(m);});
  });
  async function passage(){
-  await closePanel(p);await openTask(p,'station');
+  await closePanel(p);await openTask(p,'station');await showTaskOptions(p);
   await p.getByRole('tab',{name:locale==='ja'?'連絡通路':'Passages',exact:true}).click();
   for(const [label,value] of [[locale==='ja'?'通路の始点 X':'Passage start X',25],[locale==='ja'?'通路の終点 X':'Passage end X',25],[locale==='ja'?'通路の始点 Y':'Passage start Y',14],[locale==='ja'?'通路の終点 Y':'Passage end Y',16],[locale==='ja'?'通路の高さ':'Passage level',2]] as const)await p.getByLabel(label,{exact:true}).fill(String(value));
   await p.locator('.passage-task form').getByRole('button',{name:locale==='ja'?'配置を確認':'Check placement',exact:true}).click();

@@ -34,9 +34,36 @@ dotnet src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Server.d
   --import-legacy city.ftgd --report tmp/city-import.json --save tmp/city.json
 ```
 
-Omit `--save` for the JSON report alone. The browser report is selectable
+Omit `--save` for the JSON report alone. The command reads files of up to 512 MiB;
+`--max-bytes N` changes that. The browser report is selectable
 plain text and is shown after import. Conversion details and limits are in
 the [report specification](../parity/parity-legacy-import-report.md).
+
+## Staged imports
+
+A legacy file can be far larger than the world it holds: the SOAP save of a 1000 × 1000 map
+exceeds 300 MiB. The server therefore imports it as a job. The file is uploaded once, streamed to
+disk and converted by a separate process (`--import-job`), so the live game's memory never holds it.
+The Owner confirms the report, and the server loads the converted Save 16 file.
+
+All paths are below `/api/saves/legacy/jobs` and need the Owner role.
+
+| Request | Effect |
+| --- | --- |
+| `POST` with `{fileName, sizeBytes, locale, expectedWorldEpoch}` | Creates a job and returns its ID and where to upload. It replaces an earlier job that is not being worked on. |
+| `PUT /{id}/upload` | Receives exactly `sizeBytes` bytes and returns their SHA-256. A failed upload can be repeated. |
+| `POST /{id}/start` with an optional `{sha256}` | Queues the conversion. |
+| `GET /{id}` | The state (`created`, `uploaded`, `queued`, `running`, `ready` or `failed`) with progress, error or result. |
+| `GET /{id}/events` | The same as NDJSON `progress` lines, then one `result` or `error` line. Closing it does not stop the job. |
+| `POST /{id}/confirm` with `{expectedWorldEpoch, digest}` | Loads the converted save, then deletes the job. |
+| `DELETE /{id}` | Stops the upload or conversion and deletes the job. |
+
+The server holds one job at a time. While one is being worked on, others are refused with
+`queueFull` and its `activeJobId`. A job is deleted after 24 hours. Only a `ready` job survives a
+server restart, and it can be confirmed only by the same server build with the same enabled packs
+(otherwise `staleCandidate`). The code is in
+[`LegacyImports`](../../src/FreeTrain.Online.Server/LegacyImports); the settings are in the
+[deployment guide](deployment.md#transfer-and-storage-limits).
 
 ## Preserve contribution identity
 

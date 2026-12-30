@@ -435,6 +435,107 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void LimitsScaleWithTheConfiguredFileSize()
+    {
+        var d = LegacyReadLimits.Default;
+        Assert.Equal(d, LegacyReadLimits.ForFileBytes(d.FileBytes));
+        // A smaller ceiling narrows only the file size: a small map must not lose its object budget.
+        Assert.Equal(d with { FileBytes = 1024 }, LegacyReadLimits.ForFileBytes(1024));
+        Assert.Equal(d with { FileBytes = d.FileBytes * 8, Objects = d.Objects * 8, Records = d.Records * 8 },
+            LegacyReadLimits.ForFileBytes(d.FileBytes * 8));
+        Assert.Equal(int.MaxValue, LegacyReadLimits.ForFileBytes(long.MaxValue).Records);
+        Assert.Throws<ArgumentOutOfRangeException>(() => LegacyReadLimits.ForFileBytes(0));
+    }
+
+    /// <summary>Returns at most a few bytes per read, as a network file system may.</summary>
+    private sealed class DribblingStream(byte[] data) : MemoryStream(data, writable: false)
+    {
+        private int turn;
+        public override int Read(byte[] buffer, int offset, int count) => base.Read(buffer, offset, Math.Min(count, turn++ % 7 + 1));
+        public override int Read(Span<byte> buffer) => base.Read(buffer[..Math.Min(buffer.Length, turn++ % 7 + 1)]);
+    }
+
+    [Fact]
+    public void ShortReadsDecodeToTheSameDocument()
+    {
+        foreach (var data in new[] { Minimal().Bytes(), Fixture("mono-graph.ftgd"), Fixture("mono-graph.ftgt") })
+        {
+            var expected = LegacySaveReader.Read(data);
+            var stream = new DribblingStream(data) { Position = 1 }; // the whole stream is read, from its start
+            var actual = LegacySaveReader.Read(stream);
+            Assert.Equal(Canonical(expected.Bgm), Canonical(actual.Bgm));
+            Assert.Equal(Canonical(expected.World), Canonical(actual.World));
+            Assert.Equal((expected.World.Offset, expected.World.EndOffset), (actual.World.Offset, actual.World.EndOffset));
+            Assert.Equal((expected.TrailingOffset, expected.TrailingBytes), (actual.TrailingOffset, actual.TrailingBytes));
+        }
+    }
+
+    [Fact]
+    public void ValuesAndEnvelopesMayStraddleTheReadBuffer()
+    {
+        // Strings and a primitive array longer than the 64 KiB buffer, at shifting offsets.
+        foreach (var size in new[] { 65_520, 65_536, 200_000 })
+        {
+            var text = new string('x', size);
+            var binary = new Nrbf().Bgm().Header(1);
+            binary.ClassStart(1, "X", null, ("a", 1, null), ("b", 7, 2), ("c", 1, null));
+            binary.StringRecord(2, text).Raw(15).I32(3).I32(size).Raw(2);
+            for (var i = 0; i < size; i++) binary.Raw((byte)i);
+            var world = LegacySaveReader.Read(binary.StringRecord(4, "end").End().Bytes()).World;
+            Assert.Equal(text, Assert.IsType<LegacyString>(world.Objects[2]).Value);
+            Assert.Equal(Enumerable.Range(0, size).Select(i => (byte)i), Assert.IsType<LegacyArray>(world.Objects[3]).PrimitiveData!);
+            Assert.Equal("end", Assert.IsType<LegacyString>(world.Objects[4]).Value);
+        }
+        // Every alignment of the closing tag against the first 64 KiB boundary.
+        var plain = Soap("<a1:World id=\"ref-1\"><n id=\"ref-2\"></n></a1:World>").Length;
+        for (var shift = -20; shift <= 20; shift++)
+        {
+            var padding = new string('y', 65_536 - plain + shift);
+            var document = LegacySaveReader.Read(Soap($"<a1:World id=\"ref-1\"><n id=\"ref-2\">{padding}</n></a1:World>", tail: "stale"));
+            Assert.Equal(padding, Assert.IsType<LegacyString>(document.World.Objects[2]).Value);
+            Assert.Equal(5, document.TrailingBytes);
+        }
+    }
+
+    /// <summary>A save followed by a stale tail that exists only as a length (IMPORT-F05).</summary>
+    private sealed class HugeTail(byte[] head, long length) : Stream
+    {
+        public override long Length => length;
+        public override long Position { get; set; }
+        public override int Read(Span<byte> buffer)
+        {
+            var count = (int)Math.Min(buffer.Length, length - Position);
+            buffer = buffer[..count];
+            buffer.Clear();
+            if (Position < head.Length) head.AsSpan((int)Position)[..Math.Min(count, head.Length - (int)Position)].CopyTo(buffer);
+            Position += count;
+            return count;
+        }
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override bool CanRead => true;
+        public override bool CanSeek => true;
+        public override bool CanWrite => false;
+        public override void Flush() { }
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public void TheFileIsNeverHeldInMemory()
+    {
+        const long size = 500L * 1024 * 1024;
+        foreach (var data in new[] { Minimal().Bytes(), Fixture("mono-graph.ftgt") })
+        {
+            LegacySaveReader.Read(data); // JIT
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var document = LegacySaveReader.Read(new HugeTail(data, size), LegacyReadLimits.ForFileBytes(size));
+            Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 4 * 1024 * 1024);
+            Assert.Equal(size, document.TrailingOffset + document.TrailingBytes);
+        }
+    }
+
+    [Fact]
     public void NestingDepthIsBounded()
     {
         var w = new Nrbf().Bgm().Header(1);

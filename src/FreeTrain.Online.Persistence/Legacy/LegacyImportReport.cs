@@ -37,8 +37,16 @@ public sealed record LegacyReportSource(string? FileName, long Bytes, string Sha
     public static LegacyReportSource From(byte[] data, string? fileName, LegacyWorld world)
     {
         ArgumentNullException.ThrowIfNull(data);
+        return From(new MemoryStream(data, writable: false), fileName, world);
+    }
+
+    /// <summary>Hashes the whole of a seekable <paramref name="stream"/>.</summary>
+    public static LegacyReportSource From(Stream stream, string? fileName, LegacyWorld world)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(world);
-        return new(fileName is null ? null : Path.GetFileName(fileName), data.LongLength, Convert.ToHexStringLower(SHA256.HashData(data)),
+        stream.Position = 0;
+        return new(fileName is null ? null : Path.GetFileName(fileName), stream.Length, Convert.ToHexStringLower(SHA256.HashData(stream)),
             world.Source.TrailingBytes, world.Adaptations.Any(a => a.Kind == LegacyAdaptationKind.FormatterFromContent));
     }
 }
@@ -471,16 +479,27 @@ public sealed record LegacyImportAnalysis(LegacyWorldModel Model, LegacyResoluti
         Action<string>? progress = null, CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(data);
+        return Run(new MemoryStream(data, writable: false), fileName, catalog, definitions, installed, index, limits, progress, cancellation);
+    }
+
+    /// <param name="stream">The whole save, seekable; it is decoded as it is read and never held in memory.</param>
+    /// <param name="mapped">Called once the world's size is known; may throw to stop the import.</param>
+    /// <inheritdoc cref="Run(byte[], string?, LegacyContributionCatalog, LegacyPortDefinitions, LegacyContributionCatalog?, LegacyIdentityIndex?, LegacyReadLimits?, Action{string}?, CancellationToken)"/>
+    public static LegacyImportAnalysis Run(Stream stream, string? fileName, LegacyContributionCatalog catalog, LegacyPortDefinitions definitions,
+        LegacyContributionCatalog? installed = null, LegacyIdentityIndex? index = null, LegacyReadLimits? limits = null,
+        Action<string>? progress = null, CancellationToken cancellation = default, Action<LegacyWorldModel>? mapped = null)
+    {
         progress?.Invoke("read");
-        var world = LegacyImport.Read(data, fileName, limits);
+        var world = LegacyImport.Read(stream, fileName, limits);
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("map");
         var model = LegacyWorldMapper.Map(world);
+        mapped?.Invoke(model);
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("resolve");
         var resolution = LegacyContributionResolver.Resolve(model, catalog, index);
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("cascade");
         var plan = LegacyImportCascade.Apply(model, resolution, definitions);
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("report");
-        var report = LegacyImportReport.Create(LegacyReportSource.From(data, fileName, world), model, resolution, plan, installed, index);
+        var report = LegacyImportReport.Create(LegacyReportSource.From(stream, fileName, world), model, resolution, plan, installed, index);
         return new(model, resolution, plan, report);
     }
 }

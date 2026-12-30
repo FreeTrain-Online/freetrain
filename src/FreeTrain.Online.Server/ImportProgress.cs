@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Threading.Channels;
+using FreeTrain.Online.Persistence.Legacy;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace FreeTrain.Online.Server;
@@ -21,9 +22,14 @@ internal sealed class ImportProgress
         ["encode"] = 950, ["scan"] = 300, ["verify"] = 2000, ["load"] = 2400, ["apply"] = 200,
     };
     public static readonly string[] LegacyAnalyse = ["read", "map", "resolve", "cascade", "report"];
-    public static readonly string[] LegacyConfirm = [.. LegacyAnalyse, "terrain", "railway", "stations", "city", "fleet", "economy", "encode", "load", "apply"];
+    /// <summary>A staged job's phases (ImportJobWorker); its confirmation is <see cref="LegacyLoad"/>.</summary>
+    public static readonly string[] LegacyConvert = [.. LegacyAnalyse, "terrain", "railway", "stations", "city", "fleet", "economy", "encode"];
+    public static readonly string[] LegacyLoad = ["load", "apply"];
+    public static readonly string[] LegacyConfirm = [.. LegacyConvert, .. LegacyLoad];
     public static readonly string[] PartialAnalyse = ["scan", "verify"];
     public static readonly string[] PartialConfirm = ["scan", "load", "apply"];
+
+    public const string ContentType = "application/x-ndjson; charset=utf-8";
 
     private readonly HttpContext context;
     private readonly string[] phases;
@@ -41,7 +47,7 @@ internal sealed class ImportProgress
     {
         if (!Streaming) return;
         context.Response.StatusCode = StatusCodes.Status200OK;
-        context.Response.ContentType = "application/x-ndjson; charset=utf-8";
+        context.Response.ContentType = ContentType;
         context.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
         await context.Response.StartAsync(context.RequestAborted);
         pump = Pump();
@@ -50,20 +56,38 @@ internal sealed class ImportProgress
     /// <summary>Called by the work (any thread) as a phase starts. Unknown phases are not reported.</summary>
     public void Report(string phase)
     {
-        var index = Array.IndexOf(phases, phase);
-        if (!Streaming || index < 0) return;
-        var total = phases.Sum(p => Weights[p]);
-        var fraction = Math.Round(phases.Take(index).Sum(p => Weights[p]) / total, 3);
-        lines.Writer.TryWrite(JsonSerializer.Serialize(new { progress = new { phase, step = index + 1, steps = phases.Length, fraction } }));
+        if (!Streaming || !phases.Contains(phase)) return;
+        var (step, fraction) = Position(phases, phase);
+        lines.Writer.TryWrite(JsonSerializer.Serialize(new { progress = new { phase, step, steps = phases.Length, fraction } }));
     }
+
+    /// <summary>The 1-based step of a phase and the weighted share of the work before it.</summary>
+    public static (int Step, double Fraction) Position(string[] phases, string phase)
+    {
+        var index = Array.IndexOf(phases, phase);
+        return (index + 1, Math.Round(phases.Take(index).Sum(p => Weights[p]) / phases.Sum(p => Weights[p]), 3));
+    }
+
+    /// <summary>The wire error of a failed import step, or null for an unexpected exception.</summary>
+    public static (object Body, int Status)? Failure(Exception ex) => ex switch
+    {
+        OperationCanceledException => (new { code = "cancelled" }, 409),
+        WorldLimitException => (new { code = ex.Message }, 413),
+        UnauthorizedAccessException => (new { code = "forbidden" }, 403),
+        InvalidOperationException => (new { code = ex.Message == "staleEpoch" ? "staleEpoch" : "queueFull" }, 409),
+        InvalidDataException when ex.Message is "incompatibleSave" or "saveTooLarge" => (new { code = ex.Message }, ex.Message == "saveTooLarge" ? 413 : 400),
+        LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException => (new { code = "invalidSave", detail = ex.Message }, 400),
+        _ => null,
+    };
 
     public async Task<IResult> Finish(object body, int status = StatusCodes.Status200OK)
     {
-        if (!Streaming) return Results.Json(body, statusCode: status);
+        // Without a started stream the status line is still free to carry the outcome.
+        if (pump is null) return Results.Json(body, statusCode: status);
         lines.Writer.TryWrite(JsonSerializer.Serialize(status == StatusCodes.Status200OK ? new { result = body } : (object)new { error = body },
             JsonSerializerOptions.Web));
         lines.Writer.TryComplete();
-        await pump!;
+        await pump;
         return Results.Empty;
     }
 

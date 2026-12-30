@@ -11,7 +11,8 @@ namespace FreeTrain.Online.Persistence.Legacy;
 /// primitive arrays expanded from sparse XML.</summary>
 public sealed record LegacyReadLimits
 {
-    public int FileBytes { get; init; } = 64 * 1024 * 1024;
+    private const long DefaultFileBytes = 64 * 1024 * 1024;
+    public long FileBytes { get; init; } = DefaultFileBytes;
     public int Objects { get; init; } = 500_000;
     public int Records { get; init; } = 2_000_000;
     public int StringBytes { get; init; } = 1024 * 1024;
@@ -24,6 +25,22 @@ public sealed record LegacyReadLimits
     /// omit elements. Binary primitive arrays are bounded by the bytes actually present.</summary>
     public long ExpandedPrimitiveBytes { get; init; } = 64 * 1024 * 1024;
     public static LegacyReadLimits Default { get; } = new();
+
+    /// <summary>The bounds for saves of up to <paramref name="fileBytes"/>. Objects and records grow with the
+    /// file, so they scale from the defaults' 64 MiB (never below them); a real save needs about one record
+    /// per 35 bytes (330 MB FreeTrain Ex .ftgt: 9.4 million). The other bounds follow the map, not
+    /// the file's verbosity, and stay at the defaults.</summary>
+    public static LegacyReadLimits ForFileBytes(long fileBytes)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fileBytes);
+        var scale = Math.Max(1, (double)fileBytes / DefaultFileBytes);
+        return new()
+        {
+            FileBytes = fileBytes,
+            Objects = (int)Math.Min(int.MaxValue, Default.Objects * scale),
+            Records = (int)Math.Min(int.MaxValue, Default.Records * scale),
+        };
+    }
 }
 
 /// <summary>A rejected legacy save. <see cref="Code"/> is stable (P10-07 localizes it);

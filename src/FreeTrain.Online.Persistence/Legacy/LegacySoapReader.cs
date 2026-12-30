@@ -56,7 +56,7 @@ internal sealed class LegacySoapReader
         public LegacyTypeInfo Info => new(Primitive, Name, Library);
     }
 
-    private readonly byte[] data;
+    private readonly LegacyByteSource data;
     private readonly LegacyReadLimits limits;
     private int records, objectCount;
     private long stringBytes, arrayElements, expandedBytes;
@@ -69,41 +69,44 @@ internal sealed class LegacySoapReader
     private Dictionary<string, int> libraryIds = new(StringComparer.Ordinal);
     private HashSet<int> references = new();
     private int nextInlineId;
+    // One type name string per type rather than per object.
+    private Dictionary<(string? Namespace, string Local), SoapType> types = new();
 
-    private LegacySoapReader(byte[] data, LegacyReadLimits limits) { this.data = data; this.limits = limits; }
+    private LegacySoapReader(LegacyByteSource data, LegacyReadLimits limits) { this.data = data; this.limits = limits; }
 
-    public static LegacySaveDocument Read(byte[] data, LegacyReadLimits limits) => new LegacySoapReader(data, limits).Read();
+    public static LegacySaveDocument Read(LegacyByteSource data, LegacyReadLimits limits) => new LegacySoapReader(data, limits).Read();
 
     private LegacySaveDocument Read()
     {
-        var pos = 2;
+        data.Seek(2);
         var graphs = new LegacyGraph[2];
         for (var i = 0; i < 2; i++)
         {
-            pos = SkipWhitespace(pos);
-            if (pos >= data.Length) throw new LegacySaveFormatException("expectedTwoRoots", pos);
-            var end = data.AsSpan(pos).IndexOf(EnvelopeEnd);
-            if (end < 0) throw new LegacySaveFormatException("unterminatedSoapEnvelope", pos);
-            end += pos + EnvelopeEnd.Length;
-            graphs[i] = Document(pos, end);
-            pos = end;
+            SkipWhitespace();
+            var start = data.Position;
+            if (data.Remaining == 0) throw new LegacySaveFormatException("expectedTwoRoots", start);
+            var end = data.Find(EnvelopeEnd);
+            if (end < 0) throw new LegacySaveFormatException("unterminatedSoapEnvelope", start);
+            end += EnvelopeEnd.Length;
+            graphs[i] = Document(start, end);
+            data.Seek(end);
         }
         // Line breaks after an envelope are formatter layout, not a stale tail.
-        pos = SkipWhitespace(pos);
+        SkipWhitespace();
         var stats = new LegacyReadStatistics(new SortedDictionary<int, int> { [0] = records }, objectCount, stringBytes, arrayElements);
-        return new LegacySaveDocument(LegacySaveEncoding.Soap, graphs[0], graphs[1], pos, data.Length - pos, stats);
+        return new LegacySaveDocument(LegacySaveEncoding.Soap, graphs[0], graphs[1], data.Position, data.Remaining, stats);
     }
 
-    private int SkipWhitespace(int pos)
+    private void SkipWhitespace()
     {
-        while (pos < data.Length && data[pos] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n') pos++;
-        return pos;
+        while (data.Remaining > 0 && data.Peek(1)[0] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n') data.Take(1);
     }
 
-    private LegacyGraph Document(int start, int end)
+    private LegacyGraph Document(long start, long end)
     {
         documentOffset = start;
         nodes = new(); libraries = new(); libraryIds = new(StringComparer.Ordinal); references = new();
+        types = new();
         nextInlineId = 0;
         var settings = new XmlReaderSettings
         {
@@ -114,7 +117,7 @@ internal sealed class LegacySoapReader
         int root = 0;
         try
         {
-            using (reader = XmlReader.Create(new MemoryStream(data, start, end - start, writable: false), settings))
+            using (reader = XmlReader.Create(data.Slice(start, end), settings))
             {
                 reader.MoveToContent();
                 Expect(EnvelopeNs, "Envelope");
@@ -229,6 +232,12 @@ internal sealed class LegacySoapReader
     /// <summary>Maps a namespace URI and local name to a type. Primitive and string names come
     /// from xsd, SOAP-ENC or System; everything else must be a CLR namespace URI.</summary>
     private SoapType Resolve(string? ns, string local)
+    {
+        if (!types.TryGetValue((ns, local), out var type)) types[(ns, local)] = type = ResolveNew(ns, local);
+        return type;
+    }
+
+    private SoapType ResolveNew(string? ns, string local)
     {
         if (ns == SchemaNs)
         {

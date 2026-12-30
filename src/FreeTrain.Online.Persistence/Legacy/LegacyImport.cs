@@ -33,6 +33,10 @@ public static class LegacyImport
     public static LegacyWorld Read(byte[] data, string? fileName = null, LegacyReadLimits? limits = null) =>
         Adapt(LegacySaveReader.Read(data, limits), fileName);
 
+    /// <inheritdoc cref="LegacySaveReader.Read(Stream, LegacyReadLimits?)"/>
+    public static LegacyWorld Read(Stream stream, string? fileName = null, LegacyReadLimits? limits = null) =>
+        Adapt(LegacySaveReader.Read(stream, limits), fileName);
+
     public static LegacyWorld Adapt(LegacySaveDocument document, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(document);

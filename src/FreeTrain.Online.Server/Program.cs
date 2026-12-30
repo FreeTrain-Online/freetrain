@@ -6,6 +6,8 @@ using FreeTrain.Online.Simulation;
 
 if (args.Length > 0 && args[0] == "--import-legacy")
     return LegacyImportCommand.Run(args);
+if (args.Length > 0 && args[0] == "--import-job")
+    return ImportJobWorker.RunCommand(args);
 
 var pluginArguments = PluginStartup.ParseArgumentsWithOptions(args);
 var builder = WebApplication.CreateBuilder(pluginArguments.Remaining);
@@ -58,6 +60,8 @@ if (checkpointOptions.Interval < TimeSpan.FromSeconds(1) || checkpointOptions.In
 builder.Services.AddSingleton(checkpointOptions);
 builder.Services.AddSingleton(_ => new SaveStorage(checkpointOptions.Directory));
 builder.Services.AddSingleton(networkOptions);
+builder.Services.AddLegacyImports(builder.Configuration.GetSection(LegacyImportOptions.Section).Get<LegacyImportOptions>() ?? new(),
+    checkpointOptions.Directory, allPluginDirs, pluginCacheDir);
 builder.Services.AddSingleton(services => DevScenarioCache.Create(devScenarios, services.GetRequiredService<ILogger<DevScenarioCache>>()));
 builder.Services.AddSingleton<NetworkSession>(services => new(networkOptions, services.GetRequiredService<SaveStorage>(),
     services.GetRequiredService<ILogger<NetworkSession>>(), null, startupWorld,

@@ -18,6 +18,7 @@ services:
       FreeTrainOnline__Saves__Interval: ${FREETRAIN_ONLINE_CHECKPOINT_INTERVAL:-00:00:30}
       FreeTrainOnline__MaximumMapCells: ${FREETRAIN_ONLINE_MAXIMUM_MAP_CELLS:-1700000}
       FreeTrainOnline__MaximumForestCells: ${FREETRAIN_ONLINE_MAXIMUM_FOREST_CELLS:-400000}
+      FreeTrainOnline__LegacyImport__MaximumBytes: ${FREETRAIN_ONLINE_LEGACY_IMPORT_BYTES:-67108864}
       FreeTrainOnline__StartupWorld__Width: ${FREETRAIN_ONLINE_STARTUP_WIDTH:-400}
       FreeTrainOnline__StartupWorld__Height: ${FREETRAIN_ONLINE_STARTUP_HEIGHT:-600}
     volumes:

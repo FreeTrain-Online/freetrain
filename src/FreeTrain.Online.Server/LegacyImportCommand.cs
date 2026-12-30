@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence.Legacy;
@@ -31,6 +32,13 @@ internal static class LegacyImportCommand
         // The peak resident size needs an outside measurement (macOS reports no peak working set to .NET).
         var timings = args.Contains("--timings");
         args = args.Where(a => a != "--timings").ToArray();
+        var maximumBytes = new LegacyImportOptions().MaximumBytes;
+        if (Array.IndexOf(args, "--max-bytes") is var maxAt && maxAt >= 0)
+        {
+            if (maxAt + 1 >= args.Length || !long.TryParse(args[maxAt + 1], NumberStyles.None, CultureInfo.InvariantCulture, out maximumBytes) || maximumBytes == 0)
+            { Console.Error.WriteLine("--max-bytes needs a positive byte count"); return 2; }
+            args = [.. args[..maxAt], .. args[(maxAt + 2)..]];
+        }
         // The enabled packs a converted world binds, as the server would load them (--plugin-dir, --plugin-cache).
         string[] pluginDirectories;
         string? pluginCache;
@@ -40,7 +48,7 @@ internal static class LegacyImportCommand
         if (args.Length < 4 || args[0] != "--import-legacy" || reportAt < 2 || reportAt + 1 >= args.Length ||
             args.Length != (Array.IndexOf(args, "--save") >= 0 ? 6 : 4))
         {
-            Console.Error.WriteLine("usage: --import-legacy IN --report OUT.json [--save OUT] [--timings] [--plugin-dir DIR]... [--plugin-cache DIR]");
+            Console.Error.WriteLine("usage: --import-legacy IN --report OUT.json [--save OUT] [--max-bytes N] [--timings] [--plugin-dir DIR]... [--plugin-cache DIR]");
             return 2;
         }
         var clock = Stopwatch.StartNew();
@@ -57,8 +65,9 @@ internal static class LegacyImportCommand
             var registry = PluginStartup.Load(pluginDirectories, cacheDirectory: pluginCache).GetAwaiter().GetResult();
             var catalog = ImportCatalog(registry);
             var profile = registry.Profile;
-            var analysis = LegacyImportAnalysis.Run(File.ReadAllBytes(input), Path.GetFileName(input), catalog,
-                LegacyPortDefinitions.FromProfile(profile), progress: Progress);
+            using var stream = File.OpenRead(input);
+            var analysis = LegacyImportAnalysis.Run(stream, Path.GetFileName(input), catalog,
+                LegacyPortDefinitions.FromProfile(profile), limits: LegacyReadLimits.ForFileBytes(maximumBytes), progress: Progress);
             File.WriteAllBytes(args[reportAt + 1], analysis.Report.CanonicalBytes());
             if (Array.IndexOf(args, "--save") is var saveAt && saveAt >= 0)
             {

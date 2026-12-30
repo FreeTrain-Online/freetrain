@@ -769,15 +769,7 @@ public static class NetworkEndpoints
                 var progress = new ImportProgress(context, phases);
                 await progress.Start();
                 try { return await progress.Finish(await work(bytes, epoch, participant, progress, context.RequestAborted)); }
-                catch (OperationCanceledException) { return await progress.Finish(new { code = "cancelled" }, 409); }
-                catch (WorldLimitException ex) { return await progress.Finish(new { code = ex.Message }, 413); }
-                catch (UnauthorizedAccessException) { return await progress.Finish(new { code = "forbidden" }, 403); }
-                catch (InvalidOperationException ex) when (ex.Message == "staleEpoch") { return await progress.Finish(new { code = "staleEpoch" }, 409); }
-                catch (InvalidOperationException) { return await progress.Finish(new { code = "queueFull" }, 409); }
-                catch (InvalidDataException ex) when (ex.Message is "incompatibleSave" or "saveTooLarge")
-                { return await progress.Finish(new { code = ex.Message }, ex.Message == "saveTooLarge" ? 413 : 400); }
-                catch (Exception ex) when (ex is LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException)
-                { return await progress.Finish(new { code = "invalidSave", detail = ex.Message }, 400); }
+                catch (Exception ex) when (ImportProgress.Failure(ex) is { } failure) { return await progress.Finish(failure.Body, failure.Status); }
             }
             finally { saveInputs.Release(); }
         }
@@ -849,6 +841,7 @@ public static class NetworkEndpoints
             await session.Checkpoint(id, epoch, participant);
         }));
         app.MapPost("/api/saves/{id}/load", (HttpContext context, string id) => SaveOperation(context, (epoch, participant) => session.LoadSlot(id, epoch, participant)));
+        if (app.Services.GetService<ImportJobs>() is { } imports) app.MapLegacyImports(imports, session, Identity);
         // Developer scenarios are mapped only when explicitly enabled (off by default).
         if (app.Configuration.GetValue<bool>(DevScenarioEndpoints.EnabledKey)) app.MapDevScenarios(session, Identity);
         app.MapGet("/api/session", async (HttpContext context) =>

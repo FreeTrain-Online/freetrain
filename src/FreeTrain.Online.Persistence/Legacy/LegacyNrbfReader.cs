@@ -12,9 +12,8 @@ namespace FreeTrain.Online.Persistence.Legacy;
 internal sealed class LegacyNrbfReader
 {
     private static readonly UTF8Encoding Utf8 = new(false, true);
-    private readonly byte[] data;
+    private readonly LegacyByteSource data;
     private readonly LegacyReadLimits limits;
-    private int pos;
     private readonly Dictionary<int, int> recordCounts = new();
     private int records, objectCount;
     private long stringBytes, arrayElements;
@@ -25,21 +24,21 @@ internal sealed class LegacyNrbfReader
     private Dictionary<int, string> libraries = new();
     private HashSet<int> references = new(), libraryRefs = new();
 
-    public LegacyNrbfReader(byte[] data, LegacyReadLimits limits) { this.data = data; this.limits = limits; }
+    public LegacyNrbfReader(LegacyByteSource data, LegacyReadLimits limits) { this.data = data; this.limits = limits; }
 
     public LegacySaveDocument Read()
     {
-        pos = 2; // after "UC"
+        data.Seek(2); // after "UC"
         var bgm = Graph();
         var world = Graph();
         var stats = new LegacyReadStatistics(new SortedDictionary<int, int>(recordCounts), objectCount, stringBytes, arrayElements);
-        return new LegacySaveDocument(LegacySaveEncoding.Binary, bgm, world, pos, data.Length - pos, stats);
+        return new LegacySaveDocument(LegacySaveEncoding.Binary, bgm, world, data.Position, data.Remaining, stats);
     }
 
     private LegacyGraph Graph()
     {
-        if (pos >= data.Length) Fail("expectedTwoRoots");
-        var start = pos;
+        if (data.Remaining == 0) Fail("expectedTwoRoots");
+        var start = data.Position;
         if (Byte() != 0) Fail("missingStreamHeader");
         int root = Int32(), header = Int32(), major = Int32(), minor = Int32();
         if (root <= 0 || header != -1 || major != 1 || minor != 0) Fail("unsupportedStreamHeader");
@@ -48,21 +47,19 @@ internal sealed class LegacyNrbfReader
         while (!Value(0, array: false, top: true, out _)) { }
         foreach (var id in references) if (!nodes.ContainsKey(id)) Fail("danglingObjectReference");
         foreach (var id in libraryRefs) if (!libraries.ContainsKey(id)) Fail("danglingLibraryReference");
-        return new LegacyGraph(start, pos, root, nodes, libraries, metadata, references.Count);
+        return new LegacyGraph(start, data.Position, root, nodes, libraries, metadata, references.Count);
     }
 
-    private void Fail(string code) => throw new LegacySaveFormatException(code, pos);
+    private void Fail(string code) => throw new LegacySaveFormatException(code, data.Position);
 
-    private int Take(int count)
+    private ReadOnlySpan<byte> Take(int count)
     {
-        if (count < 0 || count > data.Length - pos) Fail("truncated");
-        var start = pos;
-        pos += count;
-        return start;
+        if (count > data.Remaining) Fail("truncated");
+        return data.Take(count);
     }
 
-    private byte Byte() => data[Take(1)];
-    private int Int32() => BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(Take(4), 4));
+    private byte Byte() => Take(1)[0];
+    private int Int32() => BinaryPrimitives.ReadInt32LittleEndian(Take(4));
 
     private int Length(int maximum)
     {
@@ -83,9 +80,8 @@ internal sealed class LegacyNrbfReader
         }
         stringBytes += size;
         if (size > limits.StringBytes || stringBytes > limits.TotalStringBytes) Fail("stringLimit");
-        var start = Take((int)size);
-        try { return Utf8.GetString(data, start, (int)size); }
-        catch (DecoderFallbackException) { pos = start + (int)size; Fail("invalidUtf8"); throw; }
+        try { return Utf8.GetString(Take((int)size)); }
+        catch (DecoderFallbackException) { Fail("invalidUtf8"); throw; }
     }
 
     /// <summary>Encoded width of a fixed-width primitive, or 0 (Char, Decimal, unsupported).</summary>
@@ -104,20 +100,19 @@ internal sealed class LegacyNrbfReader
         var width = Width(type);
         if (width > 0)
         {
-            var start = Take(width);
+            var raw = Take(width);
             ulong bits = 0;
-            for (var i = width - 1; i >= 0; i--) bits = bits << 8 | data[start + i];
+            for (var i = width - 1; i >= 0; i--) bits = bits << 8 | raw[i];
             if (type == LegacyPrimitiveType.Boolean && bits > 1) Fail("invalidBoolean");
             return LegacyValue.Primitive(type, bits);
         }
         if (type == LegacyPrimitiveType.Char)
         {
-            var lead = data.Length > pos ? data[pos] : -1;
-            if (lead < 0) Fail("truncated");
+            if (data.Remaining == 0) Fail("truncated");
+            var lead = data.Peek(1)[0];
             var size = lead < 128 ? 1 : lead is >= 0xc2 and <= 0xdf ? 2 : lead is >= 0xe0 and <= 0xef ? 3 : 0;
-            if (size == 0) { pos++; Fail("unsupportedChar"); }
-            var start = Take(size);
-            try { return LegacyValue.PrimitiveText(type, Utf8.GetString(data, start, size)); }
+            if (size == 0) { data.Take(1); Fail("unsupportedChar"); }
+            try { return LegacyValue.PrimitiveText(type, Utf8.GetString(Take(size))); }
             catch (DecoderFallbackException) { Fail("invalidChar"); throw; }
         }
         // Decimal's wire representation is a string; no numeric coercion.
@@ -173,10 +168,11 @@ internal sealed class LegacyNrbfReader
         {
             // The ID is registered before the payload is read, as the review reader does.
             Add(id, null!);
-            var start = Take(checked((int)Math.Min(count * width, int.MaxValue)));
-            if (info.Primitive == LegacyPrimitiveType.Boolean)
-                for (var i = start; i < pos; i++) if (data[i] > 1) Fail("invalidBoolean");
-            nodes[id] = new LegacyArray(lengths, lower, type, info, count, data.AsSpan(start, pos - start).ToArray(), null, offset);
+            if (count * width > Math.Min(data.Remaining, System.Array.MaxLength)) Fail("truncated");
+            var raw = new byte[count * width];
+            data.CopyTo(raw);
+            if (info.Primitive == LegacyPrimitiveType.Boolean && raw.AsSpan().ContainsAnyExcept((byte)0, (byte)1)) Fail("invalidBoolean");
+            nodes[id] = new LegacyArray(lengths, lower, type, info, count, raw, null, offset);
             return;
         }
         var values = new Dictionary<long, LegacyValue>();
@@ -210,10 +206,11 @@ internal sealed class LegacyNrbfReader
         value = LegacyValue.Null;
         run = 0;
         if (depth > limits.Depth) Fail("depthLimit");
-        int offset, kind;
+        long offset;
+        int kind;
         while (true)
         {
-            offset = pos;
+            offset = data.Position;
             kind = Byte();
             recordCounts[kind] = recordCounts.GetValueOrDefault(kind) + 1;
             if (++records > limits.Records) Fail("recordLimit");
@@ -321,9 +318,7 @@ internal sealed class LegacyNrbfReader
                 return false;
             }
             default:
-                pos = offset;
-                Fail("unsupportedRecord:" + kind);
-                return false;
+                throw new LegacySaveFormatException("unsupportedRecord:" + kind, offset);
         }
     }
 }
