@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
 
 namespace FreeTrain.Online.Server;
@@ -48,19 +49,24 @@ internal static class ImportJobWorker
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            var (code, detail) = ex switch
-            {
-                WorldLimitException limit => (limit.Message, null),
-                LegacySaveFormatException { Code: "fileLimit" } => ("saveTooLarge", ex.Message),
-                InvalidDataException { Message: "saveArchive" or "saveTooLarge" } => (ex.Message, null),
-                LegacySaveFormatException or LegacyConversionException or InvalidDataException => ("invalidSave", ex.Message),
-                OutOfMemoryException => ("importOutOfMemory", null),
-                _ => ("importFailed", (string?)null),
-            };
+            var (code, detail) = Failure(ex);
             if (code == "importFailed") unexpected(ex);
             await store.WriteStatus(jobId, status with { State = ImportJobState.Failed, ErrorCode = code, ErrorDetail = detail }, cancellation);
         }
     }
+
+    /// <summary>What a failed job reports. The detail is for a file the importer could not follow.</summary>
+    internal static (string Code, string? Detail) Failure(Exception ex) => ex switch
+    {
+        WorldLimitException limit => (limit.Message, null),
+        LegacySaveFormatException { Code: "fileLimit" } => ("saveTooLarge", ex.Message),
+        InvalidDataException { Message: "saveArchive" or "saveTooLarge" } => (ex.Message, null),
+        // Nothing is wrong with the file: its world holds more than a save can.
+        LegacyConversionException { InnerException: { } inner } when MixedWire.IsObjectLimit(inner) => ("worldObjectLimit", null),
+        LegacySaveFormatException or LegacyConversionException or InvalidDataException => ("invalidSave", ex.Message),
+        OutOfMemoryException => ("importOutOfMemory", null),
+        _ => ("importFailed", null),
+    };
 
     /// <summary><c>--import-job DIR [--exit-with-parent] [--plugin-dir DIR]... [--plugin-cache DIR]</c>: converts the job
     /// staged in a <see cref="LocalImportStore"/> directory. The outcome is in the job's status, not the exit code.</summary>

@@ -1,8 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
+using FreeTrain.Online.Server;
 using FreeTrain.Online.Simulation;
 using Xunit;
 
@@ -17,6 +19,8 @@ public sealed class LegacyFreeTrainTests
     private const string Ex = "freetrainex-20050903", Original = "freetrain-20070604";
     // Not in the repository: a 330 MB FreeTrain Ex save of a 1000 × 1000 map from 2008.
     private const string Horitake = "tmp/堀竹鉄道株式会社.ftgt";
+    // Not in the repository: a map of FreeTrain Ex's signal test build of March 2008.
+    private const string Signals = "tmp/新信号システム導入マップ.ftgd";
     private const string FenceId = "{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0";
 
     private static readonly Lazy<LegacyContributionCatalog> catalog = new(() =>
@@ -131,6 +135,18 @@ public sealed class LegacyFreeTrainTests
         var world = Build(analysis.Plan);
         Assert.Equal(1000, world.State!.World.Terrain.Space.HorizontalSize);
         Assert.Equal(7, world.Notes.Count(n => n.Detail.StartsWith("terrace buried", StringComparison.Ordinal)));
+    }
+
+    [LegacySampleFact(Signals)]
+    public void TheMapOfTheSignalTestBuildConverts()
+    {
+        var analysis = Analyse(File.ReadAllBytes(PathOf(Signals)), Path.GetFileName(Signals));
+        Assert.Equal("freetrain.world.rail.signal.passmonitor.RelationHolder", Assert.Single(analysis.Model.Omissions).TypeName);
+        // 22 signals, 25 monitoring points and an ordinary signal of an optional plugin.
+        Assert.Equal(48, analysis.Plan.Removals.Count(r => r.Kind == LegacyObjectKind.Signal));
+        Assert.Equal(48, analysis.Plan.Adjustments.Count(a => a.Kind == LegacyAdjustmentKind.PlainTrack));
+        Assert.Equal(1823, analysis.Model.Development.Ulvs.Count);
+        Assert.True(analysis.Plan.Valid);
     }
 
     // ------------------------------------------------------------------ what FreeTrain saves differently
@@ -302,5 +318,116 @@ public sealed class LegacyFreeTrainTests
         Assert.True(count > 0);
         var omission = Assert.Single(LegacyWorldMapper.Map(LegacyImport.Read(data)).Omissions);
         Assert.Equal((Encoding.ASCII.GetString(renamed), LegacyOmissionReason.UnknownPlacedType, "World.otherObjects"), (omission.TypeName, omission.Reason, omission.Where));
+    }
+
+    /// <summary>The Ex sample as read, with one object of a class it does not have.</summary>
+    private static LegacySaveDocument Declaring(string type, params (string Name, LegacyBinaryType Type, LegacyTypeInfo Info, LegacyValue Value)[] members)
+    {
+        var d = LegacySaveReader.Read(Sample(Ex + ".ftgd"));
+        var id = d.World.Objects.Keys.Max() + 1;
+        var objects = new Dictionary<int, LegacyNode>(d.World.Objects)
+            { [id] = new LegacyClass(type, null, members.Select(m => new LegacyMember(m.Name, m.Value)).ToArray(), 0) };
+        var layouts = new Dictionary<int, LegacyClassLayout>(d.World.ClassLayouts)
+            { [id] = new(type, null, members.Select(m => m.Name).ToArray(), members.Select(m => m.Type).ToArray(), members.Select(m => m.Info).ToArray()) };
+        return new(d.Encoding, d.Bgm, new(0, 0, d.World.RootId, objects, new(d.World.Libraries), layouts, objects.Count), 0, 0, d.Statistics);
+    }
+
+    [Fact]
+    public void CachedLandValuesAreWidened()
+    {
+        const string ulv = "freetrain.world.development.ULV";
+        var info = new LegacyTypeInfo(LegacyPrimitiveType.Int32, null, null);
+        var world = LegacyImport.Adapt(Declaring(ulv, ("landValue", LegacyBinaryType.Primitive, info, Patch.Int(-7)),
+            ("entityValue", LegacyBinaryType.Primitive, info, Patch.Int(1200))));
+        var lifted = Assert.Single(world.World.Objects.Values.OfType<LegacyClass>(), c => c.TypeName == ulv);
+        Assert.Equal([(LegacyPrimitiveType.Int64, -7L), (LegacyPrimitiveType.Int64, 1200L)], lifted.Members.Select(m => (m.Value.PrimitiveType, m.Value.Int64)));
+    }
+
+    [Fact]
+    public void ADelegateOfAStaticMethodHasNoTarget()
+    {
+        const string holder = "System.DelegateSerializationHolder";
+        var world = LegacyImport.Adapt(Declaring(holder,
+            ("Delegate", LegacyBinaryType.SystemClass, new(LegacyPrimitiveType.None, holder + "+DelegateEntry", null), LegacyValue.Null)));
+        Assert.Contains(world.World.Objects.Values.OfType<LegacyClass>(), c => c.TypeName == holder && c.Members.Count == 1);
+        // ExAV ran on .NET 2.0, which writes the method.
+        Assert.False(LegacyProfileTable.Default.VariableLayouts[holder].Fits(["Delegate"], null));
+    }
+
+    [Theory]
+    [InlineData("passmonitor.PassMonitorSignal")]
+    [InlineData("passmonitor.MonitoringPoint")]
+    [InlineData("blocksystem.BlockSystemSignal")]
+    public void ASignalOfAPluginLeavesPlainTrack(string type)
+    {
+        var patch = new Patch();
+        LegacyValue Object(string name, string member, LegacyValue value) => LegacyValue.Reference(patch.Add(name, (member, value)));
+        // Straight north-south track (pattern 0), the signal facing north.
+        var signal = patch.Add(Rail + "signal." + type, ("pattern", Object(Rail + "RailPattern+ReferenceImpl", "id", Patch.Int(0))),
+            ("type", Object("freetrain.framework.plugin.Contribution+ReferenceImpl", "id", LegacyValue.InlineString("{39356D8C-87AB-479B-AD30-4F46892D6DFE}"))),
+            ("direction", Object("freetrain.world.Direction+ReferenceImpl", "index", Patch.Int(0))));
+        patch.Place(SlopeBase, patch.Add("freetrain.world.TrafficVoxel", ("loc", patch.At(SlopeBase)), ("_railRoad", LegacyValue.Reference(signal))));
+        var model = patch.Map();
+        Assert.Empty(model.Omissions);
+        var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value);
+        Assert.Contains(plan.Removals, r => r.SourceId == signal && r.Kind == LegacyObjectKind.Signal);
+        var rail = Build(plan).State!.World.At(new(SlopeBase.X, SlopeBase.Y, SlopeBase.Z))!.Traffic!.Rail!;
+        Assert.Equal((RailwayHandler.Normal, 0), (RailwayProfiles.Bundled.Resolve(rail.Definition).Handler, rail.Pattern));
+    }
+
+    [Fact]
+    public void ATrainHeldAtAPluginSignalMovesOn()
+    {
+        var patch = new Patch();
+        patch.Change(Rail + "Train", c => c.Members.Select(m => m.Name != "__state" ? m
+            : new LegacyMember(m.Name, LegacyValue.Enum(Rail + "Train+State", LegacyPrimitiveType.Byte, 5))).ToArray());
+        var model = patch.Map();
+        var held = Assert.Single(model.Trains, t => t.State == 5);
+        var built = Build(LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value));
+        var id = built.Identities[held.SourceId]; var session = built.State!;
+        Assert.Equal(TrainOperationalState.StoppingAtSignal, session.World.Fleet!.Train(id).State);
+        for (var minute = 0; minute < 60; minute++) session.AdvanceOneMinute();
+        Assert.NotEqual(TrainOperationalState.StoppingAtSignal, session.World.Fleet!.Train(id).State);
+    }
+
+    [Fact]
+    public void TerrainAboveTheGroundIsLeftOut()
+    {
+        var patch = new Patch();
+        var fence = LegacyValue.Reference(patch.Add("freetrain.framework.plugin.Contribution+ReferenceImpl", ("id", LegacyValue.InlineString(FenceId))));
+        var slope = patch.Add("freetrain.world.terrain.MountainVoxel", ("loc", patch.At(SlopeBase)), ("heightData", Patch.Int(0x1234)), ("treePrice", Patch.Int(0)),
+            ("owned", LegacyValue.Primitive(LegacyPrimitiveType.Boolean, 0)), ("fence", LegacyValue.Reference(patch.AddArray(4, new() { [1] = fence }))));
+        patch.Place(SlopeBase, slope);
+        var model = patch.Map();
+        Assert.Empty(model.Omissions);
+        var world = Build(LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value));
+        Assert.StartsWith("mountain voxel off ground level", Assert.Single(world.Notes, n => n.SourceId == slope).Detail);
+        Assert.Empty(world.State!.World.City!.State.Fences);
+    }
+
+    [Fact]
+    public void AMapWithTooManyObjectsIsNotAnInvalidSave()
+    {
+        var patch = new Patch();
+        var model = patch.Map();
+        var space = new WorldSpace(model.Size.X, model.Size.Y, model.Size.Z);
+        var taken = model.Voxels.Select(v => v.Location).ToHashSet();
+        var added = 0;
+        for (var v = 0; v < space.VerticalSize && added <= ProtocolIdentity.MaximumRailwayVoxels; v++)
+            for (var h = 0; h < space.HorizontalSize && added <= ProtocolIdentity.MaximumRailwayVoxels; h++)
+            {
+                var ground = model.GroundLevels[h * space.VerticalSize + v];
+                var at = space.ToLocation(new(h, v, ground));
+                var p = new LegacyLocation(at.X, at.Y, at.Z);
+                if (ground < model.WaterLevel || taken.Contains(p)) continue;
+                patch.Place(p, patch.Add("freetrain.world.land.LandPropertyVoxel", ("loc", patch.At(p)), ("fence", LegacyValue.Null)));
+                added++;
+            }
+        Assert.Equal(ProtocolIdentity.MaximumRailwayVoxels + 1, added);
+        model = patch.Map();
+        var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value);
+        var refused = Assert.Throws<LegacyConversionException>(() => Build(plan));
+        Assert.Equal(("worldObjectLimit", null), ImportJobWorker.Failure(refused));
+        Assert.Equal("invalidSave", ImportJobWorker.Failure(new LegacyConversionException("conversion: other")).Code);
     }
 }

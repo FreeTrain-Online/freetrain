@@ -73,7 +73,6 @@
   "freetrain.world.development.DevelopmentAlgorithm": "exav-2.1.1.12",
   "freetrain.world.development.LandValue": "exav-2.1.1.12",
   "freetrain.world.development.SearchPlan": "exav-0.4",
-  "freetrain.world.development.ULV": "exav-2.1.1.12",
   "freetrain.world.land.StaticLandVoxel": "exav-0.4",
   "freetrain.world.land.creek.eikichiya.CreekVoxel": "exav-0.4",
   "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail": "exav-0.4",
@@ -127,6 +126,12 @@
   "freetrain.world.terrain.terrace.TerraceVoxel": "exav-0.4"
  },
  "layouts": {
+  "freetrain.world.development.ULV": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {"evidence": "sample", "members": [["landValue", "p", 8], ["entityValue", "p", 8]]}
+   ]
+  },
   "System.Collections.Comparer": {
    "assembly": null,
    "variants": [

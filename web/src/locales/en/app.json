@@ -145,6 +145,7 @@
   "importBusy": "The server is already loading another map. Try again when it has finished.",
   "importStale": "The server was updated after this file was checked. Choose the file again.",
   "importFailed": "The file could not be converted. The current game is unchanged.",
+  "importObjectLimit": "This map has more than 8,192 objects, the most a world can hold. The current game is unchanged.",
   "importOutOfMemory": "The server does not have enough memory to convert this file. The current game is unchanged.",
   "importPhase_upload": "Sending the file",
   "importPhase_read": "Reading the save",

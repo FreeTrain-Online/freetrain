@@ -56,7 +56,12 @@ public static partial class LegacyPortWorldBuilder
             foreach (var m in w.Mountains)
             {
                 var p = L(m.Location);
-                if (Ground(p) != p.Z) throw new ArgumentException($"mountain voxel {m.SourceId} at {m.Location} is not at ground level {Ground(p)}");
+                if (Ground(p) != p.Z)
+                {
+                    // Terrain tools could stack slopes above the ground; the port has one ground per tile.
+                    Note(LegacyPortNoteKind.UnrepresentedState, m.SourceId, m.Location, $"mountain voxel off ground level {Ground(p)}: left out");
+                    continue;
+                }
                 var corners = new QuarterCorners(m.NorthEast, m.SouthEast, m.SouthWest, m.NorthWest);
                 if (m.TreePrice != 0) Note(LegacyPortNoteKind.UnrepresentedState, m.SourceId, m.Location, $"mountain tree price {m.TreePrice}: ExAV trees on mountains are forest voxels in the port");
                 var id = Allocate(m.SourceId);
@@ -73,7 +78,11 @@ public static partial class LegacyPortWorldBuilder
                     Note(LegacyPortNoteKind.UnrepresentedState, t.SourceId, t.Location, $"terrace buried under ground {Ground(p)}: plain ground");
                     continue;
                 }
-                if (Ground(p) != p.Z + 1) throw new ArgumentException($"terrace {t.SourceId} at {t.Location} is not one below ground {Ground(p)}");
+                if (Ground(p) != p.Z + 1)
+                {
+                    Note(LegacyPortNoteKind.UnrepresentedState, t.SourceId, t.Location, $"terrace off ground level {Ground(p)}: left out");
+                    continue;
+                }
                 var hs = t.Heights;
                 var id = Allocate(t.SourceId);
                 // TerraceVoxel.isOwned is false.

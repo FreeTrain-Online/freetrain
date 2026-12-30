@@ -47,7 +47,7 @@ internal sealed record LegacyVariableLayout(IReadOnlyList<LegacyLayoutMember> Fi
     private bool FitsThis(IReadOnlyList<string> names, IReadOnlyList<LegacyMemberKind>? kinds)
     {
         var rest = names.Count - Fixed.Count;
-        if (rest < Repeated.Count || rest % Repeated.Count != 0) return false;
+        if (Repeated.Count == 0 ? rest != 0 : rest < Repeated.Count || rest % Repeated.Count != 0) return false;
         for (var i = 0; i < names.Count; i++)
         {
             var expected = i < Fixed.Count ? Fixed[i] : Repeated[(i - Fixed.Count) % Repeated.Count];
@@ -111,9 +111,16 @@ internal sealed class LegacyProfileTable
                 : new(added.Name, added.Value.GetProperty("assembly").GetString(), variants.ToArray());
         }
         Layouts = layouts;
-        // .NET 1.1 wrote a delegate's targets without their methods, which the entries name either way.
-        VariableLayouts = exav.VariableLayouts.ToDictionary(p => p.Key,
-            p => p.Value with { Or = p.Value with { Repeated = p.Value.Repeated.Where(m => m.Name.StartsWith("target", StringComparison.Ordinal)).ToArray() } });
+        // .NET 1.1 wrote a delegate's targets without their methods, which the entries name either way, and no target
+        // at all for a static method.
+        VariableLayouts = exav.VariableLayouts.ToDictionary(p => p.Key, p => p.Value with
+        {
+            Or = p.Value with
+            {
+                Repeated = p.Value.Repeated.Where(m => m.Name.StartsWith("target", StringComparison.Ordinal)).ToArray(),
+                Or = p.Value with { Repeated = [] },
+            },
+        });
         Enums = exav.Enums.Concat(ReadEnums(root)).ToDictionary(StringComparer.Ordinal);
         WorldType = exav.WorldType;
         BgmElement = exav.BgmElement;

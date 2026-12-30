@@ -64,6 +64,8 @@ internal static class LegacyLayoutAdapters
             [("repeatHandler1", Rule.Default), ("repeatHandler24", Rule.Default), ("repeatHandler1just", Rule.Default),
              ("repeatHandler24just", Rule.Default), ("speciallisteners", Rule.Default)],
         ["freetrain.world.rail.Train"] = [("boughtThisTrain", Rule.Default), ("_forwarding", Rule.Default)],
+        // Int32 → Int64, as finalPrice: ExAV widened the land values.
+        ["freetrain.world.development.ULV"] = [("landValue", Rule.Widen), ("entityValue", Rule.Widen)],
     };
 
     /// <summary>The summary view each repaired TransactionHistory member holds.</summary>

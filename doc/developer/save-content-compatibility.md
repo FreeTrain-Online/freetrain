@@ -57,6 +57,11 @@ What these saves do differently:
   ExAV save it rejects the file.
 - A tile can hold several stacked terraces. The game keeps the top one.
 - Files written on .NET 1.1 use older forms of delegates and empty lists.
+- Cached land values are Int32. ExAV saves them as Int64.
+- Mountain slopes and terraces can stand off the ground level. The game has one ground level per tile, so the
+  converter leaves them out, with a note in the report.
+- Test builds have signals of their own (`signal.passmonitor.*`, `signal.blocksystem.*`). Such a signal becomes
+  plain track, as one of a missing plugin does, and a train held at it starts again.
 
 Many FreeTrain Ex worlds use plugins that are now in AdditionalPluginSet. Without that pack their
 objects are omitted and named in the report.
@@ -71,7 +76,8 @@ The Owner confirms the report, and the server loads the converted Save 16 file.
 No upload may exceed 256 MiB, but the input may be a zip archive, in which such a SOAP save takes a few MiB. The
 archive must hold exactly one `.ftgd`, `.ftgt` or `.json` file, unencrypted; other and hidden files are ignored. The converter
 unpacks it on disk, up to `LegacyImport:MaximumBytes`, and otherwise fails the job with `saveArchive` or
-`saveTooLarge`. The digest is that of the save, not of the archive. The browser looks into a zip archive first
+`saveTooLarge`. A map with more objects than a world may hold
+fails with `worldObjectLimit`. The digest is that of the save, not of the archive. The browser looks into a zip archive first
 ([`save-archive.ts`](../../web/src/lib/save-archive.ts)): one with a `.json` save is unpacked there, and only that save is sent, to the
 ordinary save endpoints.
 

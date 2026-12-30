@@ -72,6 +72,9 @@ public static partial class LegacyPortWorldBuilder
                     "StoppingAtStation" => TrainOperationalState.StoppingAtStation,
                     "StoppingAtSignal" => TrainOperationalState.StoppingAtSignal,
                     "EmergencyStopping" => TrainOperationalState.EmergencyStopping,
+                    // FreeTrain Ex's signal test build of 2008: held at a pass-monitor signal. The signal is plain track here,
+                    // so the train's next clock call moves it on.
+                    "5" => TrainOperationalState.StoppingAtSignal,
                     _ => throw new ArgumentException($"train {t.SourceId} state {t.StateName} has no port state"),
                 };
                 var group = t.GroupId is { } g && groupIds.TryGetValue(g, out var gid) ? gid : groupIds[w.RootTrainGroupId];

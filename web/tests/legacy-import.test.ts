@@ -71,13 +71,14 @@ Deno.test('a reloaded page rejoins the job, and confirming ends it', () => withS
 }));
 
 Deno.test('a page lost during the upload, an expired job and a server failure end the import', async () => {
-  for (const [answer, code] of [
+  for (const [answer, code, reported] of [
     [() => Response.json({ state: 'created' }), 'importInterrupted'],
     [() => Response.json({ code: 'missingJob' }, { status: 404 }), 'importInterrupted'],
     [() => Response.json({ state: 'failed' }), 'importOutOfMemory'],
+    [() => Response.json({ state: 'failed' }), 'importObjectLimit', 'worldObjectLimit'],
   ] as const) await withServer({
     [`GET /${id}`]: [answer], [`DELETE /${id}`]: [gone],
-    [`GET /${id}/events`]: [() => lines({ error: { code: 'importOutOfMemory' } })],
+    [`GET /${id}/events`]: [() => lines({ error: { code: reported ?? code } })],
   }, async calls => {
     sessionStorage.setItem(key, JSON.stringify({ id, name: 'city.ftgd' }));
     const module = await page();

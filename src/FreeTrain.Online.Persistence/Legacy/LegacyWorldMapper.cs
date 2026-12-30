@@ -91,6 +91,16 @@ public static class LegacyWorldMapper
         [Rail + "FatPlatform+RailRoadImpl"] = LegacyRailKind.PlatformLane,
     };
 
+    /// <summary>The signals of nanashi's PassMonitorSignal and BlockSystem plugins: ordinary straight track with a
+    /// <c>type</c> and a <c>direction</c>, as <c>SignalRailRoad</c>. The port has no such signals, so the cascade leaves
+    /// plain track (D1); without this the rails would go too. Neither plugin is part of ExAV's source.</summary>
+    internal static readonly IReadOnlySet<string> PluginSignalTypes = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Rail + "signal.passmonitor.PassMonitorSignal",
+        Rail + "signal.passmonitor.MonitoringPoint",
+        Rail + "signal.blocksystem.BlockSystemSignal",
+    };
+
     internal static readonly IReadOnlyDictionary<string, LegacyAccessoryKind> AccessoryTypes = new Dictionary<string, LegacyAccessoryKind>(StringComparer.Ordinal)
     {
         [Rail + "pole.ElectricPole"] = LegacyAccessoryKind.ElectricPole,
@@ -563,7 +573,8 @@ public static class LegacyWorldMapper
             if (Object(c, "_railRoad", optional: true) is { } r)
             {
                 var id = Ref(c, "_railRoad")!.Value;
-                if (!RailTypes.TryGetValue(r.TypeName, out var kind)) Omit(id, r.TypeName, LegacyOmissionReason.UnknownPlacedType, "TrafficVoxel._railRoad", v.Location);
+                var kind = LegacyRailKind.Signal;
+                if (!PluginSignalTypes.Contains(r.TypeName) && !RailTypes.TryGetValue(r.TypeName, out kind)) Omit(id, r.TypeName, LegacyOmissionReason.UnknownPlacedType, "TrafficVoxel._railRoad", v.Location);
                 else Guard(id, r, "TrafficVoxel._railRoad", v.Location, () => rail = MapRail(id, r, kind, v.Location));
             }
             if (Object(c, "_road", optional: true) is { } road0)
@@ -610,7 +621,12 @@ public static class LegacyWorldMapper
                 case LegacyRailKind.Tunnel:
                     return rail with { PictureIndex = (int)Long(r, "pictureIndex"), TunnelHeights = Bytes(r, "heights"), TunnelSide = Direction(r, "sOrW") };
                 case LegacyRailKind.Signal:
-                    return rail with { SignalContribution = ContributionMember(r, "type", id), SignalDirection = Direction(r, "direction") };
+                    return rail with
+                    {
+                        SignalContribution = ContributionValue(Find(r, "type") ?? throw Missing(r, "type"), id, r.TypeName, "type",
+                            ContributionSlots[(Rail + "signal.SignalRailRoad", "type")], r),
+                        SignalDirection = Direction(r, "direction"),
+                    };
                 case LegacyRailKind.PlatformLane:
                     rail = rail with { PlatformId = Ref(r, "owner") ?? throw Missing(r, "owner"), LaneIndex = (int)Long(r, "index") };
                     if (r.TypeName != Rail + "ThinPlatform+RailRoadImpl") return rail;

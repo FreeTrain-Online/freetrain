@@ -115,8 +115,8 @@ public static partial class LegacyPortWorldBuilder
                     fences.Add(new(host, p, side, d.Reference));
                 }
             }
-            foreach (var m in w.Mountains) Fences(m.SourceId, m.Location, m.Fences);
-            // A buried terrace (Terrain) is not in the world, nor are its fences.
+            // A slope off the ground or a buried terrace (Terrain) is not in the world, nor are its fences.
+            foreach (var m in w.Mountains.Where(m => owners.ContainsKey(L(m.Location)))) Fences(m.SourceId, m.Location, m.Fences);
             foreach (var t in w.Terraces.Where(t => owners.ContainsKey(L(t.Location)))) Fences(t.SourceId, t.Location, t.Fences);
             foreach (var t in w.Traffic) Fences(t.SourceId, t.Location, t.Fences);
             foreach (var d in w.DerivedVoxels) Fences(d.SourceId, d.Location, d.Fences);
