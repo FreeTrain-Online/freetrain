@@ -49,10 +49,10 @@ export function trainStripGroups(read: ReadState, rootLabel: string): TrainStrip
   return shown;
 }
 
-/** How many trains are in each state, in the fixed state order; states without a train are left out. */
+/** How many trains are in each state, in the fixed state order; a state without a train counts 0, so the line keeps its layout. */
 export function trainStripCounts(groups: readonly TrainStripGroup[]): { state: TrainStripState; count: number }[] {
   const entries = groups.flatMap(g => g.entries);
-  return trainStripStates.map(state => ({ state, count: entries.filter(e => e.state === state).length })).filter(c => c.count);
+  return trainStripStates.map(state => ({ state, count: entries.filter(e => e.state === state).length }));
 }
 
 /** The middle of the train's head cell on the minimap; a train outside the map is held at the edge. */

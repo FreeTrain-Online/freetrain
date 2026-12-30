@@ -63,9 +63,6 @@ input[type="range"] { padding: 0; }
 .tool-flyout { position: absolute; inset-block-start: var(--flyout-y, 0); inset-inline-start: var(--strip); max-width: calc(100% - var(--strip) - 8px); display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--ui-menu-bar); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 32; }
 .tool-flyout button { flex: none; width: calc(var(--strip) - 7px); font-size: 19px; }
 .tool-flyout button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
-/* P9-03-A12: the three train buttons read as one split button. */
-.fleet-buttons { display: flex; flex-direction: column; flex-shrink: 0; }
-.fleet-buttons button + button { border-block-start-width: 0; }
 .primary-panel, .tool-card, .game-menu, .session-dialog { background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .primary-panel { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: min(var(--panel-width, var(--panel)), calc(100% - var(--strip) - 16px)); max-height: calc(100% - 60px); display: flex; flex-direction: column; z-index: 30; }
 .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 4px; color: #fff; background: var(--ui-title-bar); flex-shrink: 0; }
@@ -250,8 +247,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .tool-strip button { width: var(--target); }
   .tool-flyout { inset-block-start: var(--strip); inset-inline-start: var(--flyout-x, 0); max-width: 100%; }
   .tool-flyout button { width: var(--target); }
-  .fleet-buttons { flex-direction: row; }
-  .fleet-buttons button + button { border-block-start-width: 1px; border-inline-start-width: 0; }
   .map-viewport { inset: var(--strip) 0 0; }
   .primary-panel { width: calc(100% - 16px); inset-block-start: auto; inset-block-end: 52px; max-height: calc(100% - var(--strip) - 60px); }
   .tool-card { inset-inline-start: 8px; width: calc(100% - 16px); max-height: 58%; }

@@ -25,7 +25,7 @@ Deno.test('dragging the thumb is the inverse of placing it', () => {
 });
 Deno.test('every scrolling frame uses the shared bar, or is a panel, toolbar or text named here', async () => {
   // Whole panels and their columns, dialogs and menus, toolbars, running text and the credits roll keep native scrolling.
-  const native = ['.tool-strip', '.panel-body', '.tool-card', '.game-menu', '.fleet-placement .fleet-details', '.fleet-sidebar, .fleet-details',
+  const native = ['.tool-strip', '.catalog-strip-options', '.panel-body', '.tool-card', '.game-menu', '.fleet-placement .fleet-details', '.fleet-sidebar, .fleet-details',
     '.error-details', '.roll', '.full', ':global(.decision-dialog:has(iframe) .panel-body)', '.task-review', '.table-scroll@SubsidiaryMarket.svelte'];
   const shared = ['.train-strip-cells', '.catalog-content', '.rail-losses', '.fleet-sidebar .catalog', '.catalog-tree-region', '.account-list', '.table-scroll',
     '.bank-review .details', '.diagram-list', '.import-rules', '.legacy-counts', '.prices', '.holdings-list', '.shares-list', '.stock-description'];

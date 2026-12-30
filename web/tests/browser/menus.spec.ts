@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {closeMenus,closePanel,openMenu,openPanel,ready,setHeightCut} from './browser-helpers.ts';
+import {closeMenus,closePanel,fleetButton,openMenu,openPanel,ready,setHeightCut,toolFlyout} from './browser-helpers.ts';
 import {menuBar,menuBarOf} from '../../src/lib/game-ui.ts';
 // P9-03 (MAN-A01): ExAV's seven menus in source order under four launchers (command-bar
 // buttons where they fit, Menu ▾ listing them on narrow layouts); every tool
@@ -207,10 +207,10 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
    await expect(page.locator('#primary-panel h2')).toHaveText(en.fleet);
    await expect(page.locator('#primary-panel').getByRole('button',{name:new RegExp('^'+tab.replace(/[()]/g,'\\$&'))})).toHaveAttribute('aria-pressed','true');
   }
-  // P9-03-A12: each train tool strip button opens the page its Railway item opens.
+  // P9-03-A12: each choice of the strip's Trains toolbar opens the page its Railway item opens.
   await page.locator('#primary-panel .panel-title button:last-child').click();
   for(const [label,tab] of [[en.trainPlacementTool,en.ownedStock],[en.trainTradingTool,en.stockPurchase],[en.trainDiagramTool,en.controllerManager]] as const){
-   await page.locator('.tool-strip').getByRole('button',{name:label,exact:true}).click();
+   await fleetButton(page).click();await toolFlyout(page).getByRole('button',{name:label,exact:true}).click();
    await expect(page.locator('#primary-panel').getByRole('button',{name:new RegExp('^'+tab)})).toHaveAttribute('aria-pressed','true');
   }
   await page.locator('#primary-panel .panel-title button:last-child').click();

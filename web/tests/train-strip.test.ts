@@ -18,7 +18,7 @@ Deno.test('trains keep the selector order, a group\'s own trains stay together, 
     trains: [train('20', '2', 'moving'), train('11', '1', 'emergencystopping'), train('10', '1', 'unplaced')] });
   const groups = trainStripGroups(read, 'All');
   assert.deepEqual(groups.map(g => [g.name, g.entries.map(e => `${e.number}:${e.id}:${e.state}`)]), [['All', ['1:10:unplaced', '2:11:emergency']], ['Night', ['3:20:moving']]]);
-  assert.deepEqual(trainStripCounts(groups), [{ state: 'moving', count: 1 }, { state: 'emergency', count: 1 }, { state: 'unplaced', count: 1 }]);
+  assert.deepEqual(trainStripCounts(groups), [{ state: 'moving', count: 1 }, { state: 'waiting', count: 0 }, { state: 'signal', count: 0 }, { state: 'emergency', count: 1 }, { state: 'unplaced', count: 1 }]);
   // A sale leaves no entry behind; a world without a fleet has no strip.
   assert.deepEqual(trainStripGroups(world({ ...read.mixed!.fleet!, trains: [] }), 'All'), []);
   assert.deepEqual(trainStripGroups({ ...passengers, mixed: undefined } as unknown as Snapshot, 'All'), []);

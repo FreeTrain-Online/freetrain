@@ -9,8 +9,9 @@
   $effect(() => {
     void title;
     void tick().then(() => {
-      // Changing locale must not pull focus out of a field the player is editing.
-      if (heading && !heading.closest('#primary-panel')?.contains(document.activeElement)) heading.focus({ preventScroll: true });
+      // Changing locale must not pull focus out of a field the player is editing, nor opening Trains
+      // by keyboard out of the strip toolbar that opened with it.
+      if (heading && !document.activeElement?.closest('#primary-panel, #tool-flyout')) heading.focus({ preventScroll: true });
     });
   });
 </script>

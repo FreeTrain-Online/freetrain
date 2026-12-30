@@ -10,7 +10,7 @@ test('keyboard toolbars, native editing, Escape layers and deliberate map focus'
   await expect(page.locator('#game-menu button').last()).toBeFocused();
   await page.keyboard.press('Escape'); await expect(game).toBeFocused();
   const inspect = page.getByRole('button',{name:'Inspect',exact:true}); await inspect.focus();
-  for(const name of ['Train placement','Train trading','Diagram settings']){await page.keyboard.press('ArrowDown'); await expect(page.getByRole('button',{name,exact:true})).toBeFocused();}
+  await page.keyboard.press('ArrowDown'); await expect(page.getByRole('button',{name:'Trains',exact:true})).toBeFocused();
   await page.keyboard.press('ArrowDown'); await expect(page.getByRole('button',{name:'Track',exact:true})).toBeFocused();
   // Track opens its toolbar; choosing the task there moves to the map.
   await page.keyboard.press('Enter'); await expect(toolFlyout(page).locator('[data-strip-item="build"]')).toBeFocused();

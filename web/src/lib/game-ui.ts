@@ -257,8 +257,9 @@ const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
 // plugins declare no road accessory, so that task shows only while an enabled optional pack
 // supplies one.
 // P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
-// ダイアグラム設定; toolbar order) sit after Inspect and open the Trains panel on the page
-// their Rail menu items open (Owned trains, Buy trains, Diagrams).
+// ダイアグラム設定; toolbar order) open the Trains panel on the page their Rail menu items open
+// (Owned trains, Buy trains, Diagrams). Since 30 December 2026 (owner direction) they are the
+// toolbar of one Trains button after Inspect, which works like the groups of tasks below.
 export const fleetStrip = [
   { tab: 'owned', label: 'trainPlacementTool', icon: 'trainPlacement' },
   { tab: 'purchase', label: 'trainTradingTool', icon: 'trainTrading' },

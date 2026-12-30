@@ -298,9 +298,10 @@ export async function openDiagramLocations(manager: Locator, text: Record<string
 export async function openPanel(page: Page, id: string, language = 'en') {
   const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新規作成'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物類別一覧'], saves: ['Open and save', '開く・保存'], view: ['Display', '表示'], settings: ['Options', 'オプション'], sound: ['Music & sound effects', '音楽・効果音'], development: ['City growth parameters', '発展パラメータ調整'], accounts: ['Sales report', '売上情報'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank', '銀行'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '証券会社'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Online help', 'オンラインヘルプ'] };
   await closePanel(page);
-  // P9-03-A12: Train trading opens Trains on its purchase page.
+  // P9-03-A12: Train trading, in the Trains button's toolbar, opens Trains on its purchase page.
   if (id === 'fleet') {
-    await page.locator('.tool-strip button[data-fleet-tab="purchase"]').click();
+    await fleetButton(page).click(); await toolFlyout(page).locator('button[data-fleet-tab="purchase"]').click();
+    await expect(toolFlyout(page)).toHaveCount(0);
     await expect(page.locator('.primary-panel h2')).toHaveText(labels[id][language === 'ja' ? 1 : 0]);
     return;
   }
@@ -320,6 +321,8 @@ export async function openPanel(page: Page, id: string, language = 'en') {
 // The strip button of the group holding a task, and the group's open horizontal toolbar.
 export const stripButton = (page: Page, tool: Tool) => page.locator(`.tool-strip button[data-tools~="${tool}"]`);
 export const toolFlyout = (page: Page) => page.locator('#tool-flyout');
+// The strip's Trains button, whose toolbar holds the pages of the Trains panel.
+export const fleetButton = (page: Page) => page.locator('.tool-strip button[data-strip="fleet"]');
 // The menu item opening a task (the source's toolbar/menu equivalence, MAN-A01).
 async function taskMenuItem(page: Page, tool: Tool, tap = false) {
   const source = (toolbarMenu as Record<string, string>)[tool];

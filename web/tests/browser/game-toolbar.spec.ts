@@ -1,54 +1,81 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wideMovingFleetSave } from '../helpers/moving-fleet-save.ts';
 import { test, expect } from './fixtures.ts';
-import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton, stepClock, toolFlyout } from './browser-helpers.ts';
+import { canonicalState, chooseClock, closeMenus, expectTask, fleetButton, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton, stepClock, toolFlyout } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
-// P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
-// ダイアグラム設定) open Trains on the page of their Rail menu items; the pressed one closes it.
-test('the train buttons open their Trains pages in English and Japanese and return focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
+// P9-03-A12: ExAV's three train buttons (車両設置, 車両売買, ダイアグラム設定) open Trains on the
+// page of their Rail menu items. Owner direction 30 December 2026: they are the toolbar of one Trains button.
+test('the Trains button opens a toolbar of its pages in English and Japanese and returns focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.goto('/'); await ready(page);
   const pages = { owned: ['Owned trains', '保有車両'], purchase: ['Buy trains', '車両購入'], controllers: ['Diagrams', 'ダイヤグラム管理'] } as const;
+  const trains = fleetButton(page), flyout = toolFlyout(page), panel = page.locator('.primary-panel'), pressed = flyout.locator('button[aria-pressed="true"]');
   for (const locale of ['en', 'ja'] as const) {
     if (locale === 'ja') {
       await openPanel(page, 'settings');
       await page.getByLabel('Language', { exact: true }).selectOption('ja');
-      await page.locator('.primary-panel .panel-title button:last-child').click();
+      await panel.locator('.panel-title button:last-child').click();
     }
     const i = locale === 'ja' ? 1 : 0, title = locale === 'ja' ? '列車' : 'Trains';
-    const group = page.locator('.tool-strip').getByRole('group', { name: title, exact: true });
     const names = locale === 'ja' ? ['車両設置', '車両売買', 'ダイアグラム設定'] : ['Train placement', 'Train trading', 'Diagram settings'];
-    await expect(group.getByRole('button')).toHaveCount(3);
-    expect(await group.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(names);
+    await expect(trains).toHaveAccessibleName(title); await expect(trains).toHaveAttribute('title', title);
+    const openPage = page.locator('.fleet-tabs button[aria-pressed="true"]');
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const [tab, name] of [['owned', names[0]], ['purchase', names[1]], ['controllers', names[2]]] as const) {
-        const button = group.getByRole('button', { name, exact: true });
-        await expect(button).toBeVisible(); await expect(button).toHaveAttribute('title', name);
-        await button.click();
-        await expect(page.locator('.primary-panel h2')).toHaveText(title);
-        await expect(page.locator('.fleet-tabs button[aria-pressed="true"]')).toContainText(pages[tab][i]);
-        await expect(group.locator('button[aria-pressed="true"]')).toHaveAttribute('data-fleet-tab', tab);
+      await expect(trains).toHaveAttribute('aria-expanded', 'false'); await expect(trains).toHaveAttribute('aria-pressed', 'false');
+      // The button opens the first page and the toolbar, in line with the button and on screen.
+      await trains.click();
+      await expect(panel.locator('h2')).toHaveText(title); await expect(openPage).toContainText(pages.owned[i]);
+      await expect(trains).toHaveAttribute('aria-expanded', 'true'); await expect(trains).toHaveAttribute('aria-pressed', 'true');
+      expect(await flyout.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(names);
+      await expect(pressed).toHaveAttribute('data-fleet-tab', 'owned');
+      const box = (await flyout.boundingBox())!, first = (await pressed.boundingBox())!, origin = (await trains.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(width === 1280 ? first.y - origin.y : first.x - origin.x)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: testInfo.outputPath(`trains-toolbar-${locale}-${width}.png`) });
+      // A choice closes the toolbar and opens its page; the button brings the toolbar back over the panel.
+      for (const [tab, name] of [['purchase', names[1]], ['controllers', names[2]], ['owned', names[0]]] as const) {
+        await flyout.getByRole('button', { name, exact: true }).click();
+        await expect(flyout).toHaveCount(0); await expect(openPage).toContainText(pages[tab][i]);
+        await trains.click();
+        await expect(pressed).toHaveAttribute('data-fleet-tab', tab); await expect(openPage).toContainText(pages[tab][i]);
       }
-      // Another button switches the page in place; the pressed one closes the panel.
-      const diagram = group.getByRole('button', { name: names[2], exact: true });
-      await diagram.click();
-      await expect(page.locator('.primary-panel')).toHaveCount(0);
-      await expect(diagram).toBeFocused(); await expect(diagram).toHaveAttribute('aria-pressed', 'false');
-      // A page chosen inside the panel presses its button.
-      await group.getByRole('button', { name: names[1], exact: true }).click();
-      await page.locator('.fleet-tabs button').nth(0).click();
-      await expect(group.locator('button[aria-pressed="true"]')).toHaveAttribute('data-fleet-tab', 'owned');
-      await page.locator('.primary-panel .panel-title button:last-child').click();
-      await expect(group.locator('button[aria-pressed="true"]')).toHaveCount(0);
+      // With the toolbar open the button closes the panel.
+      await trains.click();
+      await expect(panel).toHaveCount(0); await expect(flyout).toHaveCount(0);
+      await expect(trains).toBeFocused(); await expect(trains).toHaveAttribute('aria-pressed', 'false');
+      // A press in the panel closes the toolbar and still reaches the panel.
+      await trains.click(); await page.locator('.fleet-tabs button').last().click();
+      await expect(flyout).toHaveCount(0); await expect(openPage).toContainText(pages.controllers[i]);
+      // Escape closes the toolbar, then the panel.
+      await trains.click(); await expect(pressed).toHaveAttribute('data-fleet-tab', 'controllers');
+      await page.keyboard.press('Escape'); await expect(flyout).toHaveCount(0); await expect(panel).toBeVisible();
+      await page.keyboard.press('Escape'); await expect(panel).toHaveCount(0);
     }
     // Railway's train items are named for their source pages, never "Trains".
     await openMenu(page, 'rail');
     await expect(page.locator('#game-menu').getByRole('button', { name: title, exact: true })).toHaveCount(0);
     await closeMenus(page);
   }
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.screenshot({ path: testInfo.outputPath('trains-toolbar.png') });
+});
+
+test('the keyboard moves through the Trains toolbar into the panel and back', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const trains = fleetButton(page), flyout = toolFlyout(page), panel = page.locator('.primary-panel');
+  await trains.focus(); await page.keyboard.press('Enter');
+  await expect(panel.locator('h2')).toHaveText('Trains');
+  await expect(flyout.getByRole('button', { name: 'Train placement', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowRight'); await expect(flyout.getByRole('button', { name: 'Train trading', exact: true })).toBeFocused();
+  // Escape returns to the button and keeps the panel.
+  await page.keyboard.press('Escape'); await expect(flyout).toHaveCount(0); await expect(trains).toBeFocused(); await expect(panel).toBeVisible();
+  await page.keyboard.press('Enter'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
+  await expect(flyout).toHaveCount(0); await expect(panel.locator('h2')).toBeFocused();
+  await expect(page.locator('.fleet-tabs button[aria-pressed="true"]')).toContainText('Diagrams');
+  await page.keyboard.press('Escape'); await expect(panel).toHaveCount(0); await expect(trains).toBeFocused();
+  // A task's group takes over from the Trains toolbar.
+  await trains.click(); await stripButton(page, 'build').click();
+  await expect(panel).toHaveCount(0); await expect(flyout.getByRole('button', { name: 'Slope', exact: true })).toBeVisible();
+  await trains.click(); await expect(flyout.getByRole('button', { name: 'Train trading', exact: true })).toBeVisible();
 });
 
 // Owner direction 29 December 2026: strip buttons hold groups of tasks. A group opens its first
@@ -56,8 +83,8 @@ test('the train buttons open their Trains pages in English and Japanese and retu
 test('a strip group opens its first task and a toolbar of its tasks, which closes on a choice', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.goto('/'); await ready(page);
   const map = page.locator('canvas.world-canvas'), flyout = toolFlyout(page), heading = page.locator('.tool-card h2');
-  expect(await page.locator('.tool-strip button').evaluateAll(b => b.map(e => e.getAttribute('data-strip') ?? 'trains:' + e.getAttribute('data-fleet-tab')))).toEqual(
-    ['inspect', 'trains:owned', 'trains:purchase', 'trains:controllers', 'build', 'stationary', 'road', 'station', 'land', 'city', 'terrain', 'remove']);
+  expect(await page.locator('.tool-strip button').evaluateAll(b => b.map(e => e.getAttribute('data-strip')))).toEqual(
+    ['inspect', 'fleet', 'build', 'stationary', 'road', 'station', 'land', 'city', 'terrain', 'remove']);
   const track = stripButton(page, 'build'), accessories = stripButton(page, 'stationary'), pressed = flyout.locator('button[aria-pressed="true"]');
   await expect(track).toHaveAttribute('aria-expanded', 'false');
   for (const width of [1280, 390]) {

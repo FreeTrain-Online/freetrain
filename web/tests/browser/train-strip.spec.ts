@@ -37,6 +37,9 @@ test('train strip EN desktop: states, choice, marker, follow, information, keys,
  await expect(strip(page).getByRole('button')).toHaveCount(3);
  await expect(cell(page,'15')).toHaveAccessibleName(`1. TR15 · ${en.stockUnplaced}`);await expect(cell(page,'17')).toHaveAccessibleName(`2. TR17 · ${en.moving}`);
  await expect(caption(page)).toContainText(`${en.moving}: 2`);await expect(marker(page)).toHaveCount(0);
+ // Every state is counted, also at 0, on one line that fits the strip.
+ await expect(caption(page).locator('.train-strip-count')).toHaveCount(5);await expect(caption(page)).toContainText(`${en.fleetSignalWaiting}: 0`);
+ expect(await caption(page).evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  const bar=page.locator('#map-overview').getByTestId('scroll-bar');await expect(bar).toHaveCount(0);
  // Buttons, then the line, then the minimap, all of the minimap's width.
  const [sb,cb,mb]=await Promise.all([strip(page),caption(page),page.getByTestId('minimap')].map(async l=>(await l.boundingBox())!));

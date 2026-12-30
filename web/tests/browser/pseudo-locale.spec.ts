@@ -6,7 +6,7 @@
 // Japanese falls back to English. The longer wording must also fit, as in localization-closure.spec.ts.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from './fixtures.ts';
-import { canonicalState as state, closeMenus, closePanel, localManual, openMenu, showTaskOptions, toolFlyout } from './browser-helpers.ts';
+import { canonicalState as state, closeMenus, closePanel, fleetButton, localManual, openMenu, showTaskOptions, toolFlyout } from './browser-helpers.ts';
 import { overflow } from './layout-checks.ts';
 import { pseudoLocale, pseudoText } from '../../src/lib/pseudo-locale.ts';
 import { menuGroups, toolStrip } from '../../src/lib/game-ui.ts';
@@ -156,6 +156,7 @@ for (const width of [1280, 360]) {
     await checkPages(panel, 'station inspector');
     await closePanel(page);
     // The tool strip's groups and the pages they open.
+    await fleetButton(page).click(); await check(toolFlyout(page), 'strip fleet'); await fleetButton(page).click();
     for (const button of toolStrip) {
       const target = page.locator(`.tool-strip button[data-tools~="${button.members[0]}"]`);
       if (!await target.count()) continue;

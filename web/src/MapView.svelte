@@ -263,8 +263,10 @@
     }, mapViewOptions.showPassengers);
   }
   export function focusMap() { if (live) canvas.focus({ preventScroll: true }); }
+  /** Closes the strip's open horizontal toolbar, if there is one. */
+  export function closeStrip() { if(!stripOpen)return false; stripOpen=undefined; return true; }
   export function escape() {
-    if(stripOpen){stripOpen=undefined;return;}
+    if(closeStrip())return;
     if(tool==='land'&&landControls?.cancelDraft()) {}
     else if(tool==='city'&&cityControls?.cancelDraft()) {}
     else if(tool==='station'&&stationControls?.cancelDraft()) { /* Clear the quote first. */ }
@@ -319,7 +321,9 @@
   // of the group's tasks; choosing one, or working anywhere else, closes that toolbar.
   let stripOpen=$state<string>(),stripElement=$state<HTMLElement>(),flyout=$state<HTMLElement>(),flyoutAt=$state({x:0,y:0});
   const openGroup=$derived(live&&!panel?toolStrip.find(b=>b.id===stripOpen&&b.members.includes(tool)):undefined);
-  $effect(()=>{if(stripOpen&&!openGroup)stripOpen=undefined;});
+  // The Trains button's toolbar holds the pages of the Trains panel, so it stays open over that panel.
+  const fleetId='fleet',fleetOpen=$derived(live&&panel==='fleet'&&stripOpen===fleetId);
+  $effect(()=>{if(stripOpen&&!openGroup&&!fleetOpen)stripOpen=undefined;});
   const stripTarget=(button:StripButton)=>button.members.includes(tool)?tool:button.members[0];
   const currentItem=(button:StripButton)=>activeStripItem(button,tool,tool==='station'?stationControls?.page():tool==='land'?landControls?.editing():undefined);
   const stripLabel=(item:{id:string;label:StripItem['label']})=>reference&&item.id==='inspect'?text.referenceInspect:railway&&item.id==='build'?text.trackTask:reference&&item.id==='build'?text.spatialTarget:text[item.label];
@@ -333,7 +337,7 @@
     const fit=(start:number,room:number)=>Math.max(0,Math.min(start-inset,room));
     flyoutAt={x:fit(at.left-stage.left,stage.width-flyout.offsetWidth),y:fit(at.top-stage.top,stage.height-flyout.offsetHeight)};
   }
-  $effect(()=>{if(openGroup&&flyout)placeFlyout();});
+  $effect(()=>{if((openGroup||fleetOpen)&&flyout)placeFlyout();});
   async function pressStrip(button:StripButton,event:MouseEvent){
     const items=button.items.filter(item=>availability(item.tool)!=='hidden'),active=button.members.includes(tool);
     if(items.length<2){stripOpen=undefined;ontool(stripTarget(button));return;}
@@ -351,6 +355,22 @@
     const current=currentItem(button)?.id===item.id;
     stripOpen=undefined;
     if(current)focusMap();else ontool(item.tool,item.entry,false);
+  }
+  // The Trains button works like a group of tasks: it opens the first page and the toolbar, over an
+  // open panel it brings the toolbar back, and with the toolbar open it closes the panel.
+  async function pressFleet(event:MouseEvent){
+    const button=event.currentTarget as HTMLButtonElement,page=fleetTab??fleetStrip[0].tab;
+    if(fleetOpen){stripOpen=undefined;onfleet(page,button);return;}
+    if(!fleetTab)onfleet(page,button);
+    // An unsaved draft may still keep the panel closed.
+    stripOpen=fleetId;
+    if(event.detail===0){await tick();flyout?.querySelector<HTMLButtonElement>(`button[data-fleet-tab="${page}"]`)?.focus();}
+  }
+  function chooseFleetPage(page:FleetTab){
+    stripOpen=undefined;
+    // The work continues in the panel; closing it returns to the Trains button.
+    document.querySelector<HTMLElement>('#primary-panel h2')?.focus({preventScroll:true});
+    if(page!==fleetTab)onfleet(page,groupButton(fleetId)!);
   }
   function dismissStrip(event:PointerEvent){
     const target=event.target as Element;
@@ -833,22 +853,20 @@
       {@const group=item.items.filter(i=>availability(i.tool)!=='hidden').length>1}
       <button class:tool-group={group} data-strip={item.id} data-tools={item.members.join(' ')} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={item.members.includes(tool)} aria-expanded={group?openGroup?.id===item.id:undefined} aria-controls={group&&openGroup?.id===item.id?'tool-flyout':undefined} disabled={availability(stripTarget(item)) === 'disabled'} onclick={event=>pressStrip(item,event)}>{@render toolIcon(item.icon)}</button>
       {#if item.id === 'inspect'}
-        <!-- P9-03-A12: ExAV's three train buttons, each opening its Trains page; the pressed one closes the panel. -->
-        <div class="fleet-buttons" role="group" aria-label={text.fleet}>
-          {#each fleetStrip as entry (entry.tab)}
-            <button data-fleet-tab={entry.tab} aria-label={text[entry.label]} title={text[entry.label]} aria-pressed={panel === 'fleet' && fleetTab === entry.tab} aria-controls="primary-panel" onclick={event => onfleet(entry.tab, event.currentTarget)}><ToolIcon name={entry.icon} /></button>
-          {/each}
-        </div>
+        <!-- P9-03-A12: ExAV's three train buttons are the toolbar of one Trains button. -->
+        <button class="tool-group" data-strip={fleetId} aria-label={text.fleet} title={text.fleet} aria-pressed={panel==='fleet'} aria-expanded={fleetOpen} aria-controls={fleetOpen?'tool-flyout':undefined} onclick={pressFleet}><ToolIcon name={fleetStrip[0].icon}/></button>
       {/if}
     {/each}
   </div>
-  {#if openGroup}
-    {#key openGroup.id}
-    <div bind:this={flyout} id="tool-flyout" class="tool-flyout" role="toolbar" aria-orientation="horizontal" aria-label={stripLabel(openGroup)} tabindex="-1" style:--flyout-x={`${flyoutAt.x}px`} style:--flyout-y={`${flyoutAt.y}px`} use:toolbar={'horizontal'} onkeydown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();const id=stripOpen!;stripOpen=undefined;groupButton(id)?.focus();}}}>
-      {#each openGroup.items.filter(item=>availability(item.tool)!=='hidden') as item (item.id)}
+  {#if openGroup||fleetOpen}
+    {#key stripOpen}
+    <div bind:this={flyout} id="tool-flyout" class="tool-flyout" role="toolbar" aria-orientation="horizontal" aria-label={openGroup?stripLabel(openGroup):text.fleet} tabindex="-1" style:--flyout-x={`${flyoutAt.x}px`} style:--flyout-y={`${flyoutAt.y}px`} use:toolbar={'horizontal'} onkeydown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();const id=stripOpen!;stripOpen=undefined;groupButton(id)?.focus();}}}>
+      {#if openGroup}{#each openGroup.items.filter(item=>availability(item.tool)!=='hidden') as item (item.id)}
         {@const label=stripLabel(item)}
         <button data-strip-item={item.id} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}`} aria-keyshortcuts={item.shortcut} aria-pressed={currentItem(openGroup)?.id===item.id} disabled={availability(item.tool)==='disabled'} onclick={()=>chooseStripItem(openGroup,item)}>{@render toolIcon(item.icon)}</button>
-      {/each}
+      {/each}{:else}{#each fleetStrip as entry (entry.tab)}
+        <button data-fleet-tab={entry.tab} aria-label={text[entry.label]} title={text[entry.label]} aria-pressed={fleetTab===entry.tab} onclick={()=>chooseFleetPage(entry.tab)}><ToolIcon name={entry.icon}/></button>
+      {/each}{/if}
     </div>
     {/key}
   {/if}

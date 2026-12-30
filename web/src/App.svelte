@@ -522,7 +522,7 @@
     const nextPanel = panel === next ? undefined : next;
     request(() => { if (source) launcher = source; panel = nextPanel; if (!panel) returnFocus(); });
   }
-  // P9-03-A12: a train strip button opens Trains on its page; on its own page it closes it.
+  // P9-03-A12: the strip's Trains toolbar opens Trains on a page; the page already open closes it.
   function openFleet(tab: FleetTab, source: HTMLElement) {
     if (panel === 'fleet' && fleetTab === tab) { openPanel('fleet', source); return; }
     if (panel === 'fleet') { launcher = source; fleetControls?.enter(tab); return; }
@@ -719,6 +719,7 @@
     if (menu) { event.preventDefault(); if (menu !== 'list' && menu !== 'clock' && menu !== 'dayNight' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
     if (catalogOpen && event.target instanceof HTMLElement && event.target.closest('#building-catalog')) { event.preventDefault(); closeCatalog(); return; }
     event.preventDefault();
+    if(map?.closeStrip())return;
     if(panel==='inspector'&&stadiumProperties?.escape())return;
     if(panel==='accounts'&&accountSummary?.escape())return;
     if(panel==='market'&&subsidiaryMarket?.escape())return;
