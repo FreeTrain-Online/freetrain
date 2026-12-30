@@ -7,7 +7,7 @@ import {expandTrainMotion,type TrainMotionRead} from './train-motion-contract.ts
 
 export type CityRead = LiveCity & Partial<Pick<City, 'heat'>>;
 export type MixedRead = Omit<LiveMixed, 'city' | 'journalCursor' | 'bankruptcyIncrement' | 'rescues'> &
-  Partial<Pick<LiveMixed, 'journalCursor' | 'bankruptcyIncrement' | 'rescues'>> & Partial<Pick<Mixed, 'accounts'>> & {city?: CityRead};
+  Partial<Pick<LiveMixed, 'journalCursor' | 'bankruptcyIncrement' | 'rescues'>> & Partial<Pick<Mixed, 'accounts' | 'signalQueue'>> & {city?: CityRead};
 export type SnapshotRead = Omit<Snapshot, 'mixed' | 'liveMixed' | 'trainMotion'> & {mixed?: MixedRead; trainMotion?: TrainMotionRead};
 
 const projected = new WeakMap<Snapshot, SnapshotRead>();

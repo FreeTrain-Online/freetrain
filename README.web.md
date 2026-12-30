@@ -239,9 +239,10 @@ the controller manager to configure its location in a chosen timetable. Simple
 passes without waiting; signals exchange no passengers. Save/reopen retains the
 settings and pending waits, with no controller assigned to the signal itself.
 
-Two more kinds of signal hold trains whatever their diagram. A **single-track signal** reserves the
-track up to the next one before it lets a train go. A **pass-monitor signal** (nanashi's plugin from ExAV
-2.0.2.1) holds a train until a car stands on a linked **monitoring point**; choose *Link monitoring points*
+Two more kinds of signal hold trains whatever their diagram. A **block signal** reserves the
+track up to the next one before it lets a train go, and trains that wait for the same track go in the order
+they came. It continues nanashi's BlockSystem plugin from ExAV 2.0.2.1, where the player marked the blocks.
+A **pass-monitor signal** (nanashi's plugin from the same release) holds a train until a car stands on a linked **monitoring point**; choose *Link monitoring points*
 in the Signals task to link them. While the task is open, or one of them is selected, the map shows the links and
 the reserved track.
 

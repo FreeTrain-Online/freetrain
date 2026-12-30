@@ -24,7 +24,7 @@ public static class PluginXmlParser
     public static readonly FrozenSet<string> CategoryRequiredTypes = new[]
     {
         "commercial", "varHeightBuilding", "HalfVoxelStructure", "station",
-        "railStationary", "railSignal", "singleTrackSignal", "passMonitorSignal", "monitoringPoint", "electricPole", "specialRail",
+        "railStationary", "railSignal", "blockSystemSignal", "passMonitorSignal", "monitoringPoint", "electricPole", "specialRail",
         "road", "DummyCar", "land", "specialStructure"
     }.ToFrozenSet(StringComparer.Ordinal);
 
@@ -43,7 +43,7 @@ public static class PluginXmlParser
     public static readonly FrozenSet<string> KnownContributionTypes = new[]
     {
         "picture", "commercial", "varHeightBuilding", "HalfVoxelStructure",
-        "station", "railStationary", "railSignal", "singleTrackSignal", "passMonitorSignal", "monitoringPoint", "electricPole",
+        "station", "railStationary", "railSignal", "blockSystemSignal", "passMonitorSignal", "monitoringPoint", "electricPole",
         "specialRail", "road", "DummyCar", "land", "trainCar", "train",
         "colorMapTrainPicture", "trainDepartureBell", "bgm", "specialStructure", "colorScheme",
         // Core-only reserved types
@@ -567,7 +567,7 @@ public static class PluginXmlParser
                 return new RailStationaryContributionRecord(id, pluginId, sourcePath, line, cats,
                     Str("name"), Str("group"), price, sx, sy, h, spr);
             }
-            case "railSignal" or "singleTrackSignal" or "passMonitorSignal" or "monitoringPoint":
+            case "railSignal" or "blockSystemSignal" or "passMonitorSignal" or "monitoringPoint":
             {
                 var side = Str("side");
                 if (side is not ("left" or "right")) throw new InvalidDataException($"<side> must be 'left' or 'right' (got '{side}').");

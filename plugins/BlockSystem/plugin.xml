@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 閉塞信号モジュール by nanashi, from ExAV 2.0.2.1 and 2.0.2.2, whose readme places plugins without a
+     licence notice under the LGPL. The signal keeps its original ID, name and picture, so old maps keep their
+     signals.
+     The rule goes on from nanashi's version 0.1.0.0 and is not the same. There the player marked each block by
+     hand, and the memo regrets that the plugin could not find blocks by itself. Here the block is the train's own
+     route up to the next block signal that faces it (BlockRoute.cs), and two waiting trains may exchange places.
+     Trains that wait for the same track still go in the order they came, as in nanashi's version.
+     Marked blocks are not part of this version. The memo describes the original.
+     The menu, the type declaration and the two block icons belonged to the original DLL and are left out. -->
+<plug-in>
+	<title>Block Signal Module</title>
+	<author>nanashi</author>
+	<homepage />
+
+
+	<!-- Default block signal -->
+	<contribution type="blockSystemSignal" id="{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}">
+		<name>Block signal</name>
+		<side>left</side>
+		<picture src="BlockSystemSignal1.png" /><category byid="80" />
+	</contribution>
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Block Signal Module">閉塞信号モジュール</text>
+      <text contribution="{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}" field="name" source="Block signal">閉塞信号</text>
+    </locale>
+  </localizations>
+</plug-in>

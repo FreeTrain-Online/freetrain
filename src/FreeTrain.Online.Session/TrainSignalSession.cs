@@ -38,7 +38,7 @@ public sealed partial class SessionHost
         { return Rejections.Code(e, "invalidInput"); }
     }
 
-    /// <summary>Why a single-track signal holds the train standing at it, for the signal card.</summary>
+    /// <summary>Why a block signal holds the train standing at it, for the signal card.</summary>
     public SignalStatusRead SignalStatus(SignalStatusQuery query)
     {
         lock (gate)
@@ -49,7 +49,7 @@ public sealed partial class SessionHost
             var world = state.World; var signal = new Location(p.X, p.Y, p.Z);
             if (TrainSignalRules.Places(world, signal) is not {} cars) throw new InvalidOperationException("signalNotFound");
             var train = world.At(signal)!.Traffic!.Car is {} car ? world.Fleet!.Train(car.TrainId) : null;
-            if (train?.Head.State is not FleetCarState.Inside head || head.Location != signal || !TrainSignalRules.IsFacing(world, head, RailwayHandler.SingleTrackSignal))
+            if (train?.Head.State is not FleetCarState.Inside head || head.Location != signal || !TrainSignalRules.IsFacing(world, head, RailwayHandler.BlockSystemSignal))
                 return new(query, cars, null, [], 0, true);
             var answer = TrainSignalRules.Ask(world, train, state.Clock.Time);
             return new(query, cars, train.Id, answer.MayGo ? [] : [.. answer.Blockers], answer.Route.Voxels.Length, answer.Route.Complete);

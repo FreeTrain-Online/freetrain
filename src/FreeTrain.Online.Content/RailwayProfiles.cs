@@ -10,7 +10,7 @@ public static class RailwayProfiles
     private static readonly Dictionary<string, RailwayHandler> SignalHandlers = new(StringComparer.Ordinal)
     {
         ["railSignal"] = RailwayHandler.Signal,
-        ["singleTrackSignal"] = RailwayHandler.SingleTrackSignal,
+        ["blockSystemSignal"] = RailwayHandler.BlockSystemSignal,
         ["passMonitorSignal"] = RailwayHandler.PassMonitorSignal,
         ["monitoringPoint"] = RailwayHandler.MonitoringPoint
     };

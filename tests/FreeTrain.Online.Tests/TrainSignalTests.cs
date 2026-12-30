@@ -13,7 +13,7 @@ namespace FreeTrain.Online.Tests;
 // edits go through the game's own operations.
 public partial class FleetMovementTests
 {
-    const string SingleTrack = "{6631E528-7B3B-4839-91BB-A0676EFD812B}", PassMonitor = "{39356D8C-87AB-479B-AD30-4F46892D6DFE}",
+    const string BlockSystem = "{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}", PassMonitor = "{39356D8C-87AB-479B-AD30-4F46892D6DFE}",
         MonitoringPoint = "{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}";
     // The layouts below count from here, well inside the slanted edges of a map of 64 by 128.
     static Location At(int x, int y) => new(x + 20, y + 54, 2);
@@ -46,7 +46,7 @@ public partial class FleetMovementTests
     const int LoopTrack = 6, Between = 5;
     static Location East(int loop) => At(8 + loop * (LoopTrack + 4 + Between) + LoopTrack, 10 + 2 * loop);
     static Location West(int loop) => At(8 + loop * (LoopTrack + 4 + Between) + 3, 12 + 2 * loop);
-    static MixedWorld Loops(int loops, string? type = SingleTrack)
+    static MixedWorld Loops(int loops, string? type = BlockSystem)
     {
         var track = new List<(Location, int)>(); var x = 3; var y = 10;
         void Straight(int from, int to, int row) { for (var i = from; i <= to; i++) track.Add((At(i, row), 4)); }
@@ -184,7 +184,7 @@ public partial class FleetMovementTests
     public void A_route_comes_back_from_the_end_of_the_track_to_the_next_signal()
     {
         var s = Stand(Purchase(Loops(1), 2), 0, East(0), 2);
-        var route = SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time);
+        var route = BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time);
         Assert.True(route.Complete);
         Assert.Equal([West(0)], route.Ends.AsEnumerable());
         // The end of the line and both of the loop's junctions on the way, each voxel once.
@@ -199,8 +199,8 @@ public partial class FleetMovementTests
     {
         var ground = Ground();
         var row = Enumerable.Range(0, 128).Select(x => At(20, 10) with { X = x }).Where(ground.Terrain.Space.ContainsVoxel).ToArray();
-        var s = Stand(Purchase(Signal(Track(ground, row.Select(p => (p, 4))), At(20, 10), 2, SingleTrack), 1), 0, At(20, 10), 2);
-        var route = SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time);
+        var s = Stand(Purchase(Signal(Track(ground, row.Select(p => (p, 4))), At(20, 10), 2, BlockSystem), 1), 0, At(20, 10), 2);
+        var route = BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time);
         Assert.Equal((true, true, row[^1]), (route.Complete, route.Ends.IsEmpty, route.Voxels[^1]));
         while (Train(s, 0).Head.State is FleetCarState.Inside) s.AdvanceOneMinute();
         s.AdvanceOneMinute(); s.AdvanceOneMinute(); s.AdvanceOneMinute();
@@ -211,14 +211,14 @@ public partial class FleetMovementTests
     public void A_circle_without_a_second_signal_is_one_route()
     {
         // One lap and no end: the signal itself is met again.
-        var w = Loops(1, null); w = Signal(w, East(0), 2, SingleTrack);
+        var w = Loops(1, null); w = Signal(w, East(0), 2, BlockSystem);
         var s = Stand(Purchase(w, 1), 0, East(0), 2);
-        var route = SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time);
+        var route = BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time);
         Assert.Equal([East(0)], route.Ends.AsEnumerable());
         // A signal that faces the other way ends nothing.
-        w = Signal(w, East(0) with { X = East(0).X - 2 }, 6, SingleTrack);
+        w = Signal(w, East(0) with { X = East(0).X - 2 }, 6, BlockSystem);
         s = Stand(Purchase(w, 1), 0, East(0), 2);
-        Assert.Equal([East(0)], SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time).Ends.AsEnumerable());
+        Assert.Equal([East(0)], BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time).Ends.AsEnumerable());
     }
 
     [Fact]
@@ -235,9 +235,9 @@ public partial class FleetMovementTests
             Add(end, 3 * row, turn[0]); Add(end + side, 3 * row + 1, turn[1]); Add(end + side, 3 * row + 2, turn[2]); Add(end, 3 * row + 3, turn[3]);
         }
         var signal = new Location(75, 98, 2);
-        var s = Stand(Purchase(Signal(Track(Empty(width: 128, height: 256), track), signal, 2, SingleTrack), 1), 0, signal, 2);
-        var route = SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time);
-        Assert.Equal((SingleTrackRoute.MaximumVoxels, false), (route.Voxels.Length, route.Complete));
+        var s = Stand(Purchase(Signal(Track(Empty(width: 128, height: 256), track), signal, 2, BlockSystem), 1), 0, signal, 2);
+        var route = BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time);
+        Assert.Equal((BlockRoute.MaximumVoxels, false), (route.Voxels.Length, route.Complete));
         s.AdvanceOneMinute(); s.AdvanceOneMinute(); s.AdvanceOneMinute();
         Assert.Equal(SaveCodec.Write(s), SaveCodec.Write(Restore(SaveCodec.Write(s))));
     }
@@ -256,13 +256,13 @@ public partial class FleetMovementTests
     {
         var s = Stand(Purchase(Loops(1), 2), 0, West(0), 6);
         var junction = At(8, 10); var west = At(3, 10);
-        var straight = SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time);
+        var straight = BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time);
         Assert.Equal([East(0)], straight.Ends.AsEnumerable()); Assert.Contains(west, straight.Voxels);
         // Always over the branch: it comes back to its own signal's track, against the signal, and turns at the far end.
         var curve = Diagram(s, 0, junctions: [new(junction, FleetJunctionRoute.Curve)]);
-        Assert.DoesNotContain(At(9, 10), SingleTrackRoute.Find(curve.World, Train(curve, 0), s.Clock.Time).Voxels);
+        Assert.DoesNotContain(At(9, 10), BlockRoute.Find(curve.World, Train(curve, 0), s.Clock.Time).Voxels);
         var timed = Diagram(s, 0, junctions: [new(junction, FleetJunctionRoute.Straight, [new(-1, -1, -1, 3, -1, FleetRuleAction.Curve)])]);
-        var both = SingleTrackRoute.Find(timed.World, Train(timed, 0), s.Clock.Time);
+        var both = BlockRoute.Find(timed.World, Train(timed, 0), s.Clock.Time);
         Assert.Contains(At(9, 10), both.Voxels); Assert.Contains(At(9, 11), both.Voxels);
     }
 
@@ -278,13 +278,94 @@ public partial class FleetMovementTests
         var s = Stand(Purchase(w, 2), 0, East(0), 2);
         ImmutableArray<FleetTimetableRule> rules = kind == FleetHarborKind.Advanced ? [new(-1, -1, -1, 3, -1, FleetRuleAction.Reverse), new(-1, -1, -1, 4, -1, FleetRuleAction.Go)] : default;
         s = Diagram(s, 0, [new(stop, kind, kind == FleetHarborKind.Fixed ? 10 : 0, reverse, rules)]);
-        var route = SingleTrackRoute.Find(s.World, Train(s, 0), s.Clock.Time);
+        var route = BlockRoute.Find(s.World, Train(s, 0), s.Clock.Time);
         Assert.Equal([West(0)], route.Ends.AsEnumerable());
         // Timed rules that can do either count both ways; a certain turn never reaches the end.
         Assert.Equal(kind != FleetHarborKind.Fixed, route.Voxels.Contains(end));
         Assert.True(turns || route.Voxels.Contains(end));
         for (var n = 0; n < 2880; n++) { s.AdvanceOneMinute(); Assert.NotEqual(Blocked, Train(s, 0).State); }
         Assert.True(Train(s, 0).MoveCount > 100);
+    }
+
+    // A one-way circle: the northern row runs east, the southern one, three voxels away, runs west.
+    static List<(Location, int)> Circle(int width)
+    {
+        var track = new List<(Location, int)>();
+        for (var x = 1; x < width; x++) { track.Add((At(x, 10), 4)); track.Add((At(x, 13), 4)); }
+        foreach (var (x, y, a, b) in new[] { (width, 10, 6, 3), (width + 1, 11, 7, 4), (width + 1, 12, 0, 5), (width, 13, 1, 6), (0, 13, 2, 7), (-1, 12, 3, 0), (-1, 11, 4, 1), (0, 10, 5, 2) })
+            track.Add((At(x, y), PatternOf(a, b)));
+        return track;
+    }
+    static int PatternOf(params int[] ports) => Enumerable.Range(0, 28).Single(i => RailwayTopology.Ports(i).ToHashSet().SetEquals(ports));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_row_of_signals_keeps_following_trains_apart(bool signals)
+    {
+        var w = Track(Ground(), Circle(30));
+        if (signals) foreach (var x in new[] { 6, 16, 26 }) w = Signal(Signal(w, At(x, 10), 2, BlockSystem), At(x, 13), 6, BlockSystem);
+        // One slow train in front of two fast ones.
+        var speeds = RollingStockCatalog.Bundled.Trains.Select(t => t.MinutesPerVoxel).Distinct().Order().ToArray();
+        var s = Session(w, new(100, 0, []));
+        foreach (var speed in new[] { speeds[^1], speeds[0], speeds[0] })
+            s = FleetTrading.Commit(s, FleetTrading.QuotePurchase(s, RollingStockCatalog.Bundled.Trains.First(t => t.MinutesPerVoxel == speed).Binding, 3, 1));
+        s = Stand(Stand(Stand(s, 0, At(26, 10), 2), 1, At(16, 10), 2), 2, At(6, 10), 2);
+        var moved = RunLine(ref s, 1, out var emergencies, out _);
+        Assert.Equal(signals, emergencies == 0);
+        Assert.All(moved[0], n => Assert.True(n > 100, $"{n} voxels"));
+    }
+
+    // A busy circle and a branch north of it share the track from x = 10 to 20. The last train runs the branch.
+    static MixedSessionState SharedTrack(int busy)
+    {
+        var track = Circle(26); track.RemoveAll(t => t.Item1 == At(10, 10) || t.Item1 == At(20, 10));
+        track.Add((At(10, 10), PatternOf(2, 6, 7))); track.Add((At(20, 10), PatternOf(6, 2, 1)));
+        for (var x = 11; x < 20; x++) track.Add((At(x, 7), 4));
+        foreach (var (x, y, a, b) in new[] { (21, 9, 5, 0), (21, 8, 4, 7), (20, 7, 3, 6), (10, 7, 2, 5), (9, 8, 1, 4), (9, 9, 0, 3) }) track.Add((At(x, y), PatternOf(a, b)));
+        var w = Signal(Signal(Track(Ground(), track), At(8, 10), 2, BlockSystem), At(23, 10), 2, BlockSystem);
+        foreach (var x in new[] { 24, 20, 16, 12, 8, 4 }) w = Signal(w, At(x, 13), 6, BlockSystem);
+        w = Signal(Signal(w, At(18, 7), 6, BlockSystem), At(12, 7), 6, BlockSystem);
+        var s = Purchase(w, 1, busy + 1);
+        s = Stand(s, 0, At(8, 10), 2);
+        for (var n = 1; n < busy; n++) s = Stand(s, n, At(4 * n, 13), 6);
+        return Diagram(Stand(s, busy, At(12, 7), 6), busy, junctions: [new(At(20, 10), FleetJunctionRoute.Curve)]);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void Trains_go_in_the_order_they_came_to_shared_track(int busy)
+    {
+        // Before the queue, the train on the branch stood still for days when five others kept the track busy.
+        var s = SharedTrack(busy); var waited = new int[busy + 1]; var longest = 0;
+        for (var minute = 0; minute < 1440; minute++)
+        {
+            s.AdvanceOneMinute();
+            for (var n = 0; n <= busy; n++)
+            {
+                Assert.NotEqual(Blocked, Train(s, n).State);
+                waited[n] = Train(s, n).State == Held ? waited[n] + 1 : 0; longest = Math.Max(longest, waited[n]);
+            }
+            Assert.Equal(s.Fleet!.Trains.Where(t => t.State == Held).Select(t => t.Id).Order(), s.World.Signals.Waiting.Order());
+            if (minute % 97 != 0) continue;
+            // The queue is saved.
+            var bytes = SaveCodec.Write(s); var reopened = Restore(bytes); Assert.Equal(bytes, SaveCodec.Write(reopened));
+            Assert.Equal(s.World.Signals.Waiting.AsEnumerable(), reopened.World.Signals.Waiting); s = reopened;
+        }
+        Assert.True(longest < 120, $"{longest} minutes");
+        Assert.All(s.Fleet!.Trains, t => Assert.True(t.MoveCount > 100, $"{t.MoveCount} voxels"));
+    }
+
+    [Fact]
+    public void A_train_that_leaves_the_map_leaves_the_queue()
+    {
+        var s = SharedTrack(5);
+        while (s.World.Signals.Waiting.Length < 3) s.AdvanceOneMinute();
+        var queue = s.World.Signals.Waiting; var gone = queue[1];
+        s = FleetDeployment.Commit(s, FleetDeployment.PreviewWithdrawal(s, gone));
+        Assert.Equal(queue.Remove(gone).AsEnumerable(), s.World.Signals.Waiting);
+        Assert.Equal(SaveCodec.Write(s), SaveCodec.Write(Restore(SaveCodec.Write(s))));
     }
 
     static MixedSessionState Underway(MixedWorld? world = null)
@@ -321,7 +402,7 @@ public partial class FleetMovementTests
         Assert.Equal(SaveCodec.Write(s), SaveCodec.Write(Restore(SaveCodec.Write(s))));
         // Taking away the signal where the route ends keeps the plain track under it.
         s = Underway();
-        var signal = SignalRailwayConstruction.Preview(s.World, East(1), SingleTrack, 2, true);
+        var signal = SignalRailwayConstruction.Preview(s.World, East(1), BlockSystem, 2, true);
         Assert.True(signal.Legal, signal.Reason);
         s = s.Successor(s.Revision, SignalRailwayConstruction.Apply(s.Construction, signal, s.Clock.Time), false);
         Assert.Contains(East(1), Assert.Single(s.World.Signals.Reservations).Voxels);
@@ -336,6 +417,9 @@ public partial class FleetMovementTests
     [InlineData("empty")]
     [InlineData("point")]
     [InlineData("order")]
+    [InlineData("queueTrain")]
+    [InlineData("queueTwice")]
+    [InlineData("queueEmpty")]
     public void A_broken_save_is_refused(string broken)
     {
         var w = Signal(Signal(Loops(2), At(4, 10), 6, PassMonitor), At(5, 10), 2, MonitoringPoint);
@@ -350,6 +434,8 @@ public partial class FleetMovementTests
             else if (node is JsonArray a) foreach (var child in a) Search(child);
         }
         Search(json);
+        // Both trains asked, and the second one waits.
+        var queue = home!["signalQueue"]!.AsArray();
         var reservation = home!["routeReservations"]![0]!; var voxels = reservation["voxels"]!.AsArray(); var links = home["signalLinks"]!.AsArray();
         switch (broken)
         {
@@ -357,6 +443,9 @@ public partial class FleetMovementTests
             case "track": voxels[0] = JsonNode.Parse("""{"x":30,"y":30,"z":2}"""); break;
             case "twice": voxels.Add(voxels[0]!.DeepClone()); break;
             case "empty": voxels.Clear(); break;
+            case "queueTrain": queue[0] = "999999"; break;
+            case "queueTwice": queue.Add(queue[0]!.DeepClone()); break;
+            case "queueEmpty": queue.Clear(); break;
             case "point": links[0]!["point"] = links[0]!["signal"]!.DeepClone(); break;
             case "order": var first = links[0]!.DeepClone(); links.RemoveAt(0); links.Add(first); break;
         }
@@ -478,7 +567,7 @@ public partial class FleetMovementTests
     }
 
     [Theory]
-    [InlineData(SingleTrack, RailwayHandler.SingleTrackSignal)]
+    [InlineData(BlockSystem, RailwayHandler.BlockSystemSignal)]
     [InlineData(PassMonitor, RailwayHandler.PassMonitorSignal)]
     [InlineData(MonitoringPoint, RailwayHandler.MonitoringPoint)]
     public void New_signals_are_placed_and_removed_like_the_old_ones(string type, RailwayHandler handler)

@@ -1,4 +1,4 @@
-// STRETCH-TRAIN-SIGNALS: the signals that hold a train. One train waits at a single-track signal for
+// STRETCH-TRAIN-SIGNALS: the signals that hold a train. One train waits at a block signal for
 // the train that has the track, one at a pass-monitor signal whose linked point is empty.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { bundledCatalog } from '../helpers/prepared-content.ts';
@@ -12,7 +12,7 @@ import { canonicalState as state, chooseCatalog, exposeMapPoint, openTask, ready
 
 const words = (locale: string) => JSON.parse(readFileSync(`src/locales/${locale}/app.json`, 'utf8'));
 const evidence = process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
-const single = '{6631E528-7B3B-4839-91BB-A0676EFD812B}', monitor = '{39356D8C-87AB-479B-AD30-4F46892D6DFE}', point = '{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}';
+const single = '{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}', monitor = '{39356D8C-87AB-479B-AD30-4F46892D6DFE}', point = '{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}';
 type P = { x: number; y: number; z: number };
 const at = (x: number, y: number): P => ({ x, y, z: 2 });
 // TrainSignalTests.Signal_browser_input_has_a_train_waiting_at_both_kinds_of_signal.
@@ -60,8 +60,8 @@ for (const locale of ['en', 'ja'] as const) test.describe(locale, () => {
       // A free signal shows what fits behind it and the reserved track.
       const free = mixed.voxels.find((v: any) => v.traffic?.rail?.definition.contributionId === single && !v.traffic.car && !(v.position.x === waitingAt.x && v.position.y === waitingAt.y));
       await pick(page, free.position, touch);
-      await expect(card).toHaveAttribute('data-rule', 'singletracksignal');
-      await expect(page.getByTestId('railway-component')).toHaveText(text.signalSingleTrack);
+      await expect(card).toHaveAttribute('data-rule', 'blocksystemsignal');
+      await expect(page.getByTestId('railway-component')).toHaveText(text.signalBlock);
       await expect(page.getByTestId('signal-state')).toHaveText(text.signalNoTrain); await expect(page.getByTestId('signal-cars')).toHaveText('6');
       await expect(canvas).toHaveAttribute('data-reserved-cells', String(holder.voxels.length));
       await page.screenshot({ path: `${folder}/${locale}-single.png` });

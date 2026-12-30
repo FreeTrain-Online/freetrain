@@ -1238,6 +1238,16 @@
           "minItems": 1,
           "maxItems": 128
         },
+        "signalQueue": {
+          "type": "array",
+          "description": "The trains held at block signals, in the order they came. In saves only.",
+          "items": {
+            "$ref": "#/$defs/EntityId"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
         "speedLimits": {
           "$ref": "#/$defs/SpeedLimits"
         },
@@ -1393,7 +1403,7 @@
         },
         "voxels": {
           "type": "array",
-          "description": "The track up to the next single-track signal, in driving order.",
+          "description": "The track up to the next block signal, in driving order.",
           "items": {
             "$ref": "#/$defs/Position"
           },

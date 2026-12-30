@@ -133,7 +133,8 @@ public static class MixedWire
             w.SpeedLimits.Locations.Any() ? speedLimits.Read(w.SpeedLimits,share) : null, FleetWire.Read(w.Fleet,share), StationGraph: StationWire.Read(w.Stations,share),
             City: CityWire.Read(w.City,share), Economy: EconomyWire.Read(w.Economy,share),
             SignalLinks: w.Signals.Links.IsEmpty ? null : signalLinks.Read(ImmutableCollectionsMarshal.AsArray(w.Signals.Links)!,share),
-            RouteReservations: w.Signals.Reservations.IsEmpty ? null : w.Signals.Reservations.Select(r => reservations.Read(r,share)).ToArray());
+            RouteReservations: w.Signals.Reservations.IsEmpty ? null : w.Signals.Reservations.Select(r => reservations.Read(r,share)).ToArray(),
+            SignalQueue: w.Signals.Waiting.IsEmpty ? null : w.Signals.Waiting.ToArray());
     }
     public static IReadOnlyDictionary<string, Action> ConstructionBindings(MixedRead data) => data.Voxels
         .Where(v => v.Construction is {State: < 4}).ToDictionary(v => StationaryConstruction.Handler(new(
@@ -188,13 +189,15 @@ public static class MixedWire
     // An empty list is never written, so it is refused rather than read as absent.
     private static TrainSignals? Signals(MixedRead data)
     {
-        if (data.SignalLinks == null && data.RouteReservations == null) return null;
+        if (data.SignalLinks == null && data.RouteReservations == null && data.SignalQueue == null) return null;
         if (data.SignalLinks is { Length: 0 or > TrainSignals.MaximumLinks } || data.RouteReservations is { Length: 0 or > StockAdmission.MaximumFleetTrains } ||
-            data.RouteReservations?.Any(r => r.Voxels.Length > SingleTrackRoute.MaximumVoxels) == true)
+            data.RouteReservations?.Any(r => r.Voxels.Length > BlockRoute.MaximumVoxels) == true ||
+            data.SignalQueue is { Length: 0 or > StockAdmission.MaximumFleetTrains })
             throw new ArgumentException("Invalid train signal state.");
         static Location L(PositionRead p) => new(p.X,p.Y,p.Z);
         return new((data.SignalLinks ?? []).Select(l => new SignalLink(L(l.Signal),L(l.Point))).ToImmutableArray(),
-            (data.RouteReservations ?? []).Select(r => new RouteReservation(r.TrainId,r.Voxels.Select(L).ToImmutableArray())).ToImmutableArray());
+            (data.RouteReservations ?? []).Select(r => new RouteReservation(r.TrainId,r.Voxels.Select(L).ToImmutableArray())).ToImmutableArray(),
+            (data.SignalQueue ?? []).ToImmutableArray());
     }
     public static MixedRead Read(MixedSessionState state)
     {

@@ -450,9 +450,11 @@ public sealed record MixedRead(long GeometryRevision, long NextEntityId, Railway
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? DefaultBell = null,
     // Shared seasonal weather; absent means initial Clear (changedMinute 0).
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WeatherRead? Weather = null,
-    // Absent when a world has none: links of pass-monitor signals, and track reserved by single-track signals.
+    // Absent when a world has none: links of pass-monitor signals, track reserved by block signals, and the
+    // trains held at block signals in the order they came. The last is saved only; live play does not send it.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SignalLinkRead[]? SignalLinks = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RouteReservationRead[]? RouteReservations = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RouteReservationRead[]? RouteReservations = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long[]? SignalQueue = null);
 public sealed record SignalLinkRead(PositionRead Signal, PositionRead Point);
 public sealed record RouteReservationRead(long TrainId, PositionRead[] Voxels);
 public sealed record WeatherRead(string Kind, long ChangedMinute);
@@ -527,7 +529,7 @@ public sealed record StationInformationQuery(long ExpectedWorldEpoch, long Expec
 public sealed record StationInformationRead(StationInformationQuery Query, int? Demand, int? Waiting,
     int? AverageBoarded, int? AverageAlighted, int? StopIndex, int? YardIndex, long? ControllerId, string Reason, int WaitMinutes, long ObservedRevision, long ObservedMinute);
 
-// Read-only: what a single-track signal answers the train standing at it now.
+// Read-only: what a block signal answers the train standing at it now.
 public sealed record SignalStatusQuery(long ExpectedWorldEpoch, PositionRead Signal);
 /// <param name="Cars">Cars of a train stopped here that stand clear of the nearest junction behind the signal.</param>
 /// <param name="TrainId">The train standing at the signal and facing it.</param>

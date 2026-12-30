@@ -14,7 +14,7 @@ const binding=(rule:string)=>bundledProfiles.railwayProfile.bindings.find(b=>b.h
 const at=(x:number,y=0,z=1):Position=>({x,y,z});
 const voxel=(x:number,rule?:string,car=false)=>({position:at(x),traffic:{rail:{pattern:4,definition:rule?binding(rule):{contributionId:'rail'}},car:car?{carId:'1'}:null}});
 const read=(mixed:Record<string,unknown>)=>({mixed}) as unknown as ReadState;
-const track=[voxel(1,'singletracksignal'),voxel(2),voxel(3,'passmonitorsignal'),voxel(4,'passmonitorsignal'),voxel(5,'monitoringpoint',true),voxel(6,'monitoringpoint'),voxel(7,'signal')];
+const track=[voxel(1,'blocksystemsignal'),voxel(2),voxel(3,'passmonitorsignal'),voxel(4,'passmonitorsignal'),voxel(5,'monitoringpoint',true),voxel(6,'monitoringpoint'),voxel(7,'signal')];
 const links=[{signal:at(3),point:at(5)},{signal:at(3),point:at(6)},{signal:at(4),point:at(6)}];
 const world=read({voxels:track,signalLinks:links,routeReservations:[{trainId:'8',voxels:[at(2),at(3)]}]});
 
@@ -67,6 +67,9 @@ Deno.test('a world with links and reservations is checked as the server checks i
   assert(!check(m=>{m.routeReservations=[{trainId:'9999',voxels:[plain.position]}];}),'unknown train');
   assert(!check(m=>{m.routeReservations=[{trainId:train.id,voxels:[plain.position,plain.position]}];}),'track reserved twice');
   assert(!check(m=>{m.routeReservations=[{trainId:train.id,voxels:[{...plain.position,z:plain.position.z+1}]}];}),'not on track');
+  assert(check(m=>{m.signalQueue=[train.id];}));
+  assert(!check(m=>{m.signalQueue=[train.id,train.id];}),'train queued twice');
+  assert(!check(m=>{m.signalQueue=['9999'];}),'unknown train in the queue');
 });
 
 Deno.test('live patches replace links and update reservations by train',async()=>{

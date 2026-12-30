@@ -5,6 +5,9 @@
 # Removing one on purpose? Delete its line and raise the bundled set's version, in both
 # plugins/plugin-set.xml and PreparedContentCatalog.cs, so that affected saves get a report of what is missing.
 
+# BlockSystem
+{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}
+
 # PassMonitorSignal
 {39356D8C-87AB-479B-AD30-4F46892D6DFE}
 {6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}
@@ -58,9 +61,6 @@
 {A5AD425E-BE10-4470-C477-204D881878E5}-5
 {A5AD425E-BE10-4470-C477-204D881878E5}-6
 {A5AD425E-BE10-4470-C477-204D881878E5}-7
-
-# online.freetrain.rail.singletrack
-{6631E528-7B3B-4839-91BB-A0676EFD812B}
 
 # online.freetrain.road.cars
 {002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}

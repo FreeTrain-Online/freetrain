@@ -66,18 +66,19 @@ function sameFleetMembership(a:MixedRead['fleet'],b:MixedRead['fleet']):boolean 
  return sameIds(a.groups,b.groups)&&sameIds(a.controllers,b.controllers)&&sameIds(a.trains,b.trains)&&
   a.trains.every((t,i)=>(t.state==='unplaced')===(b.trains[i].state==='unplaced')&&sameIds(t.cars,b.trains[i].cars));
 }
-const sameSignals=(a:MixedRead,b:MixedRead)=>a.signalLinks===b.signalLinks&&a.routeReservations===b.routeReservations;
-/** As TrainSignals.Validate: sorted links with both ends in place, and routes on track that never overlap. */
+const sameSignals=(a:MixedRead,b:MixedRead)=>a.signalLinks===b.signalLinks&&a.routeReservations===b.routeReservations&&a.signalQueue===b.signalQueue;
+/** As TrainSignals.Validate: sorted links with both ends in place, routes on track that never overlap, and a queue of placed trains. */
 function validSignals(m:MixedRead):boolean {
- const links=m.signalLinks??[],reservations=m.routeReservations??[];
- if(!links.length&&!reservations.length)return true;
+ const links=m.signalLinks??[],reservations=m.routeReservations??[],queue=m.signalQueue??[];
+ if(!links.length&&!reservations.length&&!queue.length)return true;
+ const placed=(id:string)=>!!m.fleet?.trains.some(t=>t.id===id&&t.state!=='unplaced');
  const named=new Set([...links.flatMap(l=>[l.signal,l.point]),...reservations.flatMap(r=>r.voxels)].map(cellKey)),rails=new Map<number,string|undefined>();
  for(const v of m.voxels){const rail=v.traffic?.rail;if(rail){const cell=cellKey(v.position);if(named.has(cell))rails.set(cell,railwayBinding(rail.definition)?.handler);}}
  const order=(a:Position,b:Position)=>a.x-b.x||a.y-b.y||a.z-b.z,reserved=new Set<number>();
- return links.every((l,i)=>rails.get(cellKey(l.signal))==='passmonitorsignal'&&rails.get(cellKey(l.point))==='monitoringpoint'&&
+ return new Set(queue).size===queue.length&&queue.every(placed)&&links.every((l,i)=>rails.get(cellKey(l.signal))==='passmonitorsignal'&&rails.get(cellKey(l.point))==='monitoringpoint'&&
    (i===0||(order(links[i-1].signal,l.signal)||order(links[i-1].point,l.point))<0))&&
   reservations.every((r,i)=>(i===0||BigInt(reservations[i-1].trainId)<BigInt(r.trainId))&&
-   !!m.fleet?.trains.some(t=>t.id===r.trainId&&t.state!=='unplaced')&&
+   placed(r.trainId)&&
    r.voxels.every(p=>{const cell=cellKey(p),free=!reserved.has(cell);reserved.add(cell);return free&&rails.has(cell);}));
 }
 /** What a successor changed about the entities of its validated predecessor. */

@@ -50,12 +50,12 @@ export const emptyCatalogFilters = (): Record<CatalogCategory, CatalogFilter> =>
 const bundledSignalLabels: Record<string, keyof typeof messages.en> = {
   '{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}': 'signalThreeAspect',
   '{6FA55842-E693-414f-A120-0A3D0C613B21}': 'signalShunting',
-  '{6631E528-7B3B-4839-91BB-A0676EFD812B}': 'signalSingleTrack',
+  '{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}': 'signalBlock',
   '{39356D8C-87AB-479B-AD30-4F46892D6DFE}': 'signalPassMonitor',
   '{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}': 'signalMonitoringPoint',
 };
 const signalDescriptions: Record<SignalRule, keyof typeof messages.en> = {
-  signal: 'signalDescription', singletracksignal: 'signalSingleTrackDescription',
+  signal: 'signalDescription', blocksystemsignal: 'signalBlockDescription',
   passmonitorsignal: 'signalPassMonitorDescription', monitoringpoint: 'signalMonitoringPointDescription',
 };
 export const signalTypes = railwayBindings

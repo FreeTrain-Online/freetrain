@@ -647,6 +647,13 @@ export interface Mixed {
    * @maxItems 128
    */
   routeReservations?: [RouteReservation, ...RouteReservation[]];
+  /**
+   * The trains held at block signals, in the order they came. In saves only.
+   *
+   * @minItems 1
+   * @maxItems 128
+   */
+  signalQueue?: [EntityId, ...EntityId[]];
   speedLimits?: SpeedLimits;
   fleet?: Fleet;
   queue?: MixedQueue;
@@ -845,7 +852,7 @@ export interface SignalLink {
 export interface RouteReservation {
   trainId: EntityId;
   /**
-   * The track up to the next single-track signal, in driving order.
+   * The track up to the next block signal, in driving order.
    *
    * @minItems 1
    * @maxItems 1024

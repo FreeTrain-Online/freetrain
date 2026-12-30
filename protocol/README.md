@@ -114,7 +114,7 @@ server and web client together: an older client does not know it.
 
 ## Signals that hold a train (additive, STRETCH-TRAIN-SIGNALS)
 
-Save 16 and Protocol 20 stay; both fields are optional and absent when empty. An older
+Save 16 and Protocol 20 stay; the fields are optional and absent when empty. An older
 server refuses a save that has them.
 
 - `mixed.signalLinks` lists `{ "signal": Position, "point": Position }` pairs, sorted by
@@ -122,16 +122,19 @@ server refuses a save that has them.
   signal and `point` a monitoring point. In a `LiveMixedPatch` it is a field patch of
   the whole list. A change advances `geometryRevision`.
 - `mixed.routeReservations` lists `{ "trainId", "voxels" }` rows, sorted by train, at most
-  128. `voxels` is the track up to the next single-track signal, in driving order, 1 to
+  128. `voxels` is the track up to the next block signal, in driving order, 1 to
   1,024 positions. A position belongs to one row at most. In a `LiveMixedPatch` it is a
   row patch by `trainId`.
+- `mixed.signalQueue` lists the trains held at block signals, in the order they came, at most
+  128 and without repeats. It is written to saves only; live messages do not carry it.
 - The `linkSignal` command (`signal`, `expected`, `points`) replaces the points one signal
   watches, at most 64. `expected` is the list the player started from; `staleRevision`
   answers when it no longer matches. Other refusals are `signalNotFound`,
   `monitoringPointNotFound`, `invalidInput` and `notAuthorized`.
 - `POST /api/railway/signal` takes a `SignalStatusQuery` and returns a `SignalStatus` for a
-  single-track signal: `cars` that fit behind it, the train standing at it (`trainId`, or
-  null), the trains it waits for (`waitingFor`), the length of its route and whether the
+  block signal: `cars` that fit behind it, the train standing at it (`trainId`, or
+  null), the trains it waits for
+  (`waitingFor`: those in the way, or the one that goes first), the length of its route and whether the
   route found its next signal (`complete`). It changes nothing.
 - A held train has the state `stoppingatsignal` and changes once, not every minute.
 

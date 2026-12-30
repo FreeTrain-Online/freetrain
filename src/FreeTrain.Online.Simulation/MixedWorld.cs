@@ -194,7 +194,7 @@ public sealed class MixedWorld
         var nextFleet = Fleet.ReplaceTrainFast(train);
         if (nextFleet == null) return null;
         signals ??= Signals;
-        if (train.State == TrainOperationalState.Unplaced) signals = signals.Release(train.Id);
+        if (train.State == TrainOperationalState.Unplaced) signals = signals.Forget(train.Id);
 
         StationGraph? nextStations = Stations;
         StationBuilding? updatedStation = null;

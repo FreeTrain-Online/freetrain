@@ -41,7 +41,7 @@ public static class RailwayTopology
             RailwayHandler.Junction => pattern is >= 12 and < 28,
             RailwayHandler.Slope => pattern is >= 28 and < 60,
             RailwayHandler.Bridge or RailwayHandler.Girder or RailwayHandler.Tunnel or
-                RailwayHandler.Garage or RailwayHandler.Signal or RailwayHandler.SingleTrackSignal or
+                RailwayHandler.Garage or RailwayHandler.Signal or RailwayHandler.BlockSystemSignal or
                 RailwayHandler.PassMonitorSignal or RailwayHandler.MonitoringPoint => pattern is >= 0 and < 12,
             _ => false })) throw new ArgumentException("Invalid rail subtype/pattern.");
     }

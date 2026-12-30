@@ -149,8 +149,8 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
         }
         // Restored from the 2005 plugin set; the ExAV base never included it.
         indexed.UnionWith([BambooPictureId, BambooId, BambooId + "-m", BambooId + "-g"]);
-        // STRETCH-TRAIN-SIGNALS: from ExAV 2.0.2.1 and 2.0.2.2 only, and the original single-track signal.
-        indexed.UnionWith(["{39356D8C-87AB-479B-AD30-4F46892D6DFE}", "{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}", "{6631E528-7B3B-4839-91BB-A0676EFD812B}"]);
+        // STRETCH-TRAIN-SIGNALS: nanashi's signals, from ExAV 2.0.2.1 and 2.0.2.2 only.
+        indexed.UnionWith(["{39356D8C-87AB-479B-AD30-4F46892D6DFE}", "{6295C4D1-899D-4CB4-BCF6-BE9DFCA840BC}", "{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}"]);
         Assert.Equal(indexed.Order(StringComparer.Ordinal), catalog.Order(StringComparer.Ordinal));
         Assert.True(BaseOnly().TryGet(LegacyContributionResolver.DefaultBellId, out var bell));
         Assert.Equal("trainDepartureBell", bell.Type);

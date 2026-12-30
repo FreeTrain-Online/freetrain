@@ -5,7 +5,7 @@ import type {ReadState} from './session-client.ts';
 import {bundledProfiles} from './content-profiles.ts';
 
 /** `signal` follows the diagram. The other three act on every train, whatever its diagram. */
-export const signalRules=['signal','singletracksignal','passmonitorsignal','monitoringpoint'] as const;
+export const signalRules=['signal','blocksystemsignal','passmonitorsignal','monitoringpoint'] as const;
 export type SignalRule=typeof signalRules[number];
 export const isSignalRule=(handler:string|undefined):handler is SignalRule=>(signalRules as readonly (string|undefined)[]).includes(handler);
 /** SessionHost.MaximumSignalPoints. */
@@ -24,7 +24,7 @@ export const anyOccupied=(read:ReadState|undefined,points:readonly Position[])=>
 
 /** The points a signal will watch once the draft is confirmed. */
 export interface SignalLinkDraft {signal:Position;points:readonly Position[]}
-export interface SignalOverlay {links:readonly {signal:Position;point:Position}[];/** Track reserved to the next single-track signal. */reserved:readonly Position[]}
+export interface SignalOverlay {links:readonly {signal:Position;point:Position}[];/** Track reserved to the next block signal. */reserved:readonly Position[]}
 /** The Signals task shows everything; a selected signal or point shows what concerns it. */
 export function signalOverlay(read:ReadState|undefined,task:boolean,selected:Position|undefined,draft?:SignalLinkDraft):SignalOverlay|undefined {
   const mixed=read?.mixed;if(!mixed)return;
@@ -33,6 +33,6 @@ export function signalOverlay(read:ReadState|undefined,task:boolean,selected:Pos
   let links:readonly {signal:Position;point:Position}[]=mixed.signalLinks??[];
   if(!task)links=links.filter(l=>samePosition(l.signal,selected!)||samePosition(l.point,selected!));
   if(draft)links=[...links.filter(l=>!samePosition(l.signal,draft.signal)),...draft.points.map(point=>({signal:draft.signal,point}))];
-  const reserved=task||rule==='singletracksignal'?(mixed.routeReservations??[]).flatMap(r=>r.voxels):[];
+  const reserved=task||rule==='blocksystemsignal'?(mixed.routeReservations??[]).flatMap(r=>r.voxels):[];
   return links.length||reserved.length?{links,reserved}:undefined;
 }

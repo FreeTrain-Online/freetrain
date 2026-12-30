@@ -15,13 +15,13 @@ public enum RailwayHandler
     RoadAccessory,
     // STRETCH-TRAIN-SIGNALS: signals that hold a train, and what the pass-monitor signal watches.
     // Their own handlers keep them out of diagrams, which know only Signal (TrainSignals.cs).
-    SingleTrackSignal, PassMonitorSignal, MonitoringPoint
+    BlockSystemSignal, PassMonitorSignal, MonitoringPoint
 }
 public static class RailwayHandlers
 {
     /// <summary>Everything the signal tool places: straight track with a facing direction.</summary>
     public static bool IsSignal(this RailwayHandler handler) => handler is RailwayHandler.Signal or
-        RailwayHandler.SingleTrackSignal or RailwayHandler.PassMonitorSignal or RailwayHandler.MonitoringPoint;
+        RailwayHandler.BlockSystemSignal or RailwayHandler.PassMonitorSignal or RailwayHandler.MonitoringPoint;
 }
 public sealed record StationaryType(int SizeX, int SizeY, int Height, long Price);
 // Colors: a DummyCar's colour-variation count (DummyCarContribution.colorVariations).

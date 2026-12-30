@@ -92,8 +92,9 @@ public static class LegacyWorldMapper
     };
 
     /// <summary>The signals of nanashi's PassMonitorSignal and BlockSystem plugins: ordinary straight track with a
-    /// <c>type</c> and a <c>direction</c>, as <c>SignalRailRoad</c>. The port has the first plugin's signals; block signals
-    /// leave plain track (D1), and without this their rails would go too. Neither plugin is part of ExAV's source.</summary>
+    /// <c>type</c> and a <c>direction</c>, as <c>SignalRailRoad</c>. The port has both. A signal another
+    /// plugin added to either leaves plain track (D1). BlockSystem's marked blocks (BlockAreaHolder) are left out: the
+    /// port finds blocks by itself. Neither plugin is part of ExAV's source.</summary>
     internal static readonly IReadOnlySet<string> PluginSignalTypes = new HashSet<string>(StringComparer.Ordinal)
     {
         Rail + "signal.passmonitor.PassMonitorSignal",

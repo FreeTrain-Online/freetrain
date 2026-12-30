@@ -1,20 +1,20 @@
 // STRETCH-TRAIN-SIGNALS: the track a train will use from where it stands to the next
-// single-track signal that faces it. It repeats FleetMovement's steps without moving anything.
+// block signal that faces it. It repeats FleetMovement's steps without moving anything.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;
 
 /// <param name="Voxels">The track after the train's first car, in driving order and without repeats.</param>
-/// <param name="Ends">The single-track signals where the route ends. Timed diagram rules can give several.</param>
+/// <param name="Ends">The block signals where the route ends. Timed diagram rules can give several.</param>
 /// <param name="Complete">False when the search stopped at <see cref="MaximumVoxels"/> without finding every end.</param>
-public sealed record SingleTrackRoute(ImmutableArray<Location> Voxels, ImmutableArray<Location> Ends, bool Complete)
+public sealed record BlockRoute(ImmutableArray<Location> Voxels, ImmutableArray<Location> Ends, bool Complete)
 {
     public const int MaximumVoxels = 1024;
 
     // One car of the imagined train and the cars behind it.
     private sealed record Car(FleetCarState.Inside State, Car? Behind);
 
-    public static SingleTrackRoute Find(MixedWorld world, FleetTrain train, GameTime? time)
+    public static BlockRoute Find(MixedWorld world, FleetTrain train, GameTime? time)
     {
         var fleet = world.Fleet!;
         var controller = fleet.EffectiveController(train.Id);
@@ -49,7 +49,7 @@ public sealed record SingleTrackRoute(ImmutableArray<Location> Voxels, Immutable
                 }
                 // Only a signal the train will obey ends the route. One that faces the other way does not: the
                 // train would set out without having reserved a place to stop.
-                if (TrainSignalRules.IsFacing(world, state, RailwayHandler.SingleTrackSignal))
+                if (TrainSignalRules.IsFacing(world, state, RailwayHandler.BlockSystemSignal))
                 {
                     if (!ends.Contains(state.Location)) ends.Add(state.Location);
                 }

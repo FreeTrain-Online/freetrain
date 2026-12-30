@@ -420,6 +420,19 @@ public sealed class LegacyFreeTrainTests
         Assert.Contains(built.Notes, n => n.SourceId == links);
     }
 
+    [Fact]
+    public void ABlockSignalStaysASignal()
+    {
+        var patch = new Patch();
+        AddSignal(patch, SlopeBase, "blocksystem.BlockSystemSignal", "{3FCB1229-C7F2-4CF4-A1E6-AC27636CAFA0}", 4);
+        var model = patch.Map();
+        Assert.Empty(model.Omissions);
+        var plan = LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value);
+        Assert.DoesNotContain(plan.Removals, r => r.Kind == LegacyObjectKind.Signal);
+        var rail = Build(plan).State!.World.At(new(SlopeBase.X, SlopeBase.Y, SlopeBase.Z))!.Traffic!.Rail!;
+        Assert.Equal((RailwayHandler.BlockSystemSignal, 10, 4), (RailwayProfiles.Bundled.Resolve(rail.Definition).Handler, rail.Pattern, rail.Direction));
+    }
+
     [Theory]
     [InlineData("blocksystem.BlockSystemSignal")]
     public void ASignalOfAPluginLeavesPlainTrack(string type)

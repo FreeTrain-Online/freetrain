@@ -44,7 +44,7 @@ categoryRequiredType =
   | "station"
   | "railStationary"
   | "railSignal"
-  | "singleTrackSignal"
+  | "blockSystemSignal"
   | "passMonitorSignal"
   | "monitoringPoint"
   | "electricPole"
@@ -239,7 +239,7 @@ railSignalContribution =
 # 7b. Signals that hold a train, and the point a pass-monitor signal watches
 trainSignalContribution =
   element contribution {
-    ( attribute type { "singleTrackSignal" }
+    ( attribute type { "blockSystemSignal" }
     | attribute type { "passMonitorSignal" }
     | attribute type { "monitoringPoint" } ),
     contributionId,

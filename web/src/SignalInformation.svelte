@@ -12,7 +12,7 @@
   let result = $state.raw<SignalStatus>(), failed = $state(false);
   const trains = $derived(new Map(view.read?.mixed?.fleet?.trains.map(t => [t.id, t.name])));
   const name = (id: string) => trains.get(id) ?? `#${id}`;
-  const identity = $derived(rule === 'singletracksignal' && view.connection === 'ready' && view.read ? JSON.stringify([view.read.worldEpoch, position.x, position.y, position.z]) : undefined);
+  const identity = $derived(rule === 'blocksystemsignal' && view.connection === 'ready' && view.read ? JSON.stringify([view.read.worldEpoch, position.x, position.y, position.z]) : undefined);
   $effect(() => {
     const key = identity; result = undefined; failed = false;
     if (!key) return;
@@ -30,7 +30,7 @@
     .replace('{others}', () => new Intl.ListFormat(view.locale, { type: 'conjunction' }).format(result!.waitingFor.map(name))) : undefined);
 </script>
 <section class="signal-information" data-testid="signal-information" data-rule={rule}>
-  {#if rule === 'singletracksignal'}
+  {#if rule === 'blocksystemsignal'}
     {#if result}
       <p data-testid="signal-state">{waiting ?? (result.trainId ? text.signalMayGo.replace('{train}', () => name(result!.trainId!)) : text.signalNoTrain)}</p>
       {#if !result.complete}<p class="warning" data-testid="signal-no-end">{text.signalNoEnd}</p>{/if}

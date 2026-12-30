@@ -125,10 +125,10 @@ public static class FleetControllers
         if(world.Stations?.Yard(voxel.OwnerId) is {} yard)
             return StationYardStop.Dispatch(world,train,yard.Platform,yard.Yard,handler,time,weather);
         var kind=world.Profile.Resolve(rail.Definition).Handler;
-        if(kind is RailwayHandler.Signal or RailwayHandler.SingleTrackSignal or RailwayHandler.PassMonitorSignal &&
+        if(kind is RailwayHandler.Signal or RailwayHandler.BlockSystemSignal or RailwayHandler.PassMonitorSignal &&
             SignalRailwayConstruction.DelegatesStopTime(rail.Direction,head.Heading))
         {
-            if(kind==RailwayHandler.SingleTrackSignal)return TrainSignalRules.SingleTrack(world,train,time);
+            if(kind==RailwayHandler.BlockSystemSignal)return TrainSignalRules.BlockSystem(world,train,time);
             if(kind==RailwayHandler.PassMonitorSignal)return TrainSignalRules.PassMonitor(world,train,head.Location);
             var owner=world.Spatial.Entities.Single(e=>e.Id==voxel.OwnerId);
             return AtHarbor(world,train,new FleetHarborReference.Signal(head.Location,owner.Id,owner.Revision),handler,time);

@@ -63,8 +63,9 @@ What these saves do differently:
 - Test builds have signals of their own. Pass-monitor signals and their monitoring points
   (`signal.passmonitor.*`) are imported with their links, which are read from the test build's
   `relationlist` or the released plugin's `relations`. A link that lost an end is left out and reported,
-  and a train held at such a signal stays held. Block signals (`signal.blocksystem.*`) become plain track, as
-  a signal of a missing plugin does.
+  and a train held at such a signal stays held. Block signals (`signal.blocksystem.*`) are imported too, but the
+  blocks the player marked (`BlockAreaHolder`) are left out and reported: the game finds blocks from each
+  train's route. A signal type that another plugin added becomes plain track.
 
 Many FreeTrain Ex worlds use plugins that are now in AdditionalPluginSet. Without that pack their
 objects are omitted and named in the report.
