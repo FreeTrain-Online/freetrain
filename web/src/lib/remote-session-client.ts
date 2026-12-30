@@ -3,7 +3,7 @@ import {currentEconomyDraft} from './economy-edit.ts';
 import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
-import { MoneyLimitError, type CheckpointError, type ConnectionStatus, type Participants, type ReadState, type SessionClient } from './session-client.ts';
+import { MoneyLimitError, type CheckpointError, type ConnectionStatus, type LoadingWorld, type Participants, type ReadState, type SessionClient } from './session-client.ts';
 import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseLandValueMap, parseAccountReport, parseAccountHistory, parseSubsidiaryMarket, parseBalanceSheet, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
@@ -37,6 +37,9 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
   // The server's automatic checkpoint outcome, reported after every join (undefined: saving works).
   const checkpointListeners = new Set<(error: CheckpointError | undefined) => void>();
   let checkpointKnown = false, checkpointError: CheckpointError | undefined;
+  // Whether an Owner loads another map, reported after every join (undefined: the world runs).
+  const loadingListeners = new Set<(loading: LoadingWorld | undefined) => void>();
+  let loadingKnown = false, loading: LoadingWorld | undefined;
   const pending = new Map<string, { command: Command; resolve: (value: Accepted | Rejected) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout>; attempts: number }>();
   const controller = new AbortController();
   let socket: WebSocket | undefined;
@@ -122,6 +125,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       url.searchParams.set('appliedRevisions', 'true');
       url.searchParams.set('presence', 'true');
       url.searchParams.set('checkpointStatus', 'true');
+      url.searchParams.set('worldLoading', 'true');
       url.searchParams.set('refusalReason', 'true');
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const current = socket = new WebSocket(url);
@@ -194,6 +198,10 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
               checkpointKnown = true; checkpointError = message.error;
               for (const listener of checkpointListeners) listener(checkpointError);
               break;
+            case 'worldLoading':
+              loadingKnown = true; loading = message.active ? Object.freeze({ participantId: message.participantId, source: message.source }) : undefined;
+              for (const listener of loadingListeners) listener(loading);
+              break;
             case 'presence':
               participants = Object.freeze(message.participants.map(p => Object.freeze({ ...p })));
               for (const listener of presenceListeners) listener(participants);
@@ -233,6 +241,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
     subscribe(listener) { listeners.add(listener); if (read) listener(read); return () => { listeners.delete(listener); }; },
     subscribeStatus(listener) { statuses.add(listener); listener(status); return () => { statuses.delete(listener); }; },
     subscribeCheckpoint(listener) { checkpointListeners.add(listener); if (checkpointKnown) listener(checkpointError); return () => { checkpointListeners.delete(listener); }; },
+    subscribeLoading(listener) { loadingListeners.add(listener); if (loadingKnown) listener(loading); return () => { loadingListeners.delete(listener); }; },
     subscribePresence(listener) { presenceListeners.add(listener); if (participants) listener(participants); return () => { presenceListeners.delete(listener); }; },
     async previewCorner(query,signal) {
       const identity=join;

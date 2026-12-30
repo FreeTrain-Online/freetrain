@@ -1,0 +1,6 @@
+{
+  "type": "worldLoading",
+  "active": true,
+  "participantId": "operator-1",
+  "source": "import"
+}

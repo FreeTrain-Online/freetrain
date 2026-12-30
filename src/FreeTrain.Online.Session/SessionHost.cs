@@ -238,23 +238,27 @@ public sealed partial class SessionHost : IDisposable
             if (unlessGameOver && IsGameOver) return null;
             if (participant != null && participant.Role != ParticipantRole.Owner) throw new UnauthorizedAccessException();
             if (expectedEpoch != null && expectedEpoch != WorldEpoch) throw new InvalidOperationException("staleEpoch");
-            if (mixedState is {} mixed)
-            {
-                var frozenMixed = mixed.Freeze();
-                return () => SaveCodec.Write(frozenMixed);
-            }
-            if (terrainState is { } state)
-            {
-                // Freeze the small mutable clock/random/session header at the FIFO
-                // boundary; immutable geometry is shared with the detached encoder.
-                var frozen = new TerrainSessionState(state.World, state.Provenance, state.ConstructionMode,
-                    state.Clock.Capture(), state.Paused, state.Random.Capture(), state.Revision);
-                return () => SaveCodec.Write(frozen);
-            }
-            var bytes = referenceWorld != null ? SaveCodec.Write(referenceWorld) : throw new InvalidDataException("savingUnavailable");
-            return () => bytes;
+            return Freeze();
         });
         return capture == null ? null : await Task.Run(capture);
+    }
+    private Func<byte[]> Freeze()
+    {
+        if (mixedState is {} mixed)
+        {
+            var frozenMixed = mixed.Freeze();
+            return () => SaveCodec.Write(frozenMixed);
+        }
+        if (terrainState is { } state)
+        {
+            // Freeze the small mutable clock/random/session header at the FIFO
+            // boundary; immutable geometry is shared with the detached encoder.
+            var frozen = new TerrainSessionState(state.World, state.Provenance, state.ConstructionMode,
+                state.Clock.Capture(), state.Paused, state.Random.Capture(), state.Revision);
+            return () => SaveCodec.Write(frozen);
+        }
+        var bytes = referenceWorld != null ? SaveCodec.Write(referenceWorld) : throw new InvalidDataException("savingUnavailable");
+        return () => bytes;
     }
     public SaveCodec.LoadedWorld PrepareSave(ReadOnlyMemory<byte> save) => SaveCodec.ReadWorld(save.Span, terrainResolver, railwayResolver, mixedState?.TrainDispatcher, mixedState?.StationDispatcher,mixedState?.CityDispatcher,mixedState?.CityLandValue,mixedState?.EconomyDispatcher);
     public Task<SnapshotMessage> LoadSave(ReadOnlyMemory<byte> save, long? expectedEpoch = null, ParticipantContext? participant = null) => AtBoundary<SnapshotMessage>(() =>

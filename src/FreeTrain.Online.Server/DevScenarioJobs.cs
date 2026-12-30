@@ -69,7 +69,7 @@ public sealed class DevScenarioJobs(NetworkSession session, DevScenarioCache cac
             logger?.LogInformation("Loaded developer scenario {Size} after {Seconds:F1}s.", size, elapsed.Elapsed.TotalSeconds);
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested) { Finish("cancelled", null); }
-        catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "saveFailed") { Finish("failed", ex.Message); }
+        catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "saveFailed" or NetworkSession.WorldLoadingCode) { Finish("failed", ex.Message); }
         catch (Exception ex)
         {
             logger?.LogError(ex, "Developer scenario {Size} failed.", size);

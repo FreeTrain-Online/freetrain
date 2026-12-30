@@ -4,7 +4,7 @@ import type { CornerTerrainQuery } from '../generated/contracts.ts';
 import { platformPropertiesCommand } from './platform-properties.ts';
 import { ownBellId, type PlatformBell } from './default-bell.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
-import type { CheckpointError, ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
+import type { CheckpointError, ConnectionStatus, FixtureBehavior, LoadingWorld, Participants, ReadState, SessionClient } from './session-client.ts';
 import type { ConnectRefusal } from './session-close.ts';
 import type { Locale } from './localization.ts';
 import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, emptyCatalogFilters, catalogCategories, type SignalDirection, type CatalogCategory, type CatalogFilter } from './building-catalog.ts';
@@ -32,6 +32,8 @@ export interface ShellState {
   // Why the server's automatic checkpoint is failing, as last reported. Kept across reconnects so
   // that a fresh join repeating the same outcome is not news.
   checkpointError?: CheckpointError;
+  // Set while another map is loaded or imported. The world in `read` is stopped, or only a stand-in.
+  worldLoading?: LoadingWorld;
   locale: Locale;
   draft: string;
   draftDirty: boolean;
@@ -78,6 +80,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
   let unsubscribeStatus: (() => void) | undefined;
   let unsubscribePresence: (() => void) | undefined;
   let unsubscribeCheckpoint: (() => void) | undefined;
+  let unsubscribeLoading: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
   let disposed = false;
@@ -103,6 +106,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     unsubscribeStatus?.(); unsubscribeStatus = undefined;
     unsubscribePresence?.(); unsubscribePresence = undefined;
     unsubscribeCheckpoint?.(); unsubscribeCheckpoint = undefined;
+    unsubscribeLoading?.(); unsubscribeLoading = undefined;
     client?.dispose(); client = undefined;
   };
   const reconnect = () => {
@@ -133,6 +137,9 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
         unsubscribeCheckpoint = client.subscribeCheckpoint?.(checkpointError => {
           if (!disposed && current === generation && !leaveRequested && checkpointError !== state.checkpointError) update({ checkpointError });
         });
+        unsubscribeLoading = client.subscribeLoading?.(worldLoading => {
+          if (!disposed && current === generation && !leaveRequested && !state.signedOut) update({ worldLoading });
+        });
         unsubscribeStatus = client.subscribeStatus?.(connection => {
           if (disposed || current !== generation || leaveRequested) return;
           if (state.signedOut && connection === 'ready') return;
@@ -142,7 +149,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           }
           update({ connection, retryAt: activeClient.retryAt, refusal: activeClient.refusal, connectionStage: activeClient.connectionStage, authRequiredAgain: activeClient.authRequiredAgain || (connection === 'accessRequired' && authorizedBefore && !state.signedOut), anonymousAccess: client?.anonymousAccess ?? false,
             ...(connection !== 'ready' && !(connection === 'loading' && activeClient.connectionStage === 'synchronizing') ? { pending: false } : {}),
-            ...(connection === 'accessRequired' ? { read: undefined, role: undefined, participantId: undefined, participants: undefined, draft: '', composing: false } : {}),
+            ...(connection === 'accessRequired' ? { read: undefined, role: undefined, participantId: undefined, participants: undefined, worldLoading: undefined, draft: '', composing: false } : {}),
             ...(client?.unresolved ? { feedback: 'unresolved' } : connection === 'disconnected' ? { feedback: 'unavailable' }
               : connection === 'ready' && state.feedback === 'unavailable' ? { feedback: 'idle' } : {}),
           });
@@ -453,7 +460,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       const current = generation;
       const unresolved = state.feedback === 'unresolved' || state.pending;
       dirty = false; stationId = undefined; draftBase = undefined;
-      update({ leaving: true, read: undefined, participantId: undefined, role: undefined, participants: undefined, anonymousAccess: false,
+      update({ leaving: true, read: undefined, participantId: undefined, role: undefined, participants: undefined, worldLoading: undefined, anonymousAccess: false,
         draft: '', composing: false, pending: false, connection: 'loading', retryAt: undefined, refusal: undefined, feedback: unresolved ? 'unresolved' : 'idle' });
       try {
         await revoke();

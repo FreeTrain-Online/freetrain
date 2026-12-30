@@ -1,5 +1,6 @@
 import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { existsSync, readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { canonicalState, closePanel, openPanel, ready, stepClock } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
@@ -12,6 +13,9 @@ const acceptanceSamples = [
   { label: 'ExAV 0.4', path: '../tmp/000-001-sample-save/データ０１.ftgd', size: [1500, 1090], missing: 35 },
 ];
 
+/** Converting stops the shared game, so choosing a file asks first. */
+const startImport = (page: Page, button = 'Start import') => page.getByRole('button', { name: button, exact: true }).click();
+
 for (const { label, path, size: [width, height], missing } of acceptanceSamples) {
   test(`P10-13 accepts and renders the ${label} sample`, async ({ page, sessions }, testInfo) => {
     test.skip(!existsSync(path), `Requires the ExAV sample at ${path}`);
@@ -22,6 +26,7 @@ for (const { label, path, size: [width, height], missing } of acceptanceSamples)
     const original = await owner.ready();
     await openPanel(page, 'saves');
     await page.getByLabel('Upload save', { exact: true }).setInputFiles(path);
+    await startImport(page);
     const preview = page.getByRole('dialog', { name: 'Import this game?' });
     await preview.getByRole('button', { name: 'Import', exact: true }).click({ timeout: 30_000 });
 
@@ -58,6 +63,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   const imported = await test.step('Import the 1500 × 1090 × 45 city with bundled content', async () => {
     await openPanel(page, 'saves');
     await input.setInputFiles(sample);
+    await startImport(page);
     const dialog = page.getByRole('dialog', { name: 'Import this game?' });
     await expect(dialog).toContainText('Kept', { timeout: 30_000 });
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
@@ -90,8 +96,11 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
     for (const { name, buffer, message } of rejected) {
       await expect(input).toBeEnabled();
       await input.setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
+      if (name.endsWith('.ftgd')) await startImport(page);
       await expect(page.getByTestId('save-feedback')).toContainText(message);
       await expect(page.locator('.decision-dialog')).toHaveCount(0);
+      // The stopped city is read back after a refused conversion.
+      await expect(page.getByTestId('world-loading')).toHaveCount(0, { timeout: 30_000 });
       expect((await owner.ready()).worldEpoch).toBe(imported.worldEpoch);
       await assertExact(await capture(), backup, `live city after rejecting ${name}`);
     }
@@ -137,11 +146,13 @@ test('legacy file analyses, cancels, then imports and shows a selectable report'
   }, buffer.toString('base64'));
   const input = page.getByLabel('Upload save', { exact: true });
   const dialog = page.getByRole('dialog', { name: 'Import this game?' });
+  await startImport(page);
   await expect(dialog).toContainText('Kept');
   await expect(dialog).toContainText('Omitted');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect((await canonicalState(page)).worldEpoch).toBe(before.worldEpoch);
   await input.setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
+  await startImport(page);
   const confirmation = page.waitForResponse(response => /\/api\/saves\/legacy\/jobs\/[0-9a-f]+\/confirm/.test(response.url()));
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   expect((await confirmation).ok()).toBe(true);
@@ -177,6 +188,9 @@ test('Japanese narrow import preview and Observer authority', async ({ browser }
     await openPanel(page, 'saves', 'ja');
     const buffer = readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd');
     await page.getByLabel('保存ファイルをアップロード', { exact: true }).setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
+    const question = page.getByRole('dialog', { name: '取り込みのためゲームを止める？' });
+    expect(await question.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await startImport(page, '取り込みを開始');
     const dialog = page.getByRole('dialog', { name: 'このゲームを取り込む？' });
     await expect(dialog).toContainText('保持');
     await expect(dialog).toContainText('省略');
@@ -199,6 +213,7 @@ test('import progress shows its phase and Cancel leaves the world unchanged', as
   // Hold the confirmation so the progress dialog stays up; Cancel aborts the request.
   await page.route('**/api/saves/legacy/jobs/*/confirm?*', () => {});
   await page.getByLabel('Upload save', { exact: true }).setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
+  await startImport(page);
   const dialog = page.getByRole('dialog', { name: 'Import this game?' });
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   const progress = page.getByRole('dialog', { name: 'Replacing the game' });
@@ -225,6 +240,7 @@ test('an import continues after a reload, and Cancel during the conversion delet
   await page.route(events, () => {});
   let watching = page.waitForRequest(events);
   await input.setInputFiles(sample);
+  await startImport(page);
   await watching;
   await expect(progress).toBeVisible();
   await page.unroute(events);
@@ -233,11 +249,14 @@ test('an import continues after a reload, and Cancel during the conversion delet
   await page.reload(); await ready(page);
   await expect(dialog).toContainText('Kept');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+  // The game continues behind the panel that offered the import.
+  await expect(page.getByTestId('world-loading')).toHaveCount(0);
 
   await page.route(events, () => {});
   watching = page.waitForRequest(events);
   await expect(input).toBeEnabled();
   await input.setInputFiles(sample);
+  await startImport(page);
   const job = (await watching).url().replace(/\/events$/, '');
   expect((await page.request.get(job)).status()).toBe(200);
   await progress.getByRole('button', { name: 'Cancel' }).click();
@@ -269,4 +288,53 @@ test('a current save written with another catalog revision is analysed and loade
   await expect.poll(async () => (await canonicalState(page)).worldEpoch).not.toBe(before.worldEpoch);
   await report.getByRole('button', { name: 'Close' }).click();
   await ready(page);
+});
+
+test('an import stops the game for everyone, and it continues when the import is cancelled', async ({ page, browser }, testInfo) => {
+  const other = await (await browser.newContext()).newPage();
+  try {
+    await page.goto('/'); await ready(page);
+    await other.goto('/'); await ready(other);
+    const before = await canonicalState(page);
+    await openPanel(page, 'saves');
+    const input = page.getByLabel('Upload save', { exact: true });
+    const sample = { name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer: readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd') };
+    const screen = page.getByTestId('world-loading'), otherScreen = other.getByTestId('world-loading');
+
+    // Declining the question sends nothing and stops nothing.
+    await input.setInputFiles(sample);
+    const question = page.getByRole('dialog', { name: 'Stop the game for this import?' });
+    await expect(question).toContainText('sample.ftgd');
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(question).toHaveCount(0);
+    await expect(screen).toHaveCount(0);
+
+    await input.setInputFiles(sample);
+    await startImport(page);
+    const dialog = page.getByRole('dialog', { name: 'Import this game?' });
+    await expect(dialog).toContainText('Kept');
+    await expect(otherScreen).toContainText('is importing a game. The current game is stopped.');
+    await testInfo.attach('loading screen', { body: await other.screenshot(), contentType: 'image/png' });
+    expect((await page.request.get('/api/saves/download')).status()).toBe(409);
+    // A page that joins now shows the same screen, never the server's stand-in world.
+    await other.reload();
+    await expect(otherScreen).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    for (const screens of [screen, otherScreen]) await expect(screens).toHaveCount(0);
+    await ready(page); await ready(other);
+    for (const view of [page, other]) {
+      const after = await canonicalState(view);
+      expect([after.worldEpoch, after.revision, after.map]).toEqual([before.worldEpoch, before.revision, before.map]);
+    }
+
+    // An Owner without the import's tab can end it too.
+    await input.setInputFiles(sample);
+    await startImport(page);
+    await expect(dialog).toContainText('Kept');
+    await page.close();
+    const cancel = otherScreen.getByRole('button', { name: 'Cancel the import' });
+    await cancel.click();
+    await expect(otherScreen).toHaveCount(0);
+    await ready(other);
+  } finally { await other.context().close(); }
 });

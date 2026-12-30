@@ -15,7 +15,7 @@ const codes: Record<string, SaveFeedback> = {
   missingJob: 'importInterrupted', cancelled: 'importInterrupted',
 };
 function failure(error: { code?: unknown; activeJobId?: unknown }): SaveError {
-  if (error.code === 'queueFull' && error.activeJobId) return new SaveError('importBusy');
+  if (error.code === 'worldLoading' || error.code === 'queueFull' && error.activeJobId) return new SaveError('importBusy');
   return new SaveError(codes[String(error.code)] ?? 'saveFailed');
 }
 
@@ -163,6 +163,10 @@ export async function confirmImport(epoch: string, digest: string, onprogress: (
     if (error instanceof SaveError && error.code !== 'saveFailed' && error.code !== 'staleEpoch') void discard(job.id); else remember(job);
     throw error;
   }
+}
+/** Ends whatever import stopped the game, also one another page or Owner started. */
+export async function cancelActiveImport(): Promise<void> {
+  await fetch(`${root}/active`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => undefined);
 }
 /** Declines a converted import. */
 export function discardImport(): void {

@@ -90,6 +90,7 @@
   import {signalTypes,speedTypes,catalogBrowsableCategories,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
+  import WorldLoading from './WorldLoading.svelte';
   import type { Selection } from './lib/map-renderer.ts';
   import { panels, menuBar, menuGroups, menuShortcut, type FleetTab, type SharesTab, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
@@ -279,7 +280,9 @@
   function dropSave(event: DragEvent) {
     const file = event.dataTransfer?.files[0];
     if (!file || view.role !== 'owner' || !/\.(ftgd|ftgt|json)$/i.test(file.name)) return;
-    event.preventDefault(); droppedSave = file; replacingWorld = gameOver;
+    event.preventDefault();
+    if (view.worldLoading) return;
+    droppedSave = file; replacingWorld = gameOver;
     if (panel !== 'saves') openPanel('saves');
   }
   let navigation = $state<(() => void) | undefined>();
@@ -374,8 +377,10 @@
     untrack(()=>{bankruptcyNotices=[...bankruptcyNotices,...fresh.map(r=>({id:`${current!.worldEpoch}:${r.sequence}`,rescue:r}))].slice(-4);
       for(const r of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>rescueNoticeText(r,t,locale)});});
   });
+  // The game is covered while another map loads: end what the pointer was doing and close the menus.
+  $effect(() => { if (view.worldLoading) untrack(() => { map?.resetInteraction(); menu = undefined; }); });
   // Game over: put everything away for the dialog, but let a load that is under way finish.
-  const gameOverShown = $derived(live && gameOver && !(replacingWorld && (panel === 'saves' || panel === 'newWorld')));
+  const gameOverShown = $derived(live && gameOver && !view.worldLoading && !(replacingWorld && (panel === 'saves' || panel === 'newWorld')));
   $effect(() => {
     if (!live || !gameOver) return;
     untrack(() => {
@@ -703,6 +708,7 @@
     for (const command of commands) if (await model.send(command) !== true) break;
   }
   function key(event: KeyboardEvent) {
+    if (live && view.worldLoading) return; // The loading screen covers the game.
     // P9-03: ExAV's only shortcuts, Ctrl+Q (終了 → Leave game) and Ctrl+M (マップ).
     const shortcut = menuShortcut(event);
     if (shortcut) {
@@ -1021,6 +1027,7 @@
     </DecisionModal>
   {/if}
   {#if !live}<SessionGate {model} {view} renderFailed={renderState === 'failed'} onleave={leaveNow} soundOn={soundAvailable && soundPreferences.effects} {soundAvailable} onsound={setSoundEffects} musicOn={music.available && connectionMusicOn} musicAvailable={music.available} onmusic={setConnectionMusic} {scheme} onscheme={value => { scheme = value; }}/>{/if}
+  {#if live && view.worldLoading}<WorldLoading loading={view.worldLoading} {text} owner={view.role === 'owner'}/>{/if}
   {#if gameOverShown}<GameOverDialog {text} owner={view.role === 'owner'} onload={() => replaceAfterGameOver('saves')} onnew={() => replaceAfterGameOver('newWorld')} onleave={leaveNow}/>{/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}

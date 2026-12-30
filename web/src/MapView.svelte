@@ -197,7 +197,7 @@
   let uncertain = $state(false);
   let narrow = $state(false);
   const overviewExpanded=$derived(overviewOpen??!narrow);
-  let epoch: string | undefined;
+  let epoch: string | undefined, mapSize: string | undefined;
   // moved: a pan has happened during this press; panned: the pointer is now beyond the pan threshold.
   let drag: { x: number; y: number; camera: Camera; moved: boolean; panned: boolean; accel: number; panOnly: boolean; paint: boolean; pointerId: number; touch?: { x: number; y: number } } | undefined;
   // Two fingers on the map, at their latest points. It replaces the first finger's drag.
@@ -692,7 +692,13 @@
   $effect(() => {
     const read = view.read;
     if (liveScene && read) {
-      if (epoch !== read.worldEpoch) { epoch = read.worldEpoch; followingTrainId=undefined; renderState='loading'; heightCut=read.map.levels-1;railLevel=Math.min(railLevel,read.map.levels-1);removeLevel=Math.min(removeLevel,read.map.levels-1);resetInteraction(); compactPlacement.stop(); tool = 'inspect'; frameWorld(); }
+      const size = `${read.map.width}x${read.map.height}`;
+      if (epoch !== read.worldEpoch || mapSize !== size) {
+        // The size differs in one epoch only after a page joined the stand-in of a game that then continued.
+        // The loading screen covered it, so the panels stay open.
+        if (epoch !== read.worldEpoch) renderState='loading';
+        epoch = read.worldEpoch; mapSize = size; followingTrainId=undefined; heightCut=read.map.levels-1;railLevel=Math.min(railLevel,read.map.levels-1);removeLevel=Math.min(removeLevel,read.map.levels-1);resetInteraction(); compactPlacement.stop(); tool = 'inspect'; frameWorld();
+      }
       renderer?.setRead(read); dirty = true;
     } else {
       // P9-07: a dropped connection pauses following; reconnecting to the same world resumes it while

@@ -12,7 +12,7 @@ public sealed partial class NetworkSession
     public async Task<CreationWorkerLease> ReserveCreationWorker(ParticipantContext identity)
     {
         ParticipantContext participant; SessionHost capturedHost; CancellationToken disconnected;
-        lock (gate) { participant = CreationParticipant(identity); capturedHost = host; disconnected = peers[participant.ParticipantId].Stop.Token; }
+        lock (gate) { participant = CreationParticipant(identity); capturedHost = Live; disconnected = peers[participant.ParticipantId].Stop.Token; }
         if (!await creationWorkers.WaitAsync(0)) throw new InvalidOperationException("creationBusy");
         try { return new(creationWorkers, SessionHost.ReserveCreationInput(), participant, capturedHost, disconnected); }
         catch { creationWorkers.Release(); throw; }

@@ -49,16 +49,16 @@ public sealed partial class NetworkSession
         }
     }
     public Task CancelEmpty(Guid id, ParticipantContext identity)
-    { lock (gate) return host.CancelEmpty(id, CreationParticipant(identity)); }
+    { lock (gate) return Live.CancelEmpty(id, CreationParticipant(identity)); }
     public async Task CommitEmpty(EmptyCommitRequest input, ParticipantContext identity)
     {
         Task committed;
-        lock (gate) committed = host.CommitEmpty(input.Id, input.RequestHash, input.CandidateHash, input.Epoch, input.Revision, CreationParticipant(identity));
+        lock (gate) committed = Live.CommitEmpty(input.Id, input.RequestHash, input.CandidateHash, input.Epoch, input.Revision, CreationParticipant(identity));
         await committed;
         lock (gate)
         {
             disconnectCheckpoint = true;
-            if (peers.Count > 0) Stage(host.LiveSnapshot(), DateTimeOffset.UtcNow);
+            if (peers.Count > 0 && loading == null) Stage(host.LiveSnapshot(), DateTimeOffset.UtcNow);
         }
     }
 }

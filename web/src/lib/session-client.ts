@@ -1,5 +1,5 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
-import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview, PresenceParticipant, CheckpointStatus } from '../generated/contracts.ts';
+import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview, PresenceParticipant, CheckpointStatus, WorldLoading } from '../generated/contracts.ts';
 import type { ConnectRefusal } from './session-close.ts';
 
 export type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
@@ -8,6 +8,8 @@ export type ReadState = DeepReadonly<Snapshot>;
 export type Participants = readonly Readonly<PresenceParticipant>[];
 // Why the server's automatic checkpoint is failing (see protocol README, Checkpoint status).
 export type CheckpointError = NonNullable<CheckpointStatus['error']>;
+// Who stopped the world to load or import another map (see protocol README, World loading).
+export type LoadingWorld = Readonly<Pick<WorldLoading, 'participantId' | 'source'>>;
 export type ConnectionStatus = 'loading' | 'ready' | 'disconnected' | 'accessRequired' | 'incompatible';
 // A quote refused because funds would leave the range the server can record (ECON-D033).
 export class MoneyLimitError extends Error {}
@@ -24,6 +26,7 @@ export interface SessionClient {
   subscribeStatus?(listener: (status: ConnectionStatus) => void): () => void;
   subscribePresence?(listener: (participants: Participants) => void): () => void;
   subscribeCheckpoint?(listener: (error: CheckpointError | undefined) => void): () => void;
+  subscribeLoading?(listener: (loading: LoadingWorld | undefined) => void): () => void;
   readonly unresolved?: boolean;
   send(command: Command): Promise<Accepted | Rejected>;
   previewFleetTrade?(query:import('../generated/contracts.ts').FleetTradeQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').FleetTradePreview>;

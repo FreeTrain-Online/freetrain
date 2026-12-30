@@ -496,6 +496,21 @@ Like presence, a change is one pending flag per peer, never queued, and peers
 that do not opt in never receive it, so this is an additive extension of
 protocol 19.
 
+## World loading
+
+Loading or importing a map is exclusive. While it runs, the simulation stops, no state is published, and
+commands and queries are refused with `worldLoading`. The browser opts in with `worldLoading=true` on the
+WebSocket URL. Such a peer receives
+`{"type":"worldLoading","active":true,"participantId":"operator-1","source":"import"}` when it starts
+(`source` is `save` or `import`) and `{"type":"worldLoading","active":false}` after the first state that
+follows its end. The current status also follows every join. Changes are one pending flag per peer, never
+queued, and peers that do not opt in never receive the message, so this is an additive extension of
+protocol 20.
+
+A successful load starts a new epoch as before. After a failed or cancelled load the previous world continues
+in the same epoch, delivered as a full snapshot. Until then the server may have released that world's memory: a
+peer that joins meanwhile gets a small stand-in world in the current epoch, which a client must not show.
+
 ## P3-04 terrain transport
 
 `terrain-state-1` / `terrain-content-1` selects the exact bundled pack/hash in

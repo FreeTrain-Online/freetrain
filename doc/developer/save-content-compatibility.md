@@ -68,17 +68,36 @@ exceeds 300 MiB. The server therefore imports it as a job. The file is uploaded 
 disk and converted by a separate process (`--import-job`), so the live game's memory never holds it.
 The Owner confirms the report, and the server loads the converted Save 16 file.
 
+**Loading a map is exclusive** ([`NetworkSession.Loading.cs`](../../src/FreeTrain.Online.Server/NetworkSession.Loading.cs)),
+so the server needs room for one large world, not two. When an Owner loads a slot or a file, or starts a
+conversion:
+
+1. The game stops for everyone. Commands, queries and saves are refused with `worldLoading`, and every
+   browser shows a loading screen.
+2. The city is written to `checkpoint.json` and leaves the server's memory; a tiny stand-in takes its place.
+   A game that is over keeps its earlier checkpoint. If the city cannot be saved, it stays in memory.
+3. A successful load replaces the world and starts a new epoch. After a failure, Cancel or a refused save, the
+   city continues where it stopped, in the same epoch.
+
+An import holds the city from `/start` until its map is confirmed or deleted. While the Owner reads the report,
+the city waits at most 10 minutes, or one minute after that Owner disconnects; then it continues, and the map can
+still be confirmed. A server that stops meanwhile starts with the city from the checkpoint. If the
+server ever cannot read back the city it saved, it keeps the save as `set-aside-*.json` in the save directory and starts
+a new world. The upload itself does
+not stop the game, and neither does the check of a `.json` save before its confirmation.
+
 All paths are below `/api/saves/legacy/jobs` and need the Owner role.
 
 | Request | Effect |
 | --- | --- |
 | `POST` with `{fileName, sizeBytes, locale, expectedWorldEpoch}` | Creates a job and returns its ID and where to upload. It replaces an earlier job that is not being worked on. |
 | `PUT /{id}/upload` | Receives exactly `sizeBytes` bytes and returns their SHA-256. A failed upload can be repeated. |
-| `POST /{id}/start` with an optional `{sha256}` | Queues the conversion. |
+| `POST /{id}/start` with an optional `{sha256}` | Stops the game and queues the conversion. |
 | `GET /{id}` | The state (`created`, `uploaded`, `queued`, `running`, `ready` or `failed`) with progress, error or result. |
 | `GET /{id}/events` | The same as NDJSON `progress` lines, then one `result` or `error` line. Closing it does not stop the job. |
 | `POST /{id}/confirm` with `{expectedWorldEpoch, digest}` | Loads the converted save, then deletes the job. |
-| `DELETE /{id}` | Stops the upload or conversion and deletes the job. |
+| `DELETE /{id}` | Stops the upload or conversion, deletes the job, and lets the game continue. |
+| `DELETE /active` | The same for whatever job stopped the game, for an Owner whose page does not know it. |
 
 The browser keeps the job ID in `sessionStorage` ([`legacy-import.ts`](../../web/src/lib/legacy-import.ts)),
 so a reloaded or reconnected tab rejoins its job. The report appears when the whole conversion is

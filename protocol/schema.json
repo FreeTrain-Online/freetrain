@@ -1866,6 +1866,9 @@
         },
         {
           "$ref": "#/$defs/CheckpointStatus"
+        },
+        {
+          "$ref": "#/$defs/WorldLoading"
         }
       ]
     },
@@ -2007,6 +2010,33 @@
       },
       "required": [
         "type"
+      ]
+    },
+    "WorldLoading": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Opt-in (worldLoading=true on the session socket): whether the world is stopped while an Owner loads (save) or imports (import) another map. Sent after the join, when it starts, and after the first state that follows its end.",
+      "properties": {
+        "type": {
+          "const": "worldLoading"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "participantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": [
+            "save",
+            "import"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "active"
       ]
     },
     "PresenceParticipant": {

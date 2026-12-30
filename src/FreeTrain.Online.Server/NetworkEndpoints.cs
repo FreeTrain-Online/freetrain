@@ -603,7 +603,7 @@ public static class NetworkEndpoints
             catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidDataException or OverflowException)
             { return Results.BadRequest(new { code = "invalidInput" }); }
             catch (InvalidOperationException ex)
-            { return Results.Json(new { code = ex.Message is "staleEpoch" or "staleRevision" or "creationBusy" ? ex.Message : "staleCandidate" }, statusCode: 409); }
+            { return Results.Json(new { code = ex.Message is "staleEpoch" or "staleRevision" or "creationBusy" or NetworkSession.WorldLoadingCode ? ex.Message : "staleCandidate" }, statusCode: 409); }
             catch (OperationCanceledException) { return Results.Json(new { code = "creationFailed" }, statusCode: 408); }
         }
         app.MapPost("/api/worlds/empty/preview", async Task<IResult> (HttpContext context) => await CreationOperation<EmptyPreviewRequest>(context,
@@ -663,7 +663,7 @@ public static class NetworkEndpoints
             catch (Exception ex) when (ex is ArgumentException or InvalidDataException or OverflowException)
             { return Results.BadRequest(new { code = "invalidInput" }); }
             catch (InvalidOperationException ex)
-            { return Results.Json(new { code = ex.Message is "creationBusy" or "staleEpoch" or "staleRevision" ? ex.Message : "staleCandidate" }, statusCode: 409); }
+            { return Results.Json(new { code = ex.Message is "creationBusy" or "staleEpoch" or "staleRevision" or NetworkSession.WorldLoadingCode ? ex.Message : "staleCandidate" }, statusCode: 409); }
             catch (OperationCanceledException) { return Results.Json(new { code = "creationFailed" }, statusCode: 408); }
         });
         // Save HTTP requests use the same trusted owner credential and host FIFO as socket commands.
@@ -678,6 +678,7 @@ public static class NetworkEndpoints
             try { return Results.File(await session.CaptureSave(participant: Identity(context)), "application/json", "freetrain-online-save.json"); }
             catch (InvalidDataException) { return Results.Json(new { code = "savingUnavailable" }, statusCode: 409); }
             catch (UnauthorizedAccessException) { return Results.StatusCode(403); }
+            catch (InvalidOperationException ex) when (ex.Message == NetworkSession.WorldLoadingCode) { return Results.Json(new { code = ex.Message }, statusCode: 409); }
             catch (InvalidOperationException) { return Results.Json(new { code = "queueFull" }, statusCode: 503); }
         });
         async Task<IResult> SaveOperation(HttpContext context, Func<long, ParticipantContext, Task> action)
@@ -695,7 +696,7 @@ public static class NetworkEndpoints
                 return Results.Json(new { code }, statusCode: code == "saveTooLarge" ? 413 : code == "savingUnavailable" ? 409 : 400);
             }
             catch (FileNotFoundException) { return Results.NotFound(new { code = "missingSave" }); }
-            catch (InvalidOperationException ex) { return Results.Json(new { code = ex.Message == "staleEpoch" ? "staleEpoch" : "queueFull" }, statusCode: 409); }
+            catch (InvalidOperationException ex) { return Results.Json(new { code = ex.Message is "staleEpoch" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, statusCode: 409); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             { return Results.Json(new { code = "saveFailed" }, statusCode: 503); }
         }
@@ -828,7 +829,7 @@ public static class NetworkEndpoints
             if (!context.WebSockets.IsWebSocketRequest) { context.Response.StatusCode = 400; return; }
             var peer = session.Connect(out var refusal, DateTimeOffset.UtcNow, Identity(context), context.Request.Cookies[CookieName],
                 appliedRevisions: context.Request.Query["appliedRevisions"] == "true", presence: context.Request.Query["presence"] == "true",
-                checkpointStatus: context.Request.Query["checkpointStatus"] == "true");
+                checkpointStatus: context.Request.Query["checkpointStatus"] == "true", worldLoading: context.Request.Query["worldLoading"] == "true");
             if (peer == null)
             {
                 // Browsers hide the HTTP status of a failed WebSocket, so one that asks gets the reason as a close code.

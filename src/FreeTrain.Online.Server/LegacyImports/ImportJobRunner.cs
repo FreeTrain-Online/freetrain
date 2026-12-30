@@ -7,7 +7,8 @@ namespace FreeTrain.Online.Server;
 public interface IImportJobRunner
 {
     /// <summary>Completes when the worker has stopped, also after cancellation. The outcome is in the job's
-    /// status; a worker that stopped without one leaves it queued or running.</summary>
+    /// status; a worker that stopped without one leaves it queued or running. Throws
+    /// <see cref="InsufficientMemoryException"/> if it stopped for lack of memory.</summary>
     Task Run(string jobId, CancellationToken cancellation);
 }
 
@@ -22,6 +23,8 @@ public sealed class SubprocessImportRunner(LocalImportStore store, LegacyImportO
     string? pluginCache, ILogger<SubprocessImportRunner> logger) : IImportJobRunner
 {
     private const int LoggedLines = 50;
+    // SIGKILL. Nobody else stops the worker that way: a container at its memory limit does.
+    private const int KilledExitCode = 137;
 
     public async Task Run(string jobId, CancellationToken cancellation)
     {
@@ -38,8 +41,10 @@ public sealed class SubprocessImportRunner(LocalImportStore store, LegacyImportO
             await process.WaitForExitAsync(CancellationToken.None);
             throw;
         }
-        await errors;
-        if (process.ExitCode != 0) logger.LogError("The import worker for job {JobId} exited with code {Code}.", jobId, process.ExitCode);
+        var outOfMemory = await errors || process.ExitCode == KilledExitCode;
+        if (process.ExitCode == 0) return;
+        logger.LogError("The import worker for job {JobId} exited with code {Code}.", jobId, process.ExitCode);
+        if (outOfMemory) throw new InsufficientMemoryException("The import worker ran out of memory.");
     }
 
     private ProcessStartInfo StartInfo(string jobId)
@@ -64,9 +69,15 @@ public sealed class SubprocessImportRunner(LocalImportStore store, LegacyImportO
         return start;
     }
 
-    private async Task Log(StreamReader reader, string jobId)
+    // The runtime ends a process at its heap limit with this message; no handler of the worker runs.
+    private async Task<bool> Log(StreamReader reader, string jobId)
     {
+        var outOfMemory = false;
         for (var line = 0; await reader.ReadLineAsync() is { } text; line++)
+        {
+            outOfMemory |= text.Contains("out of memory", StringComparison.OrdinalIgnoreCase) || text.Contains(nameof(OutOfMemoryException), StringComparison.Ordinal);
             if (line < LoggedLines) logger.LogWarning("Import worker {JobId}: {Line}", jobId, text);
+        }
+        return outOfMemory;
     }
 }

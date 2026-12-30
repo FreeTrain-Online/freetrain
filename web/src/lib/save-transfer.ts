@@ -47,6 +47,7 @@ const maximumBytes = 256 * 1024 * 1024;
 const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave']);
 function importError(code: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');
+  if (code === 'worldLoading') return new SaveError('importBusy');
   return new SaveError(importCodes.has(code as SaveFeedback) ? code as SaveFeedback : 'saveFailed');
 }
 /** Complete NDJSON lines from a growing response text, from a character offset; returns the lines and the next offset. */
@@ -116,11 +117,12 @@ export async function saveRequest(path: string, epoch: string, body?: File): Pro
   let response: Response;
   try { response = await fetch(`/api/saves/${path}?expectedWorldEpoch=${encodeURIComponent(epoch)}`, {
     method: 'POST', headers: body ? { 'Content-Type': 'application/json' } : undefined, body,
-    signal: AbortSignal.timeout(15000), credentials: 'same-origin',
+    // A load first saves the running game.
+    signal: AbortSignal.timeout(60_000), credentials: 'same-origin',
   }); } catch { throw new SaveError('saveFailed'); }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch'].includes(result.code) ? result.code : 'saveFailed';
+    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
     throw new SaveError(code);
   }
 }
@@ -128,7 +130,7 @@ export async function downloadSave(): Promise<void> {
   const response = await fetch('/api/saves/download', { signal: AbortSignal.timeout(15000), credentials: 'same-origin' });
   if (!response.ok) {
     const result=await response.json().catch(()=>({}));
-    throw new SaveError(result.code==='savingUnavailable'?'savingUnavailable':'saveFailed');
+    throw new SaveError(result.code==='savingUnavailable'?'savingUnavailable':result.code==='worldLoading'?'importBusy':'saveFailed');
   }
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement('a'); link.href = url; link.download = 'freetrain-online-save.json'; link.click();

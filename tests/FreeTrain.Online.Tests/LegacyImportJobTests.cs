@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using FreeTrain.Online.Server;
+using FreeTrain.Online.Session;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -76,17 +77,17 @@ public sealed class LegacyImportJobTests : IDisposable
         Assert.True(result.GetProperty("importable").GetBoolean());
         Assert.Contains("SHA-256: " + Sha256(data), result.GetProperty("text").GetString());
 
-        // A reloaded page finds the same result by the job ID, and the live world is untouched.
+        // A reloaded page finds the same result by the job ID. The live world waits in the checkpoint.
         var ready = await Read(await server.Http.GetAsync(job), HttpStatusCode.OK);
         Assert.Equal("ready", ready.GetProperty("state").GetString());
         Assert.True(JsonElement.DeepEquals(result, ready.GetProperty("result")));
         Assert.Single(await Events(server.Http, job));
-        Assert.Equal(original, await server.Http.GetByteArrayAsync("/api/saves/download"));
+        Assert.Equal("worldLoading", await Code(await server.Http.GetAsync("/api/saves/download"), HttpStatusCode.Conflict));
+        Assert.Equal("worldLoading", await Code(await server.Http.PostAsync($"/api/saves/upload?expectedWorldEpoch={before.WorldEpoch}", new ByteArrayContent(original)), HttpStatusCode.Conflict));
 
         var digest = Sha256(data);
         Assert.Equal("staleCandidate", await Code(await server.Http.PostAsJsonAsync(job + "/confirm", new { expectedWorldEpoch = before.WorldEpoch, digest = "wrong" }), HttpStatusCode.Conflict));
         Assert.Equal("staleEpoch", await Code(await server.Http.PostAsJsonAsync(job + "/confirm", new { expectedWorldEpoch = before.WorldEpoch + 1, digest }), HttpStatusCode.Conflict));
-        Assert.Equal(original, await server.Http.GetByteArrayAsync("/api/saves/download"));
 
         var confirmed = await server.Http.PostAsJsonAsync(job + "/confirm?progress=1", new { expectedWorldEpoch = before.WorldEpoch.ToString(), digest });
         var loaded = (await confirmed.Content.ReadAsStringAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => JsonDocument.Parse(l).RootElement).ToArray();
@@ -205,14 +206,16 @@ public sealed class LegacyImportJobTests : IDisposable
         public Task Run(string jobId, CancellationToken cancellation) { Started.TrySetResult(); return Release.Task.WaitAsync(cancellation); }
     }
 
-    private async Task<(ImportJobs Jobs, LocalImportStore Store, HeldRunner Runner, string Id)> Held()
+    private static NetworkSession World() => new(new(), startupWorld: TestWorlds.SmallStartup());
+
+    private async Task<(ImportJobs Jobs, LocalImportStore Store, HeldRunner Runner, string Id)> Held(NetworkSession? session = null, ParticipantContext? participant = null)
     {
         var store = new LocalImportStore(staging);
         var runner = new HeldRunner();
-        var jobs = new ImportJobs(store, runner, Options(), NullLogger<ImportJobs>.Instance);
+        var jobs = new ImportJobs(store, runner, Options(), session ?? World(), NullLogger<ImportJobs>.Instance);
         var id = (await jobs.Create("a.ftgd", 3, "en", 1000)).JobId;
         await jobs.Upload(id, _ => new MemoryStream([1, 2, 3]), default);
-        await jobs.Start(id, null);
+        await jobs.Start(id, null, participant);
         await runner.Started.Task;
         return (jobs, store, runner, id);
     }
@@ -242,6 +245,89 @@ public sealed class LegacyImportJobTests : IDisposable
     }
 
     [Fact]
+    public async Task AWorkerWithoutEnoughMemorySaysSo()
+    {
+        var (jobs, _, runner, id) = await Held();
+        runner.Release.SetException(new InsufficientMemoryException());
+        ImportJobStatus status;
+        while ((status = (await jobs.Find(id))!.Value.Status).State != ImportJobState.Failed) await Task.Delay(10);
+        Assert.Equal("importOutOfMemory", status.ErrorCode);
+    }
+
+    [Fact]
+    public async Task TheMemoryLimitOfTheSubprocessIsReported()
+    {
+        var store = new LocalImportStore(staging);
+        var now = DateTimeOffset.UtcNow;
+        var meta = new ImportJobMeta(Guid.CreateVersion7().ToString("N"), "sample.ftgd", Sample().Length, "en", 1 << 26, 1_000_000, now, now.AddHours(1));
+        await store.Create(meta);
+        await store.WriteInput(meta.JobId, new MemoryStream(Sample()), meta.SizeBytes);
+        await store.WriteStatus(meta.JobId, new(ImportJobState.Queued));
+        // Enough for the runtime to start, too little for the bundled content.
+        var runner = new SubprocessImportRunner(store, Options(LegacyImportOptions.Subprocess) with { WorkerMemoryBytes = 24 << 20 }, [], null, NullLogger<SubprocessImportRunner>.Instance);
+        try { await runner.Run(meta.JobId, default); }
+        catch (InsufficientMemoryException) { return; }
+        // The worker may still have had the room to report it itself.
+        Assert.Equal("importOutOfMemory", (await store.ReadStatus(meta.JobId))!.ErrorCode);
+    }
+
+    [Fact]
+    public async Task TheCityStopsFromTheConversionUntilTheReviewEnds()
+    {
+        var session = World();
+        var city = await Save(session);
+
+        // Cancelled during the conversion.
+        var (jobs, store, runner, id) = await Held(session);
+        Assert.Equal(WorldLoading.Import, session.Loading?.Source);
+        await jobs.Delete(id);
+        Assert.Null(session.Loading);
+        Assert.Equal(city, await Save(session));
+
+        // Failed.
+        (jobs, _, runner, id) = await Held(session);
+        runner.Release.SetResult();
+        while (session.Loading != null) await Task.Delay(5);
+        Assert.Equal(city, await Save(session));
+        await jobs.Delete(id);
+
+        // Declined after the report.
+        (jobs, store, runner, id) = await Held(session);
+        await store.WriteStatus(id, new(ImportJobState.Ready));
+        runner.Release.SetResult();
+        while (jobs.Working) await Task.Delay(5);
+        await jobs.CheckReview(DateTimeOffset.UtcNow);
+        Assert.NotNull(session.Loading);
+        await jobs.Delete(id);
+        Assert.Null(session.Loading);
+
+        // Not answered: the city continues and the job stays ready.
+        foreach (var (connected, minutes) in new[] { (false, 1.5), (true, 11) })
+        {
+            (jobs, store, runner, id) = await Held(session, new("operator-1"));
+            var peer = connected ? session.Connect(DateTimeOffset.UtcNow, new("operator-1")) : null;
+            await store.WriteStatus(id, new(ImportJobState.Ready));
+            runner.Release.SetResult();
+            while (jobs.Working) await Task.Delay(5);
+            if (connected) await jobs.CheckReview(DateTimeOffset.UtcNow.AddMinutes(9));
+            Assert.NotNull(session.Loading);
+            await jobs.CheckReview(DateTimeOffset.UtcNow.AddMinutes(minutes));
+            Assert.Null(session.Loading);
+            Assert.Equal(ImportJobState.Ready, (await jobs.Find(id))!.Value.Status.State);
+            Assert.Equal(city, await Save(session));
+            if (peer != null) session.Disconnect(peer, DateTimeOffset.UtcNow);
+            await jobs.Delete(id);
+        }
+    }
+
+    private static async Task<byte[]> Save(NetworkSession session)
+    {
+        var save = session.CaptureSave();
+        session.Tick(DateTimeOffset.UtcNow);
+        return await save;
+    }
+
+    [Fact]
     public async Task CancellingASubprocessWaitsForItsEnd()
     {
         var store = new LocalImportStore(staging);
@@ -264,7 +350,7 @@ public sealed class LegacyImportJobTests : IDisposable
     public async Task CancellingAnUploadStopsReceivingIt()
     {
         var store = new LocalImportStore(staging);
-        var jobs = new ImportJobs(store, new HeldRunner(), Options(), NullLogger<ImportJobs>.Instance);
+        var jobs = new ImportJobs(store, new HeldRunner(), Options(), World(), NullLogger<ImportJobs>.Instance);
         var id = (await jobs.Create("a.ftgd", 3, "en", 1000)).JobId;
         var pipe = new System.IO.Pipelines.Pipe();
         var upload = jobs.Upload(id, _ => pipe.Reader.AsStream(), default);
@@ -293,7 +379,7 @@ public sealed class LegacyImportJobTests : IDisposable
         var damaged = await Job(ImportJobState.Ready, TimeSpan.FromHours(1));
         await File.WriteAllTextAsync(Path.Combine(staging, damaged, "meta.json"), "{");
         Directory.CreateDirectory(Path.Combine(staging, "not-a-job"));
-        var jobs = new ImportJobs(store, new HeldRunner(), Options(), NullLogger<ImportJobs>.Instance);
+        var jobs = new ImportJobs(store, new HeldRunner(), Options(), World(), NullLogger<ImportJobs>.Instance);
         await jobs.StartAsync(default);
         await jobs.StopAsync(default);
         Assert.Equal([ready], await store.List());
@@ -304,7 +390,7 @@ public sealed class LegacyImportJobTests : IDisposable
     public async Task AJobFromOtherCodeOrContentIsNotLoaded()
     {
         var store = new LocalImportStore(staging);
-        var jobs = new ImportJobs(store, new HeldRunner(), Options(), NullLogger<ImportJobs>.Instance);
+        var jobs = new ImportJobs(store, new HeldRunner(), Options(), World(), NullLogger<ImportJobs>.Instance);
         var id = (await jobs.Create("a.ftgd", 1, "en", 1000)).JobId;
         byte[] save = [1, 2, 3];
         async Task Stage(string build, string saveHash)
@@ -312,7 +398,7 @@ public sealed class LegacyImportJobTests : IDisposable
             await store.WriteOutput(id, new("d", JsonSerializer.SerializeToElement(1), "", [], [], true, 3, saveHash, build, "catalog", JsonSerializer.SerializeToElement(1)), save);
             await store.WriteStatus(id, new(ImportJobState.Ready));
         }
-        Task Unexpected(byte[] _) { Assert.Fail("loaded"); return Task.CompletedTask; }
+        Task Unexpected(byte[] _, WorldLoading? __) { Assert.Fail("loaded"); return Task.CompletedTask; }
         await Stage("other", Sha256(save));
         Assert.Equal("staleCandidate", (await Assert.ThrowsAsync<ImportJobException>(() => jobs.Confirm(id, "d", "catalog", Unexpected))).Message);
         await Stage(ImportJobIdentity.ServerBuild, Sha256(save));
@@ -321,9 +407,9 @@ public sealed class LegacyImportJobTests : IDisposable
         await Assert.ThrowsAsync<InvalidDataException>(() => jobs.Confirm(id, "d", "catalog", Unexpected));
         // A failed load keeps the job, so the Owner can try again.
         await Stage(ImportJobIdentity.ServerBuild, Sha256(save));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => jobs.Confirm(id, "d", "catalog", _ => throw new InvalidOperationException("staleEpoch")));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => jobs.Confirm(id, "d", "catalog", (_, _) => throw new InvalidOperationException("staleEpoch")));
         byte[]? loaded = null;
-        await jobs.Confirm(id, "d", "catalog", bytes => { loaded = bytes; return Task.CompletedTask; });
+        await jobs.Confirm(id, "d", "catalog", (bytes, _) => { loaded = bytes; return Task.CompletedTask; });
         Assert.Equal(save, loaded);
         Assert.Empty(await store.List());
     }

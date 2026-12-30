@@ -26,10 +26,14 @@ public sealed record LegacyImportOptions
     public string Runner { get; init; } = Subprocess;
     /// <summary>The largest legacy file accepted. SOAP saves of 1000 × 1000 maps exceed 300 MiB.</summary>
     public long MaximumBytes { get; init; } = 512L * 1024 * 1024;
-    /// <summary>Managed heap limit of the subprocess; 0 leaves it to the runtime.</summary>
+    /// <summary>Managed heap limit of the subprocess; 0 leaves it to the runtime. The 315 MiB SOAP
+    /// save of a 1000 × 1000 map needs 1.6 GiB, and the process itself about 150 MiB more.</summary>
     public long WorkerMemoryBytes { get; init; }
     /// <summary>A job is deleted this long after it was created.</summary>
     public TimeSpan Retention { get; init; } = TimeSpan.FromHours(24);
+    /// <summary>How long the stopped game waits for the Owner to confirm a converted map. After that it
+    /// continues; the map can still be confirmed.</summary>
+    public TimeSpan ReviewTime { get; init; } = TimeSpan.FromMinutes(10);
 
     public void Validate()
     {
@@ -37,6 +41,7 @@ public sealed record LegacyImportOptions
         if (MaximumBytes < 1) throw new InvalidOperationException($"{Section}:MaximumBytes must be positive.");
         if (WorkerMemoryBytes < 0) throw new InvalidOperationException($"{Section}:WorkerMemoryBytes cannot be negative.");
         if (Retention < TimeSpan.FromMinutes(1)) throw new InvalidOperationException($"{Section}:Retention must be at least one minute.");
+        if (ReviewTime < TimeSpan.Zero) throw new InvalidOperationException($"{Section}:ReviewTime cannot be negative.");
     }
 }
 

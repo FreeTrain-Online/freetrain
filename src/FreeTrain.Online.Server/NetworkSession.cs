@@ -99,7 +99,8 @@ public sealed partial class NetworkSession
     }
     public bool SavingAvailable => host.SavingAvailable;
     public long WorldEpoch { get { lock (gate) return host.WorldEpoch; } }
-    public bool AutomaticCheckpointAvailable => SavingAvailable;
+    // While a map loads, the checkpoint already holds the stopped city.
+    public bool AutomaticCheckpointAvailable => SavingAvailable && Loading == null;
     public string? StartupSaveError { get; }
     private bool disconnectCheckpoint;
     // The latest automatic checkpoint's failure code (null while checkpoints succeed). A failed
@@ -123,7 +124,7 @@ public sealed partial class NetworkSession
     public async Task<byte[]> CaptureSave(long? epoch = null, ParticipantContext? participant = null)
     {
         if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
-        try { Task<byte[]> capture; lock (gate) capture = host.CaptureSave(epoch, participant); return await capture; }
+        try { Task<byte[]> capture; lock (gate) capture = Live.CaptureSave(epoch, participant); return await capture; }
         finally { saveWorkers.Release(); }
     }
     public async Task Checkpoint(string id = "checkpoint", long? epoch = null, ParticipantContext? participant = null)
@@ -140,52 +141,62 @@ public sealed partial class NetworkSession
         if (storage == null) return;
         if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
         byte[]? save;
-        try { Task<byte[]?> capture; lock (gate) capture = host.CaptureCheckpoint(); save = await capture; }
+        try
+        {
+            Task<byte[]?> capture;
+            lock (gate) { if (loading != null) return; capture = host.CaptureCheckpoint(); }
+            save = await capture;
+            // A load that began meanwhile writes a later checkpoint of the same world.
+            lock (gate) if (loading != null) return;
+        }
         finally { saveWorkers.Release(); }
         if (save != null) await storage.Write("checkpoint", save);
     }
     // P10-08: an import's final load reports its two phases ("load" decodes and admits, "apply" replaces the
-    // world on the host boundary) and stops on cancellation until the replacement is handed to the host. Once
-    // applied it completes: the world has already changed for every participant.
+    // world) and stops on cancellation until the replacement is handed to the host. Once applied it completes:
+    // the world has already changed for every participant. The load is exclusive (NetworkSession.Loading.cs);
+    // an import that already stopped the city passes its own `held` state, which a failure leaves in place.
     public async Task LoadSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext? participant = null,
-        CancellationToken cancellation = default, Action<string>? progress = null)
+        CancellationToken cancellation = default, Action<string>? progress = null, WorldLoading? held = null)
     {
         if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
+        WorldLoading? work = null;
         try
         {
             cancellation.ThrowIfCancellationRequested();
             limits.RequireSave(document.Span);
             progress?.Invoke("load");
+            work = held ?? BeginLoading(epoch, participant, WorldLoading.Save);
+            if (held == null) await Suspend(work);
             SessionHost capturedHost;
             lock (gate)
             {
-                if (participant != null && participant.Role != ParticipantRole.Owner) throw new UnauthorizedAccessException();
-                if (host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
+                if (loading != work || host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
                 capturedHost = host;
             }
-            var prepared = await Task.Run(() =>
-            {
-                var world = capturedHost.PrepareSave(document);
-                if (world.Mixed is {} mixed) _ = MixedWire.LiveSnapshot(mixed,1);
-                if (world.Terrain is { } terrain) _ = TerrainWire.Snapshot(terrain, 1);
-                return world;
-            }, cancellation);
+            var prepared = await Task.Run(() => Prepare(capturedHost, document), cancellation);
             cancellation.ThrowIfCancellationRequested();
             progress?.Invoke("apply");
             Task<SnapshotMessage> loaded;
             lock (gate)
             {
-                if (host != capturedHost) throw new InvalidOperationException("staleEpoch");
+                if (loading != work || host != capturedHost) throw new InvalidOperationException("staleEpoch");
                 loaded = host.ApplyPreparedSave(prepared, epoch, participant);
+                while (!loaded.IsCompleted) host.Pump();
+                if (loaded.IsCompletedSuccessfully)
+                {
+                    disconnectCheckpoint = true;
+                    Resume();
+                }
             }
             await loaded;
-            lock (gate)
-            {
-                disconnectCheckpoint = true;
-                if (peers.Count > 0) Stage(host.LiveSnapshot(), DateTimeOffset.UtcNow);
-            }
         }
-        finally { saveWorkers.Release(); }
+        finally
+        {
+            // Without effect after a success.
+            if (work != null && held == null) await EndLoading(work);
+            saveWorkers.Release();
+        }
     }
     public async Task ValidateSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext participant, CancellationToken cancellation = default)
     {
@@ -197,7 +208,7 @@ public sealed partial class NetworkSession
             {
                 if (participant.Role != ParticipantRole.Owner) throw new UnauthorizedAccessException();
                 if (host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
-                capturedHost = host;
+                capturedHost = Live;
             }
             limits.RequireSave(document.Span);
             await Task.Run(() => capturedHost.PrepareSave(document), cancellation);
@@ -228,7 +239,11 @@ public sealed partial class NetworkSession
     {
         if (storage == null || !SavingAvailable) return;
         Task<byte[]?> capture;
-        lock (gate) { capture = host.CaptureCheckpoint(); host.Pump(); }
+        lock (gate)
+        {
+            if (loading?.City != null) return; // The checkpoint is the stopped city.
+            capture = host.CaptureCheckpoint(); host.Pump();
+        }
         if (await capture is {} save) await storage.Write("checkpoint", save);
     }
     public string ContentVersion => host.LiveSnapshot().ContentVersion;
@@ -290,35 +305,35 @@ public sealed partial class NetworkSession
             "reference-spatial", participant.ParticipantId,
             participant.Role.ToString().ToLowerInvariant(), snapshot.WorldEpoch, snapshot, snapshot.Ruleset, snapshot.RequiredPacks);
     }
-    public CornerTerrainPreviewRead PreviewCorner(CornerTerrainQuery query) { lock (gate) return host.PreviewCorner(query); }
-    public SlopePreviewRead PreviewSlope(SlopeQuery query) { lock (gate) return host.PreviewSlope(query); }
-    public PassagePreviewRead PreviewPassage(PassageQuery query) { lock (gate) return host.PreviewPassage(query); }
+    public CornerTerrainPreviewRead PreviewCorner(CornerTerrainQuery query) { lock (gate) return Live.PreviewCorner(query); }
+    public SlopePreviewRead PreviewSlope(SlopeQuery query) { lock (gate) return Live.PreviewSlope(query); }
+    public PassagePreviewRead PreviewPassage(PassageQuery query) { lock (gate) return Live.PreviewPassage(query); }
 
-    public ThinPlatformPreviewRead PreviewThinPlatform(ThinPlatformQuery query) { lock (gate) return host.PreviewThinPlatform(query); }
-    public StationInformationRead StationInformation(StationInformationQuery query) { lock (gate) return host.StationInformation(query); }
-    public PlatformPropertiesRead PlatformProperties(PlatformPropertiesQuery query) { lock (gate) return host.PlatformProperties(query); }
-    public WidePlatformPreviewRead PreviewWidePlatform(WidePlatformQuery query) { lock (gate) return host.PreviewWidePlatform(query); }
-    public LandPreviewRead PreviewLand(LandQuery query) { lock(gate) return host.PreviewLand(query); }
-    public LandValueMapRead LandValueMap(LandValueMapQuery query) { lock(gate) return host.LandValueMap(query); }
-    public FixedCityPreviewRead PreviewFixedCity(FixedCityQuery query) { lock(gate) return host.PreviewFixedCity(query); }
-    public CityPreviewRead PreviewCity(CityQuery query) { lock(gate) return host.PreviewCity(query); }
-    public EconomyPreviewRead PreviewEconomy(EconomyQuery query) { lock(gate) return host.PreviewEconomy(query); }
-    public AccountReportRead AccountReport(AccountReportQuery query) { lock(gate) return host.AccountReport(query); }
-    public AccountHistoryReportRead AccountHistoryReport(AccountReportQuery query) { lock(gate) return host.AccountHistoryReport(query); }
-    public SubsidiaryMarketReportRead SubsidiaryMarketReport(AccountReportQuery query) { lock(gate) return host.SubsidiaryMarketReport(query); }
-    public BalanceSheetRead BalanceSheetReport(AccountReportQuery query) { lock(gate) return host.BalanceSheetReport(query); }
-    public StationBuildingPreviewRead PreviewStationBuilding(StationBuildingQuery query) { lock (gate) return host.PreviewStationBuilding(query); }
-    public RailwayPreviewRead PreviewRailway(RailwayQuery query) { lock (gate) return host.PreviewRailway(query); }
-    public FleetDeploymentPreviewRead PreviewFleetDeployment(FleetDeploymentQuery query) { lock (gate) return host.PreviewFleetDeployment(query); }
-    public FleetTradePreviewRead PreviewFleetTrade(FleetTradeQuery query) { lock (gate) return host.PreviewFleetTrade(query); }
-    public RemovalPreviewRead PreviewRemoval(RemovalQuery query) { lock (gate) return host.PreviewRemoval(query); }
-    public SpatialPreviewRead PreviewSpatial(SpatialQuery query) { lock (gate) return host.PreviewSpatial(query); }
+    public ThinPlatformPreviewRead PreviewThinPlatform(ThinPlatformQuery query) { lock (gate) return Live.PreviewThinPlatform(query); }
+    public StationInformationRead StationInformation(StationInformationQuery query) { lock (gate) return Live.StationInformation(query); }
+    public PlatformPropertiesRead PlatformProperties(PlatformPropertiesQuery query) { lock (gate) return Live.PlatformProperties(query); }
+    public WidePlatformPreviewRead PreviewWidePlatform(WidePlatformQuery query) { lock (gate) return Live.PreviewWidePlatform(query); }
+    public LandPreviewRead PreviewLand(LandQuery query) { lock(gate) return Live.PreviewLand(query); }
+    public LandValueMapRead LandValueMap(LandValueMapQuery query) { lock(gate) return Live.LandValueMap(query); }
+    public FixedCityPreviewRead PreviewFixedCity(FixedCityQuery query) { lock(gate) return Live.PreviewFixedCity(query); }
+    public CityPreviewRead PreviewCity(CityQuery query) { lock(gate) return Live.PreviewCity(query); }
+    public EconomyPreviewRead PreviewEconomy(EconomyQuery query) { lock(gate) return Live.PreviewEconomy(query); }
+    public AccountReportRead AccountReport(AccountReportQuery query) { lock(gate) return Live.AccountReport(query); }
+    public AccountHistoryReportRead AccountHistoryReport(AccountReportQuery query) { lock(gate) return Live.AccountHistoryReport(query); }
+    public SubsidiaryMarketReportRead SubsidiaryMarketReport(AccountReportQuery query) { lock(gate) return Live.SubsidiaryMarketReport(query); }
+    public BalanceSheetRead BalanceSheetReport(AccountReportQuery query) { lock(gate) return Live.BalanceSheetReport(query); }
+    public StationBuildingPreviewRead PreviewStationBuilding(StationBuildingQuery query) { lock (gate) return Live.PreviewStationBuilding(query); }
+    public RailwayPreviewRead PreviewRailway(RailwayQuery query) { lock (gate) return Live.PreviewRailway(query); }
+    public FleetDeploymentPreviewRead PreviewFleetDeployment(FleetDeploymentQuery query) { lock (gate) return Live.PreviewFleetDeployment(query); }
+    public FleetTradePreviewRead PreviewFleetTrade(FleetTradeQuery query) { lock (gate) return Live.PreviewFleetTrade(query); }
+    public RemovalPreviewRead PreviewRemoval(RemovalQuery query) { lock (gate) return Live.PreviewRemoval(query); }
+    public SpatialPreviewRead PreviewSpatial(SpatialQuery query) { lock (gate) return Live.PreviewSpatial(query); }
     public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null, bool appliedRevisions = false,
-        bool presence = false, bool checkpointStatus = false) =>
-        Connect(out _, now, participant, accessCredential, appliedRevisions, presence, checkpointStatus);
+        bool presence = false, bool checkpointStatus = false, bool worldLoading = false) =>
+        Connect(out _, now, participant, accessCredential, appliedRevisions, presence, checkpointStatus, worldLoading);
     /// <summary>Refusal says why no peer was admitted; it stays null when the credential is no longer valid.</summary>
     public Peer? Connect(out ConnectRefusal? refusal, DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null,
-        bool appliedRevisions = false, bool presence = false, bool checkpointStatus = false)
+        bool appliedRevisions = false, bool presence = false, bool checkpointStatus = false, bool worldLoading = false)
     {
         refusal = null;
         lock (gate)
@@ -332,12 +347,12 @@ public sealed partial class NetworkSession
             if (peers.ContainsKey(participant.ParticipantId)) { refusal = ConnectRefusal.ParticipantConnected; return null; }
             if (peers.Count >= options.MaximumPeers) { refusal = ConnectRefusal.SessionFull; return null; }
             participant = participant with { ConnectionId = Guid.NewGuid().ToString("N") };
-            var peer = new Peer(now, participant, accessCredential, appliedRevisions, presence, checkpointStatus);
+            var peer = new Peer(now, participant, accessCredential, appliedRevisions, presence, checkpointStatus, worldLoading);
             peers.Add(participant.ParticipantId, peer);
             NotifyPresence();
             host.RegisterParticipant(participant);
             var join = Join(participant) with { AppliedRevisions = appliedRevisions ? true : null };
-            peer.Full = (new(host.LiveSnapshot(), now), join);
+            peer.Full = (new(host.LiveSnapshot(), now, worldGeneration), join);
             peer.EffectsBaseline = join.Snapshot.EffectsBaseline;
             peer.Wake();
             if (HasOperators) { disconnectedAt = null; checkpointedDisconnect = false; }
@@ -387,6 +402,7 @@ public sealed partial class NetworkSession
             var payload = JsonSerializer.Serialize<WireMessage>(command, Json);
             if (receipts.TryGetValue((peer.Participant.ParticipantId, command.RequestId), out var receipt))
                 return receipt.Payload == payload ? receipt.Result : Reject("requestConflict");
+            if (loading != null) return Reject(WorldLoadingCode);
             if (peer.AppliedRevisions && (!peer.Joined || peer.Full != null || peer.Sending is { IsTransfer: true, Applied: false } ||
                 peer.Awaiting?.IsTransfer == true || peer.LastSnapshot?.WorldEpoch != host.WorldEpoch))
                 return Reject("synchronizing");
@@ -402,31 +418,35 @@ public sealed partial class NetworkSession
         {
             if (!IsActive(peer)) return;
             var now = timestamp ?? DateTimeOffset.UtcNow;
-            var target = Stage(host.LiveSnapshot(), now);
-            Enqueue(peer, target, result);
+            // While a map loads there is no state to show the result in.
+            Enqueue(peer, loading == null ? Stage(host.LiveSnapshot(), now) : null, result, now);
         }
     }
     public void Resync(Peer peer, DateTimeOffset? timestamp = null)
     {
         lock (gate)
         {
-            if (!IsActive(peer) || !peer.Joined || peer.Full != null ||
+            if (loading != null || !IsActive(peer) || !peer.Joined || peer.Full != null ||
                 peer.Sending?.IsTransfer == true || peer.Awaiting?.IsTransfer == true) return;
             var now = timestamp ?? DateTimeOffset.UtcNow;
             var snapshot = host.LiveSnapshot() with { EffectsBaseline = host.EffectsBaseline() };
             peer.Latest = null;
-            peer.Full = (new(snapshot, now), snapshot);
+            peer.Full = (new(snapshot, now, worldGeneration), snapshot);
             peer.EffectsBaseline = snapshot.EffectsBaseline;
             peer.Awaiting = null;
             // The full state supersedes earlier visual events. Command outcomes
             // still belong to the request IDs that the browser may be retrying.
-            var results = peer.Ordered.Where(item => item.Message is AcceptedMessage or RejectedMessage)
-                .Select(item => item with { Target = null }).ToArray();
-            peer.Ordered.Clear();
-            foreach (var result in results) peer.Ordered.Enqueue(result);
-            peer.OrderedBytes = results.Sum(item => item.Bytes);
+            KeepResults(peer);
             peer.Wake();
         }
+    }
+    private static void KeepResults(Peer peer)
+    {
+        var results = peer.Ordered.Where(item => item.Message is AcceptedMessage or RejectedMessage)
+            .Select(item => item with { Target = null }).ToArray();
+        peer.Ordered.Clear();
+        foreach (var result in results) peer.Ordered.Enqueue(result);
+        peer.OrderedBytes = results.Sum(item => item.Bytes);
     }
     public void ResetInput(Peer peer)
     {
@@ -443,6 +463,7 @@ public sealed partial class NetworkSession
                 if (Expired(peer, now)) StopOutput(peer, now, "outputLag");
                 else if (now - peer.LastSeen >= options.SocketIdle) Disconnect(peer, now);
             }
+            if (loading != null) { host.Pump(); return; } // The city is stopped, and nothing is published.
             if (disconnectedAt is { } lostAt && now - lostAt >= options.DisconnectGrace)
             {
                 host.RequestInputReset(true);
@@ -474,7 +495,7 @@ public sealed partial class NetworkSession
                     foreach (var bell in bells)
                         if (peer.EffectsBaseline is not { } baseline || baseline.LiveEpoch != bell.LiveEpoch ||
                             bell.PublicationSequence > baseline.PublicationSequence)
-                            Enqueue(peer, target, bell);
+                            Enqueue(peer, target, bell, now);
                 }
             }
         }

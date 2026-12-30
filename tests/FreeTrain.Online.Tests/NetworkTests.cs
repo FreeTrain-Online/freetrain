@@ -373,7 +373,10 @@ public class NetworkTests
         var malformed = await server.Http.PostAsync("/api/saves/upload?expectedWorldEpoch=1", new StringContent("{broken"));
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
         Assert.Contains("invalidSave", await malformed.Content.ReadAsStringAsync());
-        Assert.Equal(JsonSerializer.Serialize(before.Snapshot, NetworkSession.Json), JsonSerializer.Serialize((await server.Bootstrap()).Snapshot, NetworkSession.Json));
+        // The same world: a restored one may only list its rails in another order.
+        var after = await server.Bootstrap();
+        Assert.Equal((before.WorldEpoch, before.Snapshot.Revision, before.Snapshot.Paused), (after.WorldEpoch, after.Snapshot.Revision, after.Snapshot.Paused));
+        Assert.Equal(await download.Content.ReadAsByteArrayAsync(), await server.Http.GetByteArrayAsync("/api/saves/download"));
         var status = await server.Http.GetStringAsync("/api/saves/status");
         Assert.Contains("\"savingAvailable\":true", status);
     }

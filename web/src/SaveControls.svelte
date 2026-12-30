@@ -120,14 +120,21 @@
     legacy = undefined;
   }
   async function chooseFile(file: File) {
-    legacy = undefined; upload = undefined;
+    legacy = undefined; upload = undefined; stopping = undefined;
     if (/\.(ftgd|ftgt)$/i.test(file.name)) {
       if (busy || disabled || !epoch) return;
-      const captured = epoch;
-      await analyseLegacy(() => startImport(file, captured, locale, legacyImportBytes));
+      confirmLoad = false; stopping = file; onmodal();
       return;
     }
     upload = file; checkOrConfirm();
+  }
+  // Converting stops the shared game, so the Owner agrees before the file is sent.
+  let stopping = $state<File>();
+  function startLegacy() {
+    const file = stopping, captured = epoch;
+    stopping = undefined;
+    if (!file || !captured || busy || disabled) return;
+    void analyseLegacy(() => startImport(file, captured, locale, legacyImportBytes));
   }
   async function importLegacy() {
     if (!legacy || busy || disabled || epoch !== legacyEpoch || !legacy.analysis.importable) return;
@@ -255,6 +262,15 @@
     const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
   }} /></label>
   <p class="hint" id="upload-save-help">{text.uploadSaveFormats.replace('{limit}', legacyLimit)}</p>
+  {#if stopping}
+    <DecisionModal title={text.legacyStopTitle} oncancel={() => { stopping = undefined; }}>
+      <p>{stopping.name}</p><p>{text.legacyStopHint}</p>
+      {#snippet actions()}
+        <button class="primary" disabled={busy || disabled} onclick={startLegacy}>{text.legacyStart}</button>
+        <button onclick={() => { stopping = undefined; }}>{text.cancel}</button>
+      {/snippet}
+    </DecisionModal>
+  {/if}
   {#if legacy}
     {@const candidate = legacy}
     <DecisionModal title={candidate.kind === 'legacy' ? text.legacyImportTitle : text.changedContentTitle} oncancel={declineLegacy}>

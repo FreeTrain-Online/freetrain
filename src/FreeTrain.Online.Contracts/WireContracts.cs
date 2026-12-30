@@ -88,6 +88,7 @@ public sealed class DecimalInt128Converter : JsonConverter<Int128>
 [JsonDerivedType(typeof(SessionOfferMessage), "sessionOffer")]
 [JsonDerivedType(typeof(PresenceMessage), "presence")]
 [JsonDerivedType(typeof(CheckpointStatusMessage), "checkpointStatus")]
+[JsonDerivedType(typeof(WorldLoadingMessage), "worldLoading")]
 public abstract record WireMessage;
 
 public sealed record StateChunkMessage(string TransferId, long WorldEpoch, long Revision, int Index, int Count,
@@ -105,6 +106,13 @@ public sealed record PresenceMessage(PresenceRead[] Participants) : WireMessage;
 // checkpoints succeed, else saveTooLarge or checkpointFailed. Coalesced, never queued.
 public sealed record CheckpointStatusMessage(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Error = null) : WireMessage;
+// Opt-in (`worldLoading=true` on the session socket): whether the world is stopped because an Owner
+// loads or imports another map, sent after the join and again when it starts or ends. Commands and
+// queries are refused with the same code meanwhile. The end is sent after the first state that
+// follows it. Coalesced, never queued.
+public sealed record WorldLoadingMessage(bool Active,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ParticipantId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Source = null) : WireMessage;
 public sealed record SoundEventMessage(string EventId, long WorldEpoch, string Kind) : WireMessage;
 public sealed record EffectsBaselineMessage(long WorldEpoch, string LiveEpoch, long PublicationSequence);
 public sealed record DepartureBellMessage(long WorldEpoch, string LiveEpoch, long PublicationSequence, int EffectOrdinal,

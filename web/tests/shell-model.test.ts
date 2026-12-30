@@ -56,6 +56,28 @@ Deno.test('checkpoint status survives reconnects and changes only when the serve
   } finally { stop(); model.dispose(); }
 });
 
+Deno.test('a loading world is known after a join, until the server reports its end or the player signs out', async () => {
+  const service = createFixtureService({ normal: 2, delayed: 40 });
+  let reported: { participantId?: string; source?: 'save' | 'import' } | undefined = { participantId: 'operator-1', source: 'import' };
+  const listeners = new Set<(loading: typeof reported) => void>();
+  const model = createShellModel(() => ({
+    ...service.connect(),
+    subscribeLoading(listener) { listeners.add(listener); listener(reported); return () => { listeners.delete(listener); }; },
+  }), 'en', 1);
+  try {
+    await until(() => model.state.connection === 'ready' && model.state.worldLoading?.source === 'import');
+    model.reconnect();
+    assert(listeners.size === 0);
+    await until(() => model.state.connection === 'ready' && listeners.size === 1);
+    reported = undefined;
+    for (const listener of listeners) listener(reported);
+    assert(model.state.worldLoading === undefined);
+    for (const listener of listeners) listener({ source: 'save' });
+    await model.leave(async () => {});
+    assert(model.state.worldLoading === undefined);
+  } finally { model.dispose(); }
+});
+
 Deno.test('participant labels keep configured names and shorten anonymous local IDs', () => {
   assert(participantLabel('operator-1', 'Local player {id}') === 'operator-1');
   assert(participantLabel('local-6f2a43170b8e4c1d9a5f3e2b1c0d9e8f', 'Local player {id}') === 'Local player 6F2A');

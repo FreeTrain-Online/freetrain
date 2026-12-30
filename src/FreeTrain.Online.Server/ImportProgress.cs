@@ -72,7 +72,7 @@ internal sealed class ImportProgress
         OperationCanceledException => (new { code = "cancelled" }, 409),
         WorldLimitException => (new { code = ex.Message }, 413),
         UnauthorizedAccessException => (new { code = "forbidden" }, 403),
-        InvalidOperationException => (new { code = ex.Message == "staleEpoch" ? "staleEpoch" : "queueFull" }, 409),
+        InvalidOperationException => (new { code = ex.Message is "staleEpoch" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, 409),
         InvalidDataException when ex.Message is "incompatibleSave" or "saveTooLarge" => (new { code = ex.Message }, ex.Message == "saveTooLarge" ? 413 : 400),
         LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException => (new { code = "invalidSave", detail = ex.Message }, 400),
         _ => null,

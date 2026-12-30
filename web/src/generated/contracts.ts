@@ -56,7 +56,8 @@ export type WireMessage =
   | SessionOffer
   | DepartureBell
   | Presence
-  | CheckpointStatus;
+  | CheckpointStatus
+  | WorldLoading;
 export type Counter = string;
 export type Money = string;
 export type Heading = number;
@@ -3506,6 +3507,15 @@ export interface PresenceParticipant {
 export interface CheckpointStatus {
   type: "checkpointStatus";
   error?: "saveTooLarge" | "checkpointFailed";
+}
+/**
+ * Opt-in (worldLoading=true on the session socket): whether the world is stopped while an Owner loads (save) or imports (import) another map. Sent after the join, when it starts, and after the first state that follows its end.
+ */
+export interface WorldLoading {
+  type: "worldLoading";
+  active: boolean;
+  participantId?: string;
+  source?: "save" | "import";
 }
 export interface SpatialQuery {
   expectedWorldEpoch: Counter;

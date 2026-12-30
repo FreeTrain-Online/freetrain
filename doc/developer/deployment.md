@@ -208,7 +208,8 @@ on the target host. Record those host checks separately from local emulation res
 | `FREETRAIN_ONLINE_MEMORY` | Game container memory; default `3200m` |
 | `FREETRAIN_ONLINE_MAXIMUM_MAP_CELLS` | Largest map (width × length) that can be created, uploaded, imported or loaded; 65,536 to 1,700,000, default 1,700,000 |
 | `FREETRAIN_ONLINE_MAXIMUM_FOREST_CELLS` | Most forest cells a newly generated map may ask for; default 400,000. Existing saves and planting during play are not limited |
-| `FREETRAIN_ONLINE_LEGACY_IMPORT_BYTES` | Largest legacy file a [staged import](save-content-compatibility.md#staged-imports) accepts; default 64 MiB in Compose |
+| `FREETRAIN_ONLINE_LEGACY_IMPORT_BYTES` | Largest legacy file a [staged import](save-content-compatibility.md#staged-imports) accepts; default 512 MiB |
+| `FREETRAIN_ONLINE_LEGACY_IMPORT_MEMORY_BYTES` | Managed memory its conversion may use, in bytes; see [Server sizes](#server-sizes). Default 1800 MiB in Compose |
 | `FREETRAIN_ONLINE_STARTUP_WIDTH`, `FREETRAIN_ONLINE_STARTUP_HEIGHT` | Map generated when there is no checkpoint; default 400 × 600 |
 | `deploy/players.env` | Keys of [invited players](#invited-players) |
 | `FreeTrainOnline__Network__<Property>` | Optional backend lifecycle/queue settings defined in [NetworkOptions](../../src/FreeTrain.Online.Server/NetworkSession.cs) |
@@ -244,8 +245,9 @@ operation. Camera/layout preferences remain browser-local.
 ## Server sizes
 
 Memory depends on the map: mostly on how many cells hold forest or a slope, less on its
-area. Replacing a world needs room for the old and the new one together. Choose the
-settings for the machine's memory:
+area. The live city leaves memory while another map is loaded or imported
+([loading is exclusive](save-content-compatibility.md#staged-imports)); creating a new world still needs room
+for both. Choose the settings for the machine's memory:
 
 | Machine memory | `FREETRAIN_ONLINE_MEMORY` | `..._MAXIMUM_MAP_CELLS` | `..._MAXIMUM_FOREST_CELLS` | Allows |
 | --- | --- | --- | --- | --- |
@@ -253,7 +255,21 @@ settings for the machine's memory:
 | 4 GB (default) | `3200m` | `1700000` | `400000` | Every map size; at 1500 × 1090 up to 24% forest, 90% up to about 660 × 660 |
 | 2 GB | `1400m` | `490000` | `120000` | Up to 700 × 700 with 24% forest; 90% up to about 360 × 360 |
 
-Measured on 25 December 2026 with four clients, two CPUs, a hilly generated map at each
+Converting a legacy save (`.ftgd`, `.ftgt`) has its own limit, `FREETRAIN_ONLINE_LEGACY_IMPORT_MEMORY_BYTES`.
+A conversion that needs more fails with a message, and the city continues. The game itself keeps about 0.6 GB
+meanwhile, so the limit can be the container's memory minus 1 GB:
+
+| Machine memory | Import memory | Largest save tried | Peak of the container |
+| --- | --- | --- | --- |
+| 8 GB | `2516582400` (2400 MiB) | 315 MiB SOAP save, 1000 × 1000 map | 2.7 GB (with 2300 MiB) |
+| 4 GB (default) | `1887436800` (1800 MiB) | The same | 2.3 GB |
+| 2 GB | `629145600` (600 MiB) | 22 MiB binary save, 1500 × 1090 map: fits barely, one of two runs failed | 1.1 GB |
+
+Measured on 30 December 2026 in a container with two CPUs, AdditionalPluginSet and the settings above, each
+importing the save twice in a row. Converting the 315 MiB save took 26 to 29 seconds; the game was stopped that
+long. The default needs no change for an 8 GB server, because its largest save fits.
+
+The world limits were measured on 25 December 2026 with four clients, two CPUs, a hilly generated map at each
 limit and three reloads of that map (peak container memory): 8 GB 4.9 GB (one run), 4 GB
 2.4 GB (two runs), 2 GB 1.1 GB (two runs). Imported real cities need less: a 1500 × 1090
 city peaked at 0.65 GB inside the 2 GB settings' `1400m`, so a 2 GB server can raise the
@@ -359,7 +375,7 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 
 | Operation | Limit |
 | --- | --- |
-| Desktop save upload (`.ftgd` binary or `.ftgt` SOAP) | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB per file by default, 64 MiB in Compose. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
+| Desktop save upload (`.ftgd` binary or `.ftgt` SOAP) | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB per file by default. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
 | Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
 | Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |
@@ -369,10 +385,10 @@ These are transfer and storage ceilings. Import, decompression of packed world
 data, and save validation also require working memory. The default Compose
 memory cap above is a separate constraint.
 A staged import runs in its own process but inside the same container, so its memory counts
-towards the container's limit. Converting a 315 MiB SOAP file (a 1000 × 1000 map) took 13 seconds and 2.6 GB on a
-development machine, and 3.5 GB with AdditionalPluginSet. Compose therefore keeps 64 MiB. Before you raise the
-size limit, set `FreeTrainOnline__LegacyImport__WorkerMemoryBytes` so that a conversion that needs
-too much fails instead of the game. Jobs are staged in `imports` in the save directory
+towards the container's limit. `FreeTrainOnline__LegacyImport__WorkerMemoryBytes` bounds it
+(see [Server sizes](#server-sizes)); without it, as outside Compose, the runtime decides. The live city is
+stopped and out of memory meanwhile. `FreeTrainOnline__LegacyImport__ReviewTime` (default `00:10:00`) is how
+long the city then waits for the Owner's decision. Jobs are staged in `imports` in the save directory
 (`FreeTrainOnline__LegacyImport__Directory`), and backups leave them out.
 See the [legacy reader limits](../parity/parity-legacy-import-reader.md),
 [wire limits](../../src/FreeTrain.Online.Contracts/WireContracts.cs) and

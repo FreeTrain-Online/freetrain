@@ -65,5 +65,12 @@ public sealed class SaveStorage : IDisposable
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); writes.Release(); }
     }
+    /// <summary>Puts a save aside under a name no slot uses, for the operator; returns the file name.</summary>
+    public async Task<string> SetAside(ReadOnlyMemory<byte> bytes)
+    {
+        var name = $"set-aside-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}.json";
+        await File.WriteAllBytesAsync(Path.Combine(directory, name), bytes);
+        return name;
+    }
     public void Dispose() { lease.Dispose(); writes.Dispose(); }
 }

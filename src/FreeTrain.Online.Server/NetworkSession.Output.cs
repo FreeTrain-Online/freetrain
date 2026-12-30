@@ -16,13 +16,14 @@ public sealed partial class NetworkSession
     public sealed class Peer
     {
         internal Peer(DateTimeOffset now, ParticipantContext participant, string? accessCredential, bool appliedRevisions,
-            bool presence = false, bool checkpointStatus = false)
+            bool presence = false, bool checkpointStatus = false, bool worldLoading = false)
         {
             Participant = participant;
             AccessCredential = accessCredential;
             AppliedRevisions = appliedRevisions;
             Presence = presence;
             CheckpointStatus = CheckpointStatusPending = checkpointStatus;
+            WorldLoading = WorldLoadingPending = worldLoading;
             LastSeen = Window = now;
         }
 
@@ -36,6 +37,9 @@ public sealed partial class NetworkSession
         internal bool CheckpointStatus { get; }
         // The checkpoint outcome changed (or the peer just joined); the current one is sent when output is free.
         internal bool CheckpointStatusPending;
+        internal bool WorldLoading { get; }
+        // Exclusive loading started or ended (or the peer just joined).
+        internal bool WorldLoadingPending;
         internal readonly Channel<byte> Signal = Channel.CreateBounded<byte>(new BoundedChannelOptions(1)
         { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite });
         internal readonly Queue<OrderedOutput> Ordered = new();
@@ -54,7 +58,7 @@ public sealed partial class NetworkSession
         internal void Wake() => Signal.Writer.TryWrite(0);
     }
 
-    internal sealed record StateTarget(SnapshotMessage Snapshot, DateTimeOffset At, EffectsBaselineMessage? EffectsBaseline = null);
+    internal sealed record StateTarget(SnapshotMessage Snapshot, DateTimeOffset At, int Generation, EffectsBaselineMessage? EffectsBaseline = null);
     internal sealed record OrderedOutput(StateTarget? Target, WireMessage Message, int Bytes = 0, DateTimeOffset At = default);
 
     // Only the socket worker owns the payload. The gate protects its reservation,
@@ -77,16 +81,18 @@ public sealed partial class NetworkSession
         lastPublishedEpoch = snapshot.WorldEpoch;
         var baseline = host.EffectsBaseline();
         if (firstBell != null) baseline = baseline with { PublicationSequence = firstBell.PublicationSequence - 1 };
-        var target = new StateTarget(snapshot, now, baseline);
+        var target = new StateTarget(snapshot, now, worldGeneration, baseline);
         foreach (var peer in peers.Values)
         {
-            var previous = peer.Latest?.Snapshot ?? peer.Full?.Target?.Snapshot ?? peer.Sending?.Target?.Snapshot ?? peer.LastSnapshot;
+            var previous = peer.Latest?.Snapshot ?? Current(peer.Full?.Target) ?? Current(peer.Sending?.Target) ?? peer.LastSnapshot;
             if (SameState(previous, snapshot)) continue;
             peer.Latest = target;
             peer.Wake();
         }
         return target;
     }
+
+    private SnapshotMessage? Current(StateTarget? target) => target?.Generation == worldGeneration ? target.Snapshot : null;
 
     private static readonly ParticipantRole[] presenceOrder = [ParticipantRole.Owner, ParticipantRole.Operator, ParticipantRole.Observer];
 
@@ -112,7 +118,7 @@ public sealed partial class NetworkSession
         previous?.WorldEpoch == next.WorldEpoch && previous.Revision == next.Revision &&
         previous.Ruleset == next.Ruleset && previous.ContentVersion == next.ContentVersion;
 
-    private void Enqueue(Peer peer, StateTarget target, WireMessage message)
+    private void Enqueue(Peer peer, StateTarget? target, WireMessage message, DateTimeOffset at)
     {
         if (!IsActive(peer)) return;
         // Ordered messages have small bounded shapes. Coalesce duplicate
@@ -125,7 +131,7 @@ public sealed partial class NetworkSession
                 var bytes = OutboundWire.Serialize(message).Length;
                 if (peer.OrderedBytes + bytes <= MaximumOrderedBytes)
                 {
-                    peer.Ordered.Enqueue(new(target, message, bytes, target.At));
+                    peer.Ordered.Enqueue(new(target, message, bytes, at));
                     peer.OrderedBytes += bytes;
                     peer.Wake();
                     return;
@@ -133,7 +139,7 @@ public sealed partial class NetworkSession
             }
             catch (InvalidDataException) { }
         }
-        StopOutput(peer, target.At, "orderedOutputLimit");
+        StopOutput(peer, at, "orderedOutputLimit");
     }
 
     internal async ValueTask<OutputWork?> NextOutput(Peer peer, CancellationToken cancellationToken)
@@ -168,6 +174,12 @@ public sealed partial class NetworkSession
             {
                 peer.CheckpointStatusPending = false;
                 return peer.Sending = new(null, null, new CheckpointStatusMessage(checkpointError), null, DateTimeOffset.UtcNow);
+            }
+            // The end waits for the state play continues in, so the browser never uncovers an old one.
+            if (peer.WorldLoadingPending && peer.Joined && (loading != null || peer.LastSnapshot != null))
+            {
+                peer.WorldLoadingPending = false;
+                return peer.Sending = new(null, null, LoadingStatus(), null, DateTimeOffset.UtcNow);
             }
 
             if (peer.Ordered.TryPeek(out var entry))
@@ -250,7 +262,7 @@ public sealed partial class NetworkSession
             work.Bytes = bytes;
             if (work.Target is { } target)
             {
-                peer.LastSnapshot = message switch
+                if (target.Generation == worldGeneration && loading == null) peer.LastSnapshot = message switch
                 {
                     SnapshotMessage snapshot => snapshot,
                     _ => target.Snapshot

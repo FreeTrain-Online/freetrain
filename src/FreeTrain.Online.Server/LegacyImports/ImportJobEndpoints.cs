@@ -20,7 +20,8 @@ public static class ImportJobEndpoints
         services.AddSingleton<IImportJobRunner>(s => options.Runner == LegacyImportOptions.InProcess
             ? new InProcessImportRunner(store, s.GetService<PluginRegistryHolder>() ?? new(OptionalPluginRegistry.Empty), s.GetRequiredService<ILogger<InProcessImportRunner>>())
             : new SubprocessImportRunner(store, options, pluginDirectories, pluginCache, s.GetRequiredService<ILogger<SubprocessImportRunner>>()));
-        services.AddSingleton(s => new ImportJobs(store, s.GetRequiredService<IImportJobRunner>(), options, s.GetRequiredService<ILogger<ImportJobs>>()));
+        services.AddSingleton(s => new ImportJobs(store, s.GetRequiredService<IImportJobRunner>(), options,
+            s.GetRequiredService<NetworkSession>(), s.GetRequiredService<ILogger<ImportJobs>>()));
         services.AddHostedService(s => s.GetRequiredService<ImportJobs>());
     }
 
@@ -76,9 +77,9 @@ public static class ImportJobEndpoints
             catch (InvalidDataException ex) { return Results.Json(new { code = ex.Message }, statusCode: ex.Message == "saveTooLarge" ? 413 : 400); }
         }));
 
-        app.MapPost(root + "/{jobId}/start", (HttpContext context, string jobId) => Owner(context, async _ =>
+        app.MapPost(root + "/{jobId}/start", (HttpContext context, string jobId) => Owner(context, async participant =>
         {
-            await jobs.Start(jobId, (await Body<StartRequest>(context))?.Sha256);
+            await jobs.Start(jobId, (await Body<StartRequest>(context))?.Sha256, participant);
             return Results.Json(new { state = ImportJobState.Queued }, statusCode: 202);
         }));
 
@@ -136,15 +137,19 @@ public static class ImportJobEndpoints
             try
             {
                 // The stream starts once the job is known to match; before that a refusal is an HTTP status.
-                var result = await jobs.Confirm(jobId, request.Digest, CatalogHash(context), async save =>
+                var result = await jobs.Confirm(jobId, request.Digest, CatalogHash(context), async (save, world) =>
                 {
                     await progress.Start();
-                    await session.LoadSave(save, epoch, participant, context.RequestAborted, progress.Report);
+                    await session.LoadSave(save, epoch, participant, context.RequestAborted, progress.Report, world);
                 });
                 return await progress.Finish(new { status = "confirmed", report = result.Report, text = result.Text, notes = result.Notes });
             }
             catch (Exception ex) when (ImportProgress.Failure(ex) is { } failure) { return await progress.Finish(failure.Body, failure.Status); }
         }));
+
+        // For an Owner whose page does not know the job that stopped the game.
+        app.MapDelete(root + "/active", Task<IResult> (HttpContext context) => Owner(context, async _ =>
+            jobs.ActiveJobId is { } jobId && await jobs.Delete(jobId) ? Results.NoContent() : Results.NotFound(new { code = "missingJob" })));
 
         app.MapDelete(root + "/{jobId}", (HttpContext context, string jobId) => Owner(context, async _ =>
             await jobs.Delete(jobId) ? Results.NoContent() : Results.NotFound(new { code = "missingJob" })));

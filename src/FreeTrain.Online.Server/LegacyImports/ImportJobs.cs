@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using FreeTrain.Online.Session;
 
 namespace FreeTrain.Online.Server;
 
@@ -11,9 +12,22 @@ public sealed class ImportJobException(string code, int status, string? activeJo
 }
 
 /// <summary>The one legacy import a server holds at a time. Creating a job replaces an idle one; a job that is
-/// uploading, converting or loading must finish or be cancelled first.</summary>
-public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runner, LegacyImportOptions options, ILogger<ImportJobs> logger) : BackgroundService
+/// uploading, converting or loading must finish or be cancelled first. From the conversion until the converted
+/// map is confirmed or given up, the live city is stopped and out of memory (<see cref="WorldLoading"/>).</summary>
+public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runner, LegacyImportOptions options, NetworkSession session,
+    ILogger<ImportJobs> logger) : BackgroundService
 {
+    // A reload or a short network failure must not end the review.
+    internal static readonly TimeSpan OwnerAbsence = TimeSpan.FromMinutes(1);
+
+    /// <summary>The stopped city while the Owner reads a ready job's report.</summary>
+    private sealed class Review(string jobId, WorldLoading world)
+    {
+        public string JobId => jobId;
+        public WorldLoading World => world;
+        public DateTimeOffset Since { get; } = DateTimeOffset.UtcNow;
+        public DateTimeOffset OwnerSeen { get; set; } = DateTimeOffset.UtcNow;
+    }
     private sealed class Activity(string jobId, bool cancellable)
     {
         public string JobId => jobId;
@@ -25,8 +39,11 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
     // Serializes the decisions; the work itself runs outside it, marked by `active`.
     private readonly SemaphoreSlim gate = new(1);
     private volatile Activity? active;
+    private volatile Review? review;
+    private volatile bool stopping;
 
     public LegacyImportOptions Options => options;
+    internal bool Working => active is not null;
 
     public async Task<ImportJobMeta> Create(string fileName, long sizeBytes, string locale, int maximumMapCells)
     {
@@ -36,6 +53,7 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
         {
             if (active is { } busy) throw new ImportJobException("queueFull", 409, busy.JobId);
             foreach (var previous in await store.List()) await store.Delete(previous);
+            await EndReview();
             var now = DateTimeOffset.UtcNow;
             var meta = new ImportJobMeta(Guid.CreateVersion7().ToString("N"), fileName, sizeBytes, locale, options.MaximumBytes, maximumMapCells, now, now + options.Retention);
             await store.Create(meta);
@@ -84,39 +102,94 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
         finally { End(activity); }
     }
 
-    public async Task Start(string jobId, string? sha256)
+    /// <summary>Queues the conversion and stops the live city.</summary>
+    public async Task Start(string jobId, string? sha256, ParticipantContext? participant = null)
     {
         var (activity, _, status) = await Begin(jobId, cancellable: true, ImportJobState.Uploaded);
+        WorldLoading? world = null;
         try
         {
             if (sha256 is not null && !string.Equals(sha256, status.SourceSha256, StringComparison.OrdinalIgnoreCase)) throw new ImportJobException("staleCandidate", 409);
+            try { world = session.BeginLoading(session.WorldEpoch, participant, WorldLoading.Import); }
+            catch (InvalidOperationException ex) { throw new ImportJobException(ex.Message, 409); }
             await store.WriteStatus(jobId, status with { State = ImportJobState.Queued });
         }
-        catch { End(activity); throw; }
-        _ = Convert(activity);
+        catch
+        {
+            if (world != null) await session.EndLoading(world);
+            End(activity);
+            throw;
+        }
+        _ = Convert(activity, world);
     }
 
-    private async Task Convert(Activity activity)
+    private async Task Convert(Activity activity, WorldLoading world)
     {
         var jobId = activity.JobId;
+        var ready = false;
         try
         {
             logger.LogInformation("Converting legacy import {JobId}.", jobId);
-            try { await runner.Run(jobId, activity.Cancellation.Token); }
+            var code = "importFailed";
+            try
+            {
+                await session.Suspend(world);
+                if (options.Runner == LegacyImportOptions.Subprocess) NetworkSession.ReturnMemory();
+                await runner.Run(jobId, activity.Cancellation.Token);
+            }
+            catch (InsufficientMemoryException) { code = "importOutOfMemory"; }
             catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogError(ex, "Import job {JobId} failed.", jobId); }
             // A worker that was killed or ran out of memory could not say so itself.
             if (await store.ReadStatus(jobId) is { State: ImportJobState.Queued or ImportJobState.Running } unfinished)
-                await store.WriteStatus(jobId, unfinished with { State = ImportJobState.Failed, ErrorCode = "importFailed" });
-            logger.LogInformation("Legacy import {JobId} ended: {State}.", jobId, (await store.ReadStatus(jobId))?.State);
+                await store.WriteStatus(jobId, unfinished with { State = ImportJobState.Failed, ErrorCode = code });
+            var state = (await store.ReadStatus(jobId))?.State;
+            ready = state == ImportJobState.Ready;
+            logger.LogInformation("Legacy import {JobId} ended: {State}.", jobId, state);
         }
         catch (OperationCanceledException) { logger.LogInformation("Legacy import {JobId} cancelled.", jobId); }
         catch (Exception ex) { logger.LogError(ex, "The state of import job {JobId} could not be written.", jobId); }
-        finally { End(activity); }
+        finally
+        {
+            if (ready) review = new(jobId, world);
+            // A stopping server starts again from the checkpoint; there is nobody to restore the city for.
+            else if (!stopping) await EndLoading(world);
+            End(activity);
+        }
+    }
+
+    private async Task EndLoading(WorldLoading world)
+    {
+        try { await session.EndLoading(world); }
+        catch (Exception ex) { logger.LogCritical(ex, "The stopped game could not continue."); }
+    }
+
+    // Under the gate.
+    private async Task EndReview()
+    {
+        if (review is not { } ended) return;
+        review = null;
+        await EndLoading(ended.World);
+    }
+
+    /// <summary>Lets the city continue if nobody confirms the map in time. The job stays ready.</summary>
+    internal async Task CheckReview(DateTimeOffset now)
+    {
+        if (review is null) return;
+        await gate.WaitAsync();
+        try
+        {
+            if (active is not null || review is not { } waiting) return;
+            if (waiting.World.Participant is not { } owner || session.IsConnected(owner.ParticipantId)) waiting.OwnerSeen = now;
+            if (now - waiting.Since < options.ReviewTime && now - waiting.OwnerSeen < OwnerAbsence) return;
+            logger.LogInformation("Legacy import {JobId} was not confirmed in time; the game continues.", waiting.JobId);
+            await EndReview();
+        }
+        finally { gate.Release(); }
     }
 
     /// <summary>Loads a ready job's save through <paramref name="load"/>, then deletes the job. If the load
-    /// fails the job stays ready.</summary>
-    public async Task<ImportJobResult> Confirm(string jobId, string? digest, string catalogHash, Func<byte[], Task> load)
+    /// fails the job stays ready, and a city stopped for it stays stopped.</summary>
+    public async Task<ImportJobResult> Confirm(string jobId, string? digest, string catalogHash, Func<byte[], WorldLoading?, Task> load)
     {
         var (activity, _, _) = await Begin(jobId, cancellable: false, ImportJobState.Ready);
         try
@@ -126,7 +199,8 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
                 throw new ImportJobException("staleCandidate", 409);
             var save = await store.ReadSave(jobId);
             if (System.Convert.ToHexStringLower(SHA256.HashData(save)) != result.SaveSha256) throw new InvalidDataException("invalidSave");
-            await load(save);
+            await load(save, review?.World);
+            review = null;
             await store.Delete(jobId);
             return result;
         }
@@ -147,10 +221,14 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
                 await running.Finished.Task;
             }
             await store.Delete(jobId);
+            if (review?.JobId == jobId) await EndReview();
             return true;
         }
         finally { gate.Release(); }
     }
+
+    /// <summary>The job the live city is stopped for or that is being worked on, if any.</summary>
+    public string? ActiveJobId => active?.JobId ?? review?.JobId;
 
     // ------------------------------------------------------------------ cleanup
 
@@ -161,15 +239,27 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
         await base.StartAsync(cancellation);
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stopping)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
-        try { while (await timer.WaitForNextTickAsync(stopping)) await Sweep(_ => false); }
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        var swept = DateTimeOffset.UtcNow;
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stoppingToken))
+            {
+                var now = DateTimeOffset.UtcNow;
+                await CheckReview(now);
+                if (now - swept < TimeSpan.FromHours(1)) continue;
+                swept = now;
+                await Sweep(_ => false);
+            }
+        }
         catch (OperationCanceledException) { }
     }
 
     public override async Task StopAsync(CancellationToken cancellation)
     {
+        stopping = true;
         if (active is { Cancellable: true } running)
         {
             await running.Cancellation.CancelAsync();
