@@ -5,6 +5,7 @@ import type {PlatformYard,Position} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import {runtimeSurfaces,type Frame,type Layer,type RenderCatalog,type SpriteImage} from './content-recipes.ts';
 import {WorldSpace,offset} from './map-geometry.ts';
+import {platformWarningRecipe} from './platform-warning.ts';
 import type {TerrainOperation} from './terrain-renderer.ts';
 
 /** How many waiting passengers one silhouette stands for. */
@@ -194,7 +195,7 @@ export class PassengerRenderPlan {
   place(index:number,operations:TerrainOperation[]):TerrainOperation[] {
     const column=this.columns.get(index);if(!column)return operations;
     return operations.flatMap(op=>{
-      if(!('layer' in op)||op.target.kind!=='railway'||op.target.component!=='platform')return [op];
+      if(!('layer' in op)||op.target.kind!=='railway'||op.target.component!=='platform'||op.layer.recipeId===platformWarningRecipe)return [op];
       const {target,layer,widePlatformAxis}=op,p=target.position;
       return [op,...(column.get(key(p))??[]).map(({spot,look}):TerrainOperation=>({target,...(widePlatformAxis?{widePlatformAxis}:{}),
         layer:{entityId:layer.entityId,recipeId:passengerRecipe,frame:frameOf(spot,look,layer.frame.stage),position:[p.x-this.centerX,p.y,p.z]}}))];

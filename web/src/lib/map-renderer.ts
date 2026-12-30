@@ -75,7 +75,7 @@ function sameVisuals(a:ReadState,b:ReadState):boolean {
   return sameRows(x.voxels,y.voxels)&&sameRows(x.slopes,y.slopes)&&
     (x.speedLimits===y.speedLimits||JSON.stringify(x.speedLimits)===JSON.stringify(y.speedLimits))&&
     sameRows(x.stationGraph?.buildings,y.stationGraph?.buildings,b=>[b.id,b.definition,b.location])&&
-    sameRows(x.stationGraph?.platforms,y.stationGraph?.platforms,p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.yards])&&
+    sameRows(x.stationGraph?.platforms,y.stationGraph?.platforms,p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.hostId===null,p.yards])&&
     sameRows(x.city?.structures,y.city?.structures,b=>[b.id,b.definition,b.location,b.height,b.construction,b.halves])&&
     sameRows(x.city?.fences,y.city?.fences)&&
     // Ground cover and owned land are drawn from these rows. Without them a

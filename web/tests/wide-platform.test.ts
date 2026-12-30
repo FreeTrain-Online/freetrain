@@ -49,8 +49,9 @@ Deno.test('wide center source rectangles anchors cuts and opaque picks work in e
  for(const row of rows)for(const season of ['spring','summer','autumn','winter'] as const)for(const night of [false,true]){
   const s=stationScene(64,24),p=platform(s,row),before=JSON.stringify(s),variant={season,night},plan=new StationRenderPlan(s,catalog,variant),space=new WorldSpace(64,24,8);
   const cell=space.storage(p.location),index=cell.v*64+cell.h,ops=plan.operations(index,2,0,false);
-  assert.equal(ops.length,1);assert('layer' in ops[0]);assert.deepEqual(ops[0].layer.frame.rectangle,row.expected.rectangle);assert.deepEqual(ops[0].layer.frame.anchor,row.expected.anchor);
-  assert.equal(ops[0].target.kind,'railway');assert.equal(ops[0].target.id,p.id);assert.equal(plan.operations(index,1,0,false).length,0);assert.equal(plan.operations(index,7,0,true).length,1);
+  assert.equal(ops.length,2);assert('layer' in ops[0]); // The platform, and the warning that it has no host.
+  assert.deepEqual(ops[0].layer.frame.rectangle,row.expected.rectangle);assert.deepEqual(ops[0].layer.frame.anchor,row.expected.anchor);
+  assert.equal(ops[0].target.kind,'railway');assert.equal(ops[0].target.id,p.id);assert.equal(plan.operations(index,1,0,false).length,0);assert.equal(plan.operations(index,7,0,true).length,2);
   assert.equal(plan.operations(index,7,3,true).length,0);assert(plan.contains(p.location));
   const scene=await TerrainScene.prepare(s,catalog,images,variant,2);let picked=false;
   for(const op of scene.operations)if(op.target.kind==='railway'&&op.target.id===p.id&&'layer'in op){

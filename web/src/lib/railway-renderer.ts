@@ -1,5 +1,6 @@
 import {constructionParts} from './construction-renderer.ts';
 import {platformAppearance} from './passage-edit.ts';
+import {platformWarningLayers,warnsAt} from './platform-warning.ts';
 import {fleetRailPorts} from './fleet-state.ts';
 import { speedLimitFrame, speedIcons } from './speed-limit-display.ts';
 // Stable ExAV 2.1.1.12: Traffic.draw, RailRoad.drawBefore/After,
@@ -79,12 +80,12 @@ function bindingIndex() {
 // Live reads are deeply frozen and keep unchanged rows across publications, so
 // the same frozen row has the same contents. Test fixtures are mutable: never reuse them.
 const frozen=(value:unknown)=>value===undefined||isImmutable(value);
-/** Thin platform art reads each platform's kind, direction and yards, and the
- * yards of its neighbors. Equal inputs keep the previous plan's token. */
+/** Thin platform art reads each platform's kind, direction, yards and whether it
+ * has a host, and the yards of its neighbors. Equal inputs keep the previous plan's token. */
 function samePlatformYards(a:readonly Platform[]|undefined,b:readonly Platform[]|undefined) {
   if(a===b)return frozen(a);
   if(!a||!b||a.length!==b.length)return false;
-  return a.every((p,i)=>{const q=b[i];return p.id===q.id&&p.kind===q.kind&&p.direction===q.direction&&p.yards===q.yards&&isImmutable(p.yards);});
+  return a.every((p,i)=>{const q=b[i];return p.id===q.id&&p.kind===q.kind&&p.direction===q.direction&&(p.hostId===null)===(q.hostId===null)&&p.yards===q.yards&&isImmutable(p.yards);});
 }
 /** Preflight every saved binding, including offscreen and cut voxels. A car
  * requires its exact fleet pose and recipe; missing art never gains a fallback.
@@ -243,6 +244,11 @@ export class RailwayRenderPlan {
             layers.push(layer);ops.push({target,layer});
           }
         }
+        // A wide platform's icon is on its center, which StationRenderPlan draws.
+        if(platform.kind==='thin'&&warnsAt(platform,yard.index))
+          for(const layer of platformWarningLayers(recipes,variant,v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z])){
+            layers.push(layer);ops.push({target,layer});
+          }
       }
       if(c.car) {
         const owner=cars.get(c.car.carId),recipe=recipes.get(c.car.definition.recipeId);

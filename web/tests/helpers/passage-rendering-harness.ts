@@ -1,6 +1,7 @@
 import {stationScene} from './station-scene.ts';
 import {addPassagePlatform} from './passage-scene.ts';
 import {TerrainScene} from '../../src/lib/terrain-renderer.ts';
+import {platformWarningRecipe} from '../../src/lib/platform-warning.ts';
 import {WorldSpace,offset} from '../../src/lib/map-geometry.ts';
 import {RecipeImageCache,variantKey,type RenderCatalog,type Variant} from '../../src/lib/content-recipes.ts';
 import type {Heading} from '../../src/generated/contracts.ts';
@@ -12,7 +13,7 @@ export async function passagePixels(catalog:RenderCatalog,variant:Variant) {
  for(const heading of [0,2,4,6] as Heading[])for(const material of ['concrete','brown','green'] as const)for(const bridge of [false,true])for(const double of [false,true]){
   const s=stationScene(64,24),p=addPassagePlatform(s,heading);p.yards[0].outlook={kind:'passage',material,bridge,upward:false};
   if(double){const d=offset((heading+6)%8);addPassagePlatform(s,((heading+4)%8) as Heading,{x:10+d.x,y:10+d.y,z:2});}
-  const scene=await TerrainScene.prepare(s,catalog,cache,variant,7),ops=scene.operations.filter(o=>o.target.kind==='railway'&&o.target.component==='platform'&&o.target.platformId===p.id),q=space.project(p.location),view={x:44-q.x,y:42-q.y,zoom:1};
+  const scene=await TerrainScene.prepare(s,catalog,cache,variant,7),ops=scene.operations.filter(o=>o.target.kind==='railway'&&o.target.component==='platform'&&o.target.platformId===p.id&&!('layer' in o&&o.layer.recipeId===platformWarningRecipe)),q=space.project(p.location),view={x:44-q.x,y:42-q.y,zoom:1};
   ctx.clearRect(0,0,120,100);want.clearRect(0,0,120,100);scene.paintOperations(ctx,view,120,100,ops);
   const prefix=`${material}-`,recipe=catalog.renderRecipes.find(r=>r.id===`system:${prefix}passage-0`)!,url=catalog.surfaceSets[recipe.frames[0].surfaceSet!][variantKey(variant)].image.url;
   let sheet=sheets.get(url);if(!sheet){sheet=new Image();sheet.src=url;await sheet.decode();sheets.set(url,sheet);}

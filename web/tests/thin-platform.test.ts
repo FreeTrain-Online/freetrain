@@ -53,7 +53,7 @@ Deno.test('literal thin sprites use exact source rectangles and before/after pas
     const hit=scene.pick({x:16*(x+y)-ax+a+.5,y:8*(y-x)-16*z-ay+b+.5},{x:0,y:0,zoom:1});picked=hit?.kind==='railway'&&hit.component==='platform';
    }
   }
-  assert(picked);const cell=new WorldSpace(64,48,8).storage(p.location);for(const cut of [0,1,2,3,7])assert.equal(plan.operations(cell.v*64+cell.h,cut,0,false,2).filter(o=>o.target.kind==='railway'&&o.target.component==='platform').length,cut<2?0:1);
+  assert(picked);const cell=new WorldSpace(64,48,8).storage(p.location);for(const cut of [0,1,2,3,7])assert.equal(plan.operations(cell.v*64+cell.h,cut,0,false,2).filter(o=>o.target.kind==='railway'&&o.target.component==='platform').length,cut<2?0:2); // The platform, and the warning that it has no host.
   assert.equal(JSON.stringify(s),before);
  }
 });

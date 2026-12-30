@@ -23,8 +23,8 @@ public class PreparedContentTests
     {
         var catalog = PreparedContentCatalog.Bundled;
         Assert.Equal("fto-bundled", catalog.PackId);
-        Assert.Equal(532, catalog.Definitions.Length); Assert.Equal(156 + 4, catalog.Pictures.Length);
-        Assert.Equal(156 + 4, catalog.Pictures.Count(p => p.HasPreparedVariants));
+        Assert.Equal(532, catalog.Definitions.Length); Assert.Equal(157 + 4, catalog.Pictures.Length);
+        Assert.Equal(157 + 4, catalog.Pictures.Count(p => p.HasPreparedVariants));
         Assert.All(catalog.Definitions, d => Assert.Contains(catalog.RenderRecipes, r => r.Id == d.Id));
         Assert.Equal(43 + 4, catalog.PluginOrder.Length); Assert.False(catalog.GameplayAvailable);
         var sample = catalog.FindDefinition(catalog.PackId, "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}");

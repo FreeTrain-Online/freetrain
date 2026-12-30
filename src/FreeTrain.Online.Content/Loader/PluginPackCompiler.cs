@@ -55,6 +55,8 @@ public static partial class PluginPackCompiler
         ("BridgePier.png", null),
         ("FatPlatform.png", null),
         ("YardChip.png", null),
+        // ExAV loads it with loadTimeIndependentSystemSurface: the night does not darken it.
+        ("caution.png", "caution.png"),
         ("RailRoads.png", "RailRoads_n.png"),
         ("ConstructionFence.png", null),
         ("ConstructionGround.png", null),

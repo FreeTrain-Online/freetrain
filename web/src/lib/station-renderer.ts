@@ -6,6 +6,7 @@ import type {ReadState} from './session-client.ts';
 import {WorldSpace,offset,type Point} from './map-geometry.ts';
 import {instantiate,missingArtRecipes,variantKey,type Layer,type RenderCatalog,type Variant} from './content-recipes.ts';
 import {bundledProfiles} from './content-profiles.ts';
+import {platformWarningLayers,warnsAt} from './platform-warning.ts';
 const profile = bundledProfiles.stationProfile;
 const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 
@@ -30,7 +31,7 @@ export class StationRenderPlan {
   private static inputs(read:ReadState,variant:Variant):string {
     const graph=read.mixed?.stationGraph;
     return JSON.stringify([variantKey(variant),read.map,graph?.buildings.map(b=>[b.id,b.definition,b.location]),
-      graph?.platforms.filter(p=>p.kind==='wide').map(p=>[p.id,p.direction,p.location,p.length])]);
+      graph?.platforms.filter(p=>p.kind==='wide').map(p=>[p.id,p.direction,p.location,p.length,p.hostId===null])]);
   }
   constructor(read:ReadState,catalog:RenderCatalog,variant:Variant) {
     this.catalog=catalog;this.inputs=StationRenderPlan.inputs(read,variant);
@@ -71,7 +72,8 @@ export class StationRenderPlan {
         const target:RailwayTarget={kind:'railway',id:platform.id,platformId:platform.id,position:p,component:'platform',definition};
         // FatPlatformVoxel draws its sprite at every visible cut, without the
         // PThreeDimStructure gray cap. Source V/H/Z traversal orders other cells.
-        for(const layer of instantiate(recipe,platform.id,[p.x-space.centerX,p.y,p.z])){
+        const at:[number,number,number]=[p.x-space.centerX,p.y,p.z];
+        for(const layer of [...instantiate(recipe,platform.id,at),...(warnsAt(platform,i)?platformWarningLayers(recipes,variant,platform.id,at):[])]){
           this.layers.push(layer);column.operations.push({target,layer,widePlatformAxis:d.x?'x':'y'});
         }
       }

@@ -1173,6 +1173,21 @@
       "sourceSymbol": "FatPlatform.RailRoadImpl.drawBefore"
     },
     {
+      "id": "platform-warning",
+      "path": "core/res/caution.png",
+      "rectangle": [
+        0,
+        0,
+        14,
+        13
+      ],
+      "anchor": [
+        -8,
+        0
+      ],
+      "sourceSymbol": "Platform.warningIcon"
+    },
+    {
       "id": "pier",
       "path": "core/res/BridgePier.png",
       "rectangle": [
