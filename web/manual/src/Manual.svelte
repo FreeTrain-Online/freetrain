@@ -2,6 +2,7 @@
   import logoUrl from '../../public/ui/freetrain-online-logo.svg?url';
   import { manual } from './content.ts';
   import { manualLanguages, type Locale } from './languages.ts';
+  import type { Block } from './types.ts';
   const parts = location.pathname.split('/').filter(Boolean);
   const languages = Object.entries(manualLanguages) as [Locale, (typeof manualLanguages)[Locale]][];
   const locale: Locale = languages.find(([id]) => id === parts.at(-2))?.[0] ?? 'en';
@@ -13,6 +14,18 @@
   const updateAnchor = () => { anchor = location.hash; };
   const href = (language: Locale, id: string, anchor = '') => `${import.meta.env.BASE_URL}${language}/${id}.html${anchor}`;
 </script>
+
+{#snippet content({ body, screenshot }: Block)}
+  {#each body as paragraph, paragraphIndex}
+    {#if Array.isArray(paragraph)}<ul class="body-list">{#each paragraph as item}<li>{item}</li>{/each}</ul>{:else}<p>{paragraph}</p>{/if}
+    {#if paragraphIndex === 0 && screenshot}
+      <figure class="action-shot">
+        <img src={`${import.meta.env.BASE_URL}screenshots/${screenshot.file}`} width={screenshot.width} height={screenshot.height} alt={screenshot.alt} loading="lazy" decoding="async"/>
+        <figcaption>{screenshot.caption}</figcaption>
+      </figure>
+    {/if}
+  {/each}
+{/snippet}
 
 <svelte:head>
   <title>{chapter.title} · FreeTrain Online</title>
@@ -49,14 +62,10 @@
     {#each chapter.sections as section}
       <section id={section.id}>
         <h2>{section.title}</h2>
-        {#each section.body as paragraph, paragraphIndex}
-          {#if Array.isArray(paragraph)}<ul class="body-list">{#each paragraph as item}<li>{item}</li>{/each}</ul>{:else}<p>{paragraph}</p>{/if}
-          {#if paragraphIndex === 0 && section.screenshot}
-            <figure class="action-shot">
-              <img src={`${import.meta.env.BASE_URL}screenshots/${section.screenshot.file}`} width={section.screenshot.width} height={section.screenshot.height} alt={section.screenshot.alt} loading="lazy" decoding="async"/>
-              <figcaption>{section.screenshot.caption}</figcaption>
-            </figure>
-          {/if}
+        {@render content(section)}
+        {#each section.parts ?? [] as part}
+          <h3>{part.title}</h3>
+          {@render content(part)}
         {/each}
         {#if section.external}<p class="external"><a href={section.external.href} target="_blank" rel="noopener noreferrer">{section.external.label}</a></p>{/if}
         {#if section.links?.length}<p class="related"><strong>{labels.related}:</strong> {#each section.links as id, i}{#if i}{', '}{/if}<a href={href(locale, id)}>{list.find(item => item.id === id)?.title}</a>{/each}</p>{/if}

@@ -7,7 +7,7 @@ const manual = 'https://freetrain-online.github.io/freetrain/';
 const chapters = {
   interface: ['map', 'controls', 'tasks', 'time'],
   worlds: ['create', 'terrain', 'land'],
-  railway: ['track', 'limits', 'equipment', 'signals', 'roads'],
+  railway: ['track', 'limits', 'equipment', 'traffic', 'roads'],
   stations: ['build', 'service', 'diagnose'],
   trains: ['buy', 'rules', 'turning', 'groups'],
   city: ['buildings', 'development', 'reports', 'stadium'],

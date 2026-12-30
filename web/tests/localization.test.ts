@@ -166,6 +166,7 @@ Deno.test('a third language gets its own names and formats, and English rather t
   // A game language without a manual opens the English manual.
   assert.match(manualUrl(third, 'saves'), /\/en\/saves\.html#save$/);
   assert.match(manualUrl('ja', 'saves'), /\/ja\/saves\.html#save$/);
+  for (const tool of ['signal', 'speed'] as const) assert.match(manualUrl('ja', undefined, tool), /\/ja\/railway\.html#traffic$/);
 }));
 Deno.test('counts take the plural form of the language', () => {
   assert.deepEqual([countText('en', 'trains', 1), countText('en', 'trains', 2), countText('en', 'daysAgo', 1)], ['1 train', '2 trains', '1 day ago']);

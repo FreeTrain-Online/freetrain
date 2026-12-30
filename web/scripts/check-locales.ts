@@ -44,7 +44,7 @@ export function validateFormats(id: string, formats: LocaleDefinition['formats']
 /** Every manual language has the same chapters, sections, links and pictures as English. */
 export function manualOutline(text: ManualText): string {
   return JSON.stringify([Object.keys(text.labels).sort(), text.chapters.map(c => [c.id, c.sections.map(s =>
-    [s.id, s.links ?? [], s.external?.href ?? '', s.screenshot?.file ?? ''])])]);
+    [s.id, s.links ?? [], s.external?.href ?? '', s.screenshot?.file ?? '', (s.parts ?? []).map(p => p.screenshot?.file ?? '')])])]);
 }
 async function checkManual() {
   const web = new URL('../manual/', import.meta.url);
