@@ -24,7 +24,8 @@ public sealed record LegacyImportOptions
     /// <summary><c>subprocess</c> returns the conversion's memory to the system. <c>in-process</c> is for
     /// platforms that cannot start a process.</summary>
     public string Runner { get; init; } = Subprocess;
-    /// <summary>The largest legacy file accepted. SOAP saves of 1000 × 1000 maps exceed 300 MiB.</summary>
+    /// <summary>The largest legacy save converted. SOAP saves of 1000 × 1000 maps exceed 300 MiB, so they
+    /// must arrive in a zip archive: no upload may exceed <see cref="SaveCodec.MaximumBytes"/>.</summary>
     public long MaximumBytes { get; init; } = 512L * 1024 * 1024;
     /// <summary>Managed heap limit of the subprocess; 0 leaves it to the runtime. The 315 MiB SOAP
     /// save of a 1000 × 1000 map needs 1.6 GiB, and the process itself about 150 MiB more.</summary>

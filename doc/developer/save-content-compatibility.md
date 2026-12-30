@@ -11,7 +11,7 @@ credits and original notices.
 
 | Input or symptom | What to check |
 | --- | --- |
-| Desktop `.ftgd` or `.ftgt` | The Owner can analyse files from the original FreeTrain and FreeTrain Ex (`FreeTrain.Core` 1.0.*) and from ExAV 0.4, 0.6.x and stable 2.1.1.12, up to the size the server accepts. The import uses the bundled and enabled packs. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
+| Desktop `.ftgd` or `.ftgt` | The Owner can analyse files from the original FreeTrain and FreeTrain Ex (`FreeTrain.Core` 1.0.*) and from ExAV 0.4, 0.6.x and stable 2.1.1.12, also in a zip archive, up to the [size limits](deployment.md#transfer-and-storage-limits). The import uses the bundled and enabled packs. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
 | Save 16 JSON from another catalog revision | An upload or slot load can enter the changed-content check. It resolves pack and contribution IDs, updates compatible catalog bindings, then runs a dry-run admission check. A building whose original plugin was replaced by a GenericStructure conversion binds the converted building through `StructureContributionAliases`. Missing referenced IDs or failed admission block the load. An unused absent pack can be dropped from the bindings. Browser uploads are limited to 256 MiB. |
 | Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. ExAV Release1.0 (`FreeTrain.Core` 1.0.1.0), `.ftgd3` and other ExAV versions are not imported. |
 | Pack fails at startup | Check the selected source or prepared directories and the logged manifest and contribution. Verify the declared dependency set and catalog hashes. Check duplicates among pack IDs, plugin directories, factories and explicit/generated contribution IDs, along with missing recipes and media. Startup validates registration before publishing the session. |
@@ -67,6 +67,13 @@ A legacy file can be far larger than the world it holds: the SOAP save of a 1000
 exceeds 300 MiB. The server therefore imports it as a job. The file is uploaded once, streamed to
 disk and converted by a separate process (`--import-job`), so the live game's memory never holds it.
 The Owner confirms the report, and the server loads the converted Save 16 file.
+
+No upload may exceed 256 MiB, but the input may be a zip archive, in which such a SOAP save takes a few MiB. The
+archive must hold exactly one `.ftgd`, `.ftgt` or `.json` file, unencrypted; other and hidden files are ignored. The converter
+unpacks it on disk, up to `LegacyImport:MaximumBytes`, and otherwise fails the job with `saveArchive` or
+`saveTooLarge`. The digest is that of the save, not of the archive. The browser looks into a zip archive first
+([`save-archive.ts`](../../web/src/lib/save-archive.ts)): one with a `.json` save is unpacked there, and only that save is sent, to the
+ordinary save endpoints.
 
 **Loading a map is exclusive** ([`NetworkSession.Loading.cs`](../../src/FreeTrain.Online.Server/NetworkSession.Loading.cs)),
 so the server needs room for one large world, not two. When an Owner loads a slot or a file, or starts a

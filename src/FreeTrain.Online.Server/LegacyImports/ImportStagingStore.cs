@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -13,6 +14,10 @@ public interface IImportStagingStore
     /// <summary>Streams the upload into the job and returns its SHA-256. More or fewer bytes than
     /// <paramref name="expectedBytes"/> is an <see cref="InvalidDataException"/> and leaves no input.</summary>
     Task<string> WriteInput(string jobId, Stream source, long expectedBytes, CancellationToken cancellation = default);
+    /// <summary>Replaces a zip archive by the one save in it, and returns that save's SHA-256 and extension; null for
+    /// any other input. Throws <see cref="InvalidDataException"/>: <c>saveArchive</c> if the archive does not hold
+    /// exactly one readable save, <c>saveTooLarge</c> if the save exceeds <paramref name="maximumBytes"/>.</summary>
+    Task<(string Sha256, string Extension)?> UnpackInput(string jobId, long maximumBytes, CancellationToken cancellation = default);
     /// <summary>The input as a seekable stream.</summary>
     Task<Stream> OpenInput(string jobId, CancellationToken cancellation = default);
     Task WriteOutput(string jobId, ImportJobResult result, ReadOnlyMemory<byte> save, CancellationToken cancellation = default);
@@ -48,9 +53,35 @@ public sealed class LocalImportStore(string directory) : IImportStagingStore
     public Task WriteStatus(string jobId, ImportJobStatus status, CancellationToken cancellation = default) =>
         Write(PathFor(jobId, Status), JsonSerializer.SerializeToUtf8Bytes(status, Json), cancellation);
 
-    public async Task<string> WriteInput(string jobId, Stream source, long expectedBytes, CancellationToken cancellation = default)
+    public Task<string> WriteInput(string jobId, Stream source, long expectedBytes, CancellationToken cancellation = default) =>
+        Receive(PathFor(jobId, Input), source, expectedBytes, cancellation);
+
+    public async Task<(string Sha256, string Extension)?> UnpackInput(string jobId, long maximumBytes, CancellationToken cancellation = default)
     {
-        var path = PathFor(jobId, Input);
+        string path = PathFor(jobId, Input), unpacked = path + ".unpacked", hash, extension;
+        await using (var file = await OpenInput(jobId, cancellation))
+        {
+            var signature = new byte[4];
+            if (await file.ReadAtLeastAsync(signature, 4, throwOnEndOfStream: false, cancellation) < 4 || !signature.AsSpan().SequenceEqual("PK\u0003\u0004"u8)) return null;
+            using var archive = new ZipArchive(file, ZipArchiveMode.Read);
+            // web/src/lib/save-archive.ts chooses the same way. Hidden files include the ._ files macOS adds.
+            var saves = archive.Entries.Where(e => SaveExtension(e) != null && !e.Name.StartsWith('.')).Take(2).ToArray();
+            if (saves is not [{ IsEncrypted: false } save]) throw new InvalidDataException("saveArchive");
+            if (save.Length > maximumBytes) throw new InvalidDataException("saveTooLarge");
+            extension = SaveExtension(save)!;
+            await using var content = await save.OpenAsync(cancellation);
+            hash = await Receive(unpacked, content, save.Length, cancellation);
+        }
+        File.Move(unpacked, path, overwrite: true);
+        return (hash, extension);
+    }
+
+    // Only the extension is compared: older archives hold names in the encoding of the system that made them.
+    private static string? SaveExtension(ZipArchiveEntry entry) =>
+        new[] { ".ftgd", ".ftgt", ".json" }.FirstOrDefault(e => entry.FullName.EndsWith(e, StringComparison.OrdinalIgnoreCase));
+
+    private static async Task<string> Receive(string path, Stream source, long expectedBytes, CancellationToken cancellation)
+    {
         var partial = path + ".part";
         try
         {

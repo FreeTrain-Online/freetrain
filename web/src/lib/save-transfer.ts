@@ -1,6 +1,6 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory';
+export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -43,7 +43,8 @@ export class SaveError extends Error { constructor(readonly code: SaveFeedback) 
 export interface ImportProgress { phase: string; fraction: number; step?: number; steps?: number }
 /** A source file, or a server slot ID. */
 export type ImportSource = File | string;
-const maximumBytes = 256 * 1024 * 1024;
+/** The largest file the server receives, and the largest FreeTrain Online save. */
+export const maximumBytes = 256 * 1024 * 1024;
 const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave']);
 function importError(code: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');

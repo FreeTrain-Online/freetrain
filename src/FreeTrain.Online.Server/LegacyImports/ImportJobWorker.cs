@@ -23,8 +23,16 @@ internal static class ImportJobWorker
         try
         {
             var catalog = LegacyImportCommand.ImportCatalog(registry);
+            var fileName = meta.FileName;
+            if (await store.UnpackInput(jobId, meta.MaximumBytes, cancellation) is var (sha256, extension))
+            {
+                status = status with { SourceSha256 = sha256 };
+                // The report names the uploaded file, with the extension the save has in the archive.
+                fileName = Path.GetFileNameWithoutExtension(fileName);
+                if (!fileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase)) fileName += extension;
+            }
             await using var input = new CancellableStream(await store.OpenInput(jobId, cancellation), cancellation);
-            var analysis = LegacyImportAnalysis.Run(input, meta.FileName, catalog, LegacyPortDefinitions.FromProfile(registry.Profile),
+            var analysis = LegacyImportAnalysis.Run(input, fileName, catalog, LegacyPortDefinitions.FromProfile(registry.Profile),
                 limits: LegacyReadLimits.ForFileBytes(meta.MaximumBytes), progress: Report, cancellation: cancellation,
                 mapped: model => new WorldLimits(meta.MaximumMapCells).Require(new(model.Size.X, model.Size.Y, model.Size.Z)));
             if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
@@ -44,6 +52,7 @@ internal static class ImportJobWorker
             {
                 WorldLimitException limit => (limit.Message, null),
                 LegacySaveFormatException { Code: "fileLimit" } => ("saveTooLarge", ex.Message),
+                InvalidDataException { Message: "saveArchive" or "saveTooLarge" } => (ex.Message, null),
                 LegacySaveFormatException or LegacyConversionException or InvalidDataException => ("invalidSave", ex.Message),
                 OutOfMemoryException => ("importOutOfMemory", null),
                 _ => ("importFailed", (string?)null),

@@ -67,8 +67,6 @@ public static class ImportJobEndpoints
                 {
                     if (context.Request.ContentLength is { } length && length != meta.SizeBytes)
                         throw new InvalidDataException(length > meta.SizeBytes ? "saveTooLarge" : "uploadIncomplete");
-                    // Only this endpoint accepts more than the server's own save limit.
-                    if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = meta.SizeBytes;
                     return context.Request.Body;
                 }, context.RequestAborted);
                 return Results.Json(new { sha256 });

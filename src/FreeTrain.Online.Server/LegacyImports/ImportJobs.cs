@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Session;
 
 namespace FreeTrain.Online.Server;
@@ -47,7 +48,7 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
 
     public async Task<ImportJobMeta> Create(string fileName, long sizeBytes, string locale, int maximumMapCells)
     {
-        if (sizeBytes > options.MaximumBytes) throw new ImportJobException("saveTooLarge", 413);
+        if (sizeBytes > Math.Min(options.MaximumBytes, SaveCodec.MaximumBytes)) throw new ImportJobException("saveTooLarge", 413);
         await gate.WaitAsync();
         try
         {

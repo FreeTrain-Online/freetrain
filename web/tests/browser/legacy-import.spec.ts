@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { canonicalState, closePanel, openPanel, ready, stepClock } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
+import { zip, type Entry } from '../zip.ts';
 
 const acceptanceSamples = [
   { label: 'stable binary', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd', size: [127, 127], missing: 0 },
@@ -288,6 +289,36 @@ test('a current save written with another catalog revision is analysed and loade
   await expect.poll(async () => (await canonicalState(page)).worldEpoch).not.toBe(before.worldEpoch);
   await report.getByRole('button', { name: 'Close' }).click();
   await ready(page);
+});
+
+test('zip archives are accepted with a save of either kind, and refused without one', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const before = await canonicalState(page);
+  const current = await (await page.request.get('/api/saves/download')).body();
+  await openPanel(page, 'saves');
+  const input = page.getByLabel('Upload save', { exact: true }), feedback = page.getByTestId('save-feedback');
+  const choose = async (...entries: Entry[]) => {
+    await expect(input).toBeEnabled();
+    await input.setInputFiles({ name: 'city.zip', mimeType: 'application/zip', buffer: Buffer.from(zip(entries)) });
+  };
+  await choose({ name: 'readme.txt' });
+  await expect(feedback).toHaveText('The .zip archive must contain exactly one save (.json, .ftgd or .ftgt) and no password.');
+
+  await choose({ name: 'city.json', data: Uint8Array.from(current) });
+  const replace = page.getByRole('dialog').filter({ hasText: 'city.zip' });
+  await replace.getByRole('button', { name: 'Confirm load', exact: true }).click();
+  await expect.poll(async () => (await canonicalState(page)).worldEpoch).toBe(String(BigInt(before.worldEpoch) + 1n));
+  await ready(page);
+
+  await openPanel(page, 'saves');
+  await choose({ name: 'readme.txt' }, { name: 'city.ftgd', data: Uint8Array.from(readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd')) });
+  await startImport(page);
+  const dialog = page.getByRole('dialog', { name: 'Import this game?' });
+  await expect(dialog).toContainText('Kept');
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  const report = page.getByRole('dialog', { name: 'Import report' });
+  await expect(report.getByRole('textbox', { name: 'Import report' })).toHaveValue(/city\.ftgd/);
+  await report.getByRole('button', { name: 'Close', exact: true }).click();
 });
 
 test('an import stops the game for everyone, and it continues when the import is cancelled', async ({ page, browser }, testInfo) => {

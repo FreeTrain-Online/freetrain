@@ -3,7 +3,8 @@
   import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale, type Messages } from './lib/localization.ts';
-  import { downloadSave, importRequest, listSaveSlots, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, importRequest, listSaveSlots, maximumBytes, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { openArchive } from './lib/save-archive.ts';
   import { confirmImport, discardImport, pendingImport, resumeImport, startImport, type RunningImport } from './lib/legacy-import.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
   import { formatMoney } from './lib/account-report.ts';
@@ -121,7 +122,16 @@
   }
   async function chooseFile(file: File) {
     legacy = undefined; upload = undefined; stopping = undefined;
-    if (/\.(ftgd|ftgt)$/i.test(file.name)) {
+    let old = /\.(ftgd|ftgt)$/i.test(file.name);
+    if (/\.zip$/i.test(file.name)) {
+      if (busy || disabled) return;
+      busy = true; onbusy(true); feedback = 'saving'; diagnosis = undefined;
+      try { ({ file, legacy: old } = await openArchive(file, maximumBytes)); feedback = 'idle'; }
+      catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; return; }
+      finally { busy = false; onbusy(false); }
+      if (destroyed) return;
+    }
+    if (old) {
       if (busy || disabled || !epoch) return;
       confirmLoad = false; stopping = file; onmodal();
       return;
@@ -134,7 +144,7 @@
     const file = stopping, captured = epoch;
     stopping = undefined;
     if (!file || !captured || busy || disabled) return;
-    void analyseLegacy(() => startImport(file, captured, locale, legacyImportBytes));
+    void analyseLegacy(() => startImport(file, captured, locale, Math.min(maximumBytes, legacyImportBytes)));
   }
   async function importLegacy() {
     if (!legacy || busy || disabled || epoch !== legacyEpoch || !legacy.analysis.importable) return;
@@ -258,10 +268,10 @@
       {/if}
     </section>
   {/if}
-  <label class="field upload-field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,application/json" aria-describedby="upload-save-help" disabled={busy || disabled || !availabilityKnown} onchange={event => {
+  <label class="field upload-field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,.zip,application/json,application/zip" aria-describedby="upload-save-help" disabled={busy || disabled || !availabilityKnown} onchange={event => {
     const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
   }} /></label>
-  <p class="hint" id="upload-save-help">{text.uploadSaveFormats.replace('{limit}', legacyLimit)}</p>
+  <p class="hint" id="upload-save-help">{text.uploadSaveFormats}</p>
   {#if stopping}
     <DecisionModal title={text.legacyStopTitle} oncancel={() => { stopping = undefined; }}>
       <p>{stopping.name}</p><p>{text.legacyStopHint}</p>

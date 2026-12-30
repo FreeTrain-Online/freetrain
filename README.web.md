@@ -871,9 +871,9 @@ displays the full LGPL 2.1 text and the third-party notices.
 **Save 15 is the current canonical format.** The Open and save panel also imports
 binary and SOAP saves of the original FreeTrain, FreeTrain Ex and supported ExAV versions. It previews what can be kept and shows an
 import report after replacement. Loading or importing a map stops the game for everyone until it is done;
-if it fails or is cancelled, the game continues. The server sets the size limit for legacy uploads:
-512 MiB by default. Current
-save uploads, downloads, snapshots and checkpoints have a 256 MiB limit.
+if it fails or is cancelled, the game continues. Uploads,
+downloads, snapshots and checkpoints have a 256 MiB limit. An upload can be a zip archive with one save in
+it; a legacy save in one can be up to 512 MiB unpacked, a limit the server can change.
 See the [transfer and storage limits](doc/developer/deployment.md#transfer-and-storage-limits).
 
 Save slot and Download save capture the validated H/V rail graph, stable entities/footprints and allocator, source-minute clock, paused state and all versioned random streams. Load/upload validates dimensions,

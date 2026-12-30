@@ -208,7 +208,7 @@ on the target host. Record those host checks separately from local emulation res
 | `FREETRAIN_ONLINE_MEMORY` | Game container memory; default `3200m` |
 | `FREETRAIN_ONLINE_MAXIMUM_MAP_CELLS` | Largest map (width × length) that can be created, uploaded, imported or loaded; 65,536 to 1,700,000, default 1,700,000 |
 | `FREETRAIN_ONLINE_MAXIMUM_FOREST_CELLS` | Most forest cells a newly generated map may ask for; default 400,000. Existing saves and planting during play are not limited |
-| `FREETRAIN_ONLINE_LEGACY_IMPORT_BYTES` | Largest legacy file a [staged import](save-content-compatibility.md#staged-imports) accepts; default 512 MiB |
+| `FREETRAIN_ONLINE_LEGACY_IMPORT_BYTES` | Largest legacy save, unpacked, that a [staged import](save-content-compatibility.md#staged-imports) converts; default 512 MiB. No upload can exceed 256 MiB, so a larger save must arrive in a zip archive |
 | `FREETRAIN_ONLINE_LEGACY_IMPORT_MEMORY_BYTES` | Managed memory its conversion may use, in bytes; see [Server sizes](#server-sizes). Default 1800 MiB in Compose |
 | `FREETRAIN_ONLINE_STARTUP_WIDTH`, `FREETRAIN_ONLINE_STARTUP_HEIGHT` | Map generated when there is no checkpoint; default 400 × 600 |
 | `deploy/players.env` | Keys of [invited players](#invited-players) |
@@ -375,8 +375,8 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 
 | Operation | Limit |
 | --- | --- |
-| Desktop save upload (`.ftgd` binary or `.ftgt` SOAP) | `FreeTrainOnline__LegacyImport__MaximumBytes`: 512 MiB per file by default. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
-| Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
+| Desktop save upload (`.ftgd` binary or `.ftgt` SOAP) | 256 MiB per file. The file can be a zip archive with one save in it; the save itself can be up to `FreeTrainOnline__LegacyImport__MaximumBytes`, by default 512 MiB. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
+| Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. The browser unpacks a save in a zip archive before sending it. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
 | Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |
 | Automatic or explicit checkpoint | One rotating `checkpoint.json`, with the same 256 MiB per-file limit. The writer flushes a temporary file before replacing the previous checkpoint. Allow space for both copies during a write. |

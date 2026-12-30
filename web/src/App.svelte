@@ -279,7 +279,7 @@
   }
   function dropSave(event: DragEvent) {
     const file = event.dataTransfer?.files[0];
-    if (!file || view.role !== 'owner' || !/\.(ftgd|ftgt|json)$/i.test(file.name)) return;
+    if (!file || view.role !== 'owner' || !/\.(ftgd|ftgt|json|zip)$/i.test(file.name)) return;
     event.preventDefault();
     if (view.worldLoading) return;
     droppedSave = file; replacingWorld = gameOver;

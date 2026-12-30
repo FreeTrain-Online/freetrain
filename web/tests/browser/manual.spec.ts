@@ -45,7 +45,7 @@ test('P10-14 stand-alone manual chapters and links work at desktop and phone wid
           }
           if (chapter === 'saves') {
             await expect(page.locator('#save')).toContainText('256 MiB');
-            await expect(page.locator('#import')).toContainText(locale === 'en' ? 'the largest file the server accepts' : 'サーバーが受け付けるファイルの上限');
+            await expect(page.locator('#import')).toContainText(locale === 'en' ? 'Put a larger save in a .zip archive' : 'ファイルの上限は 256 MiB です');
             await expect(page.locator('#import')).toContainText(locale === 'en' ? 'Import report' : '取込レポート');
             await page.keyboard.press('Tab');
             const skip = page.locator('.skip');

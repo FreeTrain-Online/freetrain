@@ -9,7 +9,7 @@ const storageKey = 'freetrain-online.import';
 interface StoredJob { id: string; name: string }
 
 const codes: Record<string, SaveFeedback> = {
-  staleEpoch: 'staleEpoch', invalidSave: 'invalidSave', mapTooLarge: 'mapTooLarge', saveTooLarge: 'legacySaveTooLarge',
+  staleEpoch: 'staleEpoch', invalidSave: 'invalidSave', mapTooLarge: 'mapTooLarge', saveTooLarge: 'legacySaveTooLarge', saveArchive: 'saveArchive',
   staleCandidate: 'importStale', importOutOfMemory: 'importOutOfMemory', importFailed: 'importFailed',
   // Nobody here cancelled: the server restarted, the job expired, or another Owner removed it.
   missingJob: 'importInterrupted', cancelled: 'importInterrupted',

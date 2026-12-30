@@ -1,7 +1,9 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Server;
 using FreeTrain.Online.Session;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -162,6 +164,71 @@ public sealed class LegacyImportJobTests : IDisposable
         Assert.StartsWith("unsupportedWrapper", failed.GetProperty("error").GetProperty("detail").GetString());
         await Read(await Create(server.Http, 100, epoch), HttpStatusCode.Created);
         await Read(await server.Http.GetAsync(job), HttpStatusCode.NotFound);
+    }
+
+    private static byte[] Zip(params (string Name, byte[] Data)[] files)
+    {
+        using var stream = new MemoryStream();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            foreach (var (name, data) in files)
+            {
+                using var entry = archive.CreateEntry(name).Open();
+                entry.Write(data);
+            }
+        return stream.ToArray();
+    }
+
+    [Fact]
+    public async Task AZippedSaveConvertsLikeTheSaveItself()
+    {
+        var data = Sample();
+        await using var server = await Server(Options(LegacyImportOptions.Subprocess));
+        var zip = Zip(("readme.txt", [1]), ("map/", []), ("__MACOSX/map/._堀竹.FTGD", [1]), ("map/堀竹.FTGD", data));
+        var job = await Upload(server.Http, zip, (await server.Bootstrap()).WorldEpoch, "city.zip");
+        await Read(await server.Http.PostAsync(job + "/start", null), HttpStatusCode.Accepted);
+        var result = (await Events(server.Http, job))[^1].GetProperty("result");
+        Assert.Equal(Sha256(data), result.GetProperty("digest").GetString());
+        var source = result.GetProperty("report").GetProperty("source");
+        Assert.Equal("city.ftgd", source.GetProperty("fileName").GetString());
+    }
+
+    [Fact]
+    public async Task ArchivesWithoutExactlyOneSaveOfTheAllowedSizeAreRefused()
+    {
+        var store = new LocalImportStore(staging);
+        async Task<(string?, string?)> Convert(byte[] input, long maximumBytes = 1 << 26)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var meta = new ImportJobMeta(Guid.CreateVersion7().ToString("N"), "a.zip", input.Length, "en", maximumBytes, 1_000_000, now, now.AddHours(1));
+            await store.Create(meta);
+            await store.WriteInput(meta.JobId, new MemoryStream(input), input.Length);
+            await ImportJobWorker.Run(store, meta.JobId, FreeTrain.Online.Content.OptionalPluginRegistry.Empty, ex => Assert.Fail(ex.ToString()), default);
+            var status = await store.ReadStatus(meta.JobId);
+            Assert.Equal(ImportJobState.Failed, status!.State);
+            Assert.DoesNotContain(Directory.GetFiles(store.JobDirectory(meta.JobId)), f => f.Contains("unpacked"));
+            return (status.ErrorCode, status.ErrorDetail);
+        }
+        var data = Sample();
+        Assert.Equal(("saveArchive", null), await Convert(Zip(("readme.txt", data))));
+        Assert.Equal(("saveArchive", null), await Convert(Zip(("a.ftgd", data), ("b.ftgt", data))));
+        Assert.Equal(("saveTooLarge", null), await Convert(Zip(("a.ftgd", data)), data.Length - 1));
+        Assert.Equal("invalidSave", (await Convert(Zip(("a.json", "{}"u8.ToArray())))).Item1);
+        // A broken archive.
+        Assert.Equal("invalidSave", (await Convert(Zip(("a.ftgd", data))[..^30])).Item1);
+        // An archive that declares less than it unpacks to is cut off there, not unpacked further.
+        var zip = Zip(("a.ftgd", data));
+        var directory = zip.AsSpan().LastIndexOf("PK\u0001\u0002"u8);
+        BitConverter.TryWriteBytes(zip.AsSpan(directory + 24), 100);
+        Assert.Equal("invalidSave", (await Convert(zip)).Item1);
+    }
+
+    [Fact]
+    public async Task NoUploadExceedsTheServersSaveLimit()
+    {
+        await using var server = await Server();
+        var epoch = (await server.Bootstrap()).WorldEpoch;
+        Assert.Equal("saveTooLarge", await Code(await Create(server.Http, SaveCodec.MaximumBytes + 1L, epoch), HttpStatusCode.RequestEntityTooLarge));
+        await Read(await Create(server.Http, SaveCodec.MaximumBytes, epoch), HttpStatusCode.Created);
     }
 
     [Fact]
