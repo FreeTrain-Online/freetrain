@@ -3,7 +3,7 @@
 **P4-02 is complete at independent-fixture scope. [P4-03 detached mixed state](parity-railway-state.md)
 and [P4-04 detached atomic booking](parity-railway-booking.md)
 are delivered. Next: P4-05 mixed-world saves, wire contracts and dispatch.** The [literal vectors](railway-fixtures.json)
-and [read-only evaluator](../../scripts/railway-fixtures.py) make the
+and [read-only evaluator](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/railway-fixtures.py) make the
 [P4-01 source contract](parity-railway-contract.md) executable before railway
 implementation. No live railway handler, save, content or protocol version changes.
 P4 gameplay, native comparisons and the existing later-phase gates remain open.

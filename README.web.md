@@ -529,10 +529,10 @@ sign in again and reselect language/color preferences after upgrading.
 From the repository root:
 
 ```sh
-./scripts/check-web-prototype.sh
+./scripts/check-all.sh
 ```
 
-This checks project boundaries, restores .NET packages in locked mode, builds
+This restores .NET packages in locked mode, builds
 Release, runs headless tests, installs frontend packages with `deno install --frozen`, validates
 shared fixtures, checks generated types and Svelte/TypeScript, and builds static
 files into `web/dist/`.

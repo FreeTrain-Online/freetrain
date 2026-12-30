@@ -33,7 +33,7 @@ and `core/world/Clock.cs`, under the [P8-01 contract](parity-economy-contract.md
 ## Seeded multi-season traces
 
 [economy-stadium-traces.json](economy-stadium-traces.json) records three seeded
-traces. [`scripts/economy-stadium-traces.py`](../../scripts/economy-stadium-traces.py)
+traces. [`scripts/economy-stadium-traces.py`](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/economy-stadium-traces.py)
 re-derives them with `--check`. The checker is an independent model. It reuses the
 P8-02 oracle's source arithmetic (`first_fixtures`, `play`, the opponent table and the
 calendar) and the P8-14 model's seeded subtractive generator and stream-seed

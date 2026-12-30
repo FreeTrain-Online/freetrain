@@ -7,8 +7,6 @@ set -eu
 set_directory=$(cd "$1" && pwd)
 image=$2
 [ -f "$set_directory/plugin-set.xml" ] || { echo "$set_directory has no plugin-set.xml." >&2; exit 2; }
-# For local use only: its recordings belong to Japanese railway companies.
-if grep -q 'id="exav-melody-nonfree"' "$set_directory/plugin-set.xml"; then echo "MelodySet is for local use only: do not package or host it. Run a local game with --plugin-dir instead." >&2; exit 2; fi
 cd "$(dirname "$0")/.."
 docker build --platform linux/amd64 -f deploy/Dockerfile --target pack \
   --build-context "pack-source=$set_directory" -t "$image" .

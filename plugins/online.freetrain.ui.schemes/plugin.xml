@@ -43,7 +43,7 @@
     <inactiveButton color="209,199,207" />
   </contribution>
 
-  <!-- The two tiles are original art, drawn by scripts/ui-scheme-tiles-art.py. -->
+  <!-- The two tiles are original art, drawn by tools/assets/ui-scheme-tiles-art.py. -->
   <contribution type="colorScheme" id="polka-dot">
     <name>Polka dot</name>
     <menuBar src="polka-dots.png" />

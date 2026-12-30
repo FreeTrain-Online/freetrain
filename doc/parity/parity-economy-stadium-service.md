@@ -46,9 +46,9 @@ phase. The first two games are Saturday Y1-04-08 14:00 and Saturday Y1-04-15 19:
 
 ## What the model predicts
 
-[`scripts/economy-stadium-service.py`](../../scripts/economy-stadium-service.py) is
+[`scripts/economy-stadium-service.py`](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/economy-stadium-service.py) is
 independent: it imports no production, client or content-compiler code. It reuses the
-P8-18 season model ([`economy-stadium-traces.py`](../../scripts/economy-stadium-traces.py))
+P8-18 season model ([`economy-stadium-traces.py`](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/economy-stadium-traces.py))
 for game minutes, audiences, the +1 h/+3 h phases and the SoccerTeam receipts, and adds:
 
 - **Demand (`SpecialStationListenerImpl`).** The stadium's outgoing population (`Base`)

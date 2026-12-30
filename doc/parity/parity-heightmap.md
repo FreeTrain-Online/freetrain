@@ -43,7 +43,7 @@ package was evaluated but its unbounded allocator/wrapper was not adopted.
 The generated stb port uses project-owned runtime helpers; no Hebron.Runtime,
 GPL generator, upstream test code or native image library is incorporated.
 The [MIT notice](../notices/StbImageSharp/LICENSE.txt) is copied into publish and Docker.
-[The offline source/distribution checker](../../scripts/check-heightmap-decoder.py)
+[The offline source/distribution checker](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/check-heightmap-decoder.py)
 verifies local source hashes, the selected pin, lock files and clean artifacts.
 
 PNG chunk lengths/CRCs/IEND/APNG, and GIF descriptors/subblocks/frame extents,

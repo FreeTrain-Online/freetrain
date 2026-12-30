@@ -122,21 +122,27 @@ native/later-system deferrals are recorded separately.
 The port was accepted in December 2026. The records in this directory describe it as it was
 then. They are history, not a specification that the game must keep matching:
 
-- `scripts/check-web-prototype.sh` and CI no longer check them. A change to the game, its text
-  or its plugins does not need a matching change here.
-- `./scripts/check-parity-records.sh` still runs all of the old checks, including the tests in
-  `scripts/tests/parity`. Run it after changing one of those tools.
-- If a check fails because the game has moved on, leave the record as it is. Don't refresh
-  its hashes to make the check pass.
+- Nothing checks them any more. A change to the game, its text or its plugins does not need a
+  matching change here.
+- Paths in them are the paths of that time. A script named `scripts/…` has since been
+  [retired](#retired-audit-tools) or [moved](#tools-still-in-use).
 - Keep the files where they are. Some C# and web tests read their data from these records.
 
 `localization/` holds the port's text review: the original Japanese, its source in ExAV and the decisions behind
 the English. The game reads its names from `web/src/locales/<tag>/names.json` and each `plugin.xml`, so change
 them there and not here. See [localization](../localization.md).
 
-Two generated files belong to the running game: `legacy-profiles.json` and
-`legacy-identity-index.json` in `src/FreeTrain.Online.Persistence/Legacy`. Change them with
-`scripts/review-legacy-profiles.py` and `scripts/review-legacy-history.py`, not by hand.
+## Tools still in use
+
+- `tools/legacy-import/` supports the importer of ExAV saves. Two of its files generate data for the
+  running game: `review-legacy-profiles.py` writes `legacy-profiles.json` and
+  `review-legacy-history.py` writes `legacy-identity-index.json`, both in
+  `src/FreeTrain.Online.Persistence/Legacy`. Don't edit those by hand. After changing a tool, run it with
+  `--check`, then run `python3 -m unittest discover -s tools/legacy-import/tests`.
+- `tests/fixtures/terrain/` generates `relief-fixtures.json`, `coast-fixtures.json`, `water-fixtures.json`
+  and `forest-fixtures.json`, which the C# terrain tests read from this directory.
+- `web/tests/fixtures/timetable/` holds the generator of the timetable rule files beside its output.
+- `tools/assets/` generates bundled art and checks or renders the music recordings.
 
 ## Retired audit tools
 
@@ -163,6 +169,19 @@ FreeTrain distributions. Revision `c227f299` is the last one that holds them:
   `static-ground-art.py`, replaced by the C# pack compiler
 - the archive reader (`--source-root`) of `review-legacy-profiles.py`; the enum declarations and
   source pins it took are frozen in [legacy-import-profiles.json](legacy-import-profiles.json)
+
+The [port acceptance tools](https://github.com/FreeTrain-Online/freetrain/tree/3aebe6b77d3418af032b4f1118f623030264ab49/scripts) were retired on 30 December 2026.
+Revision `3aebe6b7` is the last one that holds them:
+
+- the source oracles, which re-derived the expected values in the records: `economy-*.py`,
+  `railway-fixtures.py`, `station-fixtures.py`, `train-fixtures.py` and `workflow-fixtures.py`
+- the reviews: `review-city.py`, `review-economy.py`, `review-railway.py`, `review-stations.py`,
+  `review-terrain.py`, `review-trains.py`, `review-workflows.py`, `reconcile-localization.py`,
+  `reconcile-p9-delivery.py`, `check-stadium-localization.py`, `check-railway-handoff.py` and
+  `check-train-placement.py`
+- the terrain and capacity checks: `check-*-topology.py`, `check-terrain-acceptance.py`,
+  `check-map-capacity.py`, `check-heightmap-decoder.py` and `summarize-*-capacity.py`
+- `check-parity-records.sh`, which ran them, and `check-project-boundaries.py`
 
 The records they wrote stay here as evidence and as test data. To
 replay an audit, use a checkout whose catalog matches the recorded evidence.

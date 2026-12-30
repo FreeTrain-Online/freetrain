@@ -95,7 +95,7 @@ remains P3-16a.
 ## Independent fixtures and verification
 
 [Eleven literal fixtures](relief-fixtures.json) are produced by
-[`scripts/relief-fixtures.py`](../../scripts/relief-fixtures.py), an independent Python
+[`scripts/relief-fixtures.py`](../../tests/fixtures/terrain/relief-fixtures.py), an independent Python
 fixed-point evaluator. Whole-ground normalization uses multi-source shortest-path
 min-plus distances on the shared-corner neighbor graph rather than the runtime's
 in-place scanning traversal. The fixtures freeze raw quarter samples and SHA256

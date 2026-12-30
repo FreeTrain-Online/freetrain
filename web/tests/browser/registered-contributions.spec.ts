@@ -8,7 +8,7 @@ const texts:Record<string,string>[]=['en','ja'].map(l=>JSON.parse(readFileSync(`
 // service and the removal of each completed catalog structure and of a road stub.
 // doc/parity/registered-contributions.json holds the closure of every registered
 // contribution and, for this save, each genre's sums with the genre re-derived from
-// every entry's source call site (scripts/reconcile-registered-contributions.py).
+// every entry's source call site.
 const record=JSON.parse(readFileSync('../doc/parity/registered-contributions.json','utf8'));
 const save=readFileSync('tests/fixtures/registered-bookings-v16.json');
 type Periods=Record<string,string>;

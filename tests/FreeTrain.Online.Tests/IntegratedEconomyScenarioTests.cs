@@ -18,7 +18,7 @@ namespace FreeTrain.Online.Tests;
 // production minute across the April 1 fiscal year end to Y1-04-10 12:00.
 //
 // doc/parity/economy-integrated-scenario.json is the independent prediction
-// (scripts/economy-integrated-scenario.py, no production imports): every economy
+// (from a model with no production code): every economy
 // journal entry, the subsidiary listings, the stock events, the games, and at each
 // named milestone the six report periods per genre, cash, the bank instruments,
 // the market, the subsidiaries, the stadium and the balance sheet. Its production

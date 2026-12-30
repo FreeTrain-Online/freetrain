@@ -91,6 +91,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Run script tests
         run: python3 -m unittest discover -s scripts/tests
+      - name: Run save import tool tests
+        run: python3 -m unittest discover -s tools/legacy-import/tests
 
   container:
     name: Release container

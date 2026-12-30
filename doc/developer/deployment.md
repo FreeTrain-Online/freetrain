@@ -485,7 +485,7 @@ Run these checks before transferring a release. If needed, install Chromium
 as described under [Repeat validation](#repeat-validation).
 
 ```sh
-./scripts/check-web-prototype.sh
+./scripts/check-all.sh
 ./scripts/build-web-release.sh
 deno task --cwd web test:deployment
 ./scripts/check-bundled-deployment.py

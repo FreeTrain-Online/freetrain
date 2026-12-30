@@ -100,7 +100,7 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
         .GroupBy(n => n switch { LegacyClass c => c.TypeName, LegacyArray => "array", _ => "string" })
         .ToDictionary(g => g.Key, g => g.Count());
 
-    // The canonical text of scripts/review-legacy-reader.py canonical(), including the review
+    // The canonical text of tools/legacy-import/review-legacy-reader.py canonical(), including the review
     // reader's quirk of carrying non-finite floats as text.
     private static string Text(string value) => $"{Encoding.UTF8.GetByteCount(value)}:{value}";
 

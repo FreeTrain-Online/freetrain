@@ -233,7 +233,7 @@ The original P0 inventories remain immutable inputs.
 
 ## Verification and reproduction
 
-The [checker](../../scripts/review-stations.py) validates prerequisite hashes,
+The [checker](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/review-stations.py) validates prerequisite hashes,
 contribution/provider/resource completeness, exact action records, reciprocal
 requirements, decision ownership, table excerpts/values, text provenance and
 specification-only claims. Archive mode additionally reads all original Git blobs,

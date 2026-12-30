@@ -15,7 +15,7 @@ ExAV 2.1.1.12/V2, archive `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`, `trunk/`.
 Files were read from pinned Git blobs without executing the desktop application.
 [77 literal fixtures](terrain-fixtures.json) have inputs, independent
 expectations, derivations, classifications and source references. A small
-[read-only checker](../../scripts/review-terrain.py) checks arithmetic and evidence
+[read-only checker](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/review-terrain.py) checks arithmetic and evidence
 integrity; it is neither a production generator nor a complete original-world
 simulator. Existing [geometry](parity-geometry.md),
 [actions](parity-actions.md), [random](parity-random.md) and

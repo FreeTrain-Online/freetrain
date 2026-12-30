@@ -78,6 +78,6 @@ The [index inputs and generated ID rules](../parity/parity-legacy-import-resolut
 record the provenance for the embedded index. Four historical suites
 name IDs from older ExAV and plugin set packages and FreeTrain SE.
 Rebuild or verify them from those sources with
-`python3 scripts/review-legacy-history.py --check --releases-root DIR --freetrain-se-root DIR`;
+`python3 tools/legacy-import/review-legacy-history.py --check --releases-root DIR --freetrain-se-root DIR`;
 without the roots, `--check` verifies the committed rows. See
 [historical suites](../parity/parity-legacy-import-resolution.md#historical-suites).

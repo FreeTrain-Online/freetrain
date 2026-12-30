@@ -1,7 +1,7 @@
 # P5-02 independent train/controller fixtures — 3 November 2026
 
 The [literal fixture set](train-fixtures.json) and
-[read-only source checker](../../scripts/train-fixtures.py) supply **744 cases in
+[read-only source checker](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/train-fixtures.py) supply **744 cases in
 17 families**, bound to **20 pinned source files** from stable ExAV 2.1.1.12/V2,
 Git `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`, `trunk/`.
 They expand the P5 portions of SCN-004–009/014/026/031 before implementation.

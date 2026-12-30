@@ -8,7 +8,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 /// the two <c>passagewayRailType</c> fields <c>[OptionalField]</c>, but guards the others
 /// against null (<c>Station.speciallisteners</c>, <c>Train.boughtThisTrain</c>) and repairs the
 /// accounting state with two <c>[OnDeserialized]</c> methods (IMPORT-F10). The adapters
-/// reproduce that load. scripts/review-legacy-profiles.py holds the same rules, proves they
+/// reproduce that load. tools/legacy-import/review-legacy-profiles.py holds the same rules, proves they
 /// cover every measured difference, and writes them to the profile table, which a test
 /// compares with this list.</para></summary>
 internal static class LegacyLayoutAdapters

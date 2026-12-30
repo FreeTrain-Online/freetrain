@@ -11,7 +11,7 @@ namespace FreeTrain.Online.Tests;
 // command path, natural completion) serves a real station through its special
 // listener, and a real train (bought, deployed, production Simple yards) carries
 // the post-match crowd to a second station. economy-stadium-service.json is the
-// independent prediction (scripts/economy-stadium-service.py): every whole hour
+// independent prediction: every whole hour
 // and every train call from deployment to the Saturday rotation after game 2, with
 // station demand, waiting, boarding, unloading, fares, transport logs and the
 // development plans that read them. Only the completion minute and the train's

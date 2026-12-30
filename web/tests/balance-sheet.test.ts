@@ -8,7 +8,7 @@ import {messages} from '../src/lib/localization.ts';
 import type {ReadState} from '../src/lib/session-client.ts';
 
 // P8-21: the fixture world is written by BalanceSheetTests (FREETRAIN_BALANCE_SHEET_OUTPUT);
-// the record is scripts/economy-balance-sheet.py's prediction from that save alone.
+// the record is an independent model's prediction from that save alone.
 type Mutable=Record<string,any>;
 function read(changes?:(r:Mutable)=>void):ReadState {
  const m=save.mixed as Mutable;

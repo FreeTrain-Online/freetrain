@@ -62,7 +62,7 @@ Peers receive the stadium row through the existing keyed `economy.stadiums` patc
 
 [`stadium-en.json`](localization/stadium-en.json) binds
 the 40 presentation strings of P8-01's economy localization review to their
-presentation. [`scripts/check-stadium-localization.py`](../../scripts/check-stadium-localization.py)
+presentation. [`scripts/check-stadium-localization.py`](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/check-stadium-localization.py)
 checks the binding and, with `--source-root`, each literal on its pinned source line.
 
 - **Dialog and tool (22).** Each entry names its app key. Japanese is the source text with only

@@ -22,7 +22,7 @@ namespace FreeTrain.Online.Tests;
 //     deposit 1,000,000,000 for 3 years and borrow 500,000,000 for 1 year.
 // "Open" is Monday 12:59, paused: one Step reaches the 13:00 stock update, which
 // reprices the holdings. doc/parity/economy-balance-sheet.json holds both sheets as
-// scripts/economy-balance-sheet.py predicts them from these saves alone
+// an independent model predicted them from these saves alone
 // (FREETRAIN_BALANCE_SHEET_OUTPUT rewrites the saves).
 public class BalanceSheetTests
 {

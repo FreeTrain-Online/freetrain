@@ -7,7 +7,7 @@ const phrases=new Map(['en','ja'].map((l,i)=>[texts[i],JSON.parse(readFileSync(`
 // funds, one deposit, holdings in 1801 and 1802, owned subsidiaries 1 (fixed) and 3
 // (half), four land parcels, two 3-car trains and one loan, at Monday 12:59 with the
 // stock market open. doc/parity/economy-balance-sheet.json is the independent
-// prediction (scripts/economy-balance-sheet.py) for that save and one Step later,
+// prediction for that save and one Step later,
 // when the 13:00 update reprices the holdings.
 const save=readFileSync('tests/fixtures/balance-sheet-v16.json');
 type Line={amount:string;count:number};

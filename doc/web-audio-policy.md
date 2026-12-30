@@ -10,7 +10,7 @@ recordings are canonical beside their MIDI files in
 recordings, including the retained OPNA track. The
 [SoundFont notices](notices/SoundFonts) and [libOPNMIDI notice](notices/libOPNMIDI/NOTICE.txt)
 provide the credits and licenses shown in the web client's License dialog.
-`scripts/render-bgm.py --check` checks the manifest, recordings and provenance.
+`tools/assets/render-bgm.py --check` checks the manifest, recordings and provenance.
 All three original MIDI compositions and contribution identities are retained.
 
 **Owner decision — 15 December 2026 (OWNER-BGM-2026-12-15), delivered the same day:** the 27 October deferral below is reversed.
@@ -92,7 +92,7 @@ and 馬頭猫. The bank recreates NEC's NECOPN.DRV General MIDI driver for Windo
   code from the emulator or the library. The retained OPNA track's core, library
   version, bank hash, settings and output hash are recorded in
   [recordings.json](../plugins/org.kohsuke.freetrain.music/recordings.json).
-  [The render script](../scripts/render-bgm.py) pins the library commit.
+  [The render script](../tools/assets/render-bgm.py) pins the library commit.
 
 **Mastering and delivery.**
 
@@ -116,7 +116,7 @@ metadata and publishes the recordings and loop frames through the pack catalog.
 The browser verifies each recording's hash before decoding it. Lossless masters
 and synthesizer libraries are not committed.
 
-**Check and re-render.** `python3 scripts/render-bgm.py --check` uses the standard
+**Check and re-render.** `python3 tools/assets/render-bgm.py --check` uses the standard
 library only. It detects drift in the manifest, original MIDI files, selected
 recordings and provenance. The former command that re-rendered all three
 bundled tracks through OPNA is disabled so it cannot overwrite the selected
@@ -132,7 +132,7 @@ are 9,518,745 frames for VALLEY TRAIN and 10,166,754 frames for 摩天楼 at 48 
 The Opus files use the same 4,800-frame margins as the bundled tracks.
 
 ```sh
-python3 scripts/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI \
+python3 tools/assets/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI \
   --additional-plugin-set /path/to/AdditionalPluginSet \
   --output-dir /path/to/staging
 ```
@@ -207,8 +207,7 @@ completes BGM-05. Automated witnesses: `web/tests/bgm.test.ts` and
 `web/tests/browser/music.spec.ts`.
 
 **Delivery record.** [bgm-delivery.json](parity/bgm-delivery.json) records the delivery.
-`scripts/reconcile-bgm-delivery.py --check` rebuilds it and also runs
-`scripts/render-bgm.py --check`. It binds each `bgm` contribution to its source MIDI
+It binds each `bgm` contribution to its source MIDI
 file, its recording, its loop region, the adaptations BGM-A01–A05, the witnesses and
 this acceptance. `doc/parity/registered-contributions.json` now closes the three
 contributions as runtime, under owner OWNER-BGM-2026-12-15. The BGM record explicitly

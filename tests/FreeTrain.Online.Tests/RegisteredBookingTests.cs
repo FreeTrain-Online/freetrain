@@ -13,8 +13,7 @@ namespace FreeTrain.Online.Tests;
 // SessionHost commands, books under the genre of its pinned ExAV call site and
 // reads back in every sales-report period. The expected genre per operation comes
 // from doc/parity/registered-contributions.json, whose call sites
-// scripts/reconcile-registered-contributions.py --source-root re-derives from the
-// archive; the production genre is never the oracle. The city family is the
+// were derived from the ExAV archive; the production genre is never the oracle. The city family is the
 // browser's bookings world (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT rewrites it).
 public class RegisteredBookingTests
 {

@@ -10,7 +10,7 @@ save/transport consumers belong to P6-03 onward. Save9/protocol7, content and
 runtime limits are unchanged.
 
 Expectations were authored from pinned source formulas and declaration data,
-independently of production code. The [read-only oracle](../../scripts/station-fixtures.py)
+independently of production code. The [read-only oracle](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/station-fixtures.py)
 imports no simulation, renderer, content compiler or other fixture evaluator;
 it generates no expectations and executes no legacy assemblies. Ordinary checking
 uses repository source evidence. `--source-root` additionally checks original

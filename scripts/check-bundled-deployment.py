@@ -9,6 +9,7 @@ import concurrent.futures
 import hashlib
 import http.cookiejar
 import json
+import re
 import secrets
 import subprocess
 import time
@@ -17,7 +18,17 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-PLUGINS = Path(__file__).resolve().parent.parent / 'plugins'
+ROOT = Path(__file__).resolve().parent.parent
+PLUGINS = ROOT / 'plugins'
+CONTRACTS = ROOT / 'src/FreeTrain.Online.Contracts/WireContracts.cs'
+
+
+def protocol_version():
+    """The wire protocol version of this checkout, which the image must be built from."""
+    match = re.search(r'class ProtocolIdentity\s*\{\s*public const int Version = (\d+);', CONTRACTS.read_text(encoding='utf-8'))
+    if not match:
+        raise SystemExit(f'ProtocolIdentity.Version not found in {CONTRACTS}')
+    return int(match[1])
 
 
 def files(value):
@@ -92,7 +103,7 @@ def run(image, platform, packs=(), pack_dirs=()):
                                          headers={'Content-Type': 'application/json'})
         with opener.open(request, timeout=5) as response:
             assert response.status == 204
-        bootstrap = json.loads(get('/api/bootstrap?protocolVersion=20&contentVersion=terrain-content-1&metadataOnly=true'))
+        bootstrap = json.loads(get(f'/api/bootstrap?protocolVersion={protocol_version()}&contentVersion=terrain-content-1&metadataOnly=true'))
         assert bootstrap['type'] == 'sessionOffer'
         assert bootstrap['ruleset'] == 'terrain-state-1'
         assert {pack['id'] for pack in bootstrap['requiredPacks']} == {catalog['packId'], *(pack['id'] for pack in content['packs'])}

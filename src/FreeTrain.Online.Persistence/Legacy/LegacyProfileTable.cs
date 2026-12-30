@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace FreeTrain.Online.Persistence.Legacy;
 
 // P10-03: the generated profile table (legacy-profiles.json, embedded as "LegacyProfiles").
-// scripts/review-legacy-profiles.py measures it from the real ExAV samples and the pinned
+// tools/legacy-import/review-legacy-profiles.py measures it from the real ExAV samples and the pinned
 // source; see doc/parity/parity-legacy-import-profiles.md. Type names are data: nothing here
 // loads or activates a CLR type.
 

@@ -10,7 +10,7 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // holdings and subsidiary trades at Y1-03-31 23:59, the same world one minute later
 // (Y1-04-01 00:00, after the fiscal year end) and at the horizon Y1-04-10 12:00.
 // doc/parity/economy-integrated-scenario.json is the independent prediction
-// (scripts/economy-integrated-scenario.py) of every value read here.
+// of every value read here.
 type Periods=Record<'today'|'yesterday'|'thisMonth'|'lastMonth'|'thisYear'|'lastYear',string>;
 type Observed={cash:string;report:Record<string,{sales:Periods;expenditures:Periods}>;
  bank:{loans:[number,number,string,string,number][];deposits:[number,number,string,string,boolean][];totalDebt:number;totalDeposit:number};

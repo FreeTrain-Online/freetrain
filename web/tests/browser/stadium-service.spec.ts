@@ -4,7 +4,7 @@ import {canonicalState as state,openPanel,ready,savedMixed} from './browser-help
 import {assertExact} from './assertions.ts';
 import type {ObservedSession} from './session.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
-// P8-20: the independent prediction (scripts/economy-stadium-service.py) and two
+// P8-20: the independent prediction and two
 // production saves from StadiumServiceTests: one minute before game 1's +1 h
 // audience phase, and one minute before game 2's pre-rise departure.
 const record=JSON.parse(readFileSync('../doc/parity/economy-stadium-service.json','utf8'));

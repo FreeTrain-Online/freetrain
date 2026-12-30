@@ -10,7 +10,7 @@ the workflows.
 
 Expectations are literals written separately from production and from the port.
 A one-time worksheet transcribed the tables by hand and stepped the traces minute
-by minute. The [read-only oracle](../../scripts/workflow-fixtures.py) re-derives every
+by minute. The [read-only oracle](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/workflow-fixtures.py) re-derives every
 case in a different way:
 - **Excerpt interpretation:** it reads the **82 pinned source excerpts (2,631
   lines)** stored in the fixture. Timer intervals, tick counts, the fast-mode

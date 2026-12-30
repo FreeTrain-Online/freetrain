@@ -4,7 +4,7 @@ using System.Text;
 namespace FreeTrain.Online.Persistence.Legacy;
 
 /// <summary>Bounded MS-NRBF record decoder for the two ExAV BinaryFormatter graphs.
-/// <para>A port of <c>scripts/parity_nrbf.py</c> (the P0 review reader) with the same records,
+/// <para>A port of <c>tools/legacy-import/parity_nrbf.py</c> (the P0 review reader) with the same records,
 /// limits, error codes and counters; <c>doc/parity/legacy-import-reader.json</c> cross-checks the
 /// two on the owner samples. One deliberate difference: bytes after the second graph are
 /// accepted and reported (IMPORT-F05) where the review reader rejects them.</para>

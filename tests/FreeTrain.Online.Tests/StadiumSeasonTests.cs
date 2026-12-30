@@ -11,8 +11,8 @@ using Xunit;
 namespace FreeTrain.Online.Tests;
 
 // P8-18: season schedule, games and attendance on a real stadium. Each seeded
-// trace of economy-stadium-traces.json (re-derived by the independent
-// scripts/economy-stadium-traces.py) is replayed through the live mixed session:
+// trace of economy-stadium-traces.json (derived by an independent
+// model) is replayed through the live mixed session:
 // the stadium is placed with the soccer stadium tool's command path and completes
 // by natural construction, then every stadium callback minute is compared with the
 // model (state digest, pending stadium callbacks, receipts, fixtures, listener

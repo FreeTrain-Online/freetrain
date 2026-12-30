@@ -40,7 +40,7 @@ export function roadCarTitle(car: RoadCar, locale: Locale): string {
 export const roadCarColorLabel = (color: number, locale: Locale) =>
   messages[locale].roadCarColor.replace('{index}', (color + 1).toLocaleString(locale));
 /** Colour a catalog card draws a type in. Cards show the bundled original set in
- * silver, its third variation (COLOURS in scripts/road-cars-art.py), where the
+ * silver, its third variation (COLOURS in tools/assets/road-cars-art.py), where the
  * red tail lights stand out; the authored red hides them. Other sets keep colour 0.
  * The Cars panel's own preview still draws the chosen colour, as ExAV's
  * DummyCarContribution.createPreview draws currentColor. */

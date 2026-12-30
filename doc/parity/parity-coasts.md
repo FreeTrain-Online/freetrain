@@ -137,7 +137,7 @@ for the surrounding P3-09 workflows. Current shaping validation and large-map
 measurements are recorded in `fractalShaping` in the machine-readable review;
 browser/Linux capacity measurements were not repeated for this adjustment.
 
-[`check-coast-topology.py`](../../scripts/check-coast-topology.py) independently
+[`check-coast-topology.py`](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/check-coast-topology.py) independently
 decodes actual packed Save7 ground/corner bytes and floods in canonical XYZ. It
 checks all seven1500×1090×45 fixtures: island, N, E, S, W, N+E and N+S. These use
 Int32-minimum seed, mountains100/scale4/smoothness0 and water4. All have one

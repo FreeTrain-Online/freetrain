@@ -28,7 +28,7 @@ namespace FreeTrain.Online.Tests;
 // Bank pass: the P8-23 city never reaches a bank timer (the counter offers terms of 1, 3
 // or 5 years), so the loan warning, loan due and deposit due run on the P8-24 economy
 // world with explicit terms, and doc/parity/economy-bank-timers.json
-// (scripts/economy-bank-timers.py, no production imports) predicts every event.
+// (an independent model, no production code) predicts every event.
 //
 // Server and browser recovery run from scenes of the city pass: the minute before an
 // event, the event minute and the uninterrupted hour after it.

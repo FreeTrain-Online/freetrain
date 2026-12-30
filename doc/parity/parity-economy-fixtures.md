@@ -11,7 +11,7 @@ identity, limits and shipped EN/JA text are unchanged.
 
 Expectations are source-derived literals, written separately from production.
 A one-time worksheet transliterated the C# objects and authored the literals. The
-[read-only oracle](../../scripts/economy-fixtures.py) then re-derives every case
+[read-only oracle](https://github.com/FreeTrain-Online/freetrain/blob/3aebe6b77d3418af032b4f1118f623030264ab49/scripts/economy-fixtures.py) then re-derives every case
 in a different style: closed-form calendar membership instead of simulated
 midnight rollovers, a heap scheduler instead of sorted queues, and a separate
 events-XML interpreter. The two derivations agree on all 364 cases. The oracle

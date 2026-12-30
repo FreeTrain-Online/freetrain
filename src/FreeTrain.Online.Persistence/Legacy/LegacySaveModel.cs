@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // activates a CLR type; type and assembly names are data. The P10-03/04 adapters map this
 // model onto the port's world. See doc/parity/parity-legacy-import-reader.md.
 
-/// <summary>Bounds for one legacy read. The defaults equal <c>scripts/parity_nrbf.py</c>'s
+/// <summary>Bounds for one legacy read. The defaults equal <c>tools/legacy-import/parity_nrbf.py</c>'s
 /// <c>Limits</c> (checked by <c>doc/parity/legacy-import-reader.json</c>); SOAP adds a bound on
 /// primitive arrays expanded from sparse XML.</summary>
 public sealed record LegacyReadLimits
