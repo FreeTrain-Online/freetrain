@@ -720,21 +720,20 @@ public static class NetworkEndpoints
             catch (InvalidOperationException ex) { return Results.Json(new { code = ex.Message is "staleEpoch" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, statusCode: 409); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             { return Results.Json(new { code = "saveFailed" }, statusCode: 503); }
+            catch (OutOfMemoryException ex)
+            {
+                app.Logger.LogError(ex, "A save operation ran out of memory.");
+                return Results.Json(new { code = NetworkSession.OutOfMemoryCode }, statusCode: 503);
+            }
         }
         app.MapPost("/api/saves/validate", async Task<IResult> (HttpContext context) => await SaveOperation(context, async (epoch, participant) =>
         {
             if (!await saveInputs.WaitAsync(0)) throw new InvalidOperationException("queueFull");
             try
             {
-                if (context.Request.ContentLength is > SaveCodec.MaximumBytes) throw new InvalidDataException("saveTooLarge");
-                using var buffer = new MemoryStream(); var chunk = new byte[8192]; int count;
-                while ((count = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
-                {
-                    if (buffer.Length + count > SaveCodec.MaximumBytes) throw new InvalidDataException("saveTooLarge");
-                    buffer.Write(chunk,0,count);
-                }
+                var save = await ImportBody(context, SaveCodec.MaximumBytes);
                 if (session.Bootstrap().WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
-                await session.ValidateSave(buffer.ToArray(), epoch, participant);
+                await session.ValidateSave(save, epoch, participant);
             }
             finally { saveInputs.Release(); }
         }));
@@ -743,14 +742,7 @@ public static class NetworkEndpoints
             if (!await saveInputs.WaitAsync(0)) throw new InvalidOperationException("queueFull");
             try
             {
-                if (context.Request.ContentLength is > SaveCodec.MaximumBytes) throw new InvalidDataException("saveTooLarge");
-                using var buffer = new MemoryStream(); var chunk = new byte[8192]; int count;
-                while ((count = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
-                {
-                    if (buffer.Length + count > SaveCodec.MaximumBytes) throw new InvalidDataException("saveTooLarge");
-                    buffer.Write(chunk, 0, count);
-                }
-                await session.LoadSave(buffer.ToArray(), epoch, participant);
+                await session.LoadSave(await ImportBody(context, SaveCodec.MaximumBytes), epoch, participant);
             }
             finally { saveInputs.Release(); }
         }));
@@ -791,8 +783,17 @@ public static class NetworkEndpoints
                     return Results.Json(new { code = "staleCandidate" }, statusCode: 409);
                 var progress = new ImportProgress(context, phases);
                 await progress.Start();
-                try { return await progress.Finish(await work(bytes, epoch, participant, progress, context.RequestAborted)); }
-                catch (Exception ex) when (ImportProgress.Failure(ex) is { } failure) { return await progress.Finish(failure.Body, failure.Status); }
+                try
+                {
+                    var running = work(bytes, epoch, participant, progress, context.RequestAborted);
+                    bytes = []; // Only the work decides how long the save is kept.
+                    return await progress.Finish(await running);
+                }
+                catch (Exception ex) when (ImportProgress.Failure(ex) is { } failure)
+                {
+                    if (ex is OutOfMemoryException) app.Logger.LogError(ex, "Loading a save with changed content ran out of memory.");
+                    return await progress.Finish(failure.Body, failure.Status);
+                }
             }
             finally { saveInputs.Release(); }
         }
@@ -806,12 +807,15 @@ public static class NetworkEndpoints
         bool KnownContribution(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
             PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null ||
             ContentProfiles.ActiveRules.Any(r => r.FindDefinition(pack, id) != null);
+        // Not inline in Partial, which could then not let go of the bytes (NetworkSession.PrepareAsync).
+        Task<SaveRebindAnalysis> Analyse(byte[] bytes, string? fileName, CancellationToken token) =>
+            Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, KnownContribution, token), token);
         async Task<object> Partial(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
         {
             progress.Report("scan");
             session.Limits.RequireSave(bytes);
             var fileName = context.Request.Query["slot"].Count == 1 ? null : context.Request.Query["fileName"].ToString();
-            var analysis = await Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, KnownContribution, token), token);
+            var analysis = await Analyse(bytes, fileName, token);
             var locale = context.Request.Query["locale"].ToString();
             if (!confirm)
             {
@@ -826,8 +830,11 @@ public static class NetworkEndpoints
                     epoch, importable = analysis.Importable, packs = analysis.Packs, missing = analysis.Missing };
             }
             if (analysis.Rebound is not { } rebound) throw new InvalidDataException("incompatibleSave");
-            await session.LoadSave(rebound, epoch, participant, token, progress.Report);
-            return new { status = "confirmed", text = analysis.ToText(locale) };
+            var text = analysis.ToText(locale);
+            var load = session.LoadSave(rebound, epoch, participant, token, progress.Report);
+            bytes = []; rebound = null; analysis = null; // A failed load needs their memory for the city.
+            await load;
+            return new { status = "confirmed", text };
         }
         app.MapPost("/api/saves/partial/analyse", async Task<IResult> (HttpContext context) => await ImportOperation(context, false,
             ImportProgress.PartialAnalyse, (b, e, p, r, t) => Partial(context, false, b, e, p, r, t), PartialInput));

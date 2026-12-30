@@ -187,6 +187,7 @@
   "saveArchive": ".zipには、パスワードなしでセーブ（.json、.ftgd、.ftgt）を1つだけ入れてください。",
   "missingSave": "このスロットは空。",
   "saveFailed": "保存操作を確認できない。接続とサーバーの保存先を確認。",
+  "outOfMemory": "サーバーのメモリが足りない。読み込みも保存も行われていない。",
   "soundEffects": "効果音",
   "soundFailed": "音を再生できなかった。クリックするかキーを押すと再試行する。",
   "music": "音楽",

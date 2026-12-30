@@ -71,6 +71,7 @@ internal sealed class ImportProgress
     {
         OperationCanceledException => (new { code = "cancelled" }, 409),
         WorldLimitException => (new { code = ex.Message }, 413),
+        OutOfMemoryException => (new { code = NetworkSession.OutOfMemoryCode }, 503),
         UnauthorizedAccessException => (new { code = "forbidden" }, 403),
         InvalidOperationException => (new { code = ex.Message is "staleEpoch" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, 409),
         InvalidDataException when ex.Message is "incompatibleSave" or "saveTooLarge" => (new { code = ex.Message }, ex.Message == "saveTooLarge" ? 413 : 400),

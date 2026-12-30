@@ -1,3 +1,5 @@
+using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using FreeTrain.Online.Content;
@@ -181,6 +183,78 @@ public sealed class WorldLoadingTests : IDisposable
         Assert.Null(session.Loading);
         Assert.Equal(epoch + 1, session.WorldEpoch);
         Assert.Equal(city, File.ReadAllBytes(Assert.Single(Directory.GetFiles(directory, "set-aside-*.json"))));
+    }
+
+    // A world whose saves are read through `reading`, which can fail as a full server would.
+    private static Func<long, TimeSpan, SessionHost> City(Action reading) => (epoch, _) => new(Terrain("City", 24), "operator-1",
+        (ruleset, content, packs) => { reading(); return TerrainProfiles.Resolve(ruleset, content, packs); }, worldEpoch: epoch);
+
+    [Theory]
+    [InlineData(2)] // The load and the first attempt to restore the city.
+    [InlineData(3)] // The second attempt too.
+    public async Task A_city_that_does_not_fit_in_memory_is_read_back_once_more(int failures)
+    {
+        var reads = 0;
+        var session = Session(City(() => { if (++reads <= failures) throw new OutOfMemoryException(); }));
+        var epoch = session.WorldEpoch;
+        var city = await Save(session);
+        await Assert.ThrowsAsync<OutOfMemoryException>(() => session.LoadSave(SaveCodec.Write(Terrain("Loaded", 20)), epoch));
+        Assert.Equal(3, reads);
+        Assert.Null(session.Loading);
+        var kept = Directory.GetFiles(directory, "set-aside-*.json");
+        if (failures == 2)
+        {
+            Assert.Equal(epoch, session.WorldEpoch);
+            Assert.Empty(kept);
+        }
+        else
+        {
+            Assert.Equal(epoch + 1, session.WorldEpoch);
+            Assert.Equal(city, File.ReadAllBytes(Assert.Single(kept)));
+        }
+        Assert.Equal(city, await Save(session)); // The new world of this test equals the city.
+    }
+
+    [Fact]
+    public async Task A_failed_load_is_out_of_memory_before_the_city_returns()
+    {
+        WeakReference? loaded = null;
+        var reads = 0; var released = false;
+        var session = Session(City(() =>
+        {
+            if (++reads == 1) throw new OutOfMemoryException();
+            // The stack that started this attempt can hold the save for a moment longer.
+            released = SpinWait.SpinUntil(() => { GC.Collect(); return !loaded!.IsAlive; }, TimeSpan.FromSeconds(10));
+        }));
+        await Assert.ThrowsAsync<OutOfMemoryException>(Load);
+        Assert.Equal(2, reads);
+        Assert.True(released);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        Task Load()
+        {
+            var save = SaveCodec.Write(Terrain("Loaded", 20));
+            loaded = new(save);
+            return session.LoadSave(save, session.WorldEpoch);
+        }
+    }
+
+    [Fact]
+    public async Task An_upload_that_does_not_fit_in_memory_says_so()
+    {
+        var full = false;
+        var saves = Path.Combine(directory, "server");
+        await using var server = await NetworkTests.Harness.Start(saveDirectory: saves, hostFactory: City(() => { if (full) { full = false; throw new OutOfMemoryException(); } }));
+        var before = await server.Bootstrap();
+        foreach (var path in new[] { "validate", "upload" })
+        {
+            full = true;
+            var response = await server.Http.PostAsync($"/api/saves/{path}?expectedWorldEpoch={before.WorldEpoch}", new ByteArrayContent(SaveCodec.Write(Terrain("Loaded", 20))));
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Equal("outOfMemory", JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("code").GetString());
+            var after = await server.Bootstrap();
+            Assert.Equal((before.WorldEpoch, 24), (after.WorldEpoch, after.Snapshot.Map.Width));
+        }
     }
 
     private static TerrainSessionState Terrain(string name, int side)

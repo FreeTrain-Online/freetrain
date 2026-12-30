@@ -22,6 +22,8 @@ public sealed class WorldLoading(ParticipantContext? participant, string source)
 public sealed partial class NetworkSession
 {
     public const string WorldLoadingCode = "worldLoading";
+    /// <summary>A save operation that failed for lack of memory. A conversion says importOutOfMemory instead.</summary>
+    public const string OutOfMemoryCode = "outOfMemory";
     private WorldLoading? loading;
     // Increases whenever a queued state stops describing the host's world although the epoch is the same.
     private int worldGeneration;
@@ -76,7 +78,8 @@ public sealed partial class NetworkSession
         { logger?.LogWarning(ex, "The running game could not be saved; it stays in memory while another map is loaded."); }
     }
 
-    /// <summary>Returns the suspended city's memory to the system, for a conversion in another process.</summary>
+    /// <summary>Returns unused memory to the system: the suspended city's, for a conversion in another process, or a
+    /// failed load's, for the city.</summary>
     public static void ReturnMemory()
     {
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
@@ -96,10 +99,11 @@ public sealed partial class NetworkSession
             capturedHost = host; city = work.City;
         }
         SaveCodec.LoadedWorld? world = null;
-        try { world = await Task.Run(() => Prepare(capturedHost, city)); }
+        try { world = await ReadBack(capturedHost, city); }
         catch (Exception ex)
         {
-            // Never seen: the server wrote these bytes itself. Keep them, whatever happens to the checkpoint.
+            // The server wrote these bytes itself, so they are good; a large city can still need more memory than
+            // there is, even twice. Keep them, whatever happens to the checkpoint.
             var name = "";
             try { if (storage != null) name = await storage.SetAside(city); }
             catch (Exception failure) { logger?.LogError(failure, "The stopped game could not be set aside."); }
@@ -119,6 +123,16 @@ public sealed partial class NetworkSession
         }
     }
 
+    // A load that ran out of memory can leave too little for the city as well. What it used is garbage by now
+    // (LoadSave drops it), but fragmented or not yet collected, so one more attempt follows a full collection.
+    private async Task<SaveCodec.LoadedWorld> ReadBack(SessionHost capturedHost, byte[] city)
+    {
+        try { return await PrepareAsync(capturedHost, city); }
+        catch (OutOfMemoryException ex) { logger?.LogWarning(ex, "There was not enough memory to restore the stopped game; trying once more."); }
+        await Task.Run(ReturnMemory);
+        return await PrepareAsync(capturedHost, city);
+    }
+
     // Under the gate, with the host holding the world that play continues in.
     private void Resume()
     {
@@ -127,6 +141,11 @@ public sealed partial class NetworkSession
         NotifyLoading();
         if (peers.Count > 0) Stage(host.LiveSnapshot(), DateTimeOffset.UtcNow);
     }
+
+    // Not inline in LoadSave: an async method keeps a second copy of a parameter that a lambda captures, so it
+    // could not let go of the document.
+    private static Task<SaveCodec.LoadedWorld> PrepareAsync(SessionHost host, ReadOnlyMemory<byte> document, CancellationToken cancellation = default) =>
+        Task.Run(() => Prepare(host, document), cancellation);
 
     private static SaveCodec.LoadedWorld Prepare(SessionHost host, ReadOnlyMemory<byte> document)
     {

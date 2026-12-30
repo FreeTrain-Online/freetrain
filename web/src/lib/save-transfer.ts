@@ -1,6 +1,6 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory' | 'importObjectLimit';
+export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'outOfMemory' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory' | 'importObjectLimit';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -45,7 +45,7 @@ export interface ImportProgress { phase: string; fraction: number; step?: number
 export type ImportSource = File | string;
 /** The largest file the server receives, and the largest FreeTrain Online save. */
 export const maximumBytes = 256 * 1024 * 1024;
-const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave']);
+const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'outOfMemory']);
 function importError(code: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');
   if (code === 'worldLoading') return new SaveError('importBusy');
@@ -123,7 +123,7 @@ export async function saveRequest(path: string, epoch: string, body?: File): Pro
   }); } catch { throw new SaveError('saveFailed'); }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
+    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch', 'outOfMemory'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
     throw new SaveError(code);
   }
 }

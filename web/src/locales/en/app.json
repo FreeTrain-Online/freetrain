@@ -187,6 +187,7 @@
   "saveArchive": "The .zip archive must contain exactly one save (.json, .ftgd or .ftgt) and no password.",
   "missingSave": "This slot is empty.",
   "saveFailed": "Save operation could not be confirmed. Check the connection and server storage.",
+  "outOfMemory": "The server does not have enough memory. Nothing was loaded or saved.",
   "soundEffects": "Sound effects",
   "soundFailed": "Sound could not play. Click or press a key to try again.",
   "music": "Music",

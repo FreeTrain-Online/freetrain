@@ -140,11 +140,17 @@ public static class ImportJobEndpoints
                 var result = await jobs.Confirm(jobId, request.Digest, CatalogHash(context), async (save, world) =>
                 {
                     await progress.Start();
-                    await session.LoadSave(save, epoch, participant, context.RequestAborted, progress.Report, world);
+                    var load = session.LoadSave(save, epoch, participant, context.RequestAborted, progress.Report, world);
+                    save = []; // A failed load may need its memory for the city.
+                    await load;
                 });
                 return await progress.Finish(new { status = "confirmed", report = result.Report, text = result.Text, notes = result.Notes });
             }
-            catch (Exception ex) when (ImportProgress.Failure(ex) is { } failure) { return await progress.Finish(failure.Body, failure.Status); }
+            catch (Exception ex) when (ImportProgress.Failure(ex) is { } failure)
+            {
+                if (ex is OutOfMemoryException) app.Logger.LogError(ex, "Loading a converted save ran out of memory.");
+                return await progress.Finish(failure.Body, failure.Status);
+            }
         }));
 
         // For an Owner whose page does not know the job that stopped the game.

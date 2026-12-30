@@ -156,11 +156,13 @@ public sealed partial class NetworkSession
     // world) and stops on cancellation until the replacement is handed to the host. Once applied it completes:
     // the world has already changed for every participant. The load is exclusive (NetworkSession.Loading.cs);
     // an import that already stopped the city passes its own `held` state, which a failure leaves in place.
+    // Callers with a large document should not keep it while they wait: a failed load needs its memory for the city.
     public async Task LoadSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext? participant = null,
         CancellationToken cancellation = default, Action<string>? progress = null, WorldLoading? held = null)
     {
         if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
         WorldLoading? work = null;
+        SaveCodec.LoadedWorld? prepared = null;
         try
         {
             cancellation.ThrowIfCancellationRequested();
@@ -174,7 +176,7 @@ public sealed partial class NetworkSession
                 if (loading != work || host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
                 capturedHost = host;
             }
-            var prepared = await Task.Run(() => Prepare(capturedHost, document), cancellation);
+            prepared = await PrepareAsync(capturedHost, document, cancellation);
             cancellation.ThrowIfCancellationRequested();
             progress?.Invoke("apply");
             Task<SnapshotMessage> loaded;
@@ -193,6 +195,7 @@ public sealed partial class NetworkSession
         }
         finally
         {
+            document = default; prepared = null; // Not needed any more, and the city may need the room.
             // Without effect after a success.
             if (work != null && held == null) await EndLoading(work);
             saveWorkers.Release();

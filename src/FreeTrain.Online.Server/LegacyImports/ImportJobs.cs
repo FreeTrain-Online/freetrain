@@ -202,7 +202,9 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
                 throw new ImportJobException("staleCandidate", 409);
             var save = await store.ReadSave(jobId);
             if (System.Convert.ToHexStringLower(SHA256.HashData(save)) != result.SaveSha256) throw new InvalidDataException("invalidSave");
-            await load(save, review?.World);
+            var loading = load(save, review?.World);
+            save = []; // Only the load keeps it.
+            await loading;
             review = null;
             await store.Delete(jobId);
             return result;

@@ -247,7 +247,8 @@ operation. Camera/layout preferences remain browser-local.
 Memory depends on the map: mostly on how many cells hold forest or a slope, less on its
 area. The live city leaves memory while another map is loaded or imported
 ([loading is exclusive](save-content-compatibility.md#staged-imports)); creating a new world still needs room
-for both. Choose the settings for the machine's memory:
+for both. Choose the settings for the machine's memory. The table is for maps with few objects;
+a large city needs more, see [Large cities](#large-cities):
 
 | Machine memory | `FREETRAIN_ONLINE_MEMORY` | `..._MAXIMUM_MAP_CELLS` | `..._MAXIMUM_FOREST_CELLS` | Allows |
 | --- | --- | --- | --- | --- |
@@ -269,16 +270,53 @@ Measured on 30 December 2026 in a container with two CPUs, AdditionalPluginSet a
 importing the save twice in a row. Converting the 315 MiB save took 26 to 29 seconds; the game was stopped that
 long. The default needs no change for an 8 GB server, because its largest save fits.
 
-The world limits were measured on 25 December 2026 with four clients, two CPUs, a hilly generated map at each
-limit and three reloads of that map (peak container memory): 8 GB 4.9 GB (one run), 4 GB
+The world limits were measured on 25 December 2026 without optional packs, with four clients,
+two CPUs, a hilly generated map at each limit and three reloads of that map (peak container memory): 8 GB 4.9 GB (one run), 4 GB
 2.4 GB (two runs), 2 GB 1.1 GB (two runs). Imported real cities need less: a 1500 × 1090
 city peaked at 0.65 GB inside the 2 GB settings' `1400m`, so a 2 GB server can raise the
 map limit to load a particular city. Try that on a copy first. Generated hilly maps of
 that size do not fit there, even with little forest.
 
-Two limits remain the operator's to watch: players can plant forest beyond the generator's
-limit, and uploads are limited by map size only. If the game runs out of memory, the
-request fails and the world keeps running; when that happens, use the next size.
+### Large cities
+
+A world holds up to 65,536 objects: buildings, covered ground, road and track. City growth stops at 56,000.
+No setting lowers this, and the map limits do not prevent it, so choose the machine for the city you expect:
+
+| Machine memory | Objects | Map | Runs | Result |
+| --- | --- | --- | --- | --- |
+| 8 GB | 63,327 | 1500 × 1090, hilly, wooded | 2 | Fits; at most 5.0 GB in use |
+| 4 GB (default) | 42,218 | 512 × 956, hilly, wooded | 2 | Fits |
+| 4 GB (default) | 63,327 | 512 × 956, hilly, wooded | 1 | Runs, but some checkpoints failed, and so did loading a map over it |
+| 4 GB (default) | 21,109 | 1500 × 1090, hilly, wooded | 1 | Runs, but loading a map over it failed twice in three tries |
+| 2 GB | 21,109 | 500 × 290, the city's own map | 1 | Fits |
+| 2 GB | 21,109 | 512 × 956, hilly, wooded | 2 | Runs, but a checkpoint failed in one run and creating a new world in the other |
+| 2 GB | 63,327 | 512 × 956, hilly, wooded | 1 | Does not load; the previous world continues |
+
+AdditionalPluginSet itself takes about 0.6 GB: an idle server uses 0.2 GB without it and 0.8 GB with it. All
+these figures include it.
+
+Measured on 30 December 2026 with the settings above, four clients and two CPUs. Each run loaded the city, loaded
+it again three times, ran it and created a new world over it. The cities are one to three copies of a real imported
+city of 21,109 objects. The hilly maps are generated, with about as much forest as the 4 GB and 2 GB limits allow.
+"In use" is process memory, without the file cache. Docker ran the amd64 image on an ARM machine, so another
+machine can differ somewhat.
+
+Importing the 315 MiB save on the 4 GB settings while the 63,327-object city was stopped worked (one run), but took
+3.0 GB of the 3.1 GB, and saving the city right afterwards ran out of memory once.
+
+### When memory runs out
+
+Players can plant forest beyond the generator's limit, and uploads are limited by map size only, so a world can
+outgrow its server. The request that runs out of memory then fails and the world keeps running. For loading, importing
+and saving, the player is told that the server does not have enough memory. There are two exceptions to watch for:
+
+- A checkpoint can fail as well. The previous one is kept, but a restart loses everything since then. `/health`
+  returns 503 with `checkpointFailed` until a checkpoint succeeds.
+- If loading or importing a map fails, the server frees the memory the failed load used and reads the stopped city
+  back, trying twice if necessary. If there is still not enough memory, it starts a new world. The city is kept in the
+  save directory as `set-aside-*.json`; load that file on a larger server.
+
+When either happens, use the next size.
 
 **A checkpoint larger than the map limit stops the server at startup** and is kept
 unchanged. Raise the limit again, or move `checkpoint.json` away to start a new world.

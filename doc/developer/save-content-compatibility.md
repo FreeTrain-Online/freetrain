@@ -99,8 +99,9 @@ conversion:
 
 An import holds the city from `/start` until its map is confirmed or deleted. While the Owner reads the report,
 the city waits at most 10 minutes, or one minute after that Owner disconnects; then it continues, and the map can
-still be confirmed. A server that stops meanwhile starts with the city from the checkpoint. If the
-server ever cannot read back the city it saved, it keeps the save as `set-aside-*.json` in the save directory and starts
+still be confirmed. A server that stops meanwhile starts with the city from the checkpoint. If there is not enough
+memory to read the city back, the server collects what the failed load left behind and tries once more. If it still
+cannot read back the city it saved, it keeps the save as `set-aside-*.json` in the save directory and starts
 a new world. The upload itself does
 not stop the game, and neither does the check of a `.json` save before its confirmation.
 

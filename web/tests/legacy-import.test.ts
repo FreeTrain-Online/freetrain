@@ -108,6 +108,7 @@ Deno.test('a confirmation keeps the job only when it can be tried again', async 
     [offline, 'saveFailed', true],
     [() => Response.json({ code: 'staleEpoch' }, { status: 409 }), 'staleEpoch', true],
     [() => Response.json({ code: 'staleCandidate' }, { status: 409 }), 'importStale', false],
+    [() => lines({ error: { code: 'outOfMemory' } }), 'outOfMemory', false],
   ] as const) await withServer({ [`POST /${id}/confirm?progress=1`]: [answer], [`DELETE /${id}`]: [gone] }, async calls => {
     sessionStorage.setItem(key, JSON.stringify({ id, name: 'city.ftgd' }));
     const module = await page();
