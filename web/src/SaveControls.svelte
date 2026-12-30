@@ -133,18 +133,20 @@
     }
     if (old) {
       if (busy || disabled || !epoch) return;
-      confirmLoad = false; stopping = file; onmodal();
+      confirmLoad = false; stopping = file; substitute = { trains: false, objects: false }; onmodal();
       return;
     }
     upload = file; checkOrConfirm();
   }
   // Converting stops the shared game, so the Owner agrees before the file is sent.
   let stopping = $state<File>();
+  // Missing content is removed unless the Owner asks for something similar, for each file anew.
+  let substitute = $state({ trains: false, objects: false });
   function startLegacy() {
-    const file = stopping, captured = epoch;
+    const file = stopping, captured = epoch, replace = { ...substitute };
     stopping = undefined;
     if (!file || !captured || busy || disabled) return;
-    void analyseLegacy(() => startImport(file, captured, locale, Math.min(maximumBytes, legacyImportBytes)));
+    void analyseLegacy(() => startImport(file, captured, locale, Math.min(maximumBytes, legacyImportBytes), replace));
   }
   async function importLegacy() {
     if (!legacy || busy || disabled || epoch !== legacyEpoch || !legacy.analysis.importable) return;
@@ -275,6 +277,9 @@
   {#if stopping}
     <DecisionModal title={text.legacyStopTitle} oncancel={() => { stopping = undefined; }}>
       <p>{stopping.name}</p><p>{text.legacyStopHint}</p>
+      <p>{text.legacySubstituteHint}</p>
+      <label class="substitute"><input type="checkbox" bind:checked={substitute.trains} disabled={busy || disabled} />{text.legacySubstituteTrains}</label>
+      <label class="substitute"><input type="checkbox" bind:checked={substitute.objects} disabled={busy || disabled} />{text.legacySubstituteObjects}</label>
       {#snippet actions()}
         <button class="primary" disabled={busy || disabled} onclick={startLegacy}>{text.legacyStart}</button>
         <button onclick={() => { stopping = undefined; }}>{text.cancel}</button>
@@ -288,6 +293,9 @@
       {#if candidate.kind === 'partial'}<p>{text.changedContentHint}</p>{/if}
       {#if candidate.analysis.importable}<p>{text.legacyImportWarning}</p>{:else}<p role="alert">{text.changedContentBlocked}</p>{/if}
       <ScrollFrame><div class="legacy-counts"><h3>{text.legacyKept}</h3><ul>{#each candidate.analysis.kept as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div></ScrollFrame>
+      {#if candidate.analysis.substituted?.length}
+        <ScrollFrame><div class="legacy-counts"><h3>{text.legacySubstituted}</h3><ul>{#each candidate.analysis.substituted as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div></ScrollFrame>
+      {/if}
       <ScrollFrame><div class="legacy-counts"><h3>{text.legacyOmitted}</h3><ul>{#each candidate.analysis.removed as item}<li>{countName(item.key)}: {item.count}</li>{:else}<li>{text.legacyNothingOmitted}</li>{/each}</ul></div></ScrollFrame>
       {#snippet actions()}
         {#if candidate.analysis.importable}
@@ -370,6 +378,7 @@
   .save-diagnosis dt { flex: 0 0 auto; max-width: 40%; }
   .save-diagnosis dd { flex: 1 1 0; margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
   .save-diagnosis-packs { margin: 4px 0; padding-inline-start: 1.2em; overflow-wrap: anywhere; }
+  .substitute { display: flex; align-items: center; gap: 6px; }
   .legacy-counts { max-height: 18vh; overflow: auto; }
   .legacy-counts h3 { margin: 0; }
   .legacy-counts ul { margin-block: 4px; }

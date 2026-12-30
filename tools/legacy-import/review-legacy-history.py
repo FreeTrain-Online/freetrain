@@ -41,6 +41,7 @@ Outputs: src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json and 
 index, sample naming and findings of doc/parity/legacy-import-resolution.json.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
@@ -121,7 +122,7 @@ def decode(data):
 # ---------------------------------------------------------------- manifests
 
 
-def parse(data, directory, read_relative):
+def read_root(data, directory, read_relative):
     """The shared bounded parser, after expanding a reviewed SYSTEM include in place."""
     if re.search(rb'<!ENTITY\s+[\w.-]+\s+SYSTEM\b', data):
         allowed = REVIEWED_INCLUDES.get(directory, set())
@@ -140,7 +141,11 @@ def parse(data, directory, read_relative):
         text = text[:end] + re.sub(r'&([\w.-]+);', lambda m: fragments.get(m[1], m[0]), text[end:])
         text = re.sub(r'(<\?xml[^>]*encoding=[\'"])[^\'"]+', r'\g<1>utf-8', text)
         data = text.encode('utf-8')
-    root, _ = legacy_manifest.manifest(data, allow_cp932=True)
+    return legacy_manifest.manifest(data, allow_cp932=True)[0]
+
+
+def parse(data, directory, read_relative):
+    root = read_root(data, directory, read_relative)
     contributions = []
     for node in root.findall('contribution'):
         if 'id' not in node.attrib:
@@ -205,25 +210,38 @@ def git(repo, *args):
     return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True).stdout
 
 
+def git_blobs(repo, blobs):
+    """{blob: content}, read by one git process."""
+    raw = subprocess.run(['git', '-C', str(repo), 'cat-file', '--batch'], input='\n'.join(blobs).encode(),
+                         check=True, capture_output=True).stdout
+    result, at = {}, 0
+    for blob in blobs:
+        end = raw.index(b'\n', at)
+        name, kind, size = raw[at:end].decode().split()
+        require(name == blob and kind == 'blob', 'Unexpected git object ' + blob)
+        result[blob] = raw[end + 1:end + 1 + int(size)]
+        at = end + 2 + int(size)
+    return result
+
+
 def se_manifests(repo):
     commits = git(repo, 'rev-list', '--all', '--topo-order', '--reverse').decode().split()
-    seen, manifests = set(), []
-    for order, commit in enumerate(commits):
-        for line in git(repo, 'ls-tree', '-r', '-z', commit).decode('utf-8').split('\0'):
-            if not line:
-                continue
-            meta, path = line.split('\t', 1)
-            if not path.lower().endswith('/plugin.xml'):
-                continue
-            blob = meta.split()[2]
-            key = (blob, path)
-            if key in seen:
-                continue
-            seen.add(key)
-            def read_relative(relative, commit=commit, path=path):
-                return git(repo, 'show', f'{commit}:{posixpath.normpath(posixpath.join(posixpath.dirname(path), relative))}')
-            manifests.append(('freetrain-se', order, f'{commit[:10]}:{path}', plugin_directory(path),
-                              git(repo, 'cat-file', 'blob', blob), read_relative))
+    seen = {}
+    with ThreadPoolExecutor(4) as pool:
+        trees = pool.map(lambda commit: git(repo, 'ls-tree', '-r', '-z', commit).decode('utf-8'), commits)
+        for order, (commit, tree) in enumerate(zip(commits, trees)):
+            for line in tree.split('\0'):
+                if not line:
+                    continue
+                meta, path = line.split('\t', 1)
+                if path.lower().endswith('/plugin.xml'):
+                    seen.setdefault((meta.split()[2], path), (order, commit))
+    contents = git_blobs(repo, list(dict.fromkeys(blob for blob, _ in seen)))
+    manifests = []
+    for (blob, path), (order, commit) in seen.items():
+        def read_relative(relative, commit=commit, path=path):
+            return git(repo, 'show', f'{commit}:{posixpath.normpath(posixpath.join(posixpath.dirname(path), relative))}')
+        manifests.append(('freetrain-se', order, f'{commit[:10]}:{path}', plugin_directory(path), contents[blob], read_relative))
     heads = sorted(git(repo, 'for-each-ref', '--format=%(refname) %(objectname)').decode().splitlines())
     pin = dict(repository='FreeTrainSE', refs=heads, revisions=len(commits),
                revisionSetSha256=sha('\n'.join(sorted(commits)).encode()), manifestVersions=len(manifests))

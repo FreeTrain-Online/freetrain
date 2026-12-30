@@ -31,7 +31,8 @@ internal static class LegacyImportCommand
         // --timings prints each phase's wall time, the working set and the bytes allocated to stderr (P10-08 budgets).
         // The peak resident size needs an outside measurement (macOS reports no peak working set to .NET).
         var timings = args.Contains("--timings");
-        args = args.Where(a => a != "--timings").ToArray();
+        var substitute = new LegacySubstitutionOptions(args.Contains("--substitute-trains"), args.Contains("--substitute-objects"));
+        args = args.Where(a => a is not ("--timings" or "--substitute-trains" or "--substitute-objects")).ToArray();
         var maximumBytes = new LegacyImportOptions().MaximumBytes;
         if (Array.IndexOf(args, "--max-bytes") is var maxAt && maxAt >= 0)
         {
@@ -48,7 +49,7 @@ internal static class LegacyImportCommand
         if (args.Length < 4 || args[0] != "--import-legacy" || reportAt < 2 || reportAt + 1 >= args.Length ||
             args.Length != (Array.IndexOf(args, "--save") >= 0 ? 6 : 4))
         {
-            Console.Error.WriteLine("usage: --import-legacy IN --report OUT.json [--save OUT] [--max-bytes N] [--timings] [--plugin-dir DIR]... [--plugin-cache DIR]");
+            Console.Error.WriteLine("usage: --import-legacy IN --report OUT.json [--save OUT] [--substitute-trains] [--substitute-objects] [--max-bytes N] [--timings] [--plugin-dir DIR]... [--plugin-cache DIR]");
             return 2;
         }
         var clock = Stopwatch.StartNew();
@@ -67,7 +68,8 @@ internal static class LegacyImportCommand
             var profile = registry.Profile;
             using var stream = File.OpenRead(input);
             var analysis = LegacyImportAnalysis.Run(stream, Path.GetFileName(input), catalog,
-                LegacyPortDefinitions.FromProfile(profile), limits: LegacyReadLimits.ForFileBytes(maximumBytes), progress: Progress);
+                LegacyPortDefinitions.FromProfile(profile), limits: LegacyReadLimits.ForFileBytes(maximumBytes), progress: Progress,
+                substitutes: substitute.Any ? new LegacySubstitutes(substitute, catalog, profile) : null);
             File.WriteAllBytes(args[reportAt + 1], analysis.Report.CanonicalBytes());
             if (Array.IndexOf(args, "--save") is var saveAt && saveAt >= 0)
             {

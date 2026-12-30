@@ -35,7 +35,8 @@ internal static class ImportJobWorker
             await using var input = new CancellableStream(await store.OpenInput(jobId, cancellation), cancellation);
             var analysis = LegacyImportAnalysis.Run(input, fileName, catalog, LegacyPortDefinitions.FromProfile(registry.Profile),
                 limits: LegacyReadLimits.ForFileBytes(meta.MaximumBytes), progress: Report, cancellation: cancellation,
-                mapped: model => new WorldLimits(meta.MaximumMapCells).Require(new(model.Size.X, model.Size.Y, model.Size.Z)));
+                mapped: model => new WorldLimits(meta.MaximumMapCells).Require(new(model.Size.X, model.Size.Y, model.Size.Z)),
+                substitutes: meta.Substitute.Any ? new LegacySubstitutes(meta.Substitute, catalog, registry.Profile) : null);
             if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
             var report = analysis.Report;
             if (status.SourceSha256 is { } uploaded && uploaded != report.Source.Sha256) throw new InvalidDataException("sourceChanged");
@@ -43,8 +44,8 @@ internal static class ImportJobWorker
             var world = LegacyPortWorldBuilder.Build(analysis.Plan, catalog, registry.Profile, report.Source.Sha256, cancellation, Report, admit: false);
             await store.WriteOutput(jobId, new(report.Source.Sha256, JsonSerializer.SerializeToElement(report, JsonSerializerOptions.Web), report.ToText(meta.Locale),
                 report.Kept, report.Removed, Importable: true, world.Save.Length, Convert.ToHexStringLower(SHA256.HashData(world.Save)),
-                ImportJobIdentity.ServerBuild, ImportJobIdentity.CatalogHash(registry), JsonSerializer.SerializeToElement(world.Notes, JsonSerializerOptions.Web)),
-                world.Save, cancellation);
+                ImportJobIdentity.ServerBuild, ImportJobIdentity.CatalogHash(registry), JsonSerializer.SerializeToElement(world.Notes, JsonSerializerOptions.Web))
+                { Substituted = report.Substituted ?? [] }, world.Save, cancellation);
             await store.WriteStatus(jobId, status with { State = ImportJobState.Ready, SourceSha256 = report.Source.Sha256, Phase = null, Step = status.Steps, Fraction = 1 }, cancellation);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

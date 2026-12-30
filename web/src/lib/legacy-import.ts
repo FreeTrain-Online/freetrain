@@ -122,10 +122,14 @@ export class RunningImport {
 }
 let running: RunningImport | undefined;
 
-export function startImport(file: File, epoch: string, locale: string, maximumBytes: number, retryDelay = 1500): RunningImport {
+/** Missing content the server may replace with something similar instead of removing it. */
+export interface Substitute { trains: boolean; objects: boolean }
+
+export function startImport(file: File, epoch: string, locale: string, maximumBytes: number, substitute: Substitute, retryDelay = 1500): RunningImport {
   return running = new RunningImport(file.name, async (report, own, signal) => {
     if (file.size > maximumBytes) throw new SaveError('legacySaveTooLarge');
-    const job = await (await call('POST', '', { fileName: file.name, sizeBytes: file.size, locale, expectedWorldEpoch: epoch }, signal)).json();
+    const job = await (await call('POST', '', { fileName: file.name, sizeBytes: file.size, locale, expectedWorldEpoch: epoch,
+      substituteTrains: substitute.trains, substituteObjects: substitute.objects }, signal)).json();
     own(job.jobId); remember({ id: job.jobId, name: file.name });
     try { await upload(job.upload.url, file, report, signal); }
     // Without the whole file the job is of no use, whatever stopped it.

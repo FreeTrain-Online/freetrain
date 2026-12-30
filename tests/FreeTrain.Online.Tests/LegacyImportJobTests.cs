@@ -124,6 +124,30 @@ public sealed class LegacyImportJobTests : IDisposable
         Assert.All(saves, save => Assert.Equal(saves[0], save));
     }
 
+    [Theory]
+    [InlineData(LegacyImportOptions.InProcess)]
+    [InlineData(LegacyImportOptions.Subprocess)]
+    public async Task SubstitutesOnlyWhatTheJobAllows(string runner)
+    {
+        await using var server = await Server(Options(runner));
+        var data = Sample("freetrainex-20050903.ftgt");
+        async Task<JsonElement> Result(object request)
+        {
+            var job = await Read(await server.Http.PostAsJsonAsync(Jobs, request), HttpStatusCode.Created);
+            var path = $"{Jobs}/{job.GetProperty("jobId").GetString()}";
+            await Read(await server.Http.PutAsync(path + "/upload", new ByteArrayContent(data)), HttpStatusCode.OK);
+            await Read(await server.Http.PostAsync(path + "/start", null), HttpStatusCode.Accepted);
+            return (await Events(server.Http, path))[^1].GetProperty("result");
+        }
+        var epoch = (await server.Bootstrap()).WorldEpoch.ToString();
+        var without = await Result(new { fileName = "a.ftgt", sizeBytes = data.Length, locale = "en", expectedWorldEpoch = epoch, substituteTrains = true });
+        Assert.Empty(without.GetProperty("substituted").EnumerateArray());
+        var with = await Result(new { fileName = "a.ftgt", sizeBytes = data.Length, locale = "en", expectedWorldEpoch = epoch, substituteObjects = true });
+        var count = Assert.Single(with.GetProperty("substituted").EnumerateArray());
+        Assert.Equal(("Station", 2), (count.GetProperty("key").GetString(), count.GetProperty("count").GetInt32()));
+        Assert.Contains("Substituted objects and trains", with.GetProperty("text").GetString());
+    }
+
     [Fact]
     public async Task ReportsUseTheLanguageOfTheJob()
     {

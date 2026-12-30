@@ -34,7 +34,7 @@ export function saveThumbnailUrl({ width, height, pixels }: SaveThumbnail): stri
   return canvas.toDataURL();
 }
 export interface LegacyCount { key: string; count: number }
-export interface LegacyAnalysis { digest: string; epoch: number; kept: LegacyCount[]; removed: LegacyCount[]; text: string; importable: boolean }
+export interface LegacyAnalysis { digest: string; epoch: number; kept: LegacyCount[]; removed: LegacyCount[]; substituted?: LegacyCount[]; text: string; importable: boolean }
 export class SaveError extends Error { constructor(readonly code: SaveFeedback) { super(code); } }
 
 // D4 current-format saves with changed content: analyse, then confirm with the same file. (Legacy files are jobs:

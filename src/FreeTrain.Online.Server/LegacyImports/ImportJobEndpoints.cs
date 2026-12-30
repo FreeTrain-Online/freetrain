@@ -7,7 +7,8 @@ namespace FreeTrain.Online.Server;
 
 public static class ImportJobEndpoints
 {
-    private sealed record CreateRequest(string? FileName, long SizeBytes, string? Locale, long? ExpectedWorldEpoch);
+    private sealed record CreateRequest(string? FileName, long SizeBytes, string? Locale, long? ExpectedWorldEpoch,
+        bool SubstituteTrains = false, bool SubstituteObjects = false);
     private sealed record StartRequest(string? Sha256);
     private sealed record ConfirmRequest(long? ExpectedWorldEpoch, string? Digest);
 
@@ -54,7 +55,8 @@ public static class ImportJobEndpoints
             if (await Body<CreateRequest>(context) is not { FileName: { Length: > 0 and <= 255 } name, SizeBytes: > 0, ExpectedWorldEpoch: >= 0 } request)
                 return Results.BadRequest(new { code = "invalidInput" });
             if (session.WorldEpoch != request.ExpectedWorldEpoch) return Results.Json(new { code = "staleEpoch" }, statusCode: 409);
-            var meta = await jobs.Create(name, request.SizeBytes, request.Locale is { Length: > 0 and <= 35 } locale ? locale : "en", session.Limits.MaximumMapCells);
+            var meta = await jobs.Create(name, request.SizeBytes, request.Locale is { Length: > 0 and <= 35 } locale ? locale : "en", session.Limits.MaximumMapCells,
+                new(request.SubstituteTrains, request.SubstituteObjects));
             return Results.Json(new { jobId = meta.JobId, expiresAt = meta.ExpiresAt,
                 upload = new { strategy = "put", url = $"{root}/{meta.JobId}/upload", maxBytes = meta.SizeBytes } }, statusCode: 201);
         }));

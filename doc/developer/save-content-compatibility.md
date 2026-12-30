@@ -11,7 +11,7 @@ credits and original notices.
 
 | Input or symptom | What to check |
 | --- | --- |
-| Desktop `.ftgd` or `.ftgt` | The Owner can analyse files from the original FreeTrain and FreeTrain Ex (`FreeTrain.Core` 1.0.*) and from ExAV 0.4, 0.6.x and stable 2.1.1.12, also in a zip archive, up to the [size limits](deployment.md#transfer-and-storage-limits). The import uses the bundled and enabled packs. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
+| Desktop `.ftgd` or `.ftgt` | The Owner can analyse files from the original FreeTrain and FreeTrain Ex (`FreeTrain.Core` 1.0.*) and from ExAV 0.4, 0.6.x and stable 2.1.1.12, also in a zip archive, up to the [size limits](deployment.md#transfer-and-storage-limits). The import uses the bundled and enabled packs. Unavailable or incompatible objects and their dependants are omitted through the family rules, or replaced by similar ones if the Owner [asks for it](#substitutes). Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
 | Save 16 JSON from another catalog revision | An upload or slot load can enter the changed-content check. It resolves pack and contribution IDs, updates compatible catalog bindings, then runs a dry-run admission check. A building whose original plugin was replaced by a GenericStructure conversion binds the converted building through `StructureContributionAliases`. Missing referenced IDs or failed admission block the load. An unused absent pack can be dropped from the bindings. Browser uploads are limited to 256 MiB. |
 | Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. ExAV Release1.0 (`FreeTrain.Core` 1.0.1.0), `.ftgd3` and other ExAV versions are not imported. |
 | Pack fails at startup | Check the selected source or prepared directories and the logged manifest and contribution. Verify the declared dependency set and catalog hashes. Check duplicates among pack IDs, plugin directories, factories and explicit/generated contribution IDs, along with missing recipes and media. Startup validates registration before publishing the session. |
@@ -37,7 +37,8 @@ dotnet src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Server.d
 Omit `--save` for the JSON report alone. The command reads files of up to 512 MiB;
 `--max-bytes N` changes that. The browser report is selectable
 plain text and is shown after import. To convert with an optional pack, add
-`--plugin-dir DIR` and `--plugin-cache DIR`. Conversion details and limits are in
+`--plugin-dir DIR` and `--plugin-cache DIR`. `--substitute-trains` and `--substitute-objects`
+turn on [substitutes](#substitutes). Conversion details and limits are in
 the [report specification](../parity/parity-legacy-import-report.md).
 
 ## FreeTrain and FreeTrain Ex saves
@@ -107,7 +108,7 @@ All paths are below `/api/saves/legacy/jobs` and need the Owner role.
 
 | Request | Effect |
 | --- | --- |
-| `POST` with `{fileName, sizeBytes, locale, expectedWorldEpoch}` | Creates a job and returns its ID and where to upload. It replaces an earlier job that is not being worked on. |
+| `POST` with `{fileName, sizeBytes, locale, expectedWorldEpoch}` and optional `{substituteTrains, substituteObjects}` | Creates a job and returns its ID and where to upload. It replaces an earlier job that is not being worked on. |
 | `PUT /{id}/upload` | Receives exactly `sizeBytes` bytes and returns their SHA-256. A failed upload can be repeated. |
 | `POST /{id}/start` with an optional `{sha256}` | Stops the game and queues the conversion. |
 | `GET /{id}` | The state (`created`, `uploaded`, `queued`, `running`, `ready` or `failed`) with progress, error or result. |
@@ -126,6 +127,50 @@ server restart, and it can be confirmed only by the same server build with the s
 (otherwise `staleCandidate`). The code is in
 [`LegacyImports`](../../src/FreeTrain.Online.Server/LegacyImports); the settings are in the
 [deployment guide](deployment.md#transfer-and-storage-limits).
+
+## Substitutes
+
+By default an import removes what it has no plugin for. Before the import, the Owner can choose to replace
+missing or incompatible trains, immobile objects, or both with similar installed ones. The report lists each
+original with its substitute. Without the choice, imports are unchanged.
+
+What a missing ID was is known from two sources:
+
+- **Its place in the save.** A plugin ID says nothing about itself, but the object holding it does: the type of a
+  `Train` or `TrainCar` is a train, the `_road` of a traffic voxel is a road. So a train is recognized
+  even if no known plugin set has its ID. The exception is an object whose class came from the plugin itself. The
+  importer cannot read it, and it is always removed.
+- **[`legacy-substitution-hints.json`](../../src/FreeTrain.Online.Persistence/Legacy/legacy-substitution-hints.json).** The
+  categories, population, price, size, speed and names that the known plugin sets declare. It holds no artwork.
+
+[`LegacySubstitution.cs`](../../src/FreeTrain.Online.Persistence/Legacy/LegacySubstitution.cs) scores the installed
+definitions with the evidence that both sides have. The same ID always gets the same answer; ties are shared out by a hash of the
+ID, so that a street keeps some variety. A substitute never takes a voxel the original did not have.
+
+| Object | Substitute |
+| --- | --- |
+| Train | A type that permits the same number of cars. Speed and name count most, then fare and price. An unknown train becomes a bundled one of medium speed. Place, name, passengers and diagram stay. The fleet limit still applies. |
+| Building | One of a common [category](../../content/core/CategoryTree.xml) or with a similar name that covers at least half of the ground and is not taller. Purpose counts most, then size, population, price and name. An unknown building needs a population, and becomes a bundled one of its size. |
+| Construction site | As a building, of exactly the same size. |
+| Station | Any that fits, because its platforms need one. |
+| Road | By the style in the save. A road without a style needs a similar name, since plugins also made ballast and water of that class. |
+| Signal, fence, parked car | Always one of the same kind. |
+| Electric pole | One of the same kind, unless its name says it was something else, such as a tunnel portal. |
+| Rail-side structure, land | Only of a common narrow category or with a similar name. |
+| Stadium, creek, development plan | None. |
+
+A substitute has its own population and price. More objects are kept, so a very large map can reach the
+[object limit](#staged-imports) that it would not reach without substitutes.
+
+After adding a plugin set to the known ones, regenerate the hints. The command needs the same local archives as
+the [identity index](#verify-the-identity-index):
+
+```sh
+python3 tools/legacy-import/build-substitution-hints.py --additional-root DIR \
+  --releases-root DIR --freetrain-se-root DIR
+```
+
+`--check` compares the result with the committed file instead.
 
 ## Preserve contribution identity
 

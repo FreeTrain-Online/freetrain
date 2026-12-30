@@ -8,6 +8,7 @@ namespace FreeTrain.Online.Persistence.Legacy;
 // P10-06: the omission cascade and world validation. Applies P10-05's outcomes to the P10-04 model:
 //   1. every holder whose reference is omitted (D1), or whose installed definition the port cannot
 //      take ("incompatible definition", revalidation), is removed by its family's rule;
+//      Where the player asked for substitutes (LegacySubstitutes), it takes a similar definition instead;
 //   2. the contract cascades remove or adjust what depended on it (listeners, subsidiaries, voxels,
 //      fleet membership, clock entries, ...), and MODEL-F05/F08 detached objects are dropped;
 //   3. the result, a LegacyWorldModel holding only importable objects, is checked by the world
@@ -73,8 +74,17 @@ public enum LegacyAdjustmentKind
 
 public sealed record LegacyAdjustment(int SourceId, LegacyAdjustmentKind Kind, LegacyLocation? Location, string Detail);
 
-/// <summary>A departure bell replaced by the default bell (D1): unresolved, or installed but not bound.</summary>
-public sealed record LegacySubstitution(int HolderId, string Family, string Id, string TargetId, LegacyRemovalReason Reason);
+/// <summary>A reference changed to another contribution, because it was unresolved or incompatible: a departure bell
+/// replaced by the default bell (D1), or something an opt-in substitution replaced (<see cref="Kind"/> is set).</summary>
+public sealed record LegacySubstitution(int HolderId, string Family, string Id, string TargetId, LegacyRemovalReason Reason)
+{
+    /// <summary>What was replaced; null for a bell.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public LegacyObjectKind? Kind { get; init; }
+    /// <summary>The train of a car, or the structure of a half.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? PartOf { get; init; }
+    /// <summary>The substitute's own name, for a plugin the hints do not name.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? TargetName { get; init; }
+}
 
 /// <summary>A holder whose installed definition does not fit (the report's "incompatible definition").</summary>
 public sealed record LegacyIncompatibility(int HolderId, string Family, string Id, string Detail);
@@ -149,15 +159,17 @@ public static class LegacyImportCascade
     private const string SingleRailRoad = "freetrain.world.rail.SingleRailRoad";
     private const string LandPropertyType = "freetrain.world.land.LandPropertyVoxel";
 
-    public static LegacyImportPlan Apply(LegacyWorldModel model, LegacyResolution resolution, LegacyPortDefinitions definitions)
+    /// <param name="substitutes">What to replace instead of removing it (opt-in); null for nothing.</param>
+    public static LegacyImportPlan Apply(LegacyWorldModel model, LegacyResolution resolution, LegacyPortDefinitions definitions,
+        LegacySubstitutes? substitutes = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(resolution);
         ArgumentNullException.ThrowIfNull(definitions);
-        return new Cascade(model, resolution, definitions).Run();
+        return new Cascade(model, resolution, definitions, substitutes).Run();
     }
 
-    private sealed class Cascade(LegacyWorldModel model, LegacyResolution resolution, LegacyPortDefinitions definitions)
+    private sealed class Cascade(LegacyWorldModel model, LegacyResolution resolution, LegacyPortDefinitions definitions, LegacySubstitutes? substitutes)
     {
         private readonly Dictionary<(int Holder, string Slot), LegacyReferenceOutcome> slots =
             resolution.Outcomes.ToDictionary(o => (o.Reference.HolderId, o.Reference.Slot));
@@ -194,6 +206,42 @@ public static class LegacyImportCascade
             if (detail is null) return null;
             incompatible.Add(new(holder, outcome.Reference.Family, r.Id, detail));
             return new(LegacyRemovalReason.Incompatible, r.Id, outcome.Reference.Family, detail);
+        }
+
+        // ---------------------------------------------------------------------------- opt-in substitution
+
+        /// <summary>The matcher when the import may replace objects.</summary>
+        private readonly LegacySubstitutes? objects = substitutes is { Options.Objects: true } ? substitutes : null;
+        /// <summary>Voxels of a replaced building that its smaller substitute does not fill.</summary>
+        private readonly HashSet<int> trimmed = new();
+        /// <summary>The population of replaced holders: by holder and old ID for half-tile buildings, whose halves each
+        /// have one, else by holder alone.</summary>
+        private readonly Dictionary<(int Holder, string? Population), LegacySubstitute> populated = new();
+
+        private void Replace(int holder, LegacyObjectKind kind, string target, string targetName, int? partOf, params string[] names)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var slot in names)
+            {
+                if (!slots.TryGetValue((holder, slot), out var o)) continue;
+                substituted[(holder, slot)] = target;
+                if (seen.Add(o.Reference.Id))
+                    substitutions.Add(new(holder, o.Reference.Family, o.Reference.Id, target, o.Resolution.Kept ? LegacyRemovalReason.Incompatible : LegacyRemovalReason.Unresolved)
+                        { Kind = kind, PartOf = partOf, TargetName = targetName });
+            }
+        }
+
+        /// <summary>The voxels of an object that a smaller one from the same base location fills, or null if some are
+        /// missing. The others leave the world.</summary>
+        private int[]? Trim(IEnumerable<int> voxelIds, LegacyLocation corner, LegacyBuildingSubstitute b)
+        {
+            var filled = voxelIds.ToLookup(id => voxelById.TryGetValue(id, out var v) &&
+                v.Location.X >= corner.X && v.Location.X < corner.X + b.SizeX && v.Location.Y >= corner.Y && v.Location.Y < corner.Y + b.SizeY &&
+                v.Location.Z >= corner.Z && v.Location.Z < corner.Z + b.Height);
+            var kept = filled[true].ToArray();
+            if (kept.Length != b.SizeX * b.SizeY * b.Height) return null;
+            trimmed.UnionWith(filled[false]);
+            return kept;
         }
 
         // ---------------------------------------------------------------------------- geometry
@@ -313,9 +361,9 @@ public static class LegacyImportCascade
             };
 
             var violations = LegacyWorldValidator.Validate(world).ToList();
-            // Every reference left in the world resolves, or is the substituted default bell.
+            // Every reference left in the world resolves, or names a substitute.
             foreach (var r in world.Contributions)
-                if (r.Id != LegacyContributionResolver.DefaultBellId && !(slots.TryGetValue((r.HolderId, r.Slot), out var o) && o.Resolution.Kept))
+                if (r.Id != LegacyContributionResolver.DefaultBellId && !substituted.ContainsKey((r.HolderId, r.Slot)) && !(slots.TryGetValue((r.HolderId, r.Slot), out var o) && o.Resolution.Kept))
                     violations.Add(new("unresolvedReference", r.HolderId, $"{r.HolderType}.{r.Slot} {r.Id}"));
 
             return new LegacyImportPlan
@@ -347,6 +395,13 @@ public static class LegacyImportCascade
                     : Footprint(Extent(voxelsByOwner[s.SourceId].Select(v => v.SourceId)), s.BaseLocation, d.SizeX, d.SizeY, d.Height);
                 if ((Check(s.SourceId, "type", Fit) ?? Check(s.SourceId, "Structure.type", Fit)) is { } f)
                 {
+                    var own = voxelsByOwner[s.SourceId].Select(v => v.SourceId).ToArray();
+                    if (Extent(own) is { } box && objects?.Station(f.Id, box.X, box.Y, box.Z) is { } b && Trim(own, s.BaseLocation, b) is not null)
+                    {
+                        Replace(s.SourceId, LegacyObjectKind.Station, b.Id, b.Name, null, "type", "Structure.type");
+                        kept.Add(s with { Contribution = b.Id, StructureContribution = s.StructureContribution is null ? null : b.Id });
+                        continue;
+                    }
                     Remove(s.SourceId, LegacyObjectKind.Station, s.TypeName, f.Reason, f.Family, s.BaseLocation, f.Id, detail: f.Detail);
                     continue;
                 }
@@ -435,7 +490,14 @@ public static class LegacyImportCascade
                     Remove(s.SourceId, LegacyObjectKind.Structure, s.TypeName, LegacyRemovalReason.Detached, DetachedObjects, s.BaseLocation, s.Contribution,
                         detail: "no voxel in the world (MODEL-F08)");
                 else if (StructureFault(s) is { } f)
+                {
+                    if (Substitute(s, f.Id) is { } substitute)
+                    {
+                        kept.Add(substitute);
+                        continue;
+                    }
                     Remove(s.SourceId, LegacyObjectKind.Structure, s.TypeName, f.Reason, f.Family, s.BaseLocation, f.Id, detail: f.Detail);
+                }
                 else
                 {
                     kept.Add(s);
@@ -449,6 +511,48 @@ public static class LegacyImportCascade
                     Remove(sl, LegacyObjectKind.Listener, "freetrain.world.structs.SpecialStationListenerImpl", LegacyRemovalReason.Cascade, "structure-dependants", s.BaseLocation, cause: s.SourceId);
             }
             return kept;
+        }
+
+        /// <summary>The structure with a similar definition, or null. A stadium has a club and games of its own, so
+        /// nothing stands in for it.</summary>
+        private LegacyStructure? Substitute(LegacyStructure s, string id)
+        {
+            if (objects is null || Extent(s.VoxelIds) is not { } box) return null;
+            switch (s.Kind)
+            {
+                case LegacyStructureKind.Stadium:
+                    return null;
+                case LegacyStructureKind.HalfVoxel:
+                    if (Footprint(box, s.BaseLocation, 1, 1, 1) is not null) return null;
+                    bool Fits(LegacyHalfVoxelPart p) => slots.TryGetValue((p.SourceId, "contrib"), out var o) && o.Resolution.Kept &&
+                        definitions.Structure(o.Resolution) is { Kind: CityStructureKind.Half };
+                    // hv.PlaceSide: fore = 0, back = 1 (as LegacyPortWorldBuilder.Half).
+                    var parts = new[] { s.Fore, s.Back }.OfType<LegacyHalfVoxelPart>().Where(p => !Fits(p))
+                        .Select(p => (Part: p, New: p.Contribution is { } c ? objects.Half(c, p.FrontFace.Index, p.PlaceSide == 0 ? 0 : 1) : null)).ToArray();
+                    if (parts.Any(p => p.New is null)) return null;
+                    foreach (var (part, half) in parts)
+                    {
+                        Replace(part.SourceId, LegacyObjectKind.Structure, half!.Id, half.Name, s.SourceId, "contrib");
+                        populated[(s.SourceId, part.Contribution)] = half;
+                    }
+                    LegacyHalfVoxelPart? New(LegacyHalfVoxelPart? p) =>
+                        p is null ? null : parts.FirstOrDefault(x => x.Part.SourceId == p.SourceId).New is { } half ? p with { Contribution = half.Id } : p;
+                    return s with { Fore = New(s.Fore), Back = New(s.Back) };
+                default:
+                    var railSide = s.Kind == LegacyStructureKind.RailStationary;
+                    if ((railSide ? objects.RailSide(id, box.X, box.Y, box.Z) : objects.Building(id, box.X, box.Y, box.Z, s.ListenerId is not null)) is not { } b ||
+                        Trim(s.VoxelIds, s.BaseLocation, b) is not { } voxels) return null;
+                    Replace(s.SourceId, LegacyObjectKind.Structure, b.Id, b.Name, null, "type", "Structure.type");
+                    populated[(s.SourceId, null)] = b;
+                    return s with
+                    {
+                        Kind = railSide ? s.Kind : b.Kind == CityStructureKind.Variable ? LegacyStructureKind.VarHeightBuilding : LegacyStructureKind.Commercial,
+                        Contribution = b.Id,
+                        StructureContribution = s.StructureContribution is null ? null : b.Id,
+                        Height = b.Kind == CityStructureKind.Variable ? b.Height : null,
+                        VoxelIds = voxels,
+                    };
+            }
         }
 
         private Fault? StructureFault(LegacyStructure s)
@@ -495,7 +599,17 @@ public static class LegacyImportCascade
                     Remove(s.SourceId, LegacyObjectKind.ConstructionSite, type, LegacyRemovalReason.NoCompletion, "construction-sites", s.BaseLocation,
                         detail: "null completion handler: ExAV would throw on completion (MODEL-F05)");
                 else if (SiteFault(s, s.Completion) is { } f)
+                {
+                    // Each voxel of a site has progress of its own, so the substitute must have the site's size.
+                    // A site does not say whether its building will have people; most do.
+                    if (objects?.Building(f.Id, s.Size.X, s.Size.Y, s.Size.Z, populated: true, exact: true) is { } b)
+                    {
+                        Replace(s.Completion.TargetId, LegacyObjectKind.ConstructionSite, b.Id, b.Name, null, "contribution", "contrib");
+                        kept.Add(s with { Completion = s.Completion with { Contribution = b.Id, Height = b.Kind == CityStructureKind.Variable ? b.Height : null } });
+                        continue;
+                    }
                     Remove(s.SourceId, LegacyObjectKind.ConstructionSite, type, f.Reason, f.Family, s.BaseLocation, f.Id, detail: f.Detail);
+                }
                 else
                 {
                     kept.Add(s);
@@ -536,6 +650,14 @@ public static class LegacyImportCascade
                     kept.Add(v with { Fences = fences });
                     continue;
                 }
+                // A creek's pictures join up, so only its own kind could continue it.
+                if (v.Kind != LegacyLandKind.Creek && objects?.Ground(f.Id, handler, LastTreeSprite(v)) is { } g)
+                {
+                    Replace(v.SourceId, LegacyObjectKind.Land, g.Id, g.Name, null, "contrib");
+                    populated[(v.SourceId, null)] = g;
+                    kept.Add(v with { Contribution = g.Id, Fences = fences });
+                    continue;
+                }
                 Remove(v.SourceId, LegacyObjectKind.Land, v.TypeName, f.Reason, f.Family, v.Location, f.Id, detail: f.Detail);
                 if (v.ListenerId is int l)
                     Remove(l, LegacyObjectKind.Listener, "freetrain.world.structs.StationListenerImpl", LegacyRemovalReason.Cascade, "land-ownership", v.Location, cause: v.SourceId);
@@ -543,6 +665,10 @@ public static class LegacyImportCascade
             }
             return (kept, property, hosts);
         }
+
+        /// <summary>The highest tree picture a forest voxel uses (its patterns are dx, dy, sprite triples), else -1.</summary>
+        private static int LastTreeSprite(LegacyLandVoxel v) =>
+            (v.ForestPatterns ?? []).Where((_, i) => i % 3 == 2).Select(b => (int)b).DefaultIfEmpty(-1).Max();
 
         /// <summary>The port ground handler a placed land voxel's contribution must have (CityProfiles).</summary>
         private static string LandHandler(LegacyLandKind kind) => kind switch
@@ -586,24 +712,44 @@ public static class LegacyImportCascade
                 if (rail is { Kind: LegacyRailKind.Signal } signal &&
                     Check(signal.SourceId, "type", r => definitions.Signal(r) is null ? "no port signal binding" : null) is { } sf)
                 {
-                    // D1: the signal goes, plain track stays.
-                    removals.Add(new(signal.SourceId, LegacyObjectKind.Signal, signal.TypeName, sf.Reason, sf.Family, t.Location, sf.Id, null, sf.Detail));
-                    cleared.Add((signal.SourceId, "type"));
-                    rail = signal with { Kind = LegacyRailKind.Single, TypeName = SingleRailRoad, SignalContribution = null, SignalDirection = null };
-                    Adjust(t.SourceId, LegacyAdjustmentKind.PlainTrack, t.Location, $"signal {signal.SourceId} → plain track");
+                    if (objects?.Signal(sf.Id) is { } b)
+                    {
+                        Replace(signal.SourceId, LegacyObjectKind.Signal, b.Id, b.Name, null, "type");
+                        rail = signal with { SignalContribution = b.Id };
+                    }
+                    else
+                    {
+                        // D1: the signal goes, plain track stays.
+                        removals.Add(new(signal.SourceId, LegacyObjectKind.Signal, signal.TypeName, sf.Reason, sf.Family, t.Location, sf.Id, null, sf.Detail));
+                        cleared.Add((signal.SourceId, "type"));
+                        rail = signal with { Kind = LegacyRailKind.Single, TypeName = SingleRailRoad, SignalContribution = null, SignalDirection = null };
+                        Adjust(t.SourceId, LegacyAdjustmentKind.PlainTrack, t.Location, $"signal {signal.SourceId} → plain track");
+                    }
                 }
                 var road = t.Road;
                 if (road is not null && Check(road.SourceId, "contribution", r => definitions.Road(r) ? null : "no port road definition") is { } rf)
                 {
-                    Remove(road.SourceId, LegacyObjectKind.Road, road.TypeName, rf.Reason, rf.Family, t.Location, rf.Id, detail: rf.Detail);
-                    road = null;
+                    if (objects?.Road(rf.Id, road.Style) is { } b)
+                    {
+                        Replace(road.SourceId, LegacyObjectKind.Road, b.Id, b.Name, null, "contribution");
+                        road = road with { Contribution = b.Id };
+                    }
+                    else
+                    {
+                        Remove(road.SourceId, LegacyObjectKind.Road, road.TypeName, rf.Reason, rf.Family, t.Location, rf.Id, detail: rf.Detail);
+                        road = null;
+                    }
                 }
                 var accessory = t.Accessory;
                 if (accessory is not null && AccessoryFault(accessory, t.Road is not null && road is null, road is not null, rail is not null) is { } af)
                 {
-                    Remove(accessory.SourceId, LegacyObjectKind.Accessory, accessory.TypeName, af.Reason, af.Rule, t.Location, af.Id,
-                        af.Reason == LegacyRemovalReason.Cascade ? t.Road?.SourceId : null, af.Detail);
-                    accessory = null;
+                    if (af.Reason != LegacyRemovalReason.Cascade && Substitute(accessory, af.Id!) is { } other) accessory = other;
+                    else
+                    {
+                        Remove(accessory.SourceId, LegacyObjectKind.Accessory, accessory.TypeName, af.Reason, af.Rule, t.Location, af.Id,
+                            af.Reason == LegacyRemovalReason.Cascade ? t.Road?.SourceId : null, af.Detail);
+                        accessory = null;
+                    }
                 }
                 var fences = Fences(t.SourceId, t.Fences, t.Location);
                 if (rail is null && road is null && accessory is null)
@@ -615,6 +761,23 @@ public static class LegacyImportCascade
                 kept.Add(t with { Rail = rail, Road = road, Accessory = accessory, Fences = fences });
             }
             return kept;
+        }
+
+        private LegacyAccessory? Substitute(LegacyAccessory a, string id)
+        {
+            if (objects is null) return null;
+            int? color = a.Color;
+            LegacySubstitute? b;
+            if (a.Kind == LegacyAccessoryKind.ParkedCar)
+            {
+                if (objects.ParkedCar(id) is not { } parked) return null;
+                b = parked.Car;
+                if (color is int c) color = Math.Max(0, c) % Math.Max(1, parked.Colors);
+            }
+            else b = a.Kind == LegacyAccessoryKind.ElectricPole ? objects.Pole(id) : objects.RoadAccessory(id);
+            if (b is null) return null;
+            Replace(a.SourceId, LegacyObjectKind.Accessory, b.Id, b.Name, null, "contrib");
+            return a with { Contribution = b.Id, Color = color };
         }
 
         private readonly record struct AccessoryFault_(LegacyRemovalReason Reason, string Rule, string? Id, string? Detail);
@@ -655,6 +818,12 @@ public static class LegacyImportCascade
                 var slot = $"fence[{i}]";
                 if (Check(holder, slot, r => definitions.Fence(r) ? null : "no port fence definition") is not { } f) continue;
                 slotsOut ??= fences.Slots.ToArray();
+                if (objects?.Fence(f.Id) is { } b)
+                {
+                    Replace(holder, LegacyObjectKind.Fence, b.Id, b.Name, null, slot);
+                    slotsOut[i] = b.Id;
+                    continue;
+                }
                 slotsOut[i] = null;
                 cleared.Add((holder, slot));
                 removals.Add(new(holder, LegacyObjectKind.Fence, "freetrain.world.Fence", f.Reason, f.Family, location, f.Id, null, $"slot {i}: {f.Detail}".TrimEnd(':', ' ')));
@@ -683,26 +852,58 @@ public static class LegacyImportCascade
                 }
                 controllers.Add(c);
             }
+            var faults = model.Trains.Select(t => (Train: t, Fault: TrainFault(t))).ToArray();
+            // Substitutes fill the fleet only up to the port's limits, after the trains that need none.
+            var (room, carRoom) = (StockAdmission.MaximumFleetTrains - faults.Count(x => x.Fault is null),
+                StockAdmission.MaximumFleetCars - faults.Where(x => x.Fault is null).Sum(x => x.Train.Cars.Count));
             var trains = new List<LegacyTrain>();
-            foreach (var t in model.Trains)
+            foreach (var (t, fault) in faults)
             {
-                // Unresolved (the train or any car) before incompatible (the formation).
-                var fault = Check(t.SourceId, "type", _ => null);
-                foreach (var car in t.Cars)
-                {
-                    if (fault is not null) break;
-                    fault = Check(car.SourceId, "type", _ => null);
-                }
-                fault ??= Check(t.SourceId, "type", r => Formation(t, r));
+                var train = t;
                 if (fault is { } f)
                 {
-                    Remove(t.SourceId, LegacyObjectKind.Train, "freetrain.world.rail.Train", f.Reason, f.Family, null, f.Id, detail: f.Detail);
-                    foreach (var car in t.Cars) removed.Add(car.SourceId);
-                    continue;
+                    if (room > 0 && t.Cars.Count <= carRoom && Substitute(t, f.Id) is { } other)
+                    {
+                        train = other;
+                        room--;
+                        carRoom -= t.Cars.Count;
+                    }
+                    else
+                    {
+                        Remove(t.SourceId, LegacyObjectKind.Train, "freetrain.world.rail.Train", f.Reason, f.Family, null, f.Id, detail: f.Detail);
+                        foreach (var car in t.Cars) removed.Add(car.SourceId);
+                        continue;
+                    }
                 }
-                trains.Add(t with { Controller = Controller(t.SourceId, t.Controller, LegacyControllerKind.Simple) });
+                trains.Add(train with { Controller = Controller(t.SourceId, t.Controller, LegacyControllerKind.Simple) });
             }
             return (trains, controllers);
+        }
+
+        private Fault? TrainFault(LegacyTrain t)
+        {
+            // Unresolved (the train or any car) before incompatible (the formation).
+            var fault = Check(t.SourceId, "type", _ => null);
+            foreach (var car in t.Cars)
+            {
+                if (fault is not null) break;
+                fault = Check(car.SourceId, "type", _ => null);
+            }
+            return fault ?? Check(t.SourceId, "type", r => Formation(t, r));
+        }
+
+        /// <summary>The train with the cars of a similar type, in its current order (a reversed train is its formation
+        /// back to front). Its place, state, passengers and controller stay.</summary>
+        private LegacyTrain? Substitute(LegacyTrain t, string id)
+        {
+            // A car's plugin may be the missing one; the train's own ID says what it was.
+            if (slots.TryGetValue((t.SourceId, "type"), out var own)) id = own.Reference.Id;
+            if (substitutes is not { Options.Trains: true } || t.Cars.Count == 0 || substitutes.Train(id, t.Cars.Count) is not { } type) return null;
+            var cars = type.Create(t.Cars.Count).Cars.Select(c => c.Reference.ContributionId).ToArray();
+            if (t.IsReversed) Array.Reverse(cars);
+            Replace(t.SourceId, LegacyObjectKind.Train, type.Binding.ContributionId, type.Text.Name, null, "type");
+            for (var i = 0; i < cars.Length; i++) Replace(t.Cars[i].SourceId, LegacyObjectKind.Train, cars[i], type.Text.Name, t.SourceId, "type");
+            return t with { Contribution = type.Binding.ContributionId, Cars = t.Cars.Select((c, i) => c with { Contribution = cars[i] }).ToArray() };
         }
 
         /// <summary>A kept train must be a formation its port train type builds: a permitted length whose cars
@@ -847,14 +1048,26 @@ public static class LegacyImportCascade
                         LegacyRemovalReason.Cascade, "structure-dependants", l.Location, cause: holder);
                     continue;
                 }
+                var listener = l;
+                if (!l.Special && l.HolderId is int replaced &&
+                    (populated.TryGetValue((replaced, l.Population), out var substitute) || populated.TryGetValue((replaced, null), out substitute)))
+                {
+                    // The substitute's people replace the original's.
+                    if (!substitute.HasPopulation)
+                    {
+                        Remove(l.SourceId, LegacyObjectKind.Listener, "freetrain.world.structs.StationListenerImpl", LegacyRemovalReason.Cascade,
+                            "structure-dependants", l.Location, cause: replaced, detail: "the substitute has no population");
+                        continue;
+                    }
+                    listener = l with { Population = substitute.Id };
+                }
                 // RESOLVE-F06: population follows its structure; an unresolved one leaves nothing to send.
-                if (populations.TryGetValue(l.SourceId, out var population) && !population.Kept)
+                else if (populations.TryGetValue(l.SourceId, out var population) && !population.Kept)
                 {
                     Remove(l.SourceId, LegacyObjectKind.Listener, "freetrain.world.structs.StationListenerImpl", LegacyRemovalReason.Unresolved, Population,
                         l.Location, population.Id);
                     continue;
                 }
-                var listener = l;
                 var gone = l.StationIds.Where(removed.Contains).ToArray();
                 if (gone.Length > 0)
                 {
@@ -899,7 +1112,7 @@ public static class LegacyImportCascade
             foreach (var v in model.Voxels)
             {
                 if (removed.Contains(v.SourceId) && !bareGround.Contains(v.SourceId)) continue;
-                if (fenceHosted.Contains(v.SourceId)) continue;
+                if (fenceHosted.Contains(v.SourceId) || trimmed.Contains(v.SourceId)) continue;
                 if (bareGround.Contains(v.SourceId))
                 {
                     voxels.Add(v with { Kind = LegacyVoxelKind.LandProperty, TypeName = LandPropertyType, OwnerId = null });
@@ -974,7 +1187,7 @@ public static class LegacyImportCascade
         }
 
         /// <summary>The references left: a removed holder's go; bare ground keeps only its fence slots; cleared
-        /// slots go; a substituted bell names the default bell.</summary>
+        /// slots go; a substituted reference names its substitute.</summary>
         private IReadOnlyList<LegacyContributionReference> Contributions() => model.Contributions
             .Where(r => !cleared.Contains((r.HolderId, r.Slot)))
             .Where(r => bareGround.Contains(r.HolderId) || fenceHosted.Contains(r.HolderId)

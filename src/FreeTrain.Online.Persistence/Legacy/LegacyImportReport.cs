@@ -26,7 +26,8 @@ public enum LegacyReportOutcome
     Omitted,
     /// <summary>Installed, but the port cannot take its definition in this role (P10-06 revalidation): removed.</summary>
     Incompatible,
-    /// <summary>A departure bell replaced by the bundled default bell (D1).</summary>
+    /// <summary>A departure bell replaced by the bundled default bell (D1), or an object or train replaced by a similar
+    /// one (opt-in, <see cref="LegacySubstitutionOptions"/>).</summary>
     Substituted,
 }
 
@@ -85,6 +86,10 @@ public sealed record LegacyReportDropped(string? Bgm, string? BgmName, string? B
 /// <summary>Kept track that ends at ExAV's map edge but short of the actual one: how many track voxels, and samples.</summary>
 public sealed record LegacyReportOldEdge(int Tracks, IReadOnlyList<LegacyLocation> Locations);
 
+/// <summary>An opt-in substitution: <see cref="Instances"/> objects of <see cref="Id"/> became <see cref="TargetId"/>.
+/// <see cref="Name"/> is null for an ID no known plugin set has. A train counts once, whatever its cars.</summary>
+public sealed record LegacyReportSubstitution(LegacyObjectKind Kind, string Id, LegacyHintName? Name, string TargetId, LegacyHintName TargetName, int Instances);
+
 public sealed class LegacyImportReport
 {
     public const int SchemaVersion = 1;
@@ -105,6 +110,12 @@ public sealed class LegacyImportReport
     public required IReadOnlyList<LegacyReportCount> Removed { get; init; }
     /// <summary>Objects removed with what they depended on (reason <see cref="LegacyRemovalReason.Cascade"/>), by kind.</summary>
     public required IReadOnlyList<LegacyReportCount> Dependants { get; init; }
+    /// <summary>Objects replaced because the import was asked to, by kind; null when none were.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<LegacyReportCount>? Substituted { get; init; }
+    /// <summary>What each of them became, by kind, then ID; null when none were.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<LegacyReportSubstitution>? Substitutions { get; init; }
     public required IReadOnlyList<LegacyReportOtherRemoval> OtherRemovals { get; init; }
     public required IReadOnlyList<LegacyReportCount> Adjustments { get; init; }
     public required IReadOnlyList<LegacyReportPlugin> Plugins { get; init; }
@@ -165,8 +176,10 @@ public sealed class LegacyImportReport
             }
         }
 
+        var substituted = plan.Substitutions.Select(s => (s.HolderId, s.Id)).ToHashSet();
         var incompatibleHolders = plan.Incompatible.Select(i => (i.HolderId, i.Id)).ToHashSet();
-        foreach (var o in resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted && !incompatibleHolders.Contains((o.Reference.HolderId, o.Reference.Id))))
+        foreach (var o in resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted && !incompatibleHolders.Contains((o.Reference.HolderId, o.Reference.Id)) &&
+            !substituted.Contains((o.Reference.HolderId, o.Reference.Id))))
             Add(LegacyReportOutcome.Omitted, o.Reference.Family, o.Reference.Id, o.Reference.HolderId);
         // A bell the resolver gave the default bell but the port does not bind is removed instead (no default bell).
         foreach (var r in plan.Removals.Where(r => r is { Kind: LegacyObjectKind.Bell, Reason: LegacyRemovalReason.Unresolved, Contribution: not null }))
@@ -174,10 +187,10 @@ public sealed class LegacyImportReport
         var referenced = resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted).Select(o => o.Reference.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var p in resolution.Populations.Where(p => !p.Resolution.Kept && !referenced.Contains(p.Resolution.Id)))
             Add(LegacyReportOutcome.Omitted, PopulationFamily, p.Resolution.Id, p.ListenerId);
-        var substituted = plan.Substitutions.Select(s => (s.HolderId, s.Id)).ToHashSet();
+        var misfits = plan.Incompatible.GroupBy(i => (i.HolderId, i.Id)).ToDictionary(g => g.Key, g => g.First().Detail);
         foreach (var s in plan.Substitutions)
-            Add(LegacyReportOutcome.Substituted, s.Family, s.Id, s.HolderId,
-                s.Reason == LegacyRemovalReason.Incompatible ? "installed, but the port binds no such bell" : null);
+            Add(LegacyReportOutcome.Substituted, s.Family, s.Id, s.HolderId, s.Kind is not null ? misfits.GetValueOrDefault((s.HolderId, s.Id))
+                : s.Reason == LegacyRemovalReason.Incompatible ? "installed, but the port binds no such bell" : null);
         var targetPacks = resolution.Outcomes.GroupBy(o => o.Resolution.Id, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Select(o => o.Resolution.PackId).FirstOrDefault(p => p is not null), StringComparer.Ordinal);
         foreach (var i in plan.Incompatible.Where(i => !substituted.Contains((i.HolderId, i.Id))))
@@ -235,6 +248,16 @@ public sealed class LegacyImportReport
 
         var primary = new[] { LegacyRemovalReason.Unresolved, LegacyRemovalReason.Incompatible };
         var other = new[] { LegacyRemovalReason.Detached, LegacyRemovalReason.NoCompletion, LegacyRemovalReason.UnknownPlacedType, LegacyRemovalReason.UnexpectedLayout };
+        // Opt-in substitutions; the cars of a train go with it, and the slots of one station count once.
+        var hints = LegacySubstitutionHints.Shipped;
+        var replaced = plan.Substitutions.Where(s => s.Kind is { } kind && !(kind == LegacyObjectKind.Train && s.PartOf is not null)).ToArray();
+        var substitutions = replaced.GroupBy(s => (Kind: s.Kind!.Value, s.Id, s.TargetId))
+            .OrderBy(g => g.Key.Kind).ThenBy(g => g.Key.Id, StringComparer.Ordinal).ThenBy(g => g.Key.TargetId, StringComparer.Ordinal)
+            .Select(g => new LegacyReportSubstitution(g.Key.Kind, g.Key.Id, hints.Name(g.Key.Id), g.Key.TargetId,
+                hints.Name(g.Key.TargetId) ?? new(g.First().TargetName, null), g.Count())).ToArray();
+        // A voxel's fences are counted one by one, as in the removals.
+        var substitutedKinds = replaced.GroupBy(s => s.Kind!.Value).OrderBy(g => g.Key).Select(g => new LegacyReportCount(g.Key.ToString(),
+            g.Key == LegacyObjectKind.Fence ? g.Count() : g.Select(s => s.PartOf ?? s.HolderId).Distinct().Count())).ToArray();
         var w = plan.World;
         var bgm = model.Dropped.CurrentBgmContribution;
         return new LegacyImportReport
@@ -261,6 +284,8 @@ public sealed class LegacyImportReport
             // A bell substituted for want of a default is not a removal of content; bells without one are.
             Removed = CountKinds(plan.Removals.Where(r => primary.Contains(r.Reason))),
             Dependants = CountKinds(plan.Removals.Where(r => r.Reason == LegacyRemovalReason.Cascade)),
+            Substituted = substitutedKinds.Length > 0 ? substitutedKinds : null,
+            Substitutions = substitutions.Length > 0 ? substitutions : null,
             OtherRemovals = other.Select(reason => (reason, rows: plan.Removals.Where(r => r.Reason == reason).ToArray()))
                 .Where(x => x.rows.Length > 0)
                 .Select(x => new LegacyReportOtherRemoval(x.reason, CountKinds(x.rows),
@@ -363,6 +388,7 @@ public sealed class LegacyImportReport
             ("incompatible", Totals.IdsIncompatible), ("substituted", Totals.IdsSubstituted)));
         Line("  " + t.Format("import/references", ("references", Totals.References), ("found", Totals.ResolvedReferences), ("kept", Totals.KeptReferences)));
         Line("  " + t.Format("import/kept", ("counts", t.Counts(Kept.Where(c => c.Count > 0).Select(c => (t.Name("kept", c.Key), c.Count))))));
+        if (Substituted is not null) Line("  " + t.Format("import/substituted", ("counts", Kinds(Substituted))));
         if (Removed.Count > 0) Line("  " + t.Format("import/removed", ("counts", Kinds(Removed))));
         if (Dependants.Count > 0) Line("  " + t.Format("import/dependants", ("counts", Kinds(Dependants))));
         if (!Partial) Line("  " + t["import/complete"]);
@@ -371,6 +397,22 @@ public sealed class LegacyImportReport
             var at = string.Join(", ", edge.Locations) + (edge.Tracks > edge.Locations.Count ? ", …" : "");
             Line("  " + t.Format("import/oldEdge", ("count", edge.Tracks), ("locations", at), app));
             Line("    " + t.Format("import/oldEdgeHelp", app));
+        }
+
+        // Hint names hold the pair a plugin declares; an unknown ID has only its ID.
+        string SourceName(LegacyReportSubstitution s) => s.Name?.For(locale) ?? index.Name(s.Id, locale);
+        if (Substitutions is not null)
+        {
+            Line();
+            Line(t["import/substitutions"]);
+            Line(t["import/substitutionsHelp"]);
+            foreach (var kind in Substitutions.GroupBy(s => s.Kind))
+            {
+                Line("  " + t.Name("kind", kind.Key.ToString()) + ":");
+                // Colours and variants of one plugin share its name.
+                foreach (var row in kind.GroupBy(s => (From: SourceName(s), To: s.TargetName.For(locale) ?? s.TargetId)))
+                    Line($"    {row.Key.From} → {row.Key.To}" + (row.Sum(s => s.Instances) is > 1 and var n ? $" ×{t.N(n)}" : ""));
+            }
         }
 
         if (Plugins.Count > 0)
@@ -400,8 +442,15 @@ public sealed class LegacyImportReport
                     Line("     ID: " + string.Join(", ", e.Ids.Select(i => i.Instances > 1 && e.Ids.Count > 1 ? $"{i.Id} ×{t.N(i.Instances)}" : i.Id)));
                     if (e.Locations.Count > 0)
                         Line("     " + t.Format("import/at", ("locations", string.Join(", ", e.Locations.Select(l => l.ToString())) + (e.Instances > e.Locations.Count ? ", …" : ""))));
-                    if (e.Outcome == LegacyReportOutcome.Substituted)
+                    if (e.Outcome == LegacyReportOutcome.Substituted && e.Family == LegacyContributionResolver.BellFamily)
                         Line("     " + t.Format("import/defaultBell", ("name", index.Name(LegacyContributionResolver.DefaultBellId, locale))));
+                    else if (e.Outcome == LegacyReportOutcome.Substituted)
+                    {
+                        var ids = e.Ids.Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
+                        var names = (Substitutions ?? []).Where(s => ids.Contains(s.Id)).Select(s => s.TargetName.For(locale) ?? s.TargetId).Distinct(StringComparer.Ordinal).ToArray();
+                        // Cars whose train type is another plugin's.
+                        Line("     " + (names.Length > 0 ? t.Format("import/replacedBy", ("names", t.List(names))) : t["import/replacedWithTrain"]));
+                    }
                     if (e.Outcome == LegacyReportOutcome.Incompatible && e.PackIds.Count > 0)
                         Line("     " + t.Format("import/installedIn", ("packs", string.Join(", ", e.PackIds))));
                     foreach (var d in e.Details) Line("     " + t.Format("import/detail", ("detail", d)));
@@ -478,22 +527,23 @@ public sealed record LegacyImportAnalysis(LegacyWorldModel Model, LegacyResoluti
     /// <param name="catalog">The bundled catalog and the enabled packs (what the import may resolve to).</param>
     /// <param name="definitions">The port definitions of the profile the import loads into.</param>
     /// <param name="installed">Packs installed on the server but not enabled for the world; named in the report.</param>
+    /// <param name="substitutes">Similar definitions to use for missing ones, when the player asked for them.</param>
     /// <param name="progress">Called with the phase name (read, map, resolve, cascade, report) as each phase starts.</param>
     /// <param name="cancellation">Checked between phases; the analysis replaces nothing, so stopping is always safe.</param>
     public static LegacyImportAnalysis Run(byte[] data, string? fileName, LegacyContributionCatalog catalog, LegacyPortDefinitions definitions,
         LegacyContributionCatalog? installed = null, LegacyIdentityIndex? index = null, LegacyReadLimits? limits = null,
-        Action<string>? progress = null, CancellationToken cancellation = default)
+        Action<string>? progress = null, CancellationToken cancellation = default, LegacySubstitutes? substitutes = null)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return Run(new MemoryStream(data, writable: false), fileName, catalog, definitions, installed, index, limits, progress, cancellation);
+        return Run(new MemoryStream(data, writable: false), fileName, catalog, definitions, installed, index, limits, progress, cancellation, substitutes: substitutes);
     }
 
     /// <param name="stream">The whole save, seekable; it is decoded as it is read and never held in memory.</param>
     /// <param name="mapped">Called once the world's size is known; may throw to stop the import.</param>
-    /// <inheritdoc cref="Run(byte[], string?, LegacyContributionCatalog, LegacyPortDefinitions, LegacyContributionCatalog?, LegacyIdentityIndex?, LegacyReadLimits?, Action{string}?, CancellationToken)"/>
+    /// <inheritdoc cref="Run(byte[], string?, LegacyContributionCatalog, LegacyPortDefinitions, LegacyContributionCatalog?, LegacyIdentityIndex?, LegacyReadLimits?, Action{string}?, CancellationToken, LegacySubstitutes?)"/>
     public static LegacyImportAnalysis Run(Stream stream, string? fileName, LegacyContributionCatalog catalog, LegacyPortDefinitions definitions,
         LegacyContributionCatalog? installed = null, LegacyIdentityIndex? index = null, LegacyReadLimits? limits = null,
-        Action<string>? progress = null, CancellationToken cancellation = default, Action<LegacyWorldModel>? mapped = null)
+        Action<string>? progress = null, CancellationToken cancellation = default, Action<LegacyWorldModel>? mapped = null, LegacySubstitutes? substitutes = null)
     {
         progress?.Invoke("read");
         var world = LegacyImport.Read(stream, fileName, limits);
@@ -503,7 +553,7 @@ public sealed record LegacyImportAnalysis(LegacyWorldModel Model, LegacyResoluti
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("resolve");
         var resolution = LegacyContributionResolver.Resolve(model, catalog, index);
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("cascade");
-        var plan = LegacyImportCascade.Apply(model, resolution, definitions);
+        var plan = LegacyImportCascade.Apply(model, resolution, definitions, substitutes);
         cancellation.ThrowIfCancellationRequested(); progress?.Invoke("report");
         var report = LegacyImportReport.Create(LegacyReportSource.From(stream, fileName, world), model, resolution, plan, installed, index);
         return new(model, resolution, plan, report);

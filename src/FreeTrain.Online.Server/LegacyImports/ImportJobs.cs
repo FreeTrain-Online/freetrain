@@ -1,3 +1,4 @@
+using FreeTrain.Online.Persistence.Legacy;
 using System.Security.Cryptography;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Session;
@@ -46,7 +47,7 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
     public LegacyImportOptions Options => options;
     internal bool Working => active is not null;
 
-    public async Task<ImportJobMeta> Create(string fileName, long sizeBytes, string locale, int maximumMapCells)
+    public async Task<ImportJobMeta> Create(string fileName, long sizeBytes, string locale, int maximumMapCells, LegacySubstitutionOptions? substitute = null)
     {
         if (sizeBytes > Math.Min(options.MaximumBytes, SaveCodec.MaximumBytes)) throw new ImportJobException("saveTooLarge", 413);
         await gate.WaitAsync();
@@ -56,7 +57,8 @@ public sealed class ImportJobs(IImportStagingStore store, IImportJobRunner runne
             foreach (var previous in await store.List()) await store.Delete(previous);
             await EndReview();
             var now = DateTimeOffset.UtcNow;
-            var meta = new ImportJobMeta(Guid.CreateVersion7().ToString("N"), fileName, sizeBytes, locale, options.MaximumBytes, maximumMapCells, now, now + options.Retention);
+            var meta = new ImportJobMeta(Guid.CreateVersion7().ToString("N"), fileName, sizeBytes, locale, options.MaximumBytes, maximumMapCells, now, now + options.Retention)
+                { Substitute = substitute ?? LegacySubstitutionOptions.None };
             await store.Create(meta);
             return meta;
         }

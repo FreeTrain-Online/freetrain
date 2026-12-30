@@ -46,6 +46,42 @@ for (const { label, path, size: [width, height], missing } of acceptanceSamples)
   });
 }
 
+test('missing objects are substituted only when the Owner asks', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await ready(page);
+  await openPanel(page, 'saves');
+  const input = page.getByLabel('Upload save', { exact: true });
+  const question = page.getByRole('dialog', { name: 'Stop the game for this import?' });
+  const trains = question.getByRole('checkbox', { name: 'Substitute trains' }), objects = question.getByRole('checkbox', { name: 'Substitute immobile objects' });
+  const preview = page.getByRole('dialog', { name: 'Import this game?' });
+  const sample = '../tests/fixtures/legacy-samples/freetrainex-20050903.ftgt';
+
+  await input.setInputFiles(sample);
+  await expect(trains).not.toBeChecked();
+  await objects.check();
+  await startImport(page);
+  await expect(preview.getByRole('heading', { name: 'Substituted' })).toBeVisible({ timeout: 30_000 });
+  await preview.getByRole('button', { name: 'Cancel' }).click();
+  await ready(page);
+
+  // The choice is made for each file.
+  await input.setInputFiles(sample);
+  await expect(objects).not.toBeChecked();
+  await startImport(page);
+  await expect(preview).toContainText('Kept', { timeout: 30_000 });
+  await expect(preview.getByRole('heading', { name: 'Substituted' })).toHaveCount(0);
+  await preview.getByRole('button', { name: 'Cancel' }).click();
+  await ready(page);
+
+  await input.setInputFiles(sample);
+  await trains.check(); await objects.check();
+  await startImport(page);
+  await preview.getByRole('button', { name: 'Import', exact: true }).click({ timeout: 30_000 });
+  const report = page.getByRole('dialog', { name: 'Import report' }).getByRole('textbox', { name: 'Import report' });
+  await expect(report).toHaveValue(/Substituted objects and trains[\s\S]*stations:\n.+ → /, { timeout: 60_000 });
+});
+
 test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a downloaded backup', async ({ page, worldServer, sessions }) => {
   const sample = '../tmp/000-001-sample-save/データ０１.ftgd';
   test.skip(!existsSync(sample), 'Requires the local ExAV 0.4 owner sample');

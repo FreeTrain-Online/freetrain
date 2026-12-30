@@ -49,7 +49,7 @@ Deno.test('an import uploads once, follows its progress across a lost connection
   [`GET /${id}/events`]: [() => lines({ progress: { phase: 'read', fraction: 0.1 } }), offline, () => lines({ progress: { phase: 'map', fraction: 0.2 } }, { result: { digest: 'd' } })],
 }, async calls => {
   const module = await page(), phases: string[] = [];
-  const run = module.startImport(file(), '1', 'en', 1024, 0);
+  const run = module.startImport(file(), '1', 'en', 1024, { trains: false, objects: true }, 0);
   run.onprogress = progress => phases.push(progress.phase);
   assert((await run.result).digest === 'd');
   assert(phases.join() === 'upload,read,map', phases.join());
@@ -93,7 +93,7 @@ Deno.test('cancelling deletes the job, also while a confirmation still holds it'
   [`GET /${id}/events`]: [() => new Response(new ReadableStream({ start(stream) { cancelled = () => stream.error(new Error('aborted')); } }))],
   [`DELETE /${id}`]: [() => new Response(null, { status: 409 }), gone],
 }, async calls => {
-  const module = await page(), run = module.startImport(file(), '1', 'en', 1024, 0);
+  const module = await page(), run = module.startImport(file(), '1', 'en', 1024, { trains: false, objects: true }, 0);
   while (!cancelled) await settle();
   run.controller.abort(); cancelled();
   await rejects(run.result, 'importCancelled');
@@ -118,16 +118,16 @@ Deno.test('a confirmation keeps the job only when it can be tried again', async 
 
 Deno.test('a file that is too large, a busy server and a failed upload are refused in their own words', async () => {
   await withServer({}, async calls => {
-    await rejects((await page()).startImport(file(), '1', 'en', 1).result, 'legacySaveTooLarge');
+    await rejects((await page()).startImport(file(), '1', 'en', 1, { trains: false, objects: true }).result, 'legacySaveTooLarge');
     assert(calls.length === 0);
   });
   await withServer({ 'POST ': [() => Response.json({ code: 'queueFull', activeJobId: id }, { status: 409 })] }, async () => {
     const module = await page();
-    await rejects(module.startImport(file(), '1', 'en', 1024).result, 'importBusy');
+    await rejects(module.startImport(file(), '1', 'en', 1024, { trains: false, objects: true }).result, 'importBusy');
     assert(!module.pendingImport());
   });
   await withServer({ 'POST ': [created], [`DELETE /${id}`]: [gone] }, async calls => {
-    await rejects((await page()).startImport(file(), '1', 'en', 1024).result, 'importInterrupted');
+    await rejects((await page()).startImport(file(), '1', 'en', 1024, { trains: false, objects: true }).result, 'importInterrupted');
     assert(calls.includes(`DELETE /${id}`));
   }, 503);
 });

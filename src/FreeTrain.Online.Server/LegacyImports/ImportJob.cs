@@ -53,7 +53,11 @@ internal sealed class ImportJobStateConverter() : JsonStringEnumConverter<Import
 /// <summary>What a worker needs besides the input. The limits travel with the job, so a worker needs no
 /// server configuration.</summary>
 public sealed record ImportJobMeta(string JobId, string FileName, long SizeBytes, string Locale, long MaximumBytes, int MaximumMapCells,
-    DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
+    DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt)
+{
+    /// <summary>What the Owner allowed to be replaced by something similar.</summary>
+    public LegacySubstitutionOptions Substitute { get; init; } = LegacySubstitutionOptions.None;
+}
 
 /// <summary>The one mutable part of a job. The server writes it until the job is queued, then the worker.</summary>
 public sealed record ImportJobStatus(ImportJobState State, string? SourceSha256 = null, string? Phase = null, int Step = 0, int Steps = 0,
@@ -63,7 +67,11 @@ public sealed record ImportJobStatus(ImportJobState State, string? SourceSha256 
 /// worker's own; a server with other code or content must not load the save.</summary>
 public sealed record ImportJobResult(string Digest, JsonElement Report, string Text, IReadOnlyList<LegacyReportCount> Kept,
     IReadOnlyList<LegacyReportCount> Removed, bool Importable, long SaveBytes, string SaveSha256, string ServerBuild, string CatalogHash,
-    JsonElement Notes);
+    JsonElement Notes)
+{
+    /// <summary>Objects replaced by similar ones, by kind; empty unless the Owner allowed it.</summary>
+    public IReadOnlyList<LegacyReportCount> Substituted { get; init; } = [];
+}
 
 public static class ImportJobIdentity
 {
