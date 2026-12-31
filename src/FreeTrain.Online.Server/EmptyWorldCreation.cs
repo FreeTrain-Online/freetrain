@@ -5,7 +5,7 @@ using FreeTrain.Online.Persistence;
 
 namespace FreeTrain.Online.Server;
 
-public sealed record EmptyPreviewRequest(string Name, WorldDimensions Dimensions, int WaterLevel, long Epoch, long Revision);
+public sealed record EmptyPreviewRequest(string Name, WorldDimensions Dimensions, int WaterLevel, long Epoch, long Revision, string? Author = null);
 public sealed record EmptyCommitRequest(Guid Id, string RequestHash, string CandidateHash, long Epoch, long Revision);
 public sealed partial class NetworkSession
 {
@@ -31,7 +31,7 @@ public sealed partial class NetworkSession
                 WorldCreationCapabilities.EmptyReady(), input.Epoch, input.Revision, participant, lease.Reservation);
             started = await begin.WaitAsync(timeout.Token);
             var bytes = await Task.Run(() => capturedHost.PrepareCreation(new TerrainSessionState(
-                TerrainWorld.Empty((EmptyWorldRequest)started.Request, TerrainProfiles.Active), TerrainProvenance.From(started.Request)), timeout.Token), timeout.Token);
+                TerrainWorld.Empty((EmptyWorldRequest)started.Request, TerrainProfiles.Active).WithInfo(WorldInfo.Entered(input.Name, input.Author, null)), TerrainProvenance.From(started.Request)), timeout.Token), timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
             Task<EmptyCandidateRead> complete;
             lock (gate) complete = capturedHost.CompletePreparedCreation(started, bytes, participant);

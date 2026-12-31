@@ -5,7 +5,7 @@ using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Server;
 
-public sealed record HeightmapPreviewOptions(string Name, WorldDimensions Dimensions, int WaterLevel, long Epoch, long Revision, string? Provider = null);
+public sealed record HeightmapPreviewOptions(string Name, WorldDimensions Dimensions, int WaterLevel, long Epoch, long Revision, string? Provider = null, string? Author = null);
 public sealed partial class NetworkSession
 {
     // Reserve before reading an upload. Slow clients and decoders share the same four slots.
@@ -57,7 +57,7 @@ public sealed partial class NetworkSession
             lock (gate) { CheckConnection(); beginning = capturedHost.BeginHeightmap(request, content, input.Epoch, input.Revision, participant, lease.Reservation); }
             started = await beginning.WaitAsync(cancellation);
             var stateBytes = await Task.Run(() => capturedHost.PrepareCreation(new TerrainSessionState(
-                HeightmapTerrain.Create(request, decoded.Raster, TerrainProfiles.Active, cancellation), TerrainProvenance.From(request)), cancellation), cancellation);
+                HeightmapTerrain.Create(request, decoded.Raster, TerrainProfiles.Active, cancellation).WithInfo(WorldInfo.Entered(input.Name, input.Author, null)), TerrainProvenance.From(request)), cancellation), cancellation);
             cancellation.ThrowIfCancellationRequested();
             Task<EmptyCandidateRead> complete;
             lock (gate) { CheckConnection(); complete = capturedHost.CompletePreparedCreation(started, stateBytes, participant); }

@@ -253,6 +253,7 @@
           <dl class="details">
             {#if preview}
               <div><dt>{text.worldName}</dt><dd>{preview.name?.trim() || text.unnamedWorld}</dd></div>
+              {#if preview.author}<div><dt>{text.worldAuthor}</dt><dd>{preview.author}</dd></div>{/if}
               <div><dt>{text.saveDimensions}</dt><dd>{preview.width} × {preview.height} × {preview.levels}</dd></div>
               {#if preview.cash != null}<div><dt>{text.cash}</dt><dd>{formatMoney(preview.cash, locale)}</dd></div>{/if}
               {#if preview.absoluteMinute != null}<div><dt>{text.time}</dt><dd>{formatGameTime(preview.absoluteMinute, locale, true)}</dd></div>{/if}
@@ -264,6 +265,7 @@
             {/if}
           </dl>
         </div>
+        {#if preview?.description}<ScrollFrame style="margin-block-start:6px" watch={preview.description}><p class="save-description">{preview.description}</p></ScrollFrame>{/if}
         {#if !preview}<p class="hint">{text.saveDetailsUnavailable}</p>{/if}
       {:else}
         <p class="hint">{text.saveSlotEmpty}</p>
@@ -370,6 +372,7 @@
   .save-preview dl { flex: 1 1 200px; margin: 0; }
   .save-preview dt { flex-shrink: 0; max-inline-size: 45%; }
   .save-preview dd { text-align: end; }
+  .save-details .save-description { max-block-size: 9em; overflow: auto; white-space: pre-line; overflow-wrap: anywhere; }
   .upload-field { margin-block-end: 4px; }
   #upload-save-help { margin-block-start: 0; }
   [data-testid="save-feedback"]:empty { margin: 0; }

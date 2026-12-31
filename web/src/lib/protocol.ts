@@ -14,6 +14,7 @@ import {patchMixed,snapshotRead,type SnapshotRead as Snapshot} from './live-mixe
 import type { ReadState } from './session-client.ts';
 import { IncompatibleWorldError, isReferenceWorld, isTerrainWorld, isMixedWorld, sameIdentity, supportedIdentity, validSnapshot, shareSnapshotValidation } from './world-identity.ts';
 import { maximumGameMinute } from './game-time.ts';
+import { validWorldInfo, withWorldInfo } from './world-info.ts';
 import { terrainById, validTerrainDelta, shareTerrainValidation, shareIdOrder } from './terrain-state.ts';
 const validatedReads=new WeakSet<object>();
 const ajv = new Ajv({ strict: true });
@@ -234,7 +235,7 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
   if(delta.entities&&(new Set(delta.entities.map(e=>e.id)).size!==delta.entities.length||
     delta.entities.some(e=>delta.removed.entityIds?.includes(e.id))))return;
   if(terrain) {
-    if(!state.terrain||!delta.terrain||BigInt(delta.terrain.nextEntityId)<BigInt(state.terrain.nextEntityId)||
+    if(!state.terrain||!delta.terrain||delta.terrain.info&&!validWorldInfo(delta.terrain.info)||BigInt(delta.terrain.nextEntityId)<BigInt(state.terrain.nextEntityId)||
       BigInt(delta.terrain.geometryRevision)<BigInt(state.terrain.geometryRevision)||
       new Set(delta.terrain.cells.map(c=>c.index)).size!==delta.terrain.cells.length||
       delta.terrain.cells.some(c=>c.index>=state.terrain!.cells.length)||
@@ -276,7 +277,8 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     if(BigInt(delta.tick)<0n||BigInt(delta.tick)>maximumGameMinute||delta.cash!==(mixed?state.cash:'0')||typeof delta.paused!=='boolean')return;
     if(mixed&&(nextMixed!==state.mixed||
       state.mixed?.queue?.pending.some(a=>BigInt(a.dueMinute)<=BigInt(delta.tick))))return;
-    const next=immutable({...state,revision:delta.revision,tick:delta.tick,paused:delta.paused,haltReason:delta.haltReason,cash:delta.cash,trainMotion,...(delta.playbackRate !== undefined || state.playbackRate !== undefined ? {playbackRate:delta.playbackRate ?? 1} : {})});
+    const info=delta.terrain.info,renamed=info?{terrain:withWorldInfo(state.terrain,info)}:{};
+    const next=immutable({...state,...renamed,revision:delta.revision,tick:delta.tick,paused:delta.paused,haltReason:delta.haltReason,cash:delta.cash,trainMotion,...(delta.playbackRate !== undefined || state.playbackRate !== undefined ? {playbackRate:delta.playbackRate ?? 1} : {})});
     shareTerrainValidation(state,next);shareSnapshotValidation(state,next);validatedReads.add(next);return next;
   }
   function merge<T>(before: readonly T[], changed: readonly T[], removed: readonly string[], key: (item: T) => string): T[] {
@@ -309,7 +311,8 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
   const terrainCells=terrain&&delta.terrain!.cells.length?state.terrain!.cells.slice():undefined;
   if(terrainCells){for(const c of delta.terrain!.cells)terrainCells[c.index]=Object.freeze({ground:c.ground,surface:c.surface});recordImmutable(terrainCells);}
 
-  const terrainState=terrain?{...state.terrain!,...delta.terrain!,
+  const {info,...terrainFields}=delta.terrain??{};
+  const terrainState=terrain?{...(info?withWorldInfo(state.terrain!,info):state.terrain!),...terrainFields,
     cells:delta.terrain!.cells.length?terrainCells!:state.terrain!.cells,
     occupants:terrainMerge(state.terrain!.occupants,delta.terrain!.occupants,delta.removed.entityIds!,o=>o.entityId)}:undefined;
   const next={ ...state, ...(mixed?{mixed:nextMixed}:{}), ...(terrainState?{terrain:terrainState}:{}), revision: delta.revision, tick: delta.tick, paused: delta.paused, haltReason: delta.haltReason, cash: delta.cash, trainMotion, ...(delta.playbackRate !== undefined || state.playbackRate !== undefined ? {playbackRate:delta.playbackRate ?? 1} : {}),

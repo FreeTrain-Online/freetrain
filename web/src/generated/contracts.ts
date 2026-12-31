@@ -334,6 +334,11 @@ export type CommandPayload =
       bell: Definition;
     }
   | {
+      kind: "configureWorldInfo";
+      expected: WorldInfo;
+      info: WorldInfo;
+    }
+  | {
       kind: "editStationBuilding";
       query: StationBuildingQuery;
       expectedCost: Money;
@@ -581,6 +586,14 @@ export interface VoxelMember {
 }
 export interface Terrain {
   name: string;
+  /**
+   * Who made the world; absent when unknown.
+   */
+  author?: string;
+  /**
+   * Free text about the world, with line feeds; absent when empty.
+   */
+  description?: string;
   waterLevel: number;
   constructionMode: boolean;
   geometryRevision: Counter;
@@ -2306,6 +2319,20 @@ export interface CitySettingsValues {
    */
   balancedGrowth?: boolean;
 }
+/**
+ * The world's name, author and description as a whole.
+ */
+export interface WorldInfo {
+  name: string;
+  /**
+   * Who made the world; absent when unknown.
+   */
+  author?: string;
+  /**
+   * Free text about the world, with line feeds; absent when empty.
+   */
+  description?: string;
+}
 export interface StationBuildingQuery {
   expectedWorldEpoch: Counter;
   expectedGeometryRevision: Counter;
@@ -2573,6 +2600,7 @@ export interface Removed {
   entityIds?: EntityId[];
 }
 export interface TerrainDelta {
+  info?: WorldInfo;
   waterLevel: number;
   constructionMode: boolean;
   geometryRevision: Counter;

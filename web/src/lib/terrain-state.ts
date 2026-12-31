@@ -5,6 +5,7 @@ import type { Definition, TerrainOccupant, SpatialEntity, Delta } from '../gener
 import { WorldSpace, offset } from './map-geometry.ts';
 import { maximumGameMinute } from './game-time.ts';
 import { isImmutable, sameExcept } from './immutable-sharing.ts';
+import { validWorldInfo } from './world-info.ts';
 export const terrainProfile = profile;
 const sameDefinition=(a:Definition,b:Definition)=>a.packId===b.packId&&a.contributionId===b.contributionId&&a.recipeId===b.recipeId;
 
@@ -49,10 +50,11 @@ export function validTerrain(read:Snapshot,tunnelCorners:ReadonlyMap<number,numb
     t.cells.length!==w*h||t.occupants.length>2*w*h||read.entities.length!==t.occupants.length||
     t.waterLevel>=z||t.cells.some(c=>c.ground>=z)||BigInt(t.geometryRevision)>BigInt(read.revision)||
     BigInt(read.tick)>maximumGameMinute||read.cash!=='0'||read.tracks.length||read.trains.length||read.stations.length||read.buildings.length||
-    /[\u0000-\u001f\u007f-\u009f]/u.test(t.name))return false;
+    !validWorldInfo(t))return false;
+  // The request keeps the name the world was created with; the Owner may have renamed it.
   let request;
   try { request=JSON.parse(t.provenance.requestJson); } catch { return false; }
-  if(request.source!==t.provenance.source||request.Profile!==t.provenance.profile||request.Name!==t.name||
+  if(request.source!==t.provenance.source||request.Profile!==t.provenance.profile||
     request.Dimensions?.H!==w||request.Dimensions?.V!==h||request.Dimensions?.Z!==z)return false;
   const space=new WorldSpace(w,h,z),occupants=new Map<string,TerrainOccupant>();
   for(const o of t.occupants){if(occupants.has(o.entityId))return false;occupants.set(o.entityId,o);}
@@ -134,7 +136,7 @@ export function certifyMixedTerrain(before:Snapshot,read:Snapshot,ids:Iterable<s
  priorTunnels:ReadonlyMap<number,number>,tunnels:ReadonlyMap<number,number>):boolean {
  const original=indexes.get(before),a=before.terrain!,b=read.terrain!;
  if(!original||!isImmutable(before)||before.map!==read.map||a.cells.length!==b.cells.length||BigInt(b.nextEntityId)<BigInt(a.nextEntityId)||
-  !sameExcept(a,b,'cells','occupants','geometryRevision','nextEntityId','waterLevel','constructionMode')||
+  !sameExcept(a,b,'cells','occupants','geometryRevision','nextEntityId','waterLevel','constructionMode','name','author','description')||
   new Set(b.occupants.map(o=>o.entityId)).size!==b.occupants.length)return false;
  const cells:{index:number;ground:number}[]=[];
  if(a.cells!==b.cells)for(let i=0;i<b.cells.length;i++)if(a.cells[i]!==b.cells[i])cells.push({index:i,ground:b.cells[i].ground});

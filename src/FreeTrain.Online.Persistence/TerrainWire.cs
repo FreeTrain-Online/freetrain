@@ -73,6 +73,13 @@ public static class TerrainWire
     public static SpatialEntityRead Entity(SpatialEntity e) => new(e.Id,e.Revision,Definition(e.Definition),
         new(e.Anchor.X,e.Anchor.Y,e.Anchor.Z),e.Footprint.Members.Select(m => new VoxelMemberRead(new(m.Offset.X,m.Offset.Y,m.Offset.Z),m.Transparent)).ToArray(),
         e.Owned,e.SilentlyReclaimable,e.Value);
+    public static WorldInfoRead Info(WorldInfo info) => new(info.Name, info.Author, info.Description);
+    public static WorldInfoRead? InfoChange(SnapshotMessage before, SnapshotMessage after)
+    {
+        if (after.Terrain is not {} t) return null;
+        var info = new WorldInfoRead(t.Name, t.Author, t.Description);
+        return before.Terrain is {} p && new WorldInfoRead(p.Name, p.Author, p.Description) == info ? null : info;
+    }
     public static bool TryDifference(SnapshotMessage before, SnapshotMessage after, out DeltaMessage delta)
     {
         delta = null!;
@@ -82,7 +89,7 @@ public static class TerrainWire
         delta = new(after.WorldEpoch,before.Revision,after.Revision,after.Tick,after.Paused,after.Cash,[],[],[],[],
             new([],[],[],[],same ? [] : b.Removed),after.Ruleset,after.ContentVersion,after.RequiredPacks,
             same ? [] : b.Entities,new(t.WaterLevel,t.ConstructionMode,t.GeometryRevision,t.NextEntityId,
-                same ? [] : b.Cells,same ? [] : b.Occupants));
+                same ? [] : b.Cells,same ? [] : b.Occupants,InfoChange(before,after)));
         return true;
     }
     public static SpatialEntityRead[] Entities(SpatialIndex spatial)
@@ -112,7 +119,7 @@ public static class TerrainWire
         var w = state.World; var p = state.Provenance;
         return new(w.Name, w.WaterLevel, state.ConstructionMode, w.Revision, w.Spatial.NextEntityId,
             new(p.Profile, p.Source, p.RequestHash, p.RequestJson),
-            GeometryFor(w).Cells, GeometryFor(w).Occupants);
+            GeometryFor(w).Cells, GeometryFor(w).Occupants, w.Info.Author, w.Info.Description);
     }
     public static TerrainSessionState Restore(FreeTrain.Online.Contracts.TerrainRead data, MapRead map, TerrainProfile profile,
         SpatialEntityRead[] entities, ClockState clock, bool paused, RandomStreamsState random, long revision)
@@ -121,7 +128,7 @@ public static class TerrainWire
             data.Cells.Select(c => new TerrainCell(c.Ground, Parse<TerrainSurface>(c.Surface))), Spatial(data.NextEntityId, entities),
             data.Occupants.Select(o => new TerrainOccupant(o.EntityId, Parse<TerrainOccupantKind>(o.Kind), new(o.NE, o.SE, o.SW, o.NW),
                 o.Forest is {} f ? new(Definition(f.Definition), f.Trees.Select(t => new TerrainTree(t.X, t.Y, t.Sprite)).ToImmutableArray()) : null,
-                o.CreekConnections)), data.GeometryRevision);
+                o.CreekConnections)), data.GeometryRevision).WithInfo(new(data.Name, data.Author, data.Description));
         var p = data.Provenance;
         return new(world, new(p.Profile, p.Source, p.RequestHash, p.RequestJson), data.ConstructionMode, clock, paused, random, revision);
     }

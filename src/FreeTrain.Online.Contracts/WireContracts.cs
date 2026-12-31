@@ -235,6 +235,7 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(InvestStadiumCommand), "investStadium")]
 [JsonDerivedType(typeof(ConfigureBankruptcyCommand), "configureBankruptcy")]
 [JsonDerivedType(typeof(ConfigureDefaultBellCommand), "configureDefaultBell")]
+[JsonDerivedType(typeof(ConfigureWorldInfoCommand), "configureWorldInfo")]
 [JsonDerivedType(typeof(TradeSubsidiaryCommand), "tradeSubsidiary")]
 [JsonDerivedType(typeof(BorrowBankCommand), "borrowBank")]
 [JsonDerivedType(typeof(DepositBankCommand), "depositBank")]
@@ -316,6 +317,8 @@ public sealed record EditPlatformPropertiesCommand(PlatformPropertiesQuery Query
 // The world's default departure bell (not ExAV), Owner only. Expected is the bell the
 // Owner saw; a different current value is staleRevision.
 public sealed record ConfigureDefaultBellCommand(DefinitionRead Expected, DefinitionRead Bell) : CommandPayload;
+// The world's name, author and description, Owner only. Expected is what the Owner saw.
+public sealed record ConfigureWorldInfoCommand(WorldInfoRead Expected, WorldInfoRead Info) : CommandPayload;
 public sealed record RemovalQuery(long ExpectedWorldEpoch, long ExpectedGeometryRevision, string ExpectedContentVersion,
     PositionRead Position, long ExpectedEntityId, long ExpectedEntityRevision,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PositionRead? End = null,
@@ -345,16 +348,26 @@ public sealed record ForestRead(DefinitionRead Definition, TerrainTreeRead[] Tre
 public sealed record TerrainOccupantRead(long EntityId, string Kind, int NE, int SE, int SW, int NW,
     ForestRead? Forest, int CreekConnections);
 public sealed record TerrainProvenanceRead(string Profile, string Source, string RequestHash, string RequestJson);
+// Name, author and description as a whole: an absent member is an empty one. A terrain delta
+// has it only when it changed.
+public sealed record WorldInfoRead(string Name,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Author = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Description = null);
 public sealed record TerrainRead(string Name, int WaterLevel, bool ConstructionMode, long GeometryRevision,
-    long NextEntityId, TerrainProvenanceRead Provenance, TerrainCellRead[] Cells, TerrainOccupantRead[] Occupants);
+    long NextEntityId, TerrainProvenanceRead Provenance, TerrainCellRead[] Cells, TerrainOccupantRead[] Occupants,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Author = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Description = null);
 public sealed record TerrainCellChangeRead(int Index, int Ground, string Surface);
 public sealed record TerrainDeltaRead(int WaterLevel, bool ConstructionMode, long GeometryRevision, long NextEntityId,
-    TerrainCellChangeRead[] Cells, TerrainOccupantRead[] Occupants);
+    TerrainCellChangeRead[] Cells, TerrainOccupantRead[] Occupants,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorldInfoRead? Info = null);
 
 // Packed actual terrain; byte arrays use canonical base64 in JSON.
 public sealed record PackedTerrainRead(string Encoding, string Name, int WaterLevel, bool ConstructionMode,
     long GeometryRevision, long NextEntityId, TerrainProvenanceRead Provenance,
-    DefinitionRead[] Definitions, byte[] Cells, int OccupantCount, byte[] Occupants);
+    DefinitionRead[] Definitions, byte[] Cells, int OccupantCount, byte[] Occupants,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Author = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Description = null);
 
 // Additive terrain tool contract; durable state uses Save9 / protocol7.
 public sealed record CornerTerrainQuery(long ExpectedWorldEpoch, long ExpectedGeometryRevision, PositionRead Position,

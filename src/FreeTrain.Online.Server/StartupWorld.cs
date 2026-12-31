@@ -48,7 +48,8 @@ public sealed class StartupWorldOptions
             .OrderBy(c => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
                 $"freetrain.startup-forest\n{forestSeed}\n{c.Binding.ContributionId}"))), StringComparer.Ordinal)
             .Take(1).Select(c => c.Binding).ToImmutableArray();
-        var request = new GeneratedWorldRequest(WorldCreationProfile.Id, "New world", new(Width, Height, 24), 4,
+        // No player names this world: without a name, each browser shows its own language's default.
+        var request = new GeneratedWorldRequest(WorldCreationProfile.Id, "", new(Width, Height, 24), 4,
             new(seed, new(ReliefKind.Hills, Hills, 64, 75), coast,
                 water == StartupWater.Lake ? new(1, 3) : new(0, 0),
                 new(water == StartupWater.River

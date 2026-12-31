@@ -653,7 +653,7 @@ public static class NetworkEndpoints
                     !int.TryParse(query["water"], out var water) || !long.TryParse(query["epoch"], out var epoch) || !long.TryParse(query["revision"], out var revision))
                     return Results.BadRequest(new { code = "invalidInput" });
                 var options = new HeightmapPreviewOptions(query["name"].ToString(), new(h, v, z), water, epoch, revision,
-                    query.ContainsKey("provider") ? query["provider"].ToString() : null);
+                    query.ContainsKey("provider") ? query["provider"].ToString() : null, query["author"].ToString());
                 if (!WorldCreationProfile.Validate(new EmptyWorldRequest(WorldCreationProfile.Id, options.Name, options.Dimensions, water)).IsEmpty)
                     return Results.BadRequest(new { code = "invalidInput" });
                 session.Limits.Require(options.Dimensions); // Before the image is read.
@@ -1084,6 +1084,8 @@ public static class NetworkEndpoints
         // P8-08: positive amounts; the session admits only the three offers.
         ConfigureBankruptcyCommand bankruptcy => bankruptcy.ExpectedIncrement > 0 && bankruptcy.Increment > 0,
         ConfigureDefaultBellCommand bell => Bell(bell.Expected) && Bell(bell.Bell),
+        // The session trims, bounds and fences the texts.
+        ConfigureWorldInfoCommand info => info.Expected?.Name != null && info.Info?.Name != null,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},
         AcquireControlCommand acquire => !string.IsNullOrWhiteSpace(acquire.TrainId),
         ReleaseControlCommand release => !string.IsNullOrWhiteSpace(release.TrainId) && !string.IsNullOrWhiteSpace(release.LeaseId),

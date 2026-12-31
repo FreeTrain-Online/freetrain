@@ -3,6 +3,7 @@ import schema from '../../../protocol/schema.json' with {type:'json'};
 import type { Definition, Snapshot, SpatialEntity, Terrain, TerrainTree, TerrainOccupant, StateChunk, WireMessage } from '../generated/contracts.ts';
 import { parseMessageValue, validWireShape } from './protocol.ts';
 import { terrainProfile } from './terrain-state.ts';
+import { worldInfo } from './world-info.ts';
 
 export const stateChunkBytes=48*1024,maximumStateBytes=256*1024*1024;
 export interface PackedTerrain extends Omit<Terrain,'cells'|'occupants'> {
@@ -66,7 +67,7 @@ export function unpackTerrain(p:PackedTerrain,map:Snapshot['map']):{terrain:Terr
     occupants.push(o);
   }
   if(offset!==rows.length)throw new Error('Trailing packed bytes');
-  return {entities,terrain:{name:p.name,waterLevel:p.waterLevel,constructionMode:p.constructionMode,geometryRevision:p.geometryRevision,nextEntityId:p.nextEntityId,provenance:p.provenance,cells:grid,occupants}};
+  return {entities,terrain:{...worldInfo(p),waterLevel:p.waterLevel,constructionMode:p.constructionMode,geometryRevision:p.geometryRevision,nextEntityId:p.nextEntityId,provenance:p.provenance,cells:grid,occupants}};
 }
 
 // One bounded assembly per socket, with no partial publication. A connection reset

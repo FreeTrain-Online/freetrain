@@ -1490,6 +1490,26 @@
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "configureWorldInfo"
+            },
+            "expected": {
+              "$ref": "#/$defs/WorldInfo"
+            },
+            "info": {
+              "$ref": "#/$defs/WorldInfo"
+            }
+          },
+          "required": [
+            "kind",
+            "expected",
+            "info"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "editStationBuilding"
             },
             "query": {
@@ -2589,6 +2609,16 @@
           "type": "string",
           "maxLength": 128
         },
+        "author": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Who made the world; absent when unknown."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Free text about the world, with line feeds; absent when empty."
+        },
         "waterLevel": {
           "type": "integer",
           "minimum": 0,
@@ -2660,10 +2690,37 @@
         "surface"
       ]
     },
+    "WorldInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The world's name, author and description as a whole.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Who made the world; absent when unknown."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Free text about the world, with line feeds; absent when empty."
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
     "TerrainDelta": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "info": {
+          "$ref": "#/$defs/WorldInfo"
+        },
         "waterLevel": {
           "type": "integer",
           "minimum": 0,
@@ -2825,6 +2882,16 @@
         "name": {
           "type": "string",
           "maxLength": 128
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Who made the world; absent when unknown."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Free text about the world, with line feeds; absent when empty."
         },
         "waterLevel": {
           "type": "integer",

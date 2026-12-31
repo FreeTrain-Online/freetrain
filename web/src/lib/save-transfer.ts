@@ -12,6 +12,8 @@ export interface SavePreview {
   trains: number | null;
   stations: number | null;
   thumbnail: SaveThumbnail | null;
+  author?: string | null;
+  description?: string | null;
 }
 export interface SaveSlot { id: string; exists: boolean; updatedAt?: string | null; preview?: SavePreview | null }
 

@@ -75,7 +75,7 @@ public static class SaveCodec
         var packed = new PackedTerrainRead(PackedTerrain.Format, w.Name, w.WaterLevel, state.ConstructionMode,
             w.Revision, w.Spatial.NextEntityId, new(p.Profile,p.Source,p.RequestHash,p.RequestJson),
             w.Profile.Definitions.Select(d => new DefinitionRead(d.Reference.PackId,d.Reference.ContributionId,d.Reference.RecipeId)).ToArray(),
-            [], w.Occupants.Length, []);
+            [], w.Occupants.Length, [], w.Info.Author, w.Info.Description);
         var header = new Document(Version,TerrainProfile.Ruleset,TerrainProfile.ContentVersion,
             w.Profile.Packs.Select(p => new RequiredPackRead(p.Id,p.Version)).ToArray(),
             new(w.Space.HorizontalSize,w.Space.VerticalSize,w.Space.Levels,"hv"),[],state.Clock.Capture(),state.Paused,

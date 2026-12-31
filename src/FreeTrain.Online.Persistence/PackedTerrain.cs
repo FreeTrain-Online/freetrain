@@ -25,7 +25,8 @@ public static class PackedTerrain
         var p = ReferenceEquals(cached.Entities, snapshot.Entities) && ReferenceEquals(cached.Occupants, t.Occupants)
             ? cached.Packed : CaptureSnapshot(snapshot);
         return p with { Name = t.Name, WaterLevel = t.WaterLevel, ConstructionMode = t.ConstructionMode,
-            GeometryRevision = t.GeometryRevision, NextEntityId = t.NextEntityId, Provenance = t.Provenance };
+            GeometryRevision = t.GeometryRevision, NextEntityId = t.NextEntityId, Provenance = t.Provenance,
+            Author = t.Author, Description = t.Description };
     }
     private static PackedTerrainRead CaptureSnapshot(SnapshotMessage snapshot)
     {
@@ -60,7 +61,7 @@ public static class PackedTerrain
             { bytes[offset++] = checked((byte)tree.X); bytes[offset++] = checked((byte)tree.Y); bytes[offset++] = checked((byte)tree.Sprite); }
         }
         return new(Format, t.Name, t.WaterLevel, t.ConstructionMode, t.GeometryRevision, t.NextEntityId,
-            t.Provenance, definitions.ToArray(), cells, t.Occupants.Length, bytes);
+            t.Provenance, definitions.ToArray(), cells, t.Occupants.Length, bytes, t.Author, t.Description);
     }
 
     public static PackedTerrainRead Capture(TerrainSessionState state)
@@ -107,14 +108,15 @@ public static class PackedTerrain
         }
         var p = state.Provenance;
         return new(Format, w.Name, w.WaterLevel, state.ConstructionMode, w.Revision, w.Spatial.NextEntityId,
-            new(p.Profile, p.Source, p.RequestHash, p.RequestJson), definitions.ToArray(), cells, w.Occupants.Length, bytes);
+            new(p.Profile, p.Source, p.RequestHash, p.RequestJson), definitions.ToArray(), cells, w.Occupants.Length, bytes,
+            w.Info.Author, w.Info.Description);
     }
 
     public static TerrainSessionState Restore(this PackedTerrainRead data, MapRead map, TerrainProfile profile, ClockState clock, bool paused,
         RandomStreamsState random, long revision, IReadOnlyDictionary<Location, QuarterCorners>? tunnelBackups = null, IReadOnlyDictionary<string, Action>? clockHandlers = null)
     {
         var (Encoding, Name, WaterLevel, ConstructionMode, GeometryRevision, NextEntityId, Provenance,
-            Definitions, Cells, OccupantCount, Occupants) = data;
+            Definitions, Cells, OccupantCount, Occupants, Author, Description) = data;
         // Bound dimensions/counts/lengths before allocating the expanded graph.
         var request = new EmptyWorldRequest(WorldCreationProfile.Id, Name, new(map.Width, map.Height, map.Levels), WaterLevel);
         if (Encoding != Format || map.CoordinateSystem != "hv" || !WorldCreationProfile.Validate(request).IsEmpty ||
@@ -167,7 +169,8 @@ public static class PackedTerrain
         }
         if (offset != Occupants.Length) throw new JsonException("Trailing packed occupant bytes.");
         var world = new TerrainWorld(profile, Name, request.Dimensions, WaterLevel, cells,
-            new(NextEntityId, entities.MoveToImmutable()), occupants, GeometryRevision, tunnelBackups);
+            new(NextEntityId, entities.MoveToImmutable()), occupants, GeometryRevision, tunnelBackups)
+            .WithInfo(new(Name, Author, Description));
         return new(world, new(Provenance.Profile, Provenance.Source, Provenance.RequestHash, Provenance.RequestJson),
             ConstructionMode, clock, paused, random, revision, clockHandlers);
     }

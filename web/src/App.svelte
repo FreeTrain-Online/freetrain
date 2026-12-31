@@ -57,6 +57,7 @@
   import MusicControls from './MusicControls.svelte';
   import SoundEffectControls from './SoundEffectControls.svelte';
   import DefaultBellSettings from './DefaultBellSettings.svelte';
+  import WorldInfoDialog from './WorldInfoDialog.svelte';
   import GameOverDialog from './GameOverDialog.svelte';
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
@@ -97,7 +98,7 @@
   import { panels, menuBar, menuGroups, menuShortcut, type FleetTab, type SharesTab, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
   import ToolIcon from './ToolIcon.svelte';
-  import { participantLabel } from './lib/participants.ts';
+  import { loginName, participantLabel } from './lib/participants.ts';
   const icon = '/ui/about-freetrain-ol.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): one local sound-effect switch, default on, for the three
@@ -250,7 +251,7 @@
   let catalogTreeOpen = $state(false), catalogReveal = $state(0), buildingCatalog = $state<ReturnType<typeof BuildingCatalog>>();
   let catalogLauncher: HTMLElement | undefined;
   // P9-13: Game → Plugin list (PluginListDialog) or About (AboutDialog).
-  let infoDialog = $state<'plugins' | 'about' | 'manual'>();
+  let infoDialog = $state<'plugins' | 'about' | 'manual' | 'world-info'>();
   let manualStart = $state('');
   const dialogOpen = $derived(!!infoDialog);
   let renderState = $state<'loading' | 'ready' | 'failed'>('loading');
@@ -636,6 +637,7 @@
     return target.kind === 'leave' && saveBusy;
   }
   function menuVisible(item: MenuItem) {
+    if (item.target.kind === 'world-info') return !!read?.terrain;
     return item.target.kind !== 'tool' || map?.availability(item.target.tool) !== 'hidden';
   }
   // A panel's item toggles it, like the old launcher; items for one page of a panel
@@ -683,7 +685,7 @@
     }
     else if (target.kind === 'leave') { menu = undefined; leave(); }
     else if (target.kind === 'download-map') void downloadMap();
-    else if (target.kind === 'plugins' || target.kind === 'about') { map.resetInteraction(); closeMenu(); infoDialog = target.kind; }
+    else if (target.kind === 'plugins' || target.kind === 'about' || target.kind === 'world-info') { map.resetInteraction(); closeMenu(); infoDialog = target.kind; }
   }
   // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.
   function focusMapView() { followingTrainId = undefined; map?.focusMap(); }
@@ -962,7 +964,7 @@
         {:else if panel === 'catalog'}
           <p>{worldHint}</p>
         {:else if panel === 'newWorld'}
-          <EmptyWorldControls contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
+          <EmptyWorldControls creator={loginName(view.participantId)} contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
           <DevScenarioControls locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onmodal={() => map.resetInteraction()}/>
         {:else if panel === 'saves'}
           <SaveControls bind:slot={savedSlot} droppedFile={droppedSave} ondrophandled={() => { droppedSave = undefined; }} onreport={value => { legacyReport = value; }} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
@@ -1038,6 +1040,7 @@
   {#if gameOverShown}<GameOverDialog {text} owner={view.role === 'owner'} onload={() => replaceAfterGameOver('saves')} onnew={() => replaceAfterGameOver('newWorld')} onleave={leaveNow}/>{/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}
+  {#if live && infoDialog === 'world-info'}<WorldInfoDialog {model} {view} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'manual'}<ManualDialog locale={view.locale} src={manualStart} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'about'}<AboutDialog locale={view.locale} onclose={() => { infoDialog = undefined; }} identity={{ app: appName, build: buildIdentity, protocol: protocolVersion, saveFormat: saveFormatVersion,
     world: true, ruleset: read?.ruleset, contentVersion: read?.contentVersion }}/>{/if}

@@ -86,6 +86,20 @@ older client does not know them.
 - Only optional packs declare RoadAccessory contributions. Prepare such a pack again with
   loader 21 or later: one prepared earlier loads, but offers no road accessories.
 
+## World information (additive)
+
+On 31 December 2026 Protocol 20 and Save 16 gained optional fields without new version
+numbers. Deploy the server and web client together: an older client does not know them.
+
+- `author` (up to 128 characters) and `description` (up to 2,000, with line feeds) stand beside
+  `name` in `packedTerrain` and in the live `terrain`. They are absent when empty.
+- `configureWorldInfo` has `expected` (the three texts the Owner saw) and `info`. It is Owner only
+  (`notAuthorized`); different current texts are `staleRevision`. The server trims the texts.
+- A terrain delta carries `info` only when a text changed. It replaces all three: an absent
+  member is an empty one. Only the session revision advances.
+- `provenance.requestJson` keeps the name the world was created with, so it can differ from `name`.
+- The three creation previews accept `author`.
+
 ## Weather (additive, STRETCH-WEATHER)
 
 Protocol 20 and Save 16 gain an optional authoritative weather state without new version

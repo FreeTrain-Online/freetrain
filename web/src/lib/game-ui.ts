@@ -12,7 +12,7 @@ type Descriptor = { labelKey: keyof typeof messages.en; icon: 'pointer' | 'rail'
   | { kind: 'tool'; tool: Tool }
   | { kind: 'panel'; panel: Panel }
   | { kind: 'menu'; menu: 'game' }
-  | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'credits-modal' | 'license-modal' | 'about-modal' | 'plugins-modal' }
+  | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'credits-modal' | 'license-modal' | 'about-modal' | 'plugins-modal' | 'world-info-modal' }
   | { kind: 'switch'; destination: 'view' | 'settings' | 'sound' }
   | { kind: 'field'; destination: 'tool-card' | Panel | 'session-gate' }
 );
@@ -114,6 +114,7 @@ export const registry = {
   // P9-13: File → プラグイン一覧 (PluginListDialog) and Help → FreeTrain Ex Avについて (AboutDialog).
   plugins: action('menuInstalledPlugins', 'plugins-modal', 'local'),
   about: action('menuAbout', 'about-modal', 'local'),
+  'world-info': action('worldInfo', 'world-info-modal', 'live'),
   run: action('run', 'clock', 'mutation'),
   pause: action('pause', 'clock', 'mutation'),
   'slope-direction': field('slopeDirection', 'tool-card', 'live'),
@@ -197,6 +198,7 @@ export const registry = {
   language: field('language', 'settings', 'local'), // Same control also belongs in every session gate.
   'color-scheme': field('colorScheme', 'settings', 'local'), // Also available before joining.
   'world-name': field('worldName', 'newWorld', 'owner-save'),
+  'world-author': field('worldAuthor', 'newWorld', 'owner-save'),
   'world-h': field('worldH', 'newWorld', 'owner-save'),
   'world-v': field('worldV', 'newWorld', 'owner-save'),
   'world-z': field('worldZ', 'newWorld', 'owner-save'),
@@ -317,7 +319,9 @@ export type MenuTarget =
   | { kind: 'panel'; panel: Panel; tab?: FleetTab | SharesTab }
   | { kind: 'leave' } | { kind: 'download-map' }
   // P9-13: the installed content list and About, each a dialog.
-  | { kind: 'plugins' } | { kind: 'about' };
+  | { kind: 'plugins' } | { kind: 'about' }
+  // The world's name, author and description, a dialog.
+  | { kind: 'world-info' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
 export interface MenuItem {
   // Source menu items (designer field, contribution file or docking id), or port:<id>
@@ -363,6 +367,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
     // One Saves panel serves both ExAV dialogs (open and save).
     panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
+    // Owner request 31 December 2026: what the save says about the world.
+    { sources: ['port:world-info'], labelKey: 'worldInfo', target: { kind: 'world-info' } },
     // ExAV's File → マップ全体の画像を保存 (owner direction 25 December; before then under Help).
     { sources: ['port:download-map'], labelKey: 'downloadMap', target: { kind: 'download-map' } },
     { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },

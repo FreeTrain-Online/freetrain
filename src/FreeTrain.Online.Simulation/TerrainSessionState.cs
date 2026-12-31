@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 namespace FreeTrain.Online.Simulation;
 
 // Actual state is authoritative. Provenance describes the original request, never a load recipe.
+// It keeps the name the world was created with; the Owner can rename the world later.
 public sealed record TerrainProvenance(string Profile, string Source, string RequestHash, string RequestJson)
 {
     public static TerrainProvenance From(WorldCreationRequest request) => new(request.Profile,
@@ -16,7 +17,7 @@ public sealed record TerrainProvenance(string Profile, string Source, string Req
         if (RequestJson is null || RequestJson.Length > 65536) throw new ArgumentException("Invalid terrain provenance size.");
         var request = JsonSerializer.Deserialize<WorldCreationRequest>(RequestJson) ?? throw new ArgumentException("Missing provenance.");
         if (!WorldCreationProfile.Validate(request).IsEmpty || (From(request) != this && !MatchesLegacyRivers(request)) ||
-            request.Name != world.Name || request.Dimensions != new WorldDimensions(world.Space.HorizontalSize, world.Space.VerticalSize, world.Space.Levels))
+            request.Dimensions != new WorldDimensions(world.Space.HorizontalSize, world.Space.VerticalSize, world.Space.Levels))
             throw new ArgumentException("Invalid terrain provenance.");
     }
 
@@ -74,13 +75,15 @@ public sealed class TerrainSessionState
     }
     public void SetPaused(bool paused)
     { if (Paused == paused) return; var next = checked(Revision + 1); Paused = paused; Revision = next; }
+    public void SetInfo(WorldInfo info)
+    { var next = checked(Revision + 1); World = World.WithInfo(info); Revision = next; }
     public void AdvanceOneMinute()
     { var next = checked(Revision + 1); Clock.Advance(); Revision = next; }
     // Trusted session-boundary integration. Gameplay legality/booking belongs to the tool slice.
     public void Replace(long expectedRevision, TerrainWorld replacement, bool constructionMode, RandomStreamsState? random = null)
     {
         if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
-        if (replacement.Profile != World.Profile || replacement.Name != World.Name ||
+        if (replacement.Profile != World.Profile || replacement.Info != World.Info ||
             replacement.Space.HorizontalSize != World.Space.HorizontalSize || replacement.Space.VerticalSize != World.Space.VerticalSize ||
             replacement.Space.Levels != World.Space.Levels || replacement.Revision != World.Revision + 1)
             throw new ArgumentException("Invalid terrain replacement.");

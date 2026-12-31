@@ -103,6 +103,14 @@ Deno.test('the default bell command carries the bell shown and the bell chosen',
   }
   const extra=structuredClone(fixture);extra.payload.volume=1;assert.equal(validate(extra),false);
 });
+Deno.test('the world information command carries the texts shown and the texts entered', async () => {
+  const fixture=JSON.parse(await readFile(new URL('fixtures/command-world-info.json',root),'utf8'));
+  assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const [field,value] of [['info',null],['info',{}],['info',{name:'x'.repeat(129)}],['info',{name:'',author:null}],['info',{name:'',description:'x'.repeat(2001)}],['expected',{name:'',title:''}]]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;
+    assert.equal(validate(invalid),false,field);
+  }
+});
 Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
   const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
   assert.ok(validate(fixture),JSON.stringify(validate.errors));

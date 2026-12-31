@@ -31,7 +31,7 @@ export function isRailwayPromotion(before: ReadState, after: ReadState): boolean
   return isTerrainWorld(before) && isMixedWorld(after) && before.worldEpoch === after.worldEpoch &&
     BigInt(after.revision) > BigInt(before.revision) && JSON.stringify(before.map) === JSON.stringify(after.map) &&
     JSON.stringify(before.requiredPacks) === JSON.stringify(after.requiredPacks) &&
-    before.terrain?.name === after.terrain?.name && JSON.stringify(before.terrain?.provenance) === JSON.stringify(after.terrain?.provenance);
+    JSON.stringify(before.terrain?.provenance) === JSON.stringify(after.terrain?.provenance);
 }
 
 export const slopeQueryKey = (q:import('../generated/contracts.ts').SlopeQuery) => JSON.stringify([q.expectedWorldEpoch,q.expectedMinute,q.expectedGeometryRevision,q.expectedContentVersion,q.action,q.climb,q.position.x,q.position.y,q.position.z]);

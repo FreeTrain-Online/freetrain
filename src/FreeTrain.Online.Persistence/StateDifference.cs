@@ -21,7 +21,7 @@ public static class StateDifference
         if (TerrainWire.TryDifference(previous,next,out var terrainDelta)) return terrainDelta with { PlaybackRate = next.PlaybackRate, TrainMotion = Motion(previous, next), HaltReason = next.HaltReason };
         if (previous.WorldEpoch != next.WorldEpoch || previous.Map != next.Map || previous.Ruleset != next.Ruleset ||
             previous.ContentVersion != next.ContentVersion || !previous.RequiredPacks.OrderBy(p => p.Id).SequenceEqual(next.RequiredPacks.OrderBy(p => p.Id)) ||
-            previous.Terrain?.Name != next.Terrain?.Name || previous.Terrain?.Provenance != next.Terrain?.Provenance)
+            previous.Terrain?.Provenance != next.Terrain?.Provenance)
             throw new ArgumentException("World replacement requires a snapshot.");
         static bool Same<T>(T a, T b) => ReferenceEquals(a, b) || WireEquality.Equal(a, b);
         static T[] Changed<T, TKey>(T[] before, T[] after, Func<T, TKey> key) where TKey : notnull
@@ -78,7 +78,7 @@ public static class StateDifference
                 terrain.NextEntityId, ReferenceEquals(previous.Terrain?.Cells, terrain.Cells) ? [] : terrain.Cells.Select((c, i) => (c, i))
                     .Where(row => previous.Terrain == null || previous.Terrain.Cells[row.i] != row.c)
                     .Select(row => new TerrainCellChangeRead(row.i, row.c.Ground, row.c.Surface)).ToArray(),
-                Changed(previous.Terrain?.Occupants ?? [], terrain.Occupants, o => o.EntityId)), mixed, next.PlaybackRate, Motion(previous, next), heatBase, mixedPatch, next.HaltReason, entityRevisions);
+                Changed(previous.Terrain?.Occupants ?? [], terrain.Occupants, o => o.EntityId), TerrainWire.InfoChange(previous, next)), mixed, next.PlaybackRate, Motion(previous, next), heatBase, mixedPatch, next.HaltReason, entityRevisions);
     }
     // Every car that enters or leaves a rail revises its owner. Splits those rows from
     // the entities that changed in any other way.

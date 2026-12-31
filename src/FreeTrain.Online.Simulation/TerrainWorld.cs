@@ -108,7 +108,8 @@ public sealed record TerrainRead(string Ruleset, string ContentVersion, Immutabl
 public sealed class TerrainWorld
 {
     public TerrainProfile Profile { get; }
-    public string Name { get; }
+    public WorldInfo Info { get; private set; }
+    public string Name => Info.Name;
     public WorldSpace Space { get; }
     public int WaterLevel { get; }
     public long Revision { get; }
@@ -140,7 +141,7 @@ public sealed class TerrainWorld
         // Validate dimensions/budgets before enumerating any untrusted collection.
         if (profile is null || spatial is null || spatial.Entities.IsDefault || revision < 0 ||
             !WorldCreationProfile.Validate(request).IsEmpty) throw new ArgumentException("Invalid terrain world.");
-        Profile = profile; Name = name; Revision = revision; WaterLevel = waterLevel;
+        Profile = profile; Info = new(name); Revision = revision; WaterLevel = waterLevel;
         Space = new(dimensions.H, dimensions.V, dimensions.Z);
         var count = checked(dimensions.H * dimensions.V);
         Cells = cells.Take(count + 1).ToImmutableArray();
@@ -172,7 +173,7 @@ public sealed class TerrainWorld
         IReadOnlyDictionary<Location, (SpatialEntity Entity, TerrainOccupant Occupant)?> changes,
         long nextId, long treeCount)
     {
-        Profile = previous.Profile; Name = previous.Name; Space = previous.Space;
+        Profile = previous.Profile; Info = previous.Info; Space = previous.Space;
         WaterLevel = previous.WaterLevel; Revision = checked(previous.Revision + 1);
         TunnelBackups = previous.TunnelBackups;
         PreviousGeometryIdentity = previous.GeometryIdentity;
@@ -253,6 +254,15 @@ public sealed class TerrainWorld
         foreach (var (h,v) in neighborhoods) ValidateContinuityAt(h,v);
     }
 
+    // The same ground under another description: geometry, its identity and its revision
+    // stay, so everything derived from them is still valid.
+    public TerrainWorld WithInfo(WorldInfo info)
+    {
+        info.Validate();
+        var copy = (TerrainWorld)MemberwiseClone();
+        copy.Info = info;
+        return copy;
+    }
     public static TerrainWorld Empty(EmptyWorldRequest request, TerrainProfile profile)
     {
         if (!WorldCreationProfile.Validate(request).IsEmpty) throw new ArgumentException("Invalid empty world request.");
@@ -335,6 +345,7 @@ public sealed class TerrainWorld
                 throw new ArgumentException("Invalid terrain entity revision.");
             else changed.Add(entity.Id);
         }
+        candidate.Info = Info;
         // The full constructor and identity checks above certify this exact
         // predecessor. Mixed-world publication can reuse that validation and
         // wire records instead of rescanning the whole map at every handoff.

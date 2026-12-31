@@ -753,6 +753,16 @@
           "type": "string",
           "maxLength": 128
         },
+        "author": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Who made the world; absent when unknown."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Free text about the world, with line feeds; absent when empty."
+        },
         "waterLevel": {
           "type": "integer",
           "minimum": 0,

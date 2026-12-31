@@ -1,0 +1,16 @@
+{
+  "type": "command",
+  "requestId": "world-info-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "configureWorldInfo",
+    "expected": {
+      "name": "ななしさん"
+    },
+    "info": {
+      "name": "堀竹鉄道",
+      "author": "operator-1",
+      "description": "First line\nSecond line"
+    }
+  }
+}

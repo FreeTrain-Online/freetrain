@@ -11,7 +11,7 @@ namespace FreeTrain.Online.Simulation;
 public sealed class MixedWorld
 {
     public RailwayProfile Profile { get; }
-    public TerrainWorld Terrain { get; }
+    public TerrainWorld Terrain { get; private set; }
     public SpatialIndex Spatial { get; }
     public long Revision { get; }
     public ImmutableArray<RailwayVoxel> Voxels { get; }
@@ -635,7 +635,7 @@ public sealed class MixedWorld
             throw new ArgumentException("Reused initial fleet identity.");
         if (!ReferenceEquals(terrain, Terrain))
         {
-            if (terrain.Profile != Terrain.Profile || terrain.Name != Terrain.Name ||
+            if (terrain.Profile != Terrain.Profile || terrain.Info != Terrain.Info ||
                 terrain.Space.HorizontalSize != Terrain.Space.HorizontalSize || terrain.Space.VerticalSize != Terrain.Space.VerticalSize ||
                 terrain.Space.Levels != Terrain.Space.Levels || terrain.Revision != checked(Terrain.Revision + 1))
                 throw new ArgumentException("Invalid terrain successor.");
@@ -676,6 +676,13 @@ public sealed class MixedWorld
         return candidate;
     }
 
+    // See TerrainWorld.WithInfo: no entity, revision or validation depends on it.
+    public MixedWorld WithInfo(WorldInfo info)
+    {
+        var copy = (MixedWorld)MemberwiseClone();
+        copy.Terrain = Terrain.WithInfo(info);
+        return copy;
+    }
     public MixedWorld EnableFleet(FleetProfile profile)
     {
         if (Fleet != null) throw new InvalidOperationException("Fleet already initialized.");

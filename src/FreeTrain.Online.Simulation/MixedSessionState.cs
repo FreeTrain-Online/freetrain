@@ -323,6 +323,10 @@ public sealed class MixedSessionState
         return new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
             trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,next,Weather);
     }
+    // Like the default bell, only the session revision advances.
+    public MixedSessionState WithInfo(WorldInfo info) =>
+        new(new(World.WithInfo(info),Construction.Accounts),Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
+            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher,DefaultBell,Weather);
     public MixedSessionState Successor(long expectedRevision, MixedConstructionState candidate, bool constructionMode,
         RandomStreamsState? random = null, ClockState? clock = null)
     {

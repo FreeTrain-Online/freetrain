@@ -6,7 +6,8 @@ namespace FreeTrain.Online.Persistence;
 
 public sealed record SaveThumbnail(int Width, int Height, byte[] Pixels);
 public sealed record SavePreview(string? Name, int Width, int Height, int Levels, string? Cash,
-    string? AbsoluteMinute, int? Trains, int? Stations, SaveThumbnail? Thumbnail)
+    string? AbsoluteMinute, int? Trains, int? Stations, SaveThumbnail? Thumbnail,
+    string? Author = null, string? Description = null)
 {
     internal static SavePreview? Read(Stream stream)
     {
@@ -38,7 +39,8 @@ public sealed record SavePreview(string? Name, int Width, int Height, int Levels
                 minute is >= 0 and <= GameTime.MaximumMinute ? minute.Value.ToString(CultureInfo.InvariantCulture) : null,
                 Length(Property(Property(mixed, "fleet"), "trains")),
                 Length(Property(stations, "buildings")),
-                CreateThumbnail(root, map, terrain, mixed, stations, new(width.Value, height.Value, levels.Value)));
+                CreateThumbnail(root, map, terrain, mixed, stations, new(width.Value, height.Value, levels.Value)),
+                String(Property(terrain, "author")), String(Property(terrain, "description")));
         }
         catch (JsonException) { return null; }
     }

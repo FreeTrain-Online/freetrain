@@ -49,7 +49,9 @@ Deno.test('road quotes carry exact style identity, cardinal masks and per-cell c
 Deno.test('first railway publication admits only the exact same-epoch terrain profile handoff',()=>{
  const promoted={...terrain,...railwayProfile,revision:String(BigInt(terrain.revision)+1n)} as unknown as Snapshot;
  assert(isRailwayPromotion(terrain,promoted));
- for(const changed of [{worldEpoch:'999'},{revision:terrain.revision},{map:{...terrain.map,width:99}},{requiredPacks:[]},{contentVersion:'unknown'},{terrain:{...terrain.terrain!,name:'replacement'}}])assert(!isRailwayPromotion(terrain,{...promoted,...changed}));
+ for(const changed of [{worldEpoch:'999'},{revision:terrain.revision},{map:{...terrain.map,width:99}},{requiredPacks:[]},{contentVersion:'unknown'},{terrain:{...terrain.terrain!,provenance:{...terrain.terrain!.provenance,source:'replacement'}}}])assert(!isRailwayPromotion(terrain,{...promoted,...changed} as Snapshot));
+ // The Owner may have renamed the world meanwhile.
+ assert(isRailwayPromotion(terrain,{...promoted,terrain:{...promoted.terrain!,name:'renamed',author:'operator-1'}}));
  assert(!isRailwayPromotion(promoted,terrain));
  assert.equal(railwayRevision(terrain),terrain.terrain!.geometryRevision);
  assert.notEqual(railwayFence(terrain),railwayFence(promoted));

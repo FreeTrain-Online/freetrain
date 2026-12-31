@@ -1,7 +1,9 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Server;
 using FreeTrain.Online.Session;
 using FreeTrain.Online.Simulation;
@@ -61,7 +63,7 @@ public class WorldCreationHttpTests
         {
             var current = await server.Bootstrap();
             var c = await Candidate(await Post(server.Http, "/api/worlds/empty/preview",
-                new EmptyPreviewRequest("HTTP fences", new(30,42,6), 1, current.WorldEpoch, current.Snapshot.Revision)));
+                new EmptyPreviewRequest("HTTP fences", new(30,42,6), 1, current.WorldEpoch, current.Snapshot.Revision, " operator-1 ")));
             return new(c.Id, c.RequestHash, c.CandidateHash, current.WorldEpoch, current.Snapshot.Revision);
         }
         var commit = await Preview();
@@ -79,6 +81,7 @@ public class WorldCreationHttpTests
         commit = await Preview();
         Assert.True((await Post(server.Http, "/api/worlds/empty/commit", commit)).IsSuccessStatusCode);
         var committed = await server.Http.GetByteArrayAsync("/api/saves/download");
+        Assert.Equal(new("HTTP fences", "operator-1"), SaveCodec.ReadWorld(committed, TerrainProfiles.Resolve).Terrain!.World.Info);
         Assert.Equal(HttpStatusCode.Conflict, (await Post(server.Http, "/api/worlds/empty/commit", commit)).StatusCode);
         Assert.Equal(committed, await server.Http.GetByteArrayAsync("/api/saves/download"));
     }

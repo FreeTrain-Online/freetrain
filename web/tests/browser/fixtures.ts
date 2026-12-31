@@ -152,6 +152,9 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
         FreeTrainOnline__Participants__0__Id: 'viewer',
         FreeTrainOnline__Participants__0__Role: 'observer',
         FreeTrainOnline__Participants__0__Secret: 'observer-test',
+        FreeTrainOnline__Participants__2__Id: 'mayor',
+        FreeTrainOnline__Participants__2__Role: 'owner',
+        FreeTrainOnline__Participants__2__Secret: 'owner-test',
       };
       // Reuse the exact web/restart assertions against a portable Linux runtime.
       // Mount current managed output read-only; each worker still owns its saves.

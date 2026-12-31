@@ -129,6 +129,10 @@
               "fixtureText": "保存(&S)..."
             },
             {
+              "source": "port:world-info",
+              "fixtureText": null
+            },
+            {
               "source": "port:download-map",
               "fixtureText": null
             },

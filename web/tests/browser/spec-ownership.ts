@@ -39,6 +39,7 @@ export const browserSpecs = {
     'account-history.spec.ts',
     'bankruptcy.spec.ts',
     'default-bell.spec.ts',
+    'world-info.spec.ts',
     'subsidiary-market.spec.ts',
     'balance-sheet.spec.ts',
     'menus.spec.ts',

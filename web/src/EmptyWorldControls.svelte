@@ -2,9 +2,10 @@
   import { onDestroy } from 'svelte';
   import { renderWorldPreview, compassVector, type PreviewMode, type WorldCandidate } from './lib/world-preview.ts';
   import DecisionModal from './DecisionModal.svelte';
+  import { maximumAuthor, maximumName, validWorldLine } from './lib/world-info.ts';
   import { messages, interpolate, type Locale } from './lib/localization.ts';
   type Provider = { binding: { contributionId:string }; name:string; author:string; description:string; dimensions:{h:number;v:number;z:number};waterLevel:number };
-  let { locale, epoch, revision, contentIdentity, disabled, onbusy, onmodal }: { locale: Locale; epoch?: string; revision?: string; contentIdentity: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void } = $props();
+  let { creator, locale, epoch, revision, contentIdentity, disabled, onbusy, onmodal }: { /** The Owner's login name, the author until another is typed. */ creator?: string; locale: Locale; epoch?: string; revision?: string; contentIdentity: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void } = $props();
   const text = $derived(messages[locale]);
   let source = $state('empty'), file = $state<File>(), provider = $state('');
   let seed = $state<number|undefined>(0), relief = $state('hills'), amount = $state<number|undefined>(50), scale = $state<number|undefined>(24), smoothness = $state<number|undefined>(50);
@@ -28,6 +29,8 @@
   let maxCells = $state(1700000), maxForestCells = $state(1700000);
   $effect(()=>{const controller=new AbortController();void fetch('/api/worlds/limits',{signal:controller.signal}).then(r=>r.ok?r.json():undefined).then(limits=>{if(!controller.signal.aborted && Number.isSafeInteger(limits?.maximumCells) && Number.isSafeInteger(limits?.maximumForestCells)){maxCells=limits.maximumCells;maxForestCells=limits.maximumForestCells;}}).catch(()=>{});return()=>controller.abort();});
   const selectedProvider = $derived(providers.find(p=>p.binding.contributionId===provider));
+  let typedAuthor = $state<string>();
+  const author = $derived(typedAuthor ?? creator ?? '');
   let name = $state(''), h = $state<number|undefined>(30), v = $state<number|undefined>(42), z = $state<number|undefined>(6), water = $state<number|undefined>(1);
   const maxForest=$derived(Math.min(90,Math.floor(((maxForestCells+1)*100-1)/Math.max(1,(h??0)*(v??0)))));
   const forestValid=$derived([forestCoverage,clustering,startingArea].every(Number.isInteger) && forestCoverage!>=0 && forestCoverage!<=maxForest && clustering!>=0 && clustering!<=100 && startingArea!>=0 && startingArea!<=Math.floor((h??0)*(v??0)/4) && (forestCoverage===0 || palette.length===treeSet.length && palette.length>0));
@@ -46,7 +49,7 @@
   function current(token:number,e:string|undefined,r:string|undefined,content:string) {
     return !disposed && token===generation && !disabled && epoch===e && revision===r && contentIdentity===content;
   }
-  const valid = $derived([h,v,z,water].every(Number.isInteger) && h!>=1 && h!<=maxSide && v!>=1 && v!<=maxSide && h!*v!<=maxCells && z!>=1 && z!<=64 && water!>=0 && water!<z! && name.length<=128 && !/[\u0000-\u001f\u007f-\u009f]/.test(name) && (source==='empty' || source==='generated' && h!>=16 && v!>=16 && z!>=8 && water!>=1 && water!<=z!-4 && [seed,amount,scale,smoothness].every(Number.isInteger) && seed!>=-2147483648 && seed!<=2147483647 && amount!>=0 && amount!<=100 && scale!>=4 && scale!<=128 && smoothness!>=0 && smoothness!<=100 && waterValid && forestValid && (coast==='inland' || Number.isInteger(coverage) && coverage!>=5 && coverage!<=75 && (coast!=='sides' || sides!==0)) || source==='heightmap' && Boolean(provider || file && file.size>0 && file.size<=8388608)));
+  const valid = $derived([h,v,z,water].every(Number.isInteger) && h!>=1 && h!<=maxSide && v!>=1 && v!<=maxSide && h!*v!<=maxCells && z!>=1 && z!<=64 && water!>=0 && water!<z! && validWorldLine(name) && validWorldLine(author) && (source==='empty' || source==='generated' && h!>=16 && v!>=16 && z!>=8 && water!>=1 && water!<=z!-4 && [seed,amount,scale,smoothness].every(Number.isInteger) && seed!>=-2147483648 && seed!<=2147483647 && amount!>=0 && amount!<=100 && scale!>=4 && scale!<=128 && smoothness!>=0 && smoothness!<=100 && waterValid && forestValid && (coast==='inland' || Number.isInteger(coverage) && coverage!>=5 && coverage!<=75 && (coast!=='sides' || sides!==0)) || source==='heightmap' && Boolean(provider || file && file.size>0 && file.size<=8388608)));
   async function call(path: string, body: unknown) {
     const signal=path==='preview'&&requestAbort?AbortSignal.any([requestAbort.signal,AbortSignal.timeout(35000)]):AbortSignal.timeout(35000);
     const response = await fetch(`/api/worlds/empty/${path}`, { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal });
@@ -81,13 +84,13 @@
     const signal=AbortSignal.any([requestAbort.signal,AbortSignal.timeout(35000)]);
     try {
       let result:WorldCandidate;
-      if(source==='empty')result=await call('preview',{name:name || text.unnamedWorld,dimensions:{h,v,z},waterLevel:water,epoch:e,revision:r});
+      if(source==='empty')result=await call('preview',{name:name.trim() || text.unnamedWorld,author,dimensions:{h,v,z},waterLevel:water,epoch:e,revision:r});
       else if(source==='generated') {
-        const response=await fetch('/api/worlds/generated/preview',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({name:name||text.unnamedWorld,dimensions:{h,v,z},waterLevel:water,epoch:e,revision:r,options:{seed,relief:{kind:['plains','hills','mountains'].indexOf(relief),amount,featureScale:scale,smoothness},coast:{kind:['inland','island','sides'].indexOf(coast),sides:coast==='sides'?sides:0,waterPercent:coast==='inland'?0:coverage},lakes:{count:lakeCount,areaPercent:lakeCount?lakeArea:0},rivers:{direction:riverDirections.indexOf(riverDirection as typeof riverDirections[number]),width:riverWidth,meander:riverMeander},forests:{coveragePercent:forestCoverage,clustering,palette:forestCoverage?palette:[]},startingArea}})});
+        const response=await fetch('/api/worlds/generated/preview',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({name:name.trim()||text.unnamedWorld,author,dimensions:{h,v,z},waterLevel:water,epoch:e,revision:r,options:{seed,relief:{kind:['plains','hills','mountains'].indexOf(relief),amount,featureScale:scale,smoothness},coast:{kind:['inland','island','sides'].indexOf(coast),sides:coast==='sides'?sides:0,waterPercent:coast==='inland'?0:coverage},lakes:{count:lakeCount,areaPercent:lakeCount?lakeArea:0},rivers:{direction:riverDirections.indexOf(riverDirection as typeof riverDirections[number]),width:riverWidth,meander:riverMeander},forests:{coveragePercent:forestCoverage,clustering,palette:forestCoverage?palette:[]},startingArea}})});
         if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.code==='geographyImpossible'?(error.constraint==='starting-area'?'startingAreaImpossible':String(error.constraint).startsWith('lake-')?'lakeImpossible':String(error.constraint).startsWith('river-')?'riverImpossible':error.constraint==='coast-coverage'?'coastCoverageImpossible':['coast-boundary','coast-sector','coast-island-rim'].includes(error.constraint)?'coastBoundaryImpossible':'coastTopologyImpossible'):error.code||'creationFailed');}
         result=await response.json();
       } else {
-        const query=new URLSearchParams({name:name||text.unnamedWorld,h:String(h),v:String(v),z:String(z),water:String(water),epoch:String(e),revision:String(r)});
+        const query=new URLSearchParams({name:name.trim()||text.unnamedWorld,author,h:String(h),v:String(v),z:String(z),water:String(water),epoch:String(e),revision:String(r)});
         if(provider)query.set('provider',provider);
         const response=await fetch('/api/worlds/heightmap/preview?'+query,{method:'POST',body:provider?undefined:file,headers:provider?{}:{'Content-Type':file?.type || 'application/octet-stream'},signal});
         if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.code||'creationFailed');}
@@ -154,7 +157,8 @@
     {/if}
     <label class="field">{text.startingArea}<input type="number" min="0" max={Math.floor((h??0)*(v??0)/4)} step="1" bind:value={startingArea}/></label>
   {/if}
-  <label class="field">{text.worldName}<input maxlength="128" bind:value={name} placeholder={text.unnamedWorld}/></label>
+  <label class="field">{text.worldName}<input maxlength={maximumName} bind:value={name} placeholder={text.unnamedWorld}/></label>
+  <label class="field">{text.worldAuthor}<input maxlength={maximumAuthor} bind:value={() => author, value => { typedAuthor = value; }}/></label>
   <label class="field">{text.worldH}<input type="number" min={source==='generated'?16:1} max={maxSide} step="1" disabled={!!provider} bind:value={h}/></label>
   <label class="field">{text.worldV}<input type="number" min={source==='generated'?16:1} max={maxSide} step="1" disabled={!!provider} bind:value={v}/></label>
   <label class="field">{text.worldZ}<input type="number" min={source==='generated'?8:1} max="64" step="1" disabled={!!provider} bind:value={z}/></label>

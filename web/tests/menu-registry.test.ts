@@ -24,7 +24,7 @@ Deno.test('menu items carry the ExAV menu labels', () => {
   const plain = (s: string) => s.replace(/\(&\w\)|&\(\w\)|&|\.\.\.|（仮）|\(仮\)/g, '');
   // Leave game keeps the shared world running; terrain is named after 地形操作; About names this game; folds join two names.
   const own: Record<string, string> = { menuQuit: 'ゲームから退出', menuItem_terrain: '地形操作', menuItem_About: 'FreeTrain Onlineについて',
-    MenuItem_File_Open: '開く・保存', menuItem_land: '地表・土地売買', menuItem_music: '音楽・効果音', 'port:view': '表示', 'port:bulldoze': '撤去', 'port:download-map': 'マップ全体の画像を保存',
+    MenuItem_File_Open: '開く・保存', menuItem_land: '地表・土地売買', menuItem_music: '音楽・効果音', 'port:view': '表示', 'port:bulldoze': '撤去', 'port:download-map': 'マップ全体の画像を保存', 'port:world-info': 'ワールド情報',
     'plugins/SpeedLimit/MenuContributionImpl.cs#0': '速度制限' }; // The submenu's own name; the record holds its items.
   for (const group of record.menu) for (const { source, fixtureText } of group.sources as { source: string; fixtureText: string | null }[]) {
     const item = menuItem(source)!;

@@ -6,7 +6,7 @@ using FreeTrain.Online.Simulation;
 namespace FreeTrain.Online.Server;
 
 public sealed record GeneratedPreviewRequest(string Name, WorldDimensions Dimensions, int WaterLevel,
-    GeneratedOptions Options, long Epoch, long Revision);
+    GeneratedOptions Options, long Epoch, long Revision, string? Author = null);
 
 public sealed partial class NetworkSession
 {
@@ -36,7 +36,7 @@ public sealed partial class NetworkSession
             }
             started = await beginning.WaitAsync(token);
             var bytes = await Task.Run(() => capturedHost.PrepareCreation(
-                new TerrainSessionState(ReliefTerrain.Create(request, TerrainProfiles.Active, token),
+                new TerrainSessionState(ReliefTerrain.Create(request, TerrainProfiles.Active, token).WithInfo(WorldInfo.Entered(input.Name, input.Author, null)),
                     TerrainProvenance.From(request)), token), token);
             token.ThrowIfCancellationRequested();
             Task<EmptyCandidateRead> complete;

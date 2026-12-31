@@ -193,7 +193,7 @@ public class HeightmapTests(ITestOutputHelper output)
                 async Task<HttpResponseMessage> Preview(long revision, byte[]? bytes=null)
                 {
                     var body=new ByteArrayContent(bytes??Bmp(2,2,(x,y)=>x==0?((byte)0,(byte)0,(byte)0):((byte)255,(byte)255,(byte)255)));
-                    body.Headers.ContentType=new("image/bmp");return await server.Http.PostAsync($"/api/worlds/heightmap/preview?name=Imported&h=4&v=4&z=8&water=1&epoch={before.WorldEpoch}&revision={revision}",body);
+                    body.Headers.ContentType=new("image/bmp");return await server.Http.PostAsync($"/api/worlds/heightmap/preview?name=Imported&author=operator-1&h=4&v=4&z=8&water=1&epoch={before.WorldEpoch}&revision={revision}",body);
                 }
                 Assert.Equal(System.Net.HttpStatusCode.Conflict,(await Preview(before.Snapshot.Revision+1)).StatusCode);
                 Assert.Equal(System.Net.HttpStatusCode.BadRequest,(await Preview(before.Snapshot.Revision,"bad"u8.ToArray())).StatusCode);
@@ -208,7 +208,7 @@ public class HeightmapTests(ITestOutputHelper output)
                     Assert.Equal(before.WorldEpoch+1,snapshot.WorldEpoch);Assert.Equal(candidate.Ground,snapshot.Terrain!.Cells.Select(c=>c.Ground));Assert.Empty(snapshot.Tracks);
                 }
                 saved=await server.Http.GetByteArrayAsync("/api/saves/download");
-                Assert.Equal("heightmap",SaveCodec.ReadWorld(saved,TerrainProfiles.Resolve).Terrain!.Provenance.Source);
+                var opened=SaveCodec.ReadWorld(saved,TerrainProfiles.Resolve).Terrain!;Assert.Equal("heightmap",opened.Provenance.Source);Assert.Equal(new("Imported","operator-1"),opened.World.Info);
             }
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true))
             {
