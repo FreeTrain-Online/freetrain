@@ -4,6 +4,9 @@
 
 These records are [frozen](#frozen-records).
 
+[How the port was made](port-history.md) tells the story in order, newest first, with links
+to the records.
+
 The [retired audit tools](#retired-audit-tools)
 used an earlier content pipeline. The evidence below retains the original
 inputs and results. Current bundled content is checked by `deno task --cwd web check:content`.

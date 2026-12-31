@@ -9,7 +9,7 @@ persistent save and TLS volumes. Production runs neither Deno nor Node.
 
 Run all commands from the repository root. Building the image locally requires Docker
 with Compose; local validation also needs the .NET SDK, Deno and Python versions
-described in [the web README](../../README.web.md#prerequisites-and-checks). Deploying
+described in [the development guide](development.md#toolchain). Deploying
 published images from GitHub Container Registry (GHCR) requires only Docker with
 Compose on the host.
 
@@ -212,6 +212,7 @@ on the target host. Record those host checks separately from local emulation res
 | `FREETRAIN_ONLINE_LEGACY_IMPORT_MEMORY_BYTES` | Managed memory its conversion may use, in bytes; see [Server sizes](#server-sizes). Default 1800 MiB in Compose |
 | `FREETRAIN_ONLINE_STARTUP_WIDTH`, `FREETRAIN_ONLINE_STARTUP_HEIGHT` | Map generated when there is no checkpoint; default 400 × 600 |
 | `deploy/players.env` | Keys of [invited players](#invited-players) |
+| `FreeTrainOnline__AllowedOrigins__0` | Another web origin that may call the server, for a client hosted elsewhere. Number further ones `__1`, `__2`. Not needed when the server and client share one origin, as here |
 | `FreeTrainOnline__Network__<Property>` | Optional backend lifecycle/queue settings defined in [NetworkOptions](../../src/FreeTrain.Online.Server/NetworkSession.cs) |
 
 `GET /health` is unauthenticated: 200 with `status: ok`, stage and protocol
@@ -587,7 +588,7 @@ documented subnet, and removes those test resources afterward. Never attach
 production data to that project. Its temporary access key is random and stays
 out of saved evidence. `check-bundled-deployment.py` starts the image with no optional
 packs and compares every served content file with the catalog. For frame pacing, see
-`profile:zoom` in [the web README](../../README.web.md#mixed-world-frame-pacing).
+[Measure frame pacing](web-map-rendering.md#measure-frame-pacing).
 Deployment evidence goes in `tmp/`; browser
 regression captures go in `web/test-results/`.
 

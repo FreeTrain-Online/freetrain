@@ -88,8 +88,6 @@ forbidden driving-key/packet matrix.
 Construction and terrain suites retain their existing functional names.
 `browser-helpers.ts` holds shared interaction and world fixtures;
 `layout-helpers.ts` holds viewport checks. Helpers do not register tests or hooks.
-Tests requiring the prototype regression world remain in the
-`prototype-regression` project; file organization does not change their backend.
 `rendering-harnesses.ts` prebuilds each selected production-renderer harness
 once through the pinned Vite API before workers start. Run-owned bundles are
 read into isolated page routes and removed at teardown; they are absent from
@@ -106,13 +104,72 @@ arithmetic, timers, authorization, stale-command and receipt replay matrices.
 `reference-world.spec.ts` keeps file-picker feedback, confirmation gating and
 state-preservation representatives.
 
-See [browser validation commands](../../../README.web.md#prerequisites-and-checks)
-for default, extended, performance and continuation coverage. From `web/`, run
-a category against a current build with, for example:
+## Running the tests
+
+You need the [toolchain](../../../doc/developer/development.md#toolchain) and Chromium:
+
+```sh
+cd web
+deno task install:browser
+deno task test:browser
+```
+
+To run one category against a current build:
 
 ```sh
 deno task test:browser:run station-editing.spec.ts
 ```
+
+| Task (from `web/`) | Scope |
+| --- | --- |
+| `deno task test:browser` | Builds, then runs the default regressions, with representative content and language/direction lifecycles |
+| `deno task test:browser:run` | The same tests against a build you already have; accepts Playwright filters and `--workers` |
+| `deno task test:browser:smoke` | Builds, then runs the `@smoke` cases: one per critical workflow, without generated fixtures. This is what CI runs |
+| `deno task test:browser:extended` | Builds, then runs the default tests, every recipe variant and the full EN/JA and direction matrices; excludes `@performance` |
+| `deno task test:browser:performance` | Builds, then runs only the publication and large-world tests, with one worker |
+| `deno task test:browser:continuation` | Builds, generates the gameplay network with .NET tests, then runs the mixed-network continuations |
+| `deno task test:browser:station-continuation` | Builds, then runs the generated station continuations |
+| `deno task test:browser:all` | Extended, then the mixed-network continuation. Excludes performance, optional content and capacity |
+| `deno task test:browser:publication` | Opt-in benchmark over TLS and shaped connections. See [its guide](../browser-publication/README.md) |
+
+Which one to run:
+
+- **Interface and gameplay changes:** the specs for the area, or `test:browser`.
+- **Changes to art, content generation, recipes or shared rendering:** `test:browser:extended`.
+  It sweeps every bundled recipe in every season and light.
+- **Changes to shared construction or transport:** `test:browser:continuation`.
+- **Before a release:** `test:browser:all`.
+
+CI runs only the smoke tests, so run the others locally before merging changes in their areas.
+Keep smoke cases fast, reliable and free of C#-generated fixtures, and tag a new one only when
+nothing else covers a critical workflow.
+
+Capacity and optional-content tests need separately prepared inputs and their own
+`playwright.*.config.ts` files.
+
+### How a run works
+
+- Two workers run by default. Each has its own server, preview server and temporary save
+  directory, and each case starts a fresh server.
+- The tests use Release server builds. For a development build, build the server with
+  `-c Debug` and set `FREETRAIN_ONLINE_TEST_SERVER_CONFIGURATION=Debug`.
+- Workers choose free loopback ports. To choose them yourself, set
+  `FREETRAIN_ONLINE_TEST_SERVER_PORT` and `FREETRAIN_ONLINE_TEST_WEB_PORT`. Each worker takes
+  four ports from each number up.
+- Every spec has one owner in `spec-ownership.ts`. A spec that is missing there, or listed
+  twice, stops the run.
+- A run fails on skipped tests and on tests that pass only after a retry.
+- Each run writes to a new `tmp/browser-run-*` directory. Set `FREETRAIN_BROWSER_ARTIFACT_ROOT`
+  to a unique absolute path to choose it, and use a different one for each run you want to keep.
+  It holds `report.json`, `timings/`, `test-results/` with failure traces, and `evidence/`.
+
+The gallery sweeps check that images decode, recipes render and nothing reports an error. They
+do not compare every object with an approved picture, so look at new art yourself.
+
+To compare stability or speed, run the same selection three times with new directories and no
+retries, and report build, setup and browser time separately.
+
+### Generated fixtures
 
 `generated-fixtures.ts` records producer filters, consumers and every required
 companion file. Global setup discovers the selected cases with Playwright's own

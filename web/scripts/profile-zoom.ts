@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// Run from web/ against the Release server and production web/dist. See README.web.md.
+// Run from web/ against the Release server and production web/dist. See doc/developer/web-map-rendering.md.
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { mapViewOptionsKey } from '../src/lib/map-view-options.ts';

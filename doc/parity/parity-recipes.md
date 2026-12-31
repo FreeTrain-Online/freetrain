@@ -295,7 +295,7 @@ fidelity evidence. P2-02 and overall P2 are not closed by this implementation.
 ## Verification
 
 For current test commands and when to run each suite, see
-[browser validation in README.web.md](../../README.web.md#prerequisites-and-checks).
+[Running the browser tests](../../web/tests/browser/README.md#running-the-tests).
 Routine `test:browser` runs representative recipe/status choices across all
 season/light variants, plus the 54-variant live-world stationary-object test.
 `test:browser:extended` adds the exhaustive bundled recipe sweep and full

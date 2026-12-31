@@ -41,7 +41,7 @@ makes the browser show the sign-in form.
 
 ## Start a server with three test identities
 
-Use the .NET and Deno versions specified in [README.web.md](../../README.web.md).
+Use the .NET and Deno versions in the [development guide](development.md#toolchain).
 Run the following commands from the repository root.
 
 Stop the existing backend, then start it with these local test credentials:

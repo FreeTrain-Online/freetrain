@@ -90,6 +90,36 @@ most are equal. The rest are antialiased polygon edges. At fractional zoom about
 of the pixels pick the neighboring texel, but some 16% at 0.5x in WebKit, whose
 canvas rounds such ties the other way than Chrome's.
 
+## Measure frame pacing
+
+Build once from the repository root, then run a [developer city](development.md#developer-scenarios)
+in installed Chrome. Build again after changing the server or web client.
+
+```sh
+dotnet build src/FreeTrain.Online.Server -c Release
+deno task --cwd web build
+CHANNEL=chrome deno task --cwd web profile:zoom
+CHANNEL=chrome SCENARIO=medium CPU_PROFILE=1 deno task --cwd web profile:zoom
+```
+
+[`profile-zoom.ts`](../../web/scripts/profile-zoom.ts) starts a loopback server with temporary
+saves, seed 3 and unfinished construction. It warms up for 3 seconds at each zoom, then samples
+8 seconds at 150% (1600×1000, DPR 2). Check the logged renderer for a software fallback.
+
+| Variable | Meaning |
+| --- | --- |
+| `SCENARIO` | `small` (default) or `medium` |
+| `COMPLETE=true` | The finished city |
+| `SAMPLE_MS` | Length of each sample; default 8000 |
+| `DPR` | Pixel ratio; default 2 |
+| `ZOOMS` | Zooms to sample, such as `3,2,1.5,1.25`. The clock keeps running between them, so run one zoom at a time to compare the same city |
+| `CPU_PROFILE=1` | Also record a four-second CPU profile after each sample |
+
+Each run writes JSON under `tmp/profile-zoom/` with the meter text, paints, animation frames and
+applied revisions. `intoRevisionMs` measures gaps that end on the first frame with a changed
+revision, `afterRevisionMs` the next gap and `otherGapMs` the rest. Several updates can arrive
+between two frames, so these describe what the browser saw.
+
 ## Tests
 
 - `web/tests/webgl-map-view.test.ts` compares patched WebGL2 maps with fresh ones and

@@ -341,6 +341,36 @@ scheme** menu. It changes the interface only, never the map or its sprites:
 - See [the bundled schemes](../plugins/online.freetrain.ui.schemes/plugin.xml)
   for a full example with translations and two tiled menu bars.
 
+### Train colors
+
+A `ColoredTrainCarImpl` car needs no picture of its own. It takes a livery template, which is
+a `colorMapTrainPicture` contribution, and paints it in four colors:
+
+```xml
+<contribution type="trainCar" id="{…}">
+  <class name="freetrain.contributions.train.ColoredTrainCarImpl" />
+  <capacity>100</capacity>
+  <seatedcapacity>50</seatedcapacity>
+  <colorMap picture="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1"
+            base="255,0,0" line1="0,0,255" line2="0,255,0" line3="255,255,0" />
+</contribution>
+```
+
+`base` is the body and `line1` to `line3` are the stripes. The game derives the darker shade of
+each color. The bundled `system` plugin has seven templates, so add `<depend on="system" />` to
+use them.
+
+You can try the colors in the game first:
+
+1. Open **Game → Settings → Options** and go to **Color-test train settings**, at the end.
+2. Choose a template and the colors. The previews show the car by day and by night.
+3. Choose **Copy colorMap XML** or **Export colorMap XML**, and put the `<colorMap>` element in
+   your car.
+
+To see the colors on the map, buy and place the **Test train with modifiable colors**, then choose
+**Apply colors to this world**. That recolors every test train in the world for all players, and
+is saved with it. Other trains keep their colors. Observers can preview and copy, but not apply.
+
 ### Contribution types
 
 The `type` attribute selects a built-in handler. Some handlers also read a
@@ -365,9 +395,9 @@ ignores `codebase`.
 | `roadAccessory` | Roadside object | Defaults to the Road Accessories category. |
 | `DummyCar` | Road traffic sprite | Colour variants via `colorMapped`. Built into core (`jp.co.tripod.chiname.lib` is retired; no `<depend>` needed). |
 | `land` | Ground cover, fence, forest, field | `<class name>` selects the builder: `StaticLandBuilder`, `RandomLandBuilder`, `FenceBuilder`, `ForestBuilder`, `RiceFieldBuilder`, `XVinylHouseBuilder`/`YVinylHouseBuilder` or `CreekBuilder`. |
-| `trainCar` | Rolling-stock car | `<class name>` is `SymTrainCarImpl`, `AsymTrainCarImpl` or `ReverseTrainCarImpl`. Capacity, seats. |
+| `trainCar` | Rolling-stock car | `<class name>` is `SymTrainCarImpl`, `AsymTrainCarImpl`, `ReverseTrainCarImpl` or `ColoredTrainCarImpl`. Capacity, seats. See [Train colors](#train-colors) for the last one. |
 | `train` | Train formation for sale | `<composition>`, `<price>`, `<speed>`, `<fare>`, `<amenity>`. |
-| `colorMapTrainPicture` | Train livery template | |
+| `colorMapTrainPicture` | Train livery template | See [Train colors](#train-colors). |
 | `trainDepartureBell` | Departure bell | WAV. |
 | `bgm` | Background music | Ogg Opus with loop metadata. |
 | `colorScheme` | Web UI color scheme | Optional PNG tiles. See [Color schemes](#color-schemes). |

@@ -35,7 +35,7 @@ does not guess between regions: `pt-PT` does not get `pt-BR`.
 
 ## Add a language
 
-You need the setup in [README.web.md](../README.web.md) (Deno and .NET). The examples add
+You need [Deno and .NET](developer/development.md#toolchain). The examples add
 Swedish, `sv`. Run the commands from `web/`.
 
 ### 1. Create the files

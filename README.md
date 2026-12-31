@@ -2,7 +2,7 @@
 
 <img width="1726" height="972" alt="Screenshot 2026-12-09 at 8 11 24" src="https://github.com/user-attachments/assets/a1ca0bd6-5181-408c-9ad8-c5d82499b032" />
 
-A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
+A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online, or by yourself.
 
 FreeTrain is a simulation game about building and managing a Japanese railway company. You lay tracks, build stations, purchase trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and buy real estate. Build a soccer stadium and have fans ride the trains to cheer for their hometown team. The game is played in real-time, with a day/night cycle, weather effects, and seasonal changes.
 
@@ -43,7 +43,7 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 
 ## Run locally
 
-Install the .NET 10.0 SDK and Deno 2.8 or later. See the official
+Install the .NET 10.0 SDK and Deno 2.9.8 later. See the official
 [.NET download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and
 [Deno installation guide](https://docs.deno.com/runtime/getting_started/installation/).
 
@@ -93,8 +93,12 @@ To learn how to play, read the
 [player manual](https://freetrain-online.github.io/freetrain/), available in
 English and Japanese.
 
-For more setup, multiplayer, deployment and development details, see
-[README.web.md](README.web.md).
+More guides:
+
+- [Getting started](doc/getting-started.md): world settings, saves, plugins, limits and playing with others
+- [Deployment](doc/developer/deployment.md): run a server on the internet
+- [Development guide](doc/developer/development.md): build, check and change the game
+- [Writing plugins](doc/plugin-authoring.md) and [localization](doc/localization.md)
 
 ## License
 
