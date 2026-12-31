@@ -35,7 +35,6 @@ public sealed record PluginSetManifest(
     string Version,
     string PluginsRoot,
     string Discovery,
-    string Encoding,
     PluginCredits Credits,
     ImmutableArray<string> NoticePaths,
     ImmutableArray<PluginSetExclusion> Exclusions,

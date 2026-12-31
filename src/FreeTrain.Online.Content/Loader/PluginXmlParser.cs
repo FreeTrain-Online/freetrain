@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text.Unicode;
 using System.Xml;
 using System.Xml.Linq;
 using FreeTrain.Online.Simulation;
@@ -275,9 +276,9 @@ public static class PluginXmlParser
         var discovery = pluginsEl.Attribute("discovery")?.Value ?? "";
         if (discovery != "immediate-children")
             throw new InvalidDataException($"plugin-set.xml:{LineOf(pluginsEl)}: discovery must be \"immediate-children\".");
-        var encoding = (pluginsEl.Attribute("encoding")?.Value ?? "utf-8").ToLowerInvariant();
-        if (encoding is not ("utf-8" or "cp932"))
-            throw new InvalidDataException($"plugin-set.xml:{LineOf(pluginsEl)}: unsupported encoding '{encoding}'.");
+        var encoding = pluginsEl.Attribute("encoding")?.Value ?? "utf-8";
+        if (!encoding.Equals("utf-8", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"plugin-set.xml:{LineOf(pluginsEl)}: unsupported encoding '{encoding}'. Convert the plugin manifests to UTF-8 and remove the attribute.");
 
         var creditsEl = el.Element("credits") ?? throw new InvalidDataException("plugin-set.xml: missing <credits> element.");
         var defaultLocale = creditsEl.Attribute("defaultLocale")?.Value ?? "";
@@ -300,7 +301,9 @@ public static class PluginXmlParser
         foreach (var n in el.Elements("notice"))
         {
             var p = NormalizeSafeRelativePath(n.Attribute("path")?.Value ?? "", "plugin-set.xml");
-            ResolveSafeFile(root, p, "plugin-set.xml");
+            // Notices are served as UTF-8 text, so any other encoding would reach players garbled.
+            if (!Utf8.IsValid(File.ReadAllBytes(ResolveSafeFile(root, p, "plugin-set.xml"))))
+                throw new InvalidDataException($"plugin-set.xml:{LineOf(n)}: notice '{p}' is not valid UTF-8. Convert it to UTF-8.");
             notices.Add(p);
         }
         if (notices.Count == 0)
@@ -318,7 +321,7 @@ public static class PluginXmlParser
             (x.Attribute("entity")?.Value ?? "").Trim(),
             NormalizeSafeRelativePath(x.Attribute("path")?.Value ?? "", "plugin-set.xml"))).ToImmutableArray();
 
-        return new PluginSetManifest(root, id, version, pluginsRoot, discovery, encoding,
+        return new PluginSetManifest(root, id, version, pluginsRoot, discovery,
             new PluginCredits(defaultLocale, locales), notices.ToImmutableArray(), exclusions, includes);
     }
 

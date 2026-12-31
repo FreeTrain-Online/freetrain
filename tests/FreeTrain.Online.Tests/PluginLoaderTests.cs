@@ -574,6 +574,39 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Contains(res.Errors, e => e.Message.Contains("notice", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Theory]
+    [InlineData("cp932", false)]
+    [InlineData("Shift_JIS", false)]
+    [InlineData("UTF-8", true)]
+    public void Strict_loader_accepts_only_utf8_as_the_plugin_set_encoding(string encoding, bool accepted)
+    {
+        var setDir = CreateMinimalValidSet("set-encoding-" + encoding.ToLowerInvariant().Replace('_', '-'));
+        var setXml = Path.Combine(setDir, "plugin-set.xml");
+        File.WriteAllText(setXml, File.ReadAllText(setXml).Replace("discovery=\"immediate-children\"", $"discovery=\"immediate-children\" encoding=\"{encoding}\""), new UTF8Encoding(false));
+
+        var res = PluginPackCompiler.CheckSets([setDir], Path.Combine(RepoRoot(), "content/core"));
+        Assert.Equal(accepted, res.Ok);
+        if (!accepted)
+            Assert.Contains($"unsupported encoding '{encoding}'. Convert the plugin manifests to UTF-8", Assert.Single(res.Errors).Message);
+    }
+
+    [Fact]
+    public void Strict_loader_rejects_notices_that_are_not_utf8()
+    {
+        var setDir = CreateMinimalValidSet("notice-encoding");
+        var notice = Path.Combine(setDir, "NOTICE.txt");
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+
+        File.WriteAllText(notice, "著作権\n", new UTF8Encoding(true));
+        Assert.True(PluginPackCompiler.CheckSets([setDir], coreDir).Ok);
+
+        // 著作権 in Shift_JIS.
+        File.WriteAllBytes(notice, [0x92, 0x98, 0x8d, 0xec, 0x8c, 0xa0, 0x0a]);
+        var res = PluginPackCompiler.CheckSets([setDir], coreDir);
+        Assert.False(res.Ok);
+        Assert.Contains("notice 'NOTICE.txt' is not valid UTF-8", Assert.Single(res.Errors).Message);
+    }
+
     [Fact]
     public async Task Dev_hot_reload_holder_swaps_atomically_retains_prior_files_and_notifies_subscribers()
     {

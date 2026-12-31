@@ -91,7 +91,8 @@ credits and its notices:
 - Raise `version` whenever you publish a change.
 - Help → Installed plugins shows each set’s localized `<title>`. Credit metadata is plain text.
 - Every set must name at least one notice: a licence or readme file shipped
-  with it.
+  with it. Notices are plain text in UTF-8. Convert older Shift_JIS readmes
+  first.
 
 ## Plugin directories
 
@@ -477,7 +478,8 @@ Errors include:
 - a missing, ambiguous or escaping file path, or an image that is not RGB PNG;
 - a missing or unknown category;
 - a stale, duplicate or empty translation;
-- a missing notice or bad credits in `plugin-set.xml`.
+- a missing notice, a notice that is not UTF-8, or bad credits in
+  `plugin-set.xml`.
 
 A crop rectangle that reaches outside its sheet produces a warning and the
 affected frame is skipped. The [Shinjuku Mitsui art and manifest](parity/parity-variable-city.md#rendering-and-source-crop-accommodation)
