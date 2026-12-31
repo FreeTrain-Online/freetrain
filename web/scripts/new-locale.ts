@@ -17,7 +17,7 @@ async function start(tag: string, withManual: boolean, web = new URL('../', impo
     console.log(`Manual started. Translate web/manual/src/locales/${tag}.ts, then register ${tag} in web/manual/src/languages.ts and content.ts.`);
     return;
   }
-  for (const file of ['app', 'formats', 'gallery', 'names', 'reports']) await Deno.copyFile(new URL(`${file}.json`, english), new URL(`${file}.json`, target));
+  for (const file of ['app', 'formats', 'names', 'reports']) await Deno.copyFile(new URL(`${file}.json`, english), new URL(`${file}.json`, target));
   console.log(`Started web/src/locales/${tag}/. Translate its files, then register ${tag} in web/src/lib/localization.ts.`);
 }
 if (import.meta.main) {

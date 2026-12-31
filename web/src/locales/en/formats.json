@@ -12,10 +12,6 @@
   "statusClock": "Year {year} · {month}/{day} ({weekday}) {time}",
   "monthDay": "{month}/{day}",
   "counts": {
-    "frames": {
-      "one": "{count} frame",
-      "other": "{count} frames"
-    },
     "daysAgo": {
       "one": "{count} day ago",
       "other": "{count} days ago"

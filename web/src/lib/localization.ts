@@ -2,8 +2,6 @@ import en from '../locales/en/app.json' with { type: 'json' };
 import ja from '../locales/ja/app.json' with { type: 'json' };
 import enFormats from '../locales/en/formats.json' with { type: 'json' };
 import jaFormats from '../locales/ja/formats.json' with { type: 'json' };
-import enGallery from '../locales/en/gallery.json' with { type: 'json' };
-import jaGallery from '../locales/ja/gallery.json' with { type: 'json' };
 import enNames from '../locales/en/names.json' with { type: 'json' };
 import jaNames from '../locales/ja/names.json' with { type: 'json' };
 import { matchLocale } from './locale-matching.ts';
@@ -19,7 +17,6 @@ export interface LocaleDefinition {
   label: string;
   direction: 'ltr' | 'rtl';
   messages: Messages;
-  gallery: { [K in keyof typeof enGallery]: string };
   formats: { weekdays: string[]; gameTime: string; statusClock: string; monthDay: string; counts: Record<CountPhrase, PluralMessages> };
   /** Stock market and stadium names (names.json) by content id; check:locales requires every one. */
   names: Record<string, string>;
@@ -28,8 +25,8 @@ export interface LocaleDefinition {
 // all consume this registry; translations live in their own language directory.
 // How to add or update one: doc/localization.md.
 export const locales = {
-  en: { label: 'English', direction: 'ltr', messages: en, formats: enFormats, gallery: enGallery, names: enNames },
-  ja: { label: '日本語', direction: 'ltr', messages: ja, formats: jaFormats, gallery: jaGallery, names: jaNames },
+  en: { label: 'English', direction: 'ltr', messages: en, formats: enFormats, names: enNames },
+  ja: { label: '日本語', direction: 'ltr', messages: ja, formats: jaFormats, names: jaNames },
 } satisfies Record<string, LocaleDefinition>;
 export type Locale = keyof typeof locales;
 // A generated test language, only for developers (dev-mode.ts). Object.assign keeps it out of the Locale type.

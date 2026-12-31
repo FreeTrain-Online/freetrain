@@ -29,3 +29,29 @@ export function contentText(catalog: Pick<RenderCatalog,'localizations'|'packId'
   field: string, original: string, locale: string): string {
   return localizedPluginField(catalog, target.pluginId, `${target.id}/${field}`, original, locale);
 }
+
+export type NameField = 'plugin' | 'name' | 'group' | 'subgroup' | 'design' | 'type' | 'company';
+/** Every name of a recipe's plugin and contribution, in each language the plugin has; undefined where it has no
+ * translation. For inspecting content, so nothing falls back to English as it does for players. */
+export function contributionNames(catalog: RenderCatalog, recipe: { id: string; pluginId: string }):
+  { languages: string[]; rows: { field: NameField; texts: (string | undefined)[] }[] } {
+  const block = catalog.localizations?.[recipe.pluginId], translations = Object.values(block?.locales ?? {});
+  const find = (id: string) => catalog.contributions?.find(c => c.id === id && c.pluginId === recipe.pluginId);
+  // A generated variant has no names of its own: they are its parent's.
+  const variant = find(recipe.id), contribution = (variant?.generatedFrom && find(variant.generatedFrom)) || variant;
+  const own = (field: string): string | undefined => {
+    // A contribution's `type` is its kind; the name is a train's trainType or the <type> element.
+    const direct = (contribution as Record<string, unknown> | undefined)?.[field === 'type' ? 'trainType' : field];
+    return typeof direct === 'string' ? direct : contribution?.declaration?.children.find(n => n.tag === field)?.text;
+  };
+  const rows: { field: NameField; texts: (string | undefined)[] }[] = [];
+  const add = (field: NameField, original: string | undefined, key: string) => {
+    const entries = translations.map(texts => texts[key]);
+    const source = original?.trim() ? original : entries.find(Boolean)?.source;
+    if (source) rows.push({ field, texts: [source, ...entries.map(entry => entry?.source === source ? entry.text : undefined)] });
+  };
+  add('plugin', catalog.plugins?.find(p => p.id === recipe.pluginId)?.title, 'title');
+  if (contribution) for (const field of ['name', 'group', 'subgroup', 'design', 'type', 'company'] as const)
+    add(field, own(field), `${contribution.id}/${field}`);
+  return { languages: [block?.sourceLocale ?? 'en', ...Object.keys(block?.locales ?? {})], rows };
+}

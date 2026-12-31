@@ -393,16 +393,18 @@ test('bell hash failures remain localized and retryable; closing Music & sound e
   }finally{release();}
 });
 
-test('gallery language switching keeps the composition canvas, decoded images and selected source identities',async({page})=>{
-  await page.goto('/content-gallery.html');const canvas=page.locator('#composition');await expect(canvas).toHaveAttribute('data-ready','true');
-  await canvas.evaluate(el=>{el.dataset.identity='locale-preserved';});
-  const recipe=await page.locator('#recipe').inputValue();
-  await page.getByLabel('Language',{exact:true}).selectOption('ja');
-  await expect(page.getByRole('heading',{name:'同梱画像レシピ',exact:true})).toBeVisible();
-  await expect(canvas).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-identity','locale-preserved');
-  await expect(page.locator('#recipe')).toHaveValue(recipe);await expect(page.locator('#status')).toContainText('レシピ');
-  await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','ja');
-  await expect(page.getByRole('heading',{name:'同梱画像レシピ',exact:true})).toBeVisible();
+test('the gallery is English for every player language, keeps the saved language and names contributions in each language',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('freetrain-online.locale','ja'));
+  await page.goto('/content-gallery.html');await expect(page.locator('#composition')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.getByRole('heading',{name:'Bundled recipe gallery',exact:true})).toBeVisible();
+  await expect(page.getByLabel('Language',{exact:true})).toHaveCount(0);
+  await page.locator('#recipe').selectOption('{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}');
+  const names=page.locator('#names');
+  await expect(names.getByRole('row').first()).toHaveText('NamesEnglish (en)Japanese (ja)');
+  await expect(names.getByRole('row').filter({hasText:'Design'})).toHaveText('DesignLarge A(大)A');
+  await expect(names.locator('td[lang=ja]').first()).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('freetrain-online.locale'))).toBe('ja');
 });
 
 test('mixed Save10 loads into the playable railway shell, steps and saves exactly while malformed mixed peers block reveal',async({page})=>{

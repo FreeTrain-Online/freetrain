@@ -1,30 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FreeTrain bundled recipe gallery</title></head>
-<body><main><h1 data-i18n="title">Bundled recipe gallery</h1>
-<p data-i18n="intro"></p>
-<label><span id="language-label">Language</span> <select id="language" aria-labelledby="language-label"></select></label>
-<label><span data-i18n="plugin"></span> <select id="plugin"><option value="" data-i18n="all">All</option></select></label>
-<label><span data-i18n="recipe"></span> <select id="recipe"></select></label>
-<label><span data-i18n="season"></span> <select id="season"><option value="spring" data-i18n="spring">Spring</option><option value="summer" data-i18n="summer">Summer</option><option value="autumn" data-i18n="autumn">Autumn</option><option value="winter" data-i18n="winter">Winter</option></select></label>
-<label><input id="night" type="checkbox"><span data-i18n="night"></span></label>
-<label><span data-i18n="preview"></span> <select id="effect"><option value="normal" data-i18n="normal">Normal</option><option value="alpha" data-i18n="alpha">Alpha</option><option value="shape" data-i18n="shape">Shape</option></select></label>
-<label><span data-i18n="zoom">Zoom</span> <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
-<label><span data-i18n="background">Background</span> <select id="background"><option value="neutral" data-i18n="bgNeutral" selected>Neutral</option><option value="season" data-i18n="bgSeason">Season ground</option></select></label>
-<label><span data-i18n="height"></span> <input id="height" type="number" min="1" max="256" value="3"></label>
-<p id="status" role="status"></p><pre id="credits"></pre>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bundled recipe gallery</title></head>
+<body><main><h1>Bundled recipe gallery</h1>
+<p>Stable ExAV source recipes. This read-only review does not select content for a game.</p>
+<label><span>Plugin</span> <select id="plugin"><option value="">All</option></select></label>
+<label><span>Recipe</span> <select id="recipe"></select></label>
+<label><span>Season</span> <select id="season"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+<label><input id="night" type="checkbox"><span>Night</span></label>
+<label><span>Preview</span> <select id="effect"><option value="normal">Normal</option><option value="alpha">Alpha</option><option value="shape">Shape</option></select></label>
+<label><span>Zoom</span> <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+<label><span>Background</span> <select id="background"><option value="neutral" selected>Neutral</option><option value="season">Season ground</option></select></label>
+<label><span>Height</span> <input id="height" type="number" min="1" max="256" value="3"></label>
+<p id="status" role="status"></p><table id="names"></table><pre id="credits"></pre>
 <canvas id="composition" width="720" height="420" aria-label="Recipe composition"></canvas>
 <p id="selection" role="status"></p><div id="frames"></div>
 <details id="picture-previewer">
-  <summary data-i18n="previewerTitle">Local sprite previewer &amp; color diff</summary>
-  <p data-i18n="previewerIntro"></p>
+  <summary>Local sprite previewer &amp; color diff</summary>
+  <p>Drop or choose a local PNG/BMP to test ExAV automatic night lighting, seasonal ground swatches, zoom, and &lt;spriteType&gt; XML without writing a plugin.xml. Optionally load a recolored variant to generate colorMapped &lt;map&gt; tags.</p>
   <div class="previewer-controls">
-    <label><span data-i18n="previewerBaseFile">Base sprite</span> <input id="previewer-file" type="file" accept="image/png,image/bmp,.png,.bmp"></label>
-    <label><span data-i18n="previewerVariantFile">Recolored variant (ColorDiff)</span> <input id="previewer-variant" type="file" accept="image/png,image/bmp,.png,.bmp"></label>
-    <label><span data-i18n="season"></span> <select id="previewer-season"><option value="spring" data-i18n="spring">Spring</option><option value="summer" data-i18n="summer">Summer</option><option value="autumn" data-i18n="autumn">Autumn</option><option value="winter" data-i18n="winter">Winter</option></select></label>
-    <label><input id="previewer-night" type="checkbox"><span data-i18n="night"></span></label>
-    <label><span data-i18n="zoom">Zoom</span> <select id="previewer-zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
-    <label><span data-i18n="background">Background</span> <select id="previewer-bg"><option value="season" data-i18n="bgSeason" selected>Season ground</option><option value="transparent" data-i18n="bgTransparent">Transparent</option><option value="neutral" data-i18n="bgNeutral">Neutral</option></select></label>
-    <button id="previewer-reload" type="button" data-i18n="previewerReload">Reload</button>
+    <label><span>Base sprite</span> <input id="previewer-file" type="file" accept="image/png,image/bmp,.png,.bmp"></label>
+    <label><span>Recolored variant (ColorDiff)</span> <input id="previewer-variant" type="file" accept="image/png,image/bmp,.png,.bmp"></label>
+    <label><span>Season</span> <select id="previewer-season"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+    <label><input id="previewer-night" type="checkbox"><span>Night</span></label>
+    <label><span>Zoom</span> <select id="previewer-zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+    <label><span>Background</span> <select id="previewer-bg"><option value="season" selected>Season ground</option><option value="transparent">Transparent</option><option value="neutral">Neutral</option></select></label>
+    <button id="previewer-reload" type="button">Reload</button>
   </div>
   <div id="previewer-dropzone" class="previewer-dropzone">
     <p id="previewer-status" role="status"></p>
@@ -32,15 +31,15 @@
   </div>
   <div class="previewer-io">
     <div>
-      <label for="previewer-xml" data-i18n="previewerSpriteType">Sprite XML (&lt;spriteType&gt;)</label>
-      <textarea id="previewer-xml" rows="6" spellcheck="false"></textarea>
+      <label for="previewer-xml">Sprite XML (&lt;spriteType&gt;)</label>
+      <textarea id="previewer-xml" rows="6" spellcheck="false" placeholder="&lt;spriteType name=&quot;colorMapped&quot;&gt;&#10;  &lt;map from=&quot;255,0,0&quot; to=&quot;0,128,255&quot; /&gt;&#10;&lt;/spriteType&gt;"></textarea>
       <p id="previewer-xml-status" role="status"></p>
     </div>
     <div>
       <div class="previewer-diff-header">
-        <label for="previewer-diff" data-i18n="previewerColorDiff">Generated colorMapped XML</label>
-        <button id="previewer-apply-diff" type="button" data-i18n="previewerApplyToPreview" disabled>Apply to preview</button>
-        <button id="previewer-copy-diff" type="button" data-i18n="previewerCopyXml" disabled>Copy XML</button>
+        <label for="previewer-diff">Generated colorMapped XML</label>
+        <button id="previewer-apply-diff" type="button" disabled>Apply to preview</button>
+        <button id="previewer-copy-diff" type="button" disabled>Copy XML</button>
       </div>
       <textarea id="previewer-diff" rows="6" readonly spellcheck="false"></textarea>
       <pre id="previewer-diff-diagnostics" role="status"></pre>

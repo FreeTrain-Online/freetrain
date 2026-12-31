@@ -12,9 +12,6 @@
   "statusClock": "{year}年{month}月{day}日({weekday}) {hour}時{minute}分",
   "monthDay": "{month}/{day}",
   "counts": {
-    "frames": {
-      "other": "{count}コマ"
-    },
     "daysAgo": {
       "other": "{count}日前"
     },

@@ -119,14 +119,13 @@ export async function checkLocales(list = false) {
   for (const [id, locale] of registered) {
     if (canonicalLocale(id) !== id || !locale.label.trim() || !['ltr', 'rtl'].includes(locale.direction)) throw new Error(`Invalid locale: ${id}`);
     validateMessages(source.messages, locale.messages, `${id}/app`);
-    validateMessages(source.gallery, locale.gallery, `${id}/gallery`);
     const localeReports = await reports(id);
     validateMessages(sourceReports, localeReports, `${id}/reports`);
     validateFormats(id, locale.formats);
     validateMessages(names, locale.names, `${id}/names`);
     // Market news puts the names it is about here.
     for (const [key, text] of Object.entries(locale.names)) if (text.split('%target%').length !== names[key].split('%target%').length) throw new Error(`${id}/names.${key}: %target% differs`);
-    if (id !== 'ja') for (const [file, texts] of Object.entries({ app: locale.messages, gallery: locale.gallery, reports: localeReports, names: locale.names }))
+    if (id !== 'ja') for (const [file, texts] of Object.entries({ app: locale.messages, reports: localeReports, names: locale.names }))
       for (const [key, text] of Object.entries(texts)) if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) throw new Error(`${id}/${file}.${key}: Japanese text`);
   }
   await checkManual();
@@ -194,8 +193,8 @@ export async function checkLocales(list = false) {
     });
     for (const node of bundledProfiles.categoryTree) if (!node.names[id]) missing.push(`CategoryTree.xml/${node.id}: ${node.names.en}`);
     // Text still reading as in English is not started, or is the same word in both languages.
-    const { messages, gallery, names: translated } = locales[id as keyof typeof locales] as LocaleDefinition;
-    const texts = { app: [source.messages, messages], gallery: [source.gallery, gallery], reports: [sourceReports, await reports(id)], names: [names, translated] } as
+    const { messages, names: translated } = locales[id as keyof typeof locales] as LocaleDefinition;
+    const texts = { app: [source.messages, messages], reports: [sourceReports, await reports(id)], names: [names, translated] } as
       Record<string, [Record<string, string>, Record<string, string>]>;
     const same = Object.entries(texts).flatMap(([file, [english, own]]) => Object.keys(english)
       .filter(key => own[key] === english[key] && /\p{L}/u.test(english[key].replace(/\{[^}]*\}/g, ''))).map(key => `${file}.${key}: ${english[key]}`));

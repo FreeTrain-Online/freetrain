@@ -6,7 +6,7 @@ import { checkLocales, manualOutline, nameKeys, validateFormats, validateGlossar
 import { manual } from '../manual/src/content.ts';
 import { templateText, withoutComments } from './helpers/source-text.ts';
 import glossary from '../src/locales/glossary.json' with { type: 'json' };
-import { contentText, rowText } from '../src/lib/content-localization.ts';
+import { contentText, contributionNames, rowText } from '../src/lib/content-localization.ts';
 import { bundledProfiles } from '../src/lib/content-profiles.ts';
 import { pseudoLocaleEnabled } from '../src/lib/dev-mode.ts';
 import { formatMonthDay, formatStatusClock } from '../src/lib/game-time.ts';
@@ -53,9 +53,9 @@ Deno.test('the glossary binds its keys and fixes the English of exact Japanese l
   assert.equal(en.heightCutSurface, 'Surface'); assert.equal(en.menuGround, 'Ground cover');
 });
 Deno.test('plural rules accommodate languages with more categories than English', () => {
-  assert.equal(pluralMessage('en',locales.en.formats.counts.frames,1),'1 frame');
-  assert.equal(pluralMessage('en',locales.en.formats.counts.frames,2),'2 frames');
-  assert.equal(pluralMessage('ja',locales.ja.formats.counts.frames,1),'1コマ');
+  assert.equal(pluralMessage('en',locales.en.formats.counts.trains,1),'1 train');
+  assert.equal(pluralMessage('en',locales.en.formats.counts.trains,2),'2 trains');
+  assert.equal(pluralMessage('ja',locales.ja.formats.counts.trains,1),'1編成');
   const forms={one:'one {count}',few:'few {count}',many:'many {count}',other:'other {count}'};
   assert.equal(pluralMessage('pl',forms,2),'few 2');assert.equal(pluralMessage('pl',forms,5),'many 5');
 });
@@ -68,6 +68,22 @@ Deno.test('embedded presentation falls back for missing languages and changed so
   assert.equal(translated('ja','Changed'), 'Changed');
   const empty = {...catalog,localizations:{}};
   assert.equal(contentText(empty,target,'name','Pioneers','ja'), 'Pioneers');
+});
+
+Deno.test('contribution names list every language of the plugin, a variant with its parent\'s translations and gaps left open', () => {
+  const catalog: RenderCatalog = bundledCatalog();
+  const track = {pluginId:'org.kohsuke.freetrain.music',id:'{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}'};
+  const names = contributionNames(catalog, track);
+  assert.deepEqual(names.languages, ['en', 'ja']);
+  assert.deepEqual(names.rows.find(row => row.field === 'name'), {field:'name', texts:['Pioneers','開拓']});
+  const variant = catalog.contributions!.find(c => c.generatedFrom === '{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}')!;
+  const parent = contributionNames(catalog, {pluginId:variant.pluginId,id:variant.generatedFrom!});
+  assert.deepEqual(parent.rows.find(row => row.field === 'design')!.texts, ['Large A','(大)A']);
+  assert.deepEqual(contributionNames(catalog, variant).rows, parent.rows);
+  // A recipe without a contribution still names its plugin, and a translation of another text is not shown.
+  assert.deepEqual(contributionNames(catalog, {pluginId:'system',id:'system:girder-0'}).rows, [{field:'plugin', texts:['System','システム']}]);
+  const changed = {...catalog, plugins:[{id:'system',title:'Changed',author:null}]};
+  assert.deepEqual(contributionNames(changed, {pluginId:'system',id:'system:girder-0'}).rows, [{field:'plugin', texts:['Changed',undefined]}]);
 });
 
 Deno.test('plugin titles and authors localize by owning plugin, retaining English and Latin names', async () => {
@@ -195,7 +211,6 @@ Deno.test('the generated test language keeps parameters and is offered only with
   assert.equal(pseudoText('Hi {name}'), '⟦Ĥî {name} ~~⟧');
   const pseudo = pseudoDefinition(locales.en);
   validateMessages(locales.en.messages, pseudo.messages, 'pseudo');
-  validateMessages(locales.en.gallery, pseudo.gallery, 'pseudo');
   validateFormats('en', pseudo.formats);
   assert.equal(pseudoLocale in locales, false);
   const flag = (value: string) => ({ getItem: () => value });

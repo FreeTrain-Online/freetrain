@@ -1,4 +1,5 @@
-import { locales, messages, initialLocale, persistLocale, resolveLocale, interpolate, countText } from './lib/localization.ts';
+// A page for developers, in English only. Names from content are shown in every language they have.
+import { contributionNames } from './lib/content-localization.ts';
 import { loadRenderCatalog, RecipeImageCache, instantiate, type RenderCatalog, type Variant, type ReadyScene, type DrawEffect } from './lib/content-recipes.ts';
 import {
   NEUTRAL_GALLERY_BG,
@@ -19,6 +20,8 @@ const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 const textarea = (id: string) => document.getElementById(id) as HTMLTextAreaElement;
 
 const status = document.getElementById('status')!, frames = document.getElementById('frames')!, credits = document.getElementById('credits')!;
+const names = document.getElementById('names') as HTMLTableElement;
+const loadFailed = 'Content could not load. Reload to retry.';
 const canvas = document.getElementById('composition') as HTMLCanvasElement;
 const plugin = select('plugin'), choice = select('recipe'), season = select('season'), effect = select('effect'), night = input('night'), height = input('height');
 const zoomSelect = select('zoom'), backgroundSelect = select('background');
@@ -42,11 +45,6 @@ const previewerDiffDiag = document.getElementById('previewer-diff-diagnostics')!
 const previewerApplyDiff = button('previewer-apply-diff');
 const previewerCopyDiff = button('previewer-copy-diff');
 
-let locale = initialLocale();
-let text = locales[locale].gallery;
-const language = select('language');
-language.replaceChildren(...Object.entries(locales).map(([id, definition]) => new Option(definition.label, id)));
-
 interface LoadedBitmap {
   name: string;
   width: number;
@@ -59,23 +57,7 @@ let previewBase: LoadedBitmap | null = null;
 let previewVariantImg: LoadedBitmap | null = null;
 let previewEffect: ParsedSpriteEffect = { kind: 'simple' };
 
-function localize() {
-  persistLocale(locale);
-  text = locales[locale].gallery;
-  language.value = locale;
-  document.title = text.title;
-  for (const element of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
-    element.textContent = text[element.dataset.i18n as keyof typeof text];
-  }
-  document.getElementById('language-label')!.textContent = messages[locale].language;
-  canvas.setAttribute('aria-label', text.composition);
-  previewerXml.placeholder = text.previewerSpriteTypePlaceholder;
-  document.getElementById('selection')!.textContent = '';
-  renderPreviewer();
-}
-
-localize();
-language.addEventListener('change', () => { locale = resolveLocale(language.value); localize(); void render(); });
+renderPreviewer();
 
 const cache = new RecipeImageCache();
 let generation = 0, catalog: RenderCatalog, scene: ReadyScene | undefined;
@@ -87,21 +69,45 @@ function options() {
   void render();
 }
 
+const fieldLabels = { plugin: 'Plugin', name: 'Name', group: 'Group', subgroup: 'Subgroup', design: 'Design', type: 'Type', company: 'Company' };
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+
+function renderNames(recipe: RenderCatalog['renderRecipes'][number]) {
+  const { languages, rows } = contributionNames(catalog, recipe);
+  const cell = (tag: 'th' | 'td', value: string, lang?: string) => {
+    const element = document.createElement(tag);
+    element.textContent = value;
+    if (lang) element.lang = lang;
+    return element;
+  };
+  const row = (...cells: HTMLElement[]) => {
+    const element = document.createElement('tr');
+    element.append(...cells);
+    return element;
+  };
+  names.replaceChildren(
+    row(cell('th', 'Names'), ...languages.map(id => cell('th', `${languageNames.of(id) ?? id} (${id})`))),
+    ...rows.map(({ field, texts }) => row(cell('th', fieldLabels[field]),
+      ...texts.map((value, i) => value === undefined ? cell('td', '—') : cell('td', value, languages[i])))),
+  );
+}
+
 async function render() {
   if (!catalog) return;
   const current = ++generation;
   scene = undefined;
   canvas.dataset.ready = 'false';
   frames.replaceChildren();
+  names.replaceChildren();
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const recipe = catalog.renderRecipes.find(r => r.id === choice.value);
   if (!recipe) return;
-  const words = text;
+  renderNames(recipe);
   const zoom = Math.max(1, Number(zoomSelect.value) || 2);
   view.zoom = zoom;
-  status.textContent = words.loading;
-  credits.textContent = `${recipe.pluginId}\n${recipe.sourcePath ?? ''}\n${recipe.id}\n${recipe.handler}\n${words.declaredAuthor}: ${JSON.stringify(catalog.plugins?.find(p => p.id === recipe.pluginId)?.author ?? null)}\n${words.attribution}`;
+  status.textContent = 'Loading…';
+  credits.textContent = `${recipe.pluginId}\n${recipe.sourcePath ?? ''}\n${recipe.id}\n${recipe.handler}\nDeclared plugin author: ${JSON.stringify(catalog.plugins?.find(p => p.id === recipe.pluginId)?.author ?? null)}\nImage credits are retained as declared evidence; namespace alone does not verify individual authorship.`;
   const variant: Variant = { season: season.value as Variant['season'], night: night.checked };
   const variantKey = `${variant.season}/${variant.night ? 'night' : 'day'}`;
   if (recipe.handler === 'variable-height') {
@@ -117,12 +123,12 @@ async function render() {
       const article = document.createElement('article'), label = document.createElement('p');
       label.textContent = frame.key;
       article.append(label);
-      if (frame.status === 'invisible') { label.textContent += ' — ' + words.invisible; return article; }
-      if (!frame.masks?.[variantKey]) { label.textContent += ' — ' + words.invalidCrop; article.dataset.diagnostic = 'true'; return article; }
+      if (frame.status === 'invisible') { label.textContent += ' — Invisible'; return article; }
+      if (!frame.masks?.[variantKey]) { label.textContent += ' — Invalid source crop'; article.dataset.diagnostic = 'true'; return article; }
       const binding = catalog.surfaceSets[frame.surfaceSet!][variantKey];
       const asset = catalog.assets?.find(a => a.path === binding.sourcePath);
       const source = document.createElement('p');
-      source.textContent = `${binding.sourcePath} · ${words.author}: ${JSON.stringify(asset?.author ?? null)} · ${words.credits}: ${JSON.stringify(asset?.credits ?? null)}`;
+      source.textContent = `${binding.sourcePath} · Author: ${JSON.stringify(asset?.author ?? null)} · Credits: ${JSON.stringify(asset?.credits ?? null)}`;
       article.append(source);
       const image = await cache.get(binding.image), [sx, sy, w, h] = frame.rectangle!;
       const c = document.createElement('canvas');
@@ -149,20 +155,17 @@ async function render() {
     canvas.dataset.ready = 'true';
     canvas.dataset.recipe = recipe.id;
     canvas.dataset.variant = variantKey;
-    status.textContent = interpolate(words.summary, {
-      frames: countText(locale, 'frames', recipe.frames.length),
-      diagnostics: recipe.frames.filter(f => f.status === 'invalid-source-crop').length,
-      recipes: catalog.renderRecipes.length,
-    });
+    const frameCount = recipe.frames.length, diagnostics = recipe.frames.filter(f => f.status === 'invalid-source-crop').length;
+    status.textContent = `${frameCount} ${frameCount === 1 ? 'frame' : 'frames'} · ${diagnostics} source crop diagnostics · ${catalog.renderRecipes.length} recipes`;
   } catch (error) {
-    if (current === generation) status.textContent = text.failed;
+    if (current === generation) status.textContent = loadFailed;
   }
 }
 
 canvas.addEventListener('click', event => {
   const rect = canvas.getBoundingClientRect();
   const picked = scene?.pick((event.clientX - rect.left) * canvas.width / rect.width, (event.clientY - rect.top) * canvas.height / rect.height, view);
-  document.getElementById('selection')!.textContent = picked ? `${picked.recipeId} · ${picked.frame.key}` : text.noSprite;
+  document.getElementById('selection')!.textContent = picked ? `${picked.recipeId} · ${picked.frame.key}` : 'No opaque sprite';
 });
 
 plugin.addEventListener('change', options);
@@ -174,7 +177,7 @@ loadRenderCatalog().then(value => {
   catalog = value;
   plugin.append(...[...new Set(catalog.renderRecipes.map(r => r.pluginId))].sort().map(p => new Option(p, p)));
   options();
-}).catch(() => { status.textContent = text.failed; });
+}).catch(() => { status.textContent = loadFailed; });
 
 // --- Local PicturePreviewer + ColorDiff ---
 
@@ -198,7 +201,7 @@ function updateSpriteTypeFromTextarea(): void {
     previewEffect = parseSpriteTypeXml(previewerXml.value);
     previewerXmlStatus.classList.remove('error');
     previewerXmlStatus.textContent = previewerXml.value.trim()
-      ? interpolate(text.previewerSpriteTypeOk, { kind: previewEffect.kind })
+      ? `Effect applied (${previewEffect.kind}).`
       : '';
   } catch (err) {
     previewerXmlStatus.classList.add('error');
@@ -209,7 +212,7 @@ function updateSpriteTypeFromTextarea(): void {
 function renderPreviewer(): void {
   const ctx = previewerCanvas.getContext('2d')!;
   if (!previewBase) {
-    previewerStatus.textContent = text.previewerNoImage;
+    previewerStatus.textContent = 'Drop a PNG or BMP image here, or choose a file above.';
     ctx.clearRect(0, 0, previewerCanvas.width, previewerCanvas.height);
     return;
   }
@@ -242,11 +245,7 @@ function renderPreviewer(): void {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(srcCanvas, 0, 0, previewBase.width, previewBase.height, 0, 0, previewerCanvas.width, previewerCanvas.height);
 
-  previewerStatus.textContent = interpolate(text.previewerImageLoaded, {
-    name: previewBase.name,
-    width: String(previewBase.width),
-    height: String(previewBase.height),
-  });
+  previewerStatus.textContent = `${previewBase.name} (${previewBase.width}×${previewBase.height})`;
 }
 
 function renderColorDiff(): void {
@@ -261,17 +260,12 @@ function renderColorDiff(): void {
   if (previewBase.width !== previewVariantImg.width || previewBase.height !== previewVariantImg.height) {
     previewerDiff.value = '';
     previewerDiffDiag.classList.add('error');
-    previewerDiffDiag.textContent = interpolate(text.previewerDimMismatch, {
-      baseW: String(previewBase.width),
-      baseH: String(previewBase.height),
-      varW: String(previewVariantImg.width),
-      varH: String(previewVariantImg.height),
-    });
+    previewerDiffDiag.textContent = `Images have different dimensions (${previewBase.width}×${previewBase.height} vs ${previewVariantImg.width}×${previewVariantImg.height}).`;
     return;
   }
   const diff = diffRgbaColors(previewBase.rgba, previewVariantImg.rgba, previewBase.width, previewBase.height);
   const xml = diff.mappings.length > 0 ? formatColorMapXml(diff.mappings, true) : '';
-  previewerDiff.value = xml || text.previewerNoDiff;
+  previewerDiff.value = xml || 'No color differences found.';
   previewerApplyDiff.disabled = diff.mappings.length === 0;
   previewerCopyDiff.disabled = diff.mappings.length === 0;
 
@@ -331,9 +325,8 @@ previewerApplyDiff.addEventListener('click', () => {
 previewerCopyDiff.addEventListener('click', () => {
   if (!previewerDiff.value || previewerCopyDiff.disabled) return;
   void navigator.clipboard?.writeText(previewerDiff.value).then(() => {
-    const prev = previewerCopyDiff.textContent;
-    previewerCopyDiff.textContent = text.previewerCopied;
-    setTimeout(() => { previewerCopyDiff.textContent = prev ?? text.previewerCopyXml; }, 1200);
+    previewerCopyDiff.textContent = 'Copied';
+    setTimeout(() => { previewerCopyDiff.textContent = 'Copy XML'; }, 1200);
   });
 });
 

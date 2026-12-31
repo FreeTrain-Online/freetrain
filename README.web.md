@@ -856,7 +856,8 @@ These tasks invoke the .NET plugin CLI (`FreeTrain.Online.Plugins.Cli`) against
 and compiling the prepared catalog, day/night PNG sheets, and notices into
 `.cache/prepared-content/`. Generated media preserve
 `plugins/<original-plugin-id>/` and distribute per-image provenance and plugin
-metadata. Open `/content-gallery.html` for read-only recipe/variant inspection.
+metadata. Open `/content-gallery.html` for read-only recipe/variant inspection. The page is in
+English and lists each contribution's names in every language its plugin has.
 See [plugin authoring](doc/plugin-authoring.md) and
 [P2-02 attribution, rendering and acceptance limits](doc/parity/parity-recipes.md).
 

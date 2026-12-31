@@ -16,7 +16,6 @@ is Japanese.
 | Menus, panels, messages | `web/src/locales/<tag>/app.json` | About 1,800 texts. |
 | Weekdays, dates, counted phrases | `web/src/locales/<tag>/formats.json` | See [formats](#dates-and-counted-phrases). |
 | Import and save reports | `web/src/locales/<tag>/reports.json` | Written by the server, which embeds the file when it is built. |
-| Recipe gallery (a developer page) | `web/src/locales/<tag>/gallery.json` | Optional to localize. |
 | Stock market and stadium names | `web/src/locales/<tag>/names.json` | Companies, business types, market news and opponents. |
 | Names of buildings, trains and other content | `plugins/*/plugin.xml` | A `<localizations>` block in each plugin. |
 | Building catalog categories | `content/core/CategoryTree.xml` | One `<name lang="…">` per language. |
@@ -28,7 +27,7 @@ does not guess between regions: `pt-PT` does not get `pt-BR`.
 
 ### What players see when something is missing
 
-- `app`, `gallery`, `reports`, `formats` and `names` must be complete. The checks fail on a
+- `app`, `reports`, `formats` and `names` must be complete. The checks fail on a
   missing key.
 - A plugin or category name without a translation shows in English. The checks list these
   names but don't fail.
@@ -45,7 +44,7 @@ Swedish, `sv`. Run the commands from `web/`.
 deno task locale:new sv
 ```
 
-This creates `web/src/locales/sv/` with English text in all five files. It stops if the
+This creates `web/src/locales/sv/` with English text in all four files. It stops if the
 directory exists, so it can't overwrite a translation.
 
 ### 2. Register the language
@@ -55,11 +54,10 @@ In `web/src/lib/localization.ts`, import the files and add one entry to `locales
 ```ts
 import sv from '../locales/sv/app.json' with { type: 'json' };
 import svFormats from '../locales/sv/formats.json' with { type: 'json' };
-import svGallery from '../locales/sv/gallery.json' with { type: 'json' };
 import svNames from '../locales/sv/names.json' with { type: 'json' };
 
 // in locales:
-sv: { label: 'Svenska', direction: 'ltr', messages: sv, formats: svFormats, gallery: svGallery, names: svNames },
+sv: { label: 'Svenska', direction: 'ltr', messages: sv, formats: svFormats, names: svNames },
 ```
 
 `label` is the language's own name for itself. The language selector, browser language
@@ -284,6 +282,8 @@ even when the Release build is newer.
 
 - **Right-to-left languages are untested.** `direction: 'rtl'` sets the page direction,
   but no layout has been checked with it.
+- **The recipe gallery is in English only.** `/content-gallery.html` is a page for developers. It lists
+  the names of each contribution in every language its plugin has.
 - **Technical details stay in English**, such as the error text and identifiers in
   reports and diagnostics.
 - **Default platform names** are saved in the world as ホーム and a number, whatever the

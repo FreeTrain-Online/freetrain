@@ -20,7 +20,7 @@ export function pseudoDefinition(source: LocaleDefinition): LocaleDefinition {
   const { formats } = source;
   return {
     label: pseudoText('Test language'), direction: source.direction,
-    messages: each(source.messages), gallery: each(source.gallery),
+    messages: each(source.messages),
     // Names stay plain, as names from content packs do.
     names: source.names,
     formats: {
