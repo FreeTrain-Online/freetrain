@@ -2,8 +2,8 @@
 
 ## In short
 
-- A plugin is a directory with one `plugin.xml` and the PNG, WAV and Opus
-  files the manifest names.
+- A plugin is a directory with one `plugin.xml` and the assets it references,
+  such as PNGs, WAVs, or Opus recordings with JSON metadata.
 - When the game server starts, it reads your XML, checks it and builds an
   internal **prepared pack**, which it serves to browsers. The prepared pack
   is temporary. It lives in memory or in a cache, and the server rebuilds it
@@ -28,7 +28,7 @@ plugin set (authored, version-controlled)
         │
         ▼
   prepared pack (temporary): typed contribution records, localized text,
-  render recipes, derived media; cached under <cache>/<content-key>/
+  render recipes, derived media; cached under <cache>/<set-id>/<content-key>/
         │                                  │
         ▼                                  ▼
   server registries                  /api/content/<set>/<content-key>/…
@@ -39,8 +39,9 @@ plugin set (authored, version-controlled)
   never parses plugin XML. It downloads the prepared pack for the exact content
   key that the server announces. Other clients do the same. The offline
   `check` command runs the same loader without starting a game.
-- **The bundled plugins are a set too.** The game's own `plugins/` directory is
-  loaded exactly like an external set passed with `--plugin-dir`.
+- **The bundled plugins are a set too.** The game's own `plugins/` directory
+  has its own `plugin-set.xml` and uses the same loader as a set passed with
+  `--plugin-dir`.
 - **The content key** is a hash of every source byte in the set plus the
   loader version. If either changes, the server builds a new key. The key
   keeps server and browser in step and names the cache entry. Saves refer to
@@ -49,8 +50,9 @@ plugin set (authored, version-controlled)
 
 ## Plugin sets
 
-A plugin set is a directory that the server operator passes with
-`--plugin-dir`. You can pass the option more than once.
+A source plugin set has a `plugin-set.xml` at its root. To load another set,
+pass its directory with `--plugin-dir`. You can pass the option more than
+once, with dependencies before the sets that use them.
 
 ```text
 my-plugin-set/
@@ -89,7 +91,7 @@ credits and its notices:
 
 - The set ID matches `[a-z0-9][a-z0-9._-]{0,95}`.
 - Raise `version` whenever you publish a change.
-- Help → Installed plugins shows each set’s localized `<title>`. Credit metadata is plain text.
+- Help → Plugin list shows each set’s localized `<title>`. Credit metadata is plain text.
 - Every set must name at least one notice: a licence or readme file shipped
   with it. Notices are plain text in UTF-8. Convert older Shift_JIS readmes
   first.
@@ -159,8 +161,8 @@ credits and its notices:
 ### File rules
 
 - UTF-8, declared as `encoding="utf-8"`.
-- No `<!DOCTYPE>`, no entities and no XInclude. This applies to every set,
-  optional sets included. If several contributions share a block, such as
+- The loader rejects `<!DOCTYPE>`, custom entity declarations and XInclude in
+  every set. If several contributions share a block, such as
   `<population>` or a group of `<price>`, `<size>` and `<height>` values, write
   it out in each one.
 - The root element is `<plug-in>`.
@@ -171,8 +173,10 @@ credits and its notices:
 | Element | Count | Meaning |
 | --- | --- | --- |
 | `<title>` | 1 | Plugin name, in English. Can be localized. |
-| `<author>` | 1 | Author credit, in English or romanized. Can be localized. |
+| `<author>` | 1 | Author credit, in English or romanized. Can be localized. The loader allows some bundled manifests to omit it. |
 | `<homepage>` | 0–1 | URL. Shown as text, never fetched. |
+| `<version>` | 0–1 | Optional plugin metadata. The published set version goes in `plugin-set.xml`. |
+| `<description>` | 0–1 | Plugin description. Can be localized. |
 | `<depend on="id"/>` | 0–n | Plugins to load first. A missing or cyclic dependency is an error. |
 | `<contribution type="…" id="…">` | 1–n | One thing the plugin adds. |
 | `<localizations>` | 0–1 | Translations, described below. |
@@ -191,10 +195,10 @@ credits and its notices:
 | --- | --- | --- |
 | `<name>` | almost all | Player-visible name. Can be localized. |
 | `<group>`, `<subgroup>` | buildings, accessories, land | Grouping text shown in pickers. Can be localized. |
-| `<design>` | `GenericStructure` | Variant name, shown after the building name in the catalog. Can be localized. |
+| `<design>` | `GenericStructure` | Design name, shown with the building name in the catalog. Can be localized. |
 | `<description>` | trains and others | Longer text. Can be localized. |
 | `<price>` | buildable things | Integer, in yen. |
-| `<category byid="…"/>` | the 12 catalog types below | Building catalog placement. At least one is required. |
+| `<category byid="…"/>` | catalog entries | Required on the 15 types listed below. |
 | `<sprite>`, `<picture ref>` | everything drawn | Image and the crop rectangles in it. |
 | `<population>` | buildings | Residents or visitors. `<class name>` selects a built-in model. |
 
@@ -206,12 +210,12 @@ Contributions of the types `commercial`, `varHeightBuilding`,
 `electricPole`, `specialRail`, `road`, `DummyCar`, `land` and
 `specialStructure` need one or more `<category byid="…"/>` elements. They
 must be direct children of the contribution. The IDs come from the game's
-category tree, `content/core/CategoryTree.xml`. It is ExAV's tree plus two
-additions: `100303` (Gas Stations) and `8220` (Fences and Walls). Use `00`
-for "none".
-`hide="true"` registers the category without listing the contribution under
-it. An unknown ID is an error. The catalog never guesses a category from
-`<group>` or `<name>`.
+category tree, `content/core/CategoryTree.xml`. It is FreeTrain EX-Av's tree
+plus two additions: `100303` (Gas Stations) and `8220` (Fences and Walls).
+Use `00` for "none". `hide="true"` registers the category without listing the
+contribution under it. An unknown ID is an error. Add a visible category to
+show a `GenericStructure` in the catalog. A `roadAccessory` with no category
+is listed under `81` (Road Accessories).
 
 ### Localization
 
@@ -249,7 +253,7 @@ A `picture` contribution names an image sheet:
 - `when` is `night`, `spring`, `summer`, `autumn` (or `fall`) or `winter`.
 - Seasons without an override use spring.
 - Night uses the automatic conversion, unless an override says `when="night"`.
-  As in ExAV, only the **first** child override counts as the night image.
+  As in FreeTrain EX-Av, only the **first** child override counts as the night image.
   Put it first.
 - A seasonal override without `src` can carry its own nested night override.
 
@@ -272,7 +276,7 @@ A `picture` contribution names an image sheet:
   means any colour in `(252–255, 0–3, 252–255)`. Keep such colours out of
   your art.
 - Sprites are crops of the sheet at draw time. Rectangle and anchor rules
-  follow ExAV. Use the bundled plugins of the same type as worked examples.
+  follow FreeTrain EX-Av. Use the bundled plugins of the same type as worked examples.
 - `colorMapped` sprite types swap exact colours (`<map from="r,g,b"
   to="r,g,b"/>`). This is how the car plugin makes paint variants from one
   sheet.
@@ -340,12 +344,13 @@ scheme** menu. It changes the interface only, never the map or its sprites:
 ### Contribution types
 
 The `type` attribute selects a built-in handler. Some handlers also read a
-`<class name="…"/>` child. That name only **selects** built-in behaviour: no
-code is loaded and `codebase` is ignored.
+`<class name="…"/>` child to select a built-in implementation. The loader
+ignores `codebase`.
 
 | Type | Adds | Notes |
 | --- | --- | --- |
 | `picture` | Image sheet | See [Pictures](#pictures). |
+| `GenericStructure` | Fixed-size or variable-height building | Preferred for new buildings where applicable. See [GenericStructure buildings](#genericstructure-buildings). |
 | `commercial` | Fixed-size building | `<size>`, `<height>`, 3D `<sprite>`. |
 | `varHeightBuilding` | Building with stacked floors | `<pictures>` with `<top>` and `<bottom>`, `<minHeight>`/`<maxHeight>`. |
 | `HalfVoxelStructure` | Half-tile building | Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
@@ -357,6 +362,7 @@ code is loaded and `codebase` is ignored.
 | `electricPole` | Overhead-line pole | |
 | `specialRail` | Bridge, tunnel or girder rail | |
 | `road` | Road style | `<style corners="straight">` tells players that diagonal roads look right in this style: its four corner tiles are cut straight across, from corner to corner of the voxel, so a staircase of them joins into one straight band. Leave the cut-off half in the transparent colour. Omit it for rounded corners. A style can have both looks with `<diagonal>`: see [Diagonal road sheet](#diagonal-road-sheet). |
+| `roadAccessory` | Roadside object | Defaults to the Road Accessories category. |
 | `DummyCar` | Road traffic sprite | Colour variants via `colorMapped`. Built into core (`jp.co.tripod.chiname.lib` is retired; no `<depend>` needed). |
 | `land` | Ground cover, fence, forest, field | `<class name>` selects the builder: `StaticLandBuilder`, `RandomLandBuilder`, `FenceBuilder`, `ForestBuilder`, `RiceFieldBuilder`, `XVinylHouseBuilder`/`YVinylHouseBuilder` or `CreekBuilder`. |
 | `trainCar` | Rolling-stock car | `<class name>` is `SymTrainCarImpl`, `AsymTrainCarImpl` or `ReverseTrainCarImpl`. Capacity, seats. |
@@ -366,16 +372,40 @@ code is loaded and `codebase` is ignored.
 | `bgm` | Background music | Ogg Opus with loop metadata. |
 | `colorScheme` | Web UI color scheme | Optional PNG tiles. See [Color schemes](#color-schemes). |
 | `specialStructure` | Terrace and similar | Built-in only for now. |
+| `terrainOnlyNewGame` | Heightmap template for a new world | `<image href="…"/>`, `<size>`, `<height>` and `<waterLevel>`. |
 
-These types belong to the core plugins. A third-party set that declares one
-fails validation, unless the declaration matches a built-in binding exactly:
-`contribution` (factory), `menu`, `dockingContent`, `newGame`,
+The core-only types are `contribution` (factory), `menu`, `dockingContent`, `newGame`,
 `trainController`, `accountGenre`, `spriteFactory`, `spriteLoader`,
-`ColorLibrary` and `anonymous`.
+`ColorLibrary` and `anonymous`. A third-party set that declares one fails
+validation.
 
-ExAV families that have no handler yet fail validation with a clear message.
-These include `GenericStructure` and road accessories. See
-[the full-suite boundary](parity/parity-plugin-startup.md#full-suite-conversion-boundary).
+### GenericStructure buildings
+
+Prefer `GenericStructure` for new fixed-size and variable-height buildings
+where it fits. A single contribution can share a catalog entry, price and
+population across multiple colours and facings. Older plugins often declared
+those variants as separate contributions. FreeTrain Online continues the
+building conversions begun in FreeTrain EX-Av. For example, the bundled
+Osaka Castle groups two sprite variants under one contribution.
+[Osaka Castle manifest](../plugins/org.kohsuke.freetrain.structure.osakaCastle/plugin.xml)
+
+- Use `<height>` and one or more `<sprite>` elements for a fixed-size
+  building. For a variable-height building, use `<minHeight>`,
+  `<maxHeight>` and one or more `<pictures>` stacks with their floor sprites.
+- Define colour variants with a direct `<spriteType>` or `<colorVariation>`
+  for each colour. The loader makes one buildable variant per colour and
+  sprite combination. C477's mid-rise mixed-use office building, for example,
+  gets eight variants from four colours and two sprites.
+  [C477 structure set manifest](../plugins/org.kohsuke.freetrain.structure.c477/plugin.xml)
+- Generated IDs have the form `{parent-id}-0:0`. The two numbers are the
+  zero-based colour and sprite indices, in declaration order. Preserve the
+  parent ID and the order of published colours and sprites. Append new
+  variants to keep existing IDs tied to the same artwork. When adding the
+  first colour variants to a published uncoloured building, put
+  `<colorVariation />` first to preserve the original colour at index 0.
+- When converting a published `commercial` or `varHeightBuilding`, account
+  for the old contribution IDs used in saves.
+  [Save compatibility and plugin IDs](developer/save-content-compatibility.md)
 
 ### Diagonal road sheet
 
@@ -427,8 +457,11 @@ shaped junctions.
 ## Checking your plugin
 
 ```sh
-# Validate a set without starting a game; runs the exact same C# loader as the server.
+# Validate a set with the server's loader, without starting a game.
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugin-set
+
+# For a set that depends on bundled plugins, check the bundled set first.
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check plugins /path/to/my-plugin-set
 
 # Validate and also write per-plugin sprite contact sheets + an offline index.html.
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugin-set --gallery /tmp/my-gallery
@@ -436,7 +469,7 @@ dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugi
 # Export offline sprite contact sheets directly (optional --season, --night, --zoom, --bg).
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- gallery /path/to/my-plugin-set --output /tmp/my-gallery --season winter --night --zoom 2
 
-# Render a standalone PNG preview with ExAV night lighting, transparency, zoom, and <spriteType> XML.
+# Render a standalone PNG preview with FreeTrain EX-Av night lighting, transparency, zoom, and <spriteType> XML.
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- preview sheet.png --output preview.png --night --season winter --zoom 2 --bg season --sprite-type '<spriteType name="colorMapped"><map from="255,0,0" to="0,128,255" /></spriteType>'
 
 # Derive <spriteType name="colorMapped"> mappings by diffing a base sheet and a recolored variant.
@@ -454,10 +487,11 @@ dotnet run --project src/FreeTrain.Online.Plugins.Cli -- prepare /path/to/my-plu
 dotnet run --project src/FreeTrain.Online.Server -- --plugin-dir /path/to/my-plugin-set --watch-plugins
 ```
 
-Formal RELAX NG Compact schemas for editor validation live in
-[`content/schemas/plugin.rnc`](../content/schemas/plugin.rnc) (`plugin.xml`) and
-[`content/schemas/plugin-set.rnc`](../content/schemas/plugin-set.rnc) (`plugin-set.xml`), kept in sync with
-the loader by `tests/FreeTrain.Online.Tests/PluginSchemaSyncTests.cs`.
+Use the RELAX NG Compact schema for the file you are editing.
+[`plugin.xml` schema](../content/schemas/plugin.rnc) ·
+[`plugin-set.xml` schema](../content/schemas/plugin-set.rnc)
+
+Use `check` to validate dependencies, media and other loader rules.
 
 In development, `--watch-plugins` watches the bundled `plugins/` directory and
 every `--plugin-dir` set. When a file changes, the server rebuilds the prepared
@@ -466,10 +500,10 @@ prior snapshots alive for in-flight requests), and pushes a `content-reloaded`
 event over `/api/content/events` (SSE). If an edit introduces a validation
 error, the server logs the error and keeps serving the last valid pack.
 
-`check` reports every error with the file, the line and the contribution ID.
-Errors include:
+`check` reports validation errors with the file and, where available, the line
+and contribution ID. Common errors include:
 
-- invalid XML, wrong encoding, a DOCTYPE or an entity;
+- invalid XML, wrong encoding, a DOCTYPE or a custom entity declaration;
 - a duplicate plugin or contribution ID, or one that clashes with another
   loaded set;
 - a missing or cyclic dependency;
@@ -501,7 +535,8 @@ value (land price = land value × 10,000 yen per tile). In a new city that windo
 runs from the land price ÷ 2.5 to the land price × 2.5, every design in it has the
 same chance however many colours and rotations it has, and a building is replaced
 once it costs less per tile than a third of the land price. Worlds without
-**Balance which buildings appear** keep ExAV's window of 100% to 120%. The report lists each building's pool and rank, price per tile, the
+**Balance which buildings appear** keep FreeTrain EX-Av's window of 100% to 120%.
+The report lists each building's pool and rank, price per tile, the
 land values where it can appear in a new city, and why it is excluded if it is
 (`computerCannotBuild`, half-tile or special structures). A second table
 lists every population with its parts and residents, multiplied by the floor
@@ -516,50 +551,47 @@ stays a clean document. `report` replaces the legacy
 
 ## Content guidelines
 
-- Don't use real company names, logos or trademarks in names, art or credits.
-  Invent names.
-- If your plugin continues an ExAV-era idea, credit the original author in
+- Don't use real company names, logos or trademarks in user-facing text or assets.
+  Recognizable parodies of real company or brand names are acceptable, however.
+- The one exception to this rule is trains: Given the premise of this game,
+  real railway companies and train model names are acceptable.
+- If your plugin continues an idea by another contributor, credit the original author in
   `<author>` in the derived-set style, for example
-  `FreeTrain Online contributors←C477@2両目`. Add a comment that says what is
-  new.
-- Changing a published contribution's price, size or capacity changes worlds
-  that already use it. Saves with the old price still load. Pending city plans and
-  the income of standing buildings follow the new price at once; the market value
-  of a building follows at its next revaluation (two to four weeks). Prefer adding a new contribution and raise the set
-  `version`.
+  `FreeTrain Online contributors←C477@2両目`. Add a comment that says what is new.
+- Change a published contribution's price, size or capacity only for good reasons,
+  such as consistency/balance with contributions of similar types.
+  Prefer adding a new contribution and raise the set `version`.
 
-## Differences from the ExAV plugin format
+## Differences from FreeTrain EX-Av 2.1.1.12
 
-Compared with the pinned ExAV 2.1.1.12 manifests (archive commit
-`883cf7d8`, `trunk/plugins/`), the element structure of the bundled manifests
-has only **two additions**: direct `<category>` elements and the
-`<localizations>` block. A structural comparison of all 56 imported manifests
-finds no removed elements or attributes. Every other difference concerns
-encoding, files or how a declaration is interpreted.
+This comparison uses the FreeTrain EX-Av 2.1.1.12 archive at commit
+`883cf7d8` (`trunk/`). Most familiar contribution types and sprite
+declarations carry over. The table covers what authors need to check when
+porting a desktop plugin.
 
-| Area | ExAV 2.1.1.12 | FreeTrain Online |
+| Area | FreeTrain EX-Av 2.1.1.12 | FreeTrain Online |
 | --- | --- | --- |
-| Encoding | Declared per file. The bundled manifests are Shift_JIS. | UTF-8 only (EXAV-ENC-001). |
-| DTD and entities | Internal `<!DOCTYPE>` entities share blocks, such as `&housePopulation3;`. External `SYSTEM` entities pull in fragments from separate files. | Not allowed in any set, optional sets included. The loader rejects a manifest with a `<!DOCTYPE>` or `<!ENTITY>` declaration. Shared blocks and external fragments are written out in full in each contribution. |
-| Source language | Japanese text in the elements. | English text in the elements. Japanese goes in `<localizations>`, and each translation is tied to its English `source`. |
-| Author names | Japanese handles. | Romanized in the English source, such as `C477@2-ryome`. The original goes in the `ja` locale. |
-| Images | BMP (4, 8 or 24 bit). `src="x.bmp"`. | PNG 8-bit RGB. `src="x.png"`. Pixels, the colour key and the night markers are identical, because the conversion is lossless. |
-| Code | `<class name codebase>`, `<implementation>` and factory contributions (`type="contribution"`) load .NET DLLs. C# sources sit beside the manifest. | Nothing is loaded. Type and class names only select built-in handlers. An unknown selector is an error. The C# sources were removed, and some `.resx` files stay as inert resources. |
-| Categories | `<category byid\|byname [hide]>` inside the `<structure>` of `GenericStructure` contributions, read by `lib.generic`. `byid` is hexadecimal. An unknown ID falls back to the root. | A direct child of the contribution, `byid` only (plus `hide`). Required on 12 types. An unknown ID is an error. `lib.generic` is retired, and its `CategoryTree.xml` is kept as the category list. |
-| Validation | Lenient. Many problems fall back to defaults. | Strict. Duplicate IDs, missing or cyclic dependencies, ambiguous case-insensitive paths, path escapes and stale translations fail loading. |
-| Music | MIDI, played by the desktop player. | MIDI is kept as the source. The browser plays an Opus recording with the same base name. |
-| Bells | WAV. | Unchanged. |
-| Picture semantics | Seasons inherit spring. Only the first child override can be the night image. | Unchanged, including the first-child quirk. |
-| Auxiliary data | The stock market's `companies.xml`, `events.xml` and `typelist.xml` are Shift_JIS inside `financial.stockmarket`. | `financial.bank` and `financial.stockmarket` are retired into core; the UTF-8 (`encoding="utf-8"`) stock market XML files live under `content/core/stockmarket/` and are loaded directly by the C# loader. |
-| Original plugins | None. | Port-authored plugins such as `online.freetrain.road.cars` use the same format and credit their ExAV heritage. |
+| Packaging | The desktop loader discovers plugins by their directory and `plugin.xml`. | Wrap plugin directories in a set with `plugin-set.xml`, a set ID and version, credits and at least one UTF-8 notice. |
+| Manifest name and root | The desktop loader looks for `plugin.xml`. Bundled manifests use `<plug-in>` or `<plugin>`. | The filename is exactly lowercase `plugin.xml` and the root is `<plug-in>`. |
+| Encoding | The pinned manifests declare Shift_JIS. | Convert the XML to UTF-8 and declare `encoding="utf-8"`. |
+| DTD and entities | Custom entities can share blocks such as `&housePopulation3;` or include external XML fragments. | Write out shared blocks and include fragment contents directly. The loader rejects DTDs, custom entity declarations and XInclude. |
+| Localization | Bundled manifests put Japanese text directly in the elements. | Write source text in English and translate it in `<localizations>`. Each translation carries the current English `source`. For romanized author credits, keep the original spelling in the Japanese translation. |
+| Images | Bundled sprite sheets use BMP. | Use 8-bit RGB PNG for authored sprites. Preserve the top-left colour key and night markers when converting the artwork. |
+| Code | `<class name codebase>`, `<implementation>` and factory contributions can load .NET DLLs. | Contribution types and class names select built-in handlers. Port missing behaviour in the game and remove dependencies on retired libraries. |
+| Categories | `lib.generic` reads `<category>` with `byid` or `byname` inside the `<structure>` of `GenericStructure`. | Put `<category byid="…"/>` directly under the contribution. The loader requires it for 15 types and rejects unknown IDs. `hide` is optional. |
+| Validation | Some declarations can fall back to defaults. | Missing or cyclic dependencies, duplicate IDs, ambiguous paths, path escapes and stale translations fail validation. |
+| Music | The desktop player plays MIDI. | MIDI references are kept as source data. For playback, point `<href metadata="…">` directly at an Ogg Opus recording with matching loop metadata. |
+| Bells | WAV. | Use PCM WAV via `<sound href="…"/>`. |
+| Picture overrides | Seasons inherit spring. Only the first child override can be the night image. | The same ordering and inheritance apply. |
+| Roads and UI | The pinned manifests lack diagonal road sheets and web UI colour schemes. | Roads can add `<diagonal>` and `<style corners="straight">`. The `colorScheme` type defines web interface colours and optional PNG tiles. |
+| Auxiliary data | The stock market's Shift_JIS XML files live in `financial.stockmarket`. | The bank and stock market are part of the game. Stock market XML lives in `content/core/stockmarket/` in UTF-8. |
 
 ## Design decisions
 
-- **Single C# loader, zero runtime Python.** Both `FreeTrain.Online.Server`
-  and `freetrain-plugins` (`src/FreeTrain.Online.Plugins.Cli`) share the
-  loader in `src/FreeTrain.Online.Content/Loader/`. Browsers fetch the
-  prepared pack and profiles at runtime from `/api/content`; no prepared
-  catalogs, derived PNGs, or content-derived JSON profiles are committed.
+- **Single C# loader.** Both `FreeTrain.Online.Server` and the `freetrain-plugins`
+  CLI tool (`src/FreeTrain.Online.Plugins.Cli`) share the loader in
+  `src/FreeTrain.Online.Content/Loader/`. Browsers fetch the prepared pack
+  and profiles at runtime from `/api/content`.
   Container images pre-warm `/app/plugin-cache` at build time so read-only
   production containers start from cache in under 100 ms.
 - **Explicit XML blocks.** Without DTDs or entities, repeated blocks such as
@@ -568,10 +600,6 @@ encoding, files or how a declaration is interpreted.
   `menu`, `dockingContent`, `newGame`, `trainController`, `accountGenre`,
   `spriteFactory`, `spriteLoader`, `ColorLibrary`, `anonymous`) are allowed
   only in the bundled core set and rejected in third-party sets.
-- **Core-owned category tree and stock market data.** `content/core/CategoryTree.xml`
-  ships with the game as the single bilingual category taxonomy, and
-  `content/core/stockmarket/` holds the core stock market configuration and
-  data tables.
 - **Save identity without catalog hashes.** Saves bind set ID, set version,
   and contribution IDs. Content keys are used only for cache addressing and
   server/browser agreement.

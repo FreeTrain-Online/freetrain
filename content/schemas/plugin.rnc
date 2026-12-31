@@ -14,7 +14,6 @@ start = pluginRoot
 
 pluginRoot =
   element plug-in { pluginBody }
-  | element plugin { pluginBody }
 
 pluginBody =
   ( element title { text }
@@ -28,7 +27,7 @@ pluginBody =
   )
 
 # ---------------------------------------------------------------------------
-# Categories (12 catalog-browsable contribution types require >= 1 <category>)
+# Categories (15 catalog-browsable contribution types require >= 1 <category>)
 # ---------------------------------------------------------------------------
 
 category =
