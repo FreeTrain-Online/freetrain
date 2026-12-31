@@ -234,6 +234,28 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData("plugin.xml", 1)]
+    [InlineData("plugin.XML", 0)]
+    [InlineData("PLUGIN.XML", 0)]
+    [InlineData("copy of plugin.xml", 0)]
+    [InlineData("nested/plugin.xml", 0)]
+    public void Only_an_exactly_named_manifest_in_the_plugin_directory_is_read(string name, int expectedPlugins)
+    {
+        var setDir = CreateMinimalValidSet("manifest-name");
+        var pluginDir = Path.Combine(setDir, "plugins", "com.example.valid");
+        var parked = Path.Combine(tempRoot, "parked.xml");
+        File.Move(Path.Combine(pluginDir, "plugin.xml"), parked);
+        var target = Path.Combine(pluginDir, name);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Move(parked, target);
+
+        var result = PluginPackCompiler.CheckSets([setDir], Path.Combine(RepoRoot(), "content/core"));
+
+        Assert.True(result.Ok, string.Join("\n", result.Errors));
+        Assert.Equal(expectedPlugins, result.PluginCount);
+    }
+
+    [Theory]
     [InlineData("profiles.json")][InlineData("catalog.json")][InlineData("NOTICE.txt")]
     public void A_damaged_cache_entry_is_compiled_again(string name)
     {

@@ -101,6 +101,9 @@ credits and its notices:
 - **Never rename a published plugin or contribution ID.** Saves and other
   plugins refer to these IDs. For the bundled plugins, a test compares the
   contribution IDs with `tests/fixtures/published-ids.txt`: add new IDs there.
+- The manifest must be named exactly `plugin.xml`, in lower case, directly in
+  the plugin directory. Directories without one are skipped, and manifests in
+  deeper directories are not read.
 - Paths in the manifest are relative to the plugin directory and use forward
   slashes. Names are matched without regard to case, but two files whose names
   differ only in case are an error. `..` and absolute paths are rejected.

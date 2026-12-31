@@ -330,7 +330,9 @@ public static class PluginXmlParser
         CategoryTree categories,
         List<PluginLoadIssue> issues)
     {
-        var manifestPath = ResolveSafeFile(pluginDir, "plugin.xml", sourcePath);
+        var manifestPath = Path.Combine(pluginDir, "plugin.xml");
+        if ((File.GetAttributes(manifestPath) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException($"{sourcePath}: symlink is not allowed at 'plugin.xml'.");
         var raw = File.ReadAllBytes(manifestPath);
         XDocument doc;
         try
