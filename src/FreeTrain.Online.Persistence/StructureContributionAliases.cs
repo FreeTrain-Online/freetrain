@@ -17,9 +17,6 @@ internal static class StructureContributionAliases
         ["{556E9EC4-5751-43DA-8F08-A1484E233811}"] = "{98619BD4-46C3-4B91-85FE-11147914F2A5}-B",
         ["{8A245079-053D-4A9E-AC8B-43292512BBD3}"] = "{98619BD4-46C3-4B91-85FF-11147914F2A5}-A", // concrete
         ["{CBCF4E66-6BA3-4A06-95A0-161E6C95F7EB}"] = "{98619BD4-46C3-4B91-85FF-11147914F2A5}-B",
-
-        // AdditionalPluginSet keeps this original and excludes its gs.convert.* conversion.
-        ["{TYPHOON-SUPERL-YOKADO-7567171D3CEF}-gs-0:0"] = "{TYPHOON-SUPERL-YOKADO-7567171D3CEF}",
     };
 
     public static string? GeneratedChild(string id) => children.GetValueOrDefault(id);
@@ -439,6 +436,18 @@ internal static class StructureContributionAliases
         AddConverted("{FreeTrain-AYASE-Hiro-StructureImpl-Patlabor01a}-gs", 2,
             "{FreeTrain-AYASE-Hiro-StructureImpl-Patlabor01a}",
             "{FreeTrain-AYASE-Hiro-StructureImpl-Patlabor01b}");
+
+        // jp.co.infoseek.hp.efa-typoon.built
+        AddConverted("{TYPHOON-SUPERL-YOKADO-7567171D3CEF}-gs", 1, "{TYPHOON-SUPERL-YOKADO-7567171D3CEF}");
+        AddConverted("{TYPHOON-Military-Rader1-7567171D3CEF}-gs", 1, "{TYPHOON-Military-Rader1-7567171D3CEF}");
+        AddConverted("{TYPHOON-Military-Rader2-7567171D3CEF}-gs", 1, "{TYPHOON-Military-Rader2-7567171D3CEF}");
+        AddConverted("{TYPHOON-Military-Rader3-7567171D3CEF}-gs", 1, "{TYPHOON-Military-Rader3-7567171D3CEF}");
+        AddConverted("{TYPHOON-Military-F-15DJ2-7567171D3CEF}-gs", 1, "{TYPHOON-Military-F-15DJ2-7567171D3CEF}");
+        // jp.co.infoseek.hp.efa-typoon.builtb: the same radars and fighter, as GenericStructures
+        AddConverted("{TYPHOON-Military-Rader1-7567171D3CEF}-gs", 1, "{TYPHOON-Military-Rader1B-7567171D3CEF}-0:0");
+        AddConverted("{TYPHOON-Military-Rader2-7567171D3CEF}-gs", 1, "{TYPHOON-Military-Rader2B-7567171D3CEF}-0:0");
+        AddConverted("{TYPHOON-Military-Rader3-7567171D3CEF}-gs", 1, "{TYPHOON-Military-Rader3C-7567171D3CEF}-0:0");
+        AddConverted("{TYPHOON-Military-F-15DJ2-7567171D3CEF}-gs", 1, "{TYPHOON-Military-F-15DJ2B-7567171D3CEF}-0:0");
 
         // jp.co.medias.namote.structure
         AddConverted("{A5BD857C-F2A1-4218-936C-C61EA4D28084-1}-gs", 2,

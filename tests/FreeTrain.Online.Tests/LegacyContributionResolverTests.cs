@@ -209,6 +209,15 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     [InlineData("{7EDDCD3E-C592-4692-CDR2-9603E8E6CF18}-B", "{7EDDCD3E-C592-4692-CDR1-9603E8E6CF18}-Ags", 4, 2, 1, 1)] // color and facing
     [InlineData("{rk-miato-n002}-0:0", "{rk-minato-n001}-gs", 1, 2, 0, 1)] // the original was a GenericStructure too
     [InlineData("{rk-miato-n009}", "{rk-minato-n010}-gs", 1, 2, 0, 0)] // and a commercial building in earlier sets
+    [InlineData("{TYPHOON-SUPERL-YOKADO-7567171D3CEF}", "{TYPHOON-SUPERL-YOKADO-7567171D3CEF}-gs", 1, 1, 0, 0)] // supermarket, once kept as the original
+    [InlineData("{TYPHOON-Military-Rader1-7567171D3CEF}", "{TYPHOON-Military-Rader1-7567171D3CEF}-gs", 1, 1, 0, 0)]
+    [InlineData("{TYPHOON-Military-Rader2-7567171D3CEF}", "{TYPHOON-Military-Rader2-7567171D3CEF}-gs", 1, 1, 0, 0)]
+    [InlineData("{TYPHOON-Military-Rader3-7567171D3CEF}", "{TYPHOON-Military-Rader3-7567171D3CEF}-gs", 1, 1, 0, 0)]
+    [InlineData("{TYPHOON-Military-F-15DJ2-7567171D3CEF}", "{TYPHOON-Military-F-15DJ2-7567171D3CEF}-gs", 1, 1, 0, 0)]
+    [InlineData("{TYPHOON-Military-Rader1B-7567171D3CEF}-0:0", "{TYPHOON-Military-Rader1-7567171D3CEF}-gs", 1, 1, 0, 0)] // the companion plugin of the same radars and fighter
+    [InlineData("{TYPHOON-Military-Rader2B-7567171D3CEF}-0:0", "{TYPHOON-Military-Rader2-7567171D3CEF}-gs", 1, 1, 0, 0)]
+    [InlineData("{TYPHOON-Military-Rader3C-7567171D3CEF}-0:0", "{TYPHOON-Military-Rader3-7567171D3CEF}-gs", 1, 1, 0, 0)]
+    [InlineData("{TYPHOON-Military-F-15DJ2B-7567171D3CEF}-0:0", "{TYPHOON-Military-F-15DJ2-7567171D3CEF}-gs", 1, 1, 0, 0)]
     [InlineData("{D5810FA5-8DF4-4235-8D5A-C5BEA7828962}-1-0:0", "{D5810FA5-8DF4-4235-8D5A-C5BEA7828962}-0", 1, 2, 0, 1)] // two selectors joined
     public void AdditionalPluginSetOriginalsBindTheirConvertedSprite(string sourceId, string parent, int colors, int sprites, int color, int sprite)
     {
@@ -236,20 +245,6 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
         Assert.Equal(targetId, binding!.Reference.ContributionId);
         Assert.Equal((1, 1, 1), (binding.Stationary!.SizeX, binding.Stationary.SizeY, binding.Stationary.Height));
         Assert.Equal(LegacyResolutionTier.Omitted, LegacyContributionResolver.Resolve(sourceId, bell: false, LegacyContributionCatalog.Create([])).Tier);
-    }
-
-    [Fact]
-    public void ExcludedConversionBindsItsOriginal()
-    {
-        const string pack = "exav-additional-v2-nonfree";
-        const string original = "{TYPHOON-SUPERL-YOKADO-7567171D3CEF}";
-        const string converted = original + "-gs-0:0";
-        Assert.Equal(new(converted, LegacyResolutionTier.Exact, original, "commercial", pack),
-            LegacyContributionResolver.Resolve(converted, bell: false, LegacyContributionCatalog.Create([new(original, "commercial", pack)])));
-        // A set that still loads the conversion keeps it.
-        var both = LegacyContributionCatalog.Create([new(original, "commercial", pack), new(original + "-gs", LegacyGeneratedRecipe.GenericStructureType, pack, new(1, 1))]);
-        Assert.Equal((LegacyResolutionTier.Generated, original + "-gs"),
-            (LegacyContributionResolver.Resolve(converted, bell: false, both).Tier, LegacyContributionResolver.Resolve(converted, bell: false, both).TargetId));
     }
 
     [Fact]
