@@ -386,7 +386,10 @@ public sealed record RailwayQuery(long ExpectedWorldEpoch, long ExpectedGeometry
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CarColor = null,
     // Infrastructure "accessory" (additive to Protocol 20): the RoadAccessory
     // contribution to place; null for removal.
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AccessoryType = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AccessoryType = null,
+    // Infrastructure "road" (additive to Protocol 20, STRETCH-DIAGONAL-ROADS):
+    // legs may also run diagonally, as a staircase of corners.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Diagonal = false);
 public sealed record EditRailwayCommand(RailwayQuery Query) : CommandPayload;
 // Points is the complete new set for this pass-monitor signal; Expected is the set it replaces.
 public sealed record LinkSignalCommand(PositionRead Signal, PositionRead[] Expected, PositionRead[] Points) : CommandPayload;

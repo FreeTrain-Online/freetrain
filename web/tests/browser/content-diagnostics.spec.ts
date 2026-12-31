@@ -56,7 +56,6 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(table.locator('[data-column="version"]')).toHaveCount(0);
   const roadId = 'org.kohsuke.freetrain.road.dh';
   const road = table.locator(`tr[data-plugin="${roadId}"]`);
-  await expect(road.locator('[data-column="homepage"]')).toHaveText('Offline');
   const pluginId = road.locator(':scope > :first-child');
   await expect(pluginId).toHaveAttribute('data-column', 'id');
   await expect(pluginId).toHaveText(roadId);

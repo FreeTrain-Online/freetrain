@@ -515,7 +515,7 @@ export class MapRenderer {
         if(query.roadDefinition)needed.add(query.roadDefinition.recipeId);
         for(const cell of cells)if(cell.afterRoad)needed.add(cell.afterRoad.definition.recipeId);
         const catalog=await withRecipes(ghostCatalog!,needed);
-        const layers=query.infrastructure==='car'?roadCarPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut):query.infrastructure==='accessory'?roadAccessoryPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut):roadPreviewLayers(catalog,road!,ghostCenterX,options.heightCut,water);
+        const layers=query.infrastructure==='car'?roadCarPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut):query.infrastructure==='accessory'?roadAccessoryPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut):roadPreviewLayers(catalog,road!,read,ghostCenterX,options.heightCut,water);
         return this.terrainCache.ready(catalog,layers,variant);
       });
       drawGhost(this.roadGhost);

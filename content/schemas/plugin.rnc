@@ -284,8 +284,10 @@ roadContribution =
     & element style {
         attribute name { text }?,
         attribute sidewalk { text }?,
-        attribute lanes { xsd:integer }?
+        attribute lanes { xsd:integer }?,
+        attribute corners { "round" | "straight" }?
       }?
+    & element diagonal { attribute junctions { "plain" | "shaped" }?, pictureElement }?
     & classElement?
     & pictureElement?
     & category+

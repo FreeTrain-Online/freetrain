@@ -180,7 +180,7 @@
           <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id, undefined, true)}>
             <!-- A card always shows its lowest form; the task's own picture follows the chosen height. -->
             {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} choice={choice && { ...choice, height: fixedCityDefinition(chosen.id)!.minimumHeight }} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
-            <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
+            <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.tag}<small><span class="catalog-tag">{chosen.tag}</span></small>{/if}{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
           {#if open}
             {@render options(cardCategory, item, chosen)}

@@ -25,7 +25,7 @@ const ids = {
 const families = [
   { id: 'pole', choices: 4, art: 4, title: 'poleSingle2' },
   { id: 'specialRail', choices: 4, art: 4, title: 'tunnelTask' },
-  { id: 'road', choices: 3, art: 3, title: 'roadSyosei' },
+  { id: 'road', choices: 5, art: 5, title: 'roadSyosei' },
   { id: 'ground', choices: 51, art: 8, title: 'groundRicefield' },
   { id: 'fence', choices: 17, art: 17, title: 'fenceHighHedge' },
   { id: 'structure', choices: 1, art: 1, title: 'terraceTool' },

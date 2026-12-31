@@ -17,6 +17,7 @@
   import { coordinateFields } from './lib/dev-mode.ts';
   import { railwayRevision, railwayReasons, railwayLossLabels, railwayStartLevel, RailwayPreviewRequestError } from './lib/railway-edit.ts';
   import { roadStyles, roadTitle } from './lib/road-art.ts';
+  import { snapRoad } from './lib/road-route.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import RoadExtensions from './RoadExtensions.svelte';
   import { rowText } from './lib/content-localization.ts';
@@ -82,24 +83,16 @@
   const directionOptions=$derived(signalDirections.map(d=>({value:d.value,label:text[d.label]})));
   const layingTrack=$derived(infrastructure==='normal'&&action==='lay');
   const removingTrack=$derived(infrastructure==='normal'&&action==='remove');
-  // Track and road share the Shift-click node route. Road legs snap to an
-  // east-west or north-south line through the previous node, as the server does.
+  // Track and road share the Shift-click node route. Road legs snap to a line
+  // through the previous node, straight or diagonal, as the server does.
   const layingRoad=$derived(infrastructure==='road'&&action==='lay');
   const multiNode=$derived(layingTrack||layingRoad);
   // What to do on the map, by the tool's shape: a route, a slope or one point.
   const help=$derived(text[infrastructure==='speed'&&speedSlope?(action==='remove'?'taskHelpSlopeRemove':'taskHelpSlope'):!pointTool?(action==='remove'?'taskHelpLineRemove':multiNode?'taskHelpRoute':'taskHelpLine'):
     action==='remove'?'removePick':infrastructure==='signal'?'taskHelpSignal':infrastructure==='pole'?'taskHelpPole':onRoad?'taskHelpRoad':'taskHelpGround']);
-  // Where the X tie-break would reverse onto the previous leg, use the other
-  // axis: a pointer moved straight down or across the screen is an exact tie.
-  function snap(previous:Pick<Position,'x'|'y'>,p:Position,before?:Pick<Position,'x'|'y'>):Position{
-    if(!layingRoad)return p;
-    const dx=p.x-previous.x,dy=p.y-previous.y;
-    let alongX=Math.abs(dx)>=Math.abs(dy);
-    if(before&&(alongX?Math.sign(previous.x-before.x)*dx:Math.sign(previous.y-before.y)*dy)<0&&(alongX?dy:dx)!==0)alongX=!alongX;
-    return alongX?{...p,y:previous.y}:{...p,x:previous.x};
-  }
+  // The next node, on a line from the nodes before it.
+  function snap(p:Position,nodes:Pick<Position,'x'|'y'>[]=[{x:ax,y:ay},...via]):Position{return layingRoad?snapRoad(nodes,p):p;}
   const lastNode=()=>via.at(-1)??{x:ax,y:ay};
-  const beforeLastNode=()=>via.length?via.at(-2)??{x:ax,y:ay}:undefined;
   const road=$derived(roadStyles.find(s=>s.definition.contributionId===view.catalogSelections.road)??roadStyles[0]);
   const roadStyle=$derived(road.definition.contributionId);
   const roadDefinition=$derived(road.definition);
@@ -165,7 +158,7 @@
     if(pointTool){bx=ax;by=ay;}
     hasA=true;if(!live){hasB=true;hovering=false;}
     const routeVia=via.at(-1)?.x===bx&&via.at(-1)?.y===by?via.slice(0,-1):via;
-    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(multiNode&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='car'&&action==='lay'&&car?roadCarQuery(car,carColor):{}),...(infrastructure==='accessory'&&action==='lay'&&accessory?{accessoryType:accessory.reference.contributionId}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
+    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(infrastructure==='road'?{diagonal:true}:{}),...(multiNode&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='car'&&action==='lay'&&car?roadCarQuery(car,carColor):{}),...(infrastructure==='accessory'&&action==='lay'&&accessory?{accessoryType:accessory.reference.contributionId}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
     const id=version;fence=constructionFence(read);status='checking';points();request=new AbortController();
     try{
       const preview=await model.previewRailway(query,request.signal);
@@ -203,7 +196,7 @@
     if(pointTool||blocked||!hasA||hasB||point!=='to')return;
     let p=at?.();
     if(!p){if(hovering){reset();hovering=false;points();}return;}
-    p=snap(lastNode(),p,beforeLastNode());
+    p=snap(p);
     const key=`${p.x},${p.y}`;
     if(key===hoverKey)return;
     reset();hoverKey=key;bx=p.x;by=p.y;hovering=true;points();
@@ -233,7 +226,7 @@
         nodes.splice(index,1);
         if(!nodes.length){cancelDraft();return;}
         // Later road nodes may no longer line up with their new predecessor.
-        for(let i=1;i<nodes.length;i++)nodes[i]=snap(nodes[i-1],nodes[i],nodes[i-2]);
+        for(let i=1;i<nodes.length;i++)nodes[i]=snap(nodes[i],nodes.slice(0,i));
         ax=nodes[0].x;ay=nodes[0].y;point='to';autoCoordinates=false;
         hasB=keepEndpoint&&nodes.length>1;
         via=nodes.slice(1,hasB?-1:undefined);
@@ -249,11 +242,11 @@
       ax=p.x;ay=p.y;hasA=true;autoCoordinates=false;point=pointTool?'from':'to';
       if(pointTool){hasB=true;bx=ax;by=ay;}
     }else if(append&&multiNode&&via.length<8){
-      const last=lastNode();p=snap(last,p,beforeLastNode());
+      const last=lastNode();p=snap(p);
       if(p.x===last.x&&p.y===last.y){points();return;}
       bx=p.x;by=p.y;via=[...via,{...p,z:level}];hasB=false;
       points();void check(true);return;
-    }else{p=snap(lastNode(),p,beforeLastNode());bx=p.x;by=p.y;hasB=true;}
+    }else{p=snap(p);bx=p.x;by=p.y;hasB=true;}
     // A plain click after Shift-clicked nodes builds the route at once, as
     // track does; with a mouse every line task builds or removes on the B click.
     points();if(hasA&&hasB)void check(false,(layingTrack||layingRoad&&via.length>0||mouse)&&!(append&&multiNode));

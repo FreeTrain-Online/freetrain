@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/24";
+    public const string LoaderVersion = "freetrain-plugin-loader/25";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
@@ -984,19 +984,26 @@ public static partial class PluginPackCompiler
             GenericStructureContributionRecord x => x.RawXml,
             _ => null
         };
-        if (xml == null) return;
-        var inlinePic = xml.Name.LocalName == "picture" && xml.Attribute("src") != null
-            ? xml
-            : xml.Descendants("picture").FirstOrDefault(e => e.Attribute("src") != null);
-        if (inlinePic == null) return;
-        try
+        Register(c.Id, xml);
+        // A road's second sheet; its first may be a reference to another plugin's picture.
+        if (c is RoadContributionRecord { DiagonalXml: { } diagonal }) Register($"{c.Id}/diagonal", diagonal);
+
+        void Register(string pictureId, XElement? node)
         {
-            var spec = PluginXmlParser.ParsePictureSpec(inlinePic, plugin.DirectoryPath, c.SourcePath, c.Id, errors);
-            RegisterPluginPicture(c.Id, spec, c.SourcePath, c.Line, plugin, strictRgb8Png, pictures, assetDims, sourceBytes, errors);
-        }
-        catch (Exception ex)
-        {
-            errors.Add(new("error", c.SourcePath, c.Line, c.Id, ex.Message));
+            if (node == null) return;
+            var inlinePic = node.Name.LocalName == "picture" && node.Attribute("src") != null
+                ? node
+                : node.Descendants("picture").FirstOrDefault(e => e.Attribute("src") != null);
+            if (inlinePic == null) return;
+            try
+            {
+                var spec = PluginXmlParser.ParsePictureSpec(inlinePic, plugin.DirectoryPath, c.SourcePath, c.Id, errors);
+                RegisterPluginPicture(pictureId, spec, c.SourcePath, c.Line, plugin, strictRgb8Png, pictures, assetDims, sourceBytes, errors);
+            }
+            catch (Exception ex)
+            {
+                errors.Add(new("error", c.SourcePath, c.Line, c.Id, ex.Message));
+            }
         }
     }
 
@@ -1541,6 +1548,8 @@ public static partial class PluginPackCompiler
                 break;
             case RoadContributionRecord rd:
                 dict["style"] = rd.Style; dict["sidewalk"] = rd.Sidewalk; dict["lanes"] = rd.Lanes;
+                if (rd.StraightCorners) dict["corners"] = "straight";
+                if (rd.DiagonalXml != null) dict["diagonal"] = true;
                 break;
             case LandContributionRecord l:
                 dict["price"] = l.Price; dict["grid"] = new[] { l.GridX, l.GridY };

@@ -223,7 +223,13 @@ export class RailwayRenderPlan {
           const layer:Layer={entityId:v.ownerId,recipeId:definition.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
           layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
         }else{
-          const layer=roadLayer(recipe,v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],roadMask(edges));
+          const layer=roadLayer(recipe,v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],roadMask(edges),(dx,dy)=>{
+            // A diagonal road's tile follows its neighbours, so a change there draws this column again.
+            const k=key({...v.position,x:v.position.x+dx,y:v.position.y+dy}),near=this.voxels.get(k);
+            dependencies.push({kind:'voxel',key:k,value:near});
+            const other=near?.traffic?.road;
+            return other?.definition.recipeId===definition.recipeId?roadMask(other.edges):0;
+          });
           if(!layer.frame.masks?.[variantKey(variant)])throw new Error('Road variant unavailable: '+definition.recipeId);
           layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
         }
@@ -306,6 +312,7 @@ export class RailwayRenderPlan {
         record.signature=JSON.stringify([voxels,voxels.map(v=>limits.get(key(v.position))),
           ops.map(o=>o.tunnel),ops.filter(o=>o.target.kind==='railway'&&o.target.component==='platform').map(o=>[o.target,o.layer.recipeId,o.layer.frame.stage]),
           ops.filter(o=>o.target.kind==='railway'&&o.target.component==='accessory'&&isCrossing(o.target.definition)).map(o=>o.layer.frame.key),
+          ops.filter(o=>o.target.kind==='railway'&&o.target.component==='road').map(o=>o.layer.frame.key),
           ops.filter(o=>o.target.kind==='train').map(o=>[o.target,o.layer.recipeId,o.layer.frame.key,o.layer.frame.anchor])]);
       }
       this.signatures.set(index,record.signature);

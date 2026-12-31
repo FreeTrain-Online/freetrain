@@ -353,7 +353,7 @@ code is loaded and `codebase` is ignored.
 | `passMonitorSignal`, `monitoringPoint` | Signal that waits for a car, and the point it watches | `<side>` as above. Players link them in the game. |
 | `electricPole` | Overhead-line pole | |
 | `specialRail` | Bridge, tunnel or girder rail | |
-| `road` | Road style | |
+| `road` | Road style | `<style corners="straight">` tells players that diagonal roads look right in this style: its four corner tiles are cut straight across, from corner to corner of the voxel, so a staircase of them joins into one straight band. Leave the cut-off half in the transparent colour. Omit it for rounded corners. A style can have both looks with `<diagonal>`: see [Diagonal road sheet](#diagonal-road-sheet). |
 | `DummyCar` | Road traffic sprite | Colour variants via `colorMapped`. Built into core (`jp.co.tripod.chiname.lib` is retired; no `<depend>` needed). |
 | `land` | Ground cover, fence, forest, field | `<class name>` selects the builder: `StaticLandBuilder`, `RandomLandBuilder`, `FenceBuilder`, `ForestBuilder`, `RiceFieldBuilder`, `XVinylHouseBuilder`/`YVinylHouseBuilder` or `CreekBuilder`. |
 | `trainCar` | Rolling-stock car | `<class name>` is `SymTrainCarImpl`, `AsymTrainCarImpl` or `ReverseTrainCarImpl`. Capacity, seats. |
@@ -373,6 +373,53 @@ fails validation, unless the declaration matches a built-in binding exactly:
 ExAV families that have no handler yet fail validation with a clear message.
 These include `GenericStructure` and road accessories. See
 [the full-suite boundary](parity/parity-plugin-startup.md#full-suite-conversion-boundary).
+
+### Diagonal road sheet
+
+A `road` contribution of class `StandardRoadContribution` can add a second
+sheet, so that single bends keep their own look while diagonal roads are straight
+and join the streets they meet neatly:
+
+```xml
+<picture src="road.png" size="32,16" offset="0" />
+<diagonal><picture src="road-diagonal.png" size="32,16" offset="0" /></diagonal>
+```
+
+The game chooses the tile from the neighbouring roads of the same style. The
+sheet has 4 columns and 7 rows, and the style is then tagged as diagonal
+without `corners="straight"`. "Beyond" means the next voxel on that side.
+
+| Rows | Tiles | Columns, left to right |
+| --- | --- | --- |
+| 1 | Corner in the middle of a diagonal, cut straight across | N+E, E+S, N+W, S+W |
+| 2 | Corner where the diagonal goes on at the N or S side and a street joins at the other | the same |
+| 3 | Corner where the diagonal goes on at the E or W side and a street joins at the other | the same |
+| 4–5 | Street N–S whose N or S end, or both, meets such a corner | variants 1–4, then 5–8 |
+| 6–7 | Street E–W whose W or E end, or both, meets such a corner | variants 1–4, then 5–8 |
+
+A street variant is `a + 3·b`. `a` is for the N or W end and `b` for the S or E
+end: 0 is an ordinary end, 1 means the corner beyond it turns to N or W, and 2
+means it turns to S or E.
+
+With `<diagonal junctions="shaped">` the sheet has 13 more rows, for styles whose
+kerbs would stick out into the road where a diagonal leaves a dead end, a
+junction or a crossing. Without it, those keep their ordinary tiles. A variant
+is the set of sides where a diagonal leaves: add N = 1, E = 2, S = 4 and W = 8.
+Junction and crossing tiles are in ascending order, and the last tile of each such
+block stays empty.
+
+| Rows | Tiles | Variants, left to right and down |
+| --- | --- | --- |
+| 8 | Dead ends open to N, E, S, W | 1, 2, 4, 8, one each |
+| 9–10 | Junction N+E+S | 1–7 |
+| 11–12 | Junction N+E+W | 1, 2, 3, 8, 9, 10, 11 |
+| 13–14 | Junction N+S+W | 1, 4, 5, 8, 9, 12, 13 |
+| 15–16 | Junction E+S+W | 2, 4, 6, 8, 10, 12, 14 |
+| 17–20 | Crossing | 1–15 |
+
+`plugins/online.freetrain.road.diagonal` is an example with soft curves,
+`plugins/online.freetrain.road.diagonal-onelane` one with angular corners and
+shaped junctions.
 
 ## Checking your plugin
 

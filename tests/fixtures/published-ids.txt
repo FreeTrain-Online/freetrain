@@ -93,6 +93,12 @@
 {F3761CC5-7387-598E-9AC8-EEC98337FBC1}
 {F4C89DC9-F0A2-5253-991F-53331CF76310}
 
+# online.freetrain.road.diagonal
+{7685544B-1E5D-4434-8967-5FB5E6EFEE17}
+
+# online.freetrain.road.diagonal-onelane
+{FCD3E3F4-E7D2-4B91-9A80-D2E57BF8E98B}
+
 # online.freetrain.ui.schemes
 classic-blue
 evergreen

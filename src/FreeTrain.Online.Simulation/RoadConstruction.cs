@@ -65,10 +65,28 @@ public static class RoadConstruction
     // MaximumVia intermediate nodes. ExAV builds one straight drag at a time.
     public const int MaximumVia = 8;
 
+    // STRETCH-DIAGONAL-ROADS (owner-approved 30 Dec 2026): not ExAV. The steps
+    // from the previous node of a leg snapped to the nearest of eight directions,
+    // or null for a straight leg. A diagonal road is a staircase of ordinary
+    // corners, begun along X unless that reverses the last step. The client
+    // applies the same rule (web/src/lib/road-route.ts); tests/fixtures/road-legs.json
+    // holds both to it.
+    private static (Heading First, Heading Second, long Count)? Diagonal(long dx, long dy, Heading? last)
+    {
+        var (ax, ay) = (Math.Abs(dx), Math.Abs(dy));
+        // Straight within about 22.6 degrees of an axis.
+        if (12 * Math.Min(ax, ay) < 5 * Math.Max(ax, ay) || ax + ay == 0) return null;
+        var x = Heading.FromOffset(Math.Sign(dx), 0);
+        var y = Heading.FromOffset(0, Math.Sign(dy));
+        var count = (ax + ay + 1) / 2;
+        return last == x.Opposite ? (y, x, count) : (x, y, count);
+    }
+
     // `charged` is false for a road the city lays itself (CityRoads): it is a
     // development change that spends nothing.
     public static RoadConstructionPlan Preview(MixedConstructionState source, Location from, Location to,
-        DefinitionReference? definition, bool removal, GameTime time, IReadOnlyList<Location>? via = null, bool charged = true)
+        DefinitionReference? definition, bool removal, GameTime time, IReadOnlyList<Location>? via = null, bool charged = true,
+        bool diagonal = false)
     {
         RoadConstructionPlan Reject(string reason) => new(source, reason);
         var world = source.World;
@@ -91,10 +109,37 @@ public static class RoadConstruction
         var attach = new Dictionary<Location, int>();
         Heading? direction = null;
         var previous = from;
+        // Voxels of diagonal legs, and the last leg when it was diagonal.
+        var stairs = new HashSet<Location>();
+        (int X, int Y)? lastDiagonal = null;
         foreach (var node in via.Append(to))
         {
             var dx = (long)node.X - previous.X;
             var dy = (long)node.Y - previous.Y;
+            if (diagonal && Diagonal(dx, dy, direction) is {} stair)
+            {
+                var toward = (X: Math.Sign(dx), Y: Math.Sign(dy));
+                if (lastDiagonal == (-toward.X, -toward.Y)) return Reject("roadReversal");
+                if (route.Count + 2 * stair.Count + 1 > NormalRailway.MaximumRouteCells) return Reject("routeWorkLimit");
+                // Two staircases join two points. Removal follows the one with
+                // more road, whichever way it was built.
+                if (removal && Roads(stair.Second, stair.First) > Roads(stair.First, stair.Second))
+                    stair = (stair.Second, stair.First, stair.Count);
+                foreach (var (p, mask) in Staircase(previous, stair.First, stair.Second, stair.Count))
+                {
+                    if (!attach.TryGetValue(p, out var known)) route.Add(p);
+                    attach[p] = known | mask;
+                    stairs.Add(p);
+                    previous = p;
+                }
+                direction = stair.Second;
+                lastDiagonal = toward;
+                continue;
+
+                int Roads(Heading first, Heading second) =>
+                    Staircase(previous, first, second, stair.Count).Count(c => world.At(c.Position)?.Traffic?.Road != null);
+            }
+            lastDiagonal = null;
             var alongX = Math.Abs(dx) >= Math.Abs(dy);
             if (direction is {} last && (alongX ? last.Offset.X * dx : last.Offset.Y * dy) < 0)
             {
@@ -143,7 +188,9 @@ public static class RoadConstruction
                             (world.Fleet != null || !world.Profile.Resolve(car.Definition).IsRoadCar);
                         if (!protectedByTrain)
                         {
-                            mask = RoadPattern.DetachAxis(mask, direction!.Value);
+                            // A diagonal takes only the connections along itself,
+                            // so a street it crosses or meets stays whole.
+                            mask = stairs.Contains(p) ? mask & ~attach[p] : RoadPattern.DetachAxis(mask, direction!.Value);
                             cellCost = 100_000 * (Math.Abs((long)to.Z - world.Terrain.WaterLevel) + 1);
                         }
                     }
@@ -158,6 +205,9 @@ public static class RoadConstruction
                     // level crossing on it). Platform voxels now refuse roads.
                     if (traffic?.Platform != null) return Reject("platformOccupied");
                     if (traffic?.Car != null) return Reject("carOccupied");
+                    // A corner never gets a level crossing (HasCrossing), so trains
+                    // would cross the road without gates. Ballast needs none.
+                    if (traffic?.Rail != null && stairs.Contains(p) && style!.Style != "railballast") return Reject("roadDiagonalTrack");
                     mask |= attach[p];
                     var column = world.Terrain.Space.ToStorage(p);
                     var ground = world.Terrain.Cell(column.H, column.V).Ground;
@@ -262,6 +312,19 @@ public static class RoadConstruction
         }
         catch (InvalidOperationException e) when (TrafficLifecycle.Refuses(e)) { return Reject(e.Message); }
         catch (OverflowException) { return Reject("constructionOverflow"); }
+    }
+
+    private static IEnumerable<(Location Position, int Mask)> Staircase(Location from, Heading first, Heading second, long count)
+    {
+        var p = from;
+        for (long i = 0; i <= 2 * count; i++)
+        {
+            var (into, onward) = i % 2 == 0 ? (second, first) : (first, second);
+            var mask = i == 0 ? 0 : RoadPattern.Attach(0, into.Opposite);
+            if (i != 2 * count) mask = RoadPattern.Attach(mask, onward);
+            yield return (p, mask);
+            p = p with { X = p.X + onward.Offset.X, Y = p.Y + onward.Offset.Y };
+        }
     }
 
     public static MixedConstructionState Apply(MixedConstructionState source, RoadConstructionPlan plan)

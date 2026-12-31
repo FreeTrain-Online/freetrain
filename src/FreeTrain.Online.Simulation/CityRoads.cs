@@ -102,7 +102,9 @@ public static class CityRoads
                 var edges = world.At(end)!.Traffic!.Road!.Edges;
                 // The corners of a U or E station street can go on in the same way,
                 // which is how the streets of two stations meet.
-                if (int.IsPow2(edges) || IsCorner(edges))
+                // The corners of a diagonal road end nothing: keeping six cells beyond
+                // each of them would leave no frontage along it (STRETCH-DIAGONAL-ROADS).
+                if (int.IsPow2(edges) || IsCorner(edges) && !IsStair(world, end, edges))
                     foreach (var way in Headings) if ((edges & Bit(way)) == 0) Keep(end, way);
                 foreach (var side in new[] { Heading.North, Heading.East })
                 {
@@ -128,6 +130,10 @@ public static class CityRoads
     private static int Bit(Heading heading) => 1 << heading.Index;
     private static bool IsCorner(int edges) => int.PopCount(edges) == 2 &&
         edges != (Bit(Heading.North) | Bit(Heading.South)) && edges != (Bit(Heading.East) | Bit(Heading.West));
+    // One of a diagonal road's staircase of corners: a street it leads to turns
+    // straight back the other way.
+    private static bool IsStair(MixedWorld world, Location p, int edges) => Headings.Any(way =>
+        (edges & Bit(way)) != 0 && world.At(Step(p, way, 1))?.Traffic?.Road is {} next && next.Edges == (0x55 & ~edges));
     private static bool IsLevel(MixedWorld world, Location p)
     {
         if (!world.Terrain.Space.ContainsVoxel(p) || p.Z < world.Terrain.WaterLevel) return false;

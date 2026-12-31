@@ -2232,6 +2232,10 @@ export interface RailwayQuery {
    * Infrastructure accessory, action lay: the RoadAccessory contribution ID. Absent otherwise.
    */
   accessoryType?: string;
+  /**
+   * Infrastructure road only: each leg snaps to the nearest of eight directions instead of four (STRETCH-DIAGONAL-ROADS).
+   */
+  diagonal?: boolean;
   expectedMinute?: Counter;
 }
 export interface SlopeQuery {

@@ -3974,6 +3974,11 @@
           "minLength": 1,
           "maxLength": 512
         },
+        "diagonal": {
+          "description": "Infrastructure road only: each leg snaps to the nearest of eight directions instead of four (STRETCH-DIAGONAL-ROADS).",
+          "type": "boolean",
+          "default": false
+        },
         "expectedMinute": {
           "$ref": "#/$defs/Counter"
         }

@@ -11,6 +11,8 @@ const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
 const field=(page:Page,name:string)=>page.getByLabel(name,{exact:true});
 const canvas=(page:Page)=>page.locator('canvas.world-canvas');
 const dh='{7254CD19-38B1-42DB-84E3-88F9A5C88E42}';
+const diagonalStyle='{7685544B-1E5D-4434-8967-5FB5E6EFEE17}',diagonalOneLane='{FCD3E3F4-E7D2-4B91-9A80-D2E57BF8E98B}';
+const diagonalNames={en:['Two-lane road (diagonal)','One-lane road (diagonal)'],ja:['二車線道路(斜め対応)','一車線道路(斜め対応)']} as const;
 const a3='{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}';
 const syosei='{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}';
 const styles = [
@@ -18,6 +20,7 @@ const styles = [
  { id: a3, name: 'roadA3', lanes: 2, day: [192,192,192,255], night: [96,96,96,255] },
  { id: syosei, name: 'roadSyosei', lanes: 1, day: [106,124,142,255], night: [26,31,35,255] },
 ] as const;
+const styleLine=(t:Record<string,string>,style:typeof styles[number])=>t.roadStreetShoulder.replace('{count}',String(style.lanes));
 const worldPoint=(x:number,y:number,dx=16.5,dy=8.5)=>({x:16*(x-15+y)+dx,y:8*(y-x+15)-32+dy});
 const center=worldPoint(15,12);
 
@@ -75,18 +78,18 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   // P9-10: the style is a catalog card; its picture shows one road network.
   await chooseCatalog(page,style.id,{keepOpen:true});
   const roadCatalog=page.locator('#building-catalog');
-  await expect(roadCatalog.locator('.catalog-item-main strong')).toHaveText(styles.map(style=>t[style.name]));
+  await expect(roadCatalog.locator('.catalog-item-main strong')).toHaveText([t.roadDh,diagonalNames[locale][0],t.roadSyosei,diagonalNames[locale][1],t.roadA3]);
   const thumbnail=roadCatalog.locator('.catalog-active .catalog-preview');
   await expect(thumbnail).toHaveAttribute('data-preview-id',style.id);
-  await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
+  await expect(page.getByTestId('road-style-metadata')).toHaveText(styleLine(t,style));
   await expect(thumbnail.locator('img')).toBeVisible();
   // The keyboard case has a phone's width, where task cards leave their illustration out.
   if(keyboard)await expect(page.locator('.tool-card .task-preview')).toHaveCount(0);else await expect(page.locator('.tool-card [data-task-preview="road"] img')).toBeVisible();
   await roadCatalog.getByRole('button',{name:t.closeCatalog,exact:true}).click();
-  if(keyboard)await coordinateQuote(page,t,14,12,16,14);
+  if(keyboard)await coordinateQuote(page,t,14,12,16,12);
   else {
    await mapPick(page,worldPoint(14,12),'tap');
-   await mapPick(page,worldPoint(16,14),'tap');
+   await mapPick(page,worldPoint(16,12),'tap');
   }
   await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('rail-route')).toHaveText('14, 12, 2 → 16, 12, 2');
@@ -108,7 +111,7 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await page.keyboard.press('Escape');
   await expect(confirm).toBeDisabled();
   await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
-  await coordinateQuote(page,t,14,12,16,14);
+  await coordinateQuote(page,t,14,12,16,12);
   await expect(confirm).toBeEnabled();
   await canvas(page).focus();
   expect((await owner.actionReceipt(()=>page.keyboard.press('Enter'))).type).toBe('accepted');
@@ -148,7 +151,7 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await mapPick(page,center);
   await expect(page.getByTestId('road-selection')).toHaveText(t[style.name]);
   await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalWest}`);
-  await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
+  await expect(page.getByTestId('road-style-metadata')).toHaveText(styleLine(t,style));
   await expect(page.locator('.primary-panel')).not.toContainText('fto-bundled');
   await closePanel(page);
   await selectRoad();
@@ -335,22 +338,22 @@ test('Shift-click road nodes snap each leg, turn 90 degrees and a plain click bu
  await mapPick(page,worldPoint(15,12),'hover');
  await expect(page.getByTestId('rail-status')).toHaveText(t.roadReversal);
  await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
- // Straight down the screen from the node is an X/Y tie; it turns south instead of reversing.
+ // Straight down the screen from the node is a diagonal; its staircase begins south instead of reversing.
  await mapPick(page,worldPoint(15,14),'hover');
  await expect(page.getByTestId('rail-status')).toHaveText(t.railLegal);
- await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','6');
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','8');
  await assertSaveBytes(await bytes(page),initial,{phase:'road node review',peer:'owner'});
- const response=page.waitForResponse(r=>r.url().includes('/api/railway/preview')&&r.request().postDataJSON().to.y===14);
- // (16,14) snaps south of the node to (17,14). A plain click after Shift-clicked
+ const response=page.waitForResponse(r=>r.url().includes('/api/railway/preview')&&r.request().postDataJSON().to.y===15);
+ // (16,15) snaps south of the node to (17,15). A plain click after Shift-clicked
  // nodes builds the reviewed route at once, without the Confirm step.
- expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(16,14)))).type).toBe('accepted');
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(16,15)))).type).toBe('accepted');
  const preview=await (await response).json();
  expect(preview.query.via).toEqual([{x:17,y:12,z:2}]);
- expect(preview.query.to).toEqual({x:17,y:14,z:2});
- expect(preview.cells.map((c:any)=>[c.position.x,c.position.y])).toEqual([[14,12],[15,12],[16,12],[17,12],[17,13],[17,14]]);
+ expect(preview.query.to).toEqual({x:17,y:15,z:2});
+ expect(preview.cells.map((c:any)=>[c.position.x,c.position.y])).toEqual([[14,12],[15,12],[16,12],[17,12],[17,13],[17,14],[17,15]]);
  const built=await sessions.checkpoint(owner,'road with corner built');
  await assertCanonicalState(built.mixed!.voxels.filter(v=>v.traffic?.road).map(v=>[v.position.x,v.position.y]).sort(),
-  [[14,12],[15,12],[16,12],[17,12],[17,13],[17,14]],{phase:'road node voxels',peer:'owner'});
+  [[14,12],[15,12],[16,12],[17,12],[17,13],[17,14],[17,15]],{phase:'road node voxels',peer:'owner'});
  await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
 });
 
@@ -371,4 +374,63 @@ test('A plain click on the start closes and builds a road loop after Shift-click
  // Every loop cell joins exactly two neighbours: the start is a corner, not a dead end.
  for(const v of built.mixed!.voxels.filter(v=>v.traffic?.road))expect(v.traffic!.road!.edges.toString(2).replaceAll('0','').length,`${v.position.x},${v.position.y}`).toBe(2);
  await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
+});
+
+test('A diagonal road is built and removed with two clicks',async({page,sessions})=>{
+ const t=strings('en');
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);await owner.ready();
+ await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat diagonal road seed');
+ await ready(page);
+ await openTask(page,'road');
+ await chooseCatalog(page,diagonalStyle,{keepOpen:true});
+ const catalog=page.locator('#building-catalog');
+ await expect(catalog.locator('.catalog-tag')).toHaveText([t.roadDiagonalTag,t.roadDiagonalTag]);
+ await catalog.getByRole('searchbox').fill('diagonal');
+ await expect(catalog.locator('.catalog-item-main strong')).toHaveText([...diagonalNames.en]);
+ await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-diagonal-catalog.png`});
+ await catalog.getByRole('searchbox').fill('');
+ await catalog.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+ // Every style runs diagonally; the tag tells which ones have pictures for it.
+ await chooseCatalog(page,a3);
+ await mapPick(page,worldPoint(14,11));
+ await mapPick(page,worldPoint(17,13),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.railLegal);
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','7');
+ await page.keyboard.press('Escape');
+ await chooseCatalog(page,diagonalStyle);
+
+ // (17,13) is nearest to the diagonal through (17,14).
+ await mapPick(page,worldPoint(14,11));
+ await mapPick(page,worldPoint(17,13),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.railLegal);
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','7');
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(17,13)))).type).toBe('accepted');
+ const built=await sessions.checkpoint(owner,'diagonal road built');
+ await assertCanonicalState(built.mixed!.voxels.filter(v=>v.traffic?.road).map(v=>[v.position.x,v.position.y,v.traffic!.road!.edges]).sort(),
+  [[14,11,4],[15,11,80],[15,12,5],[16,12,80],[16,13,5],[17,13,80],[17,14,1]],{phase:'diagonal road voxels',peer:'owner'});
+ await waitForMapDraw(page);
+ await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-diagonal-built.png`});
+
+ await field(page,t.roadAction).selectOption('remove');
+ await mapPick(page,worldPoint(17,14));
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(14,11)))).type).toBe('accepted');
+ const removed=await sessions.checkpoint(owner,'diagonal road removed');
+ expect(removed.mixed!.voxels.filter(v=>v.traffic?.road)).toHaveLength(0);
+
+ // Streets on both sides of a diagonal: the picture shows the joins, and the ordinary tiles elsewhere.
+ await field(page,t.roadAction).selectOption('lay');
+ for(const [style,x,name] of [[diagonalStyle,12,'joined'],[diagonalOneLane,16,'joined-onelane']] as const){
+  await chooseCatalog(page,style);
+  await mapPick(page,worldPoint(x,11));
+  for(const [dx,y] of [[2,11],[5,14]])await mapPick(page,worldPoint(x+dx,y),'shift');
+  expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(x+5,16)))).type).toBe('accepted');
+  const joined=await sessions.checkpoint(owner,`streets joined by a diagonal road ${name}`);
+  expect(joined.mixed!.voxels.filter(v=>v.traffic?.road?.definition.contributionId===style)).toHaveLength(11);
+  // A branch makes the end of the diagonal a junction.
+  await mapPick(page,worldPoint(x+5,14));
+  expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(x+7,14)))).type).toBe('accepted');
+  await waitForMapDraw(page);
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-diagonal-${name}.png`});
+ }
 });

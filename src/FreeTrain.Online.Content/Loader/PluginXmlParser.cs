@@ -591,9 +591,26 @@ public static class PluginXmlParser
                 var style = styleEl?.Attribute("name")?.Value.Trim() ?? styleEl?.Attribute("Type")?.Value.Trim() ?? "street";
                 var sidewalk = styleEl?.Attribute("sidewalk")?.Value.Trim() ?? styleEl?.Attribute("Sidewalk")?.Value.Trim() ?? "shoulder";
                 var lanes = int.Parse(styleEl?.Attribute("lanes")?.Value.Trim() ?? styleEl?.Attribute("CarLanes")?.Value.Trim() ?? "2", CultureInfo.InvariantCulture);
+                // Corners cut straight across make a staircase of them look like a straight diagonal road.
+                var corners = styleEl?.Attribute("corners")?.Value.Trim() ?? "round";
+                if (corners is not ("round" or "straight")) throw new InvalidDataException($"Road corners must be \"round\" or \"straight\", not \"{corners}\".");
+                if (corners == "straight" && className != "freetrain.contributions.road.StandardRoadContribution")
+                    throw new InvalidDataException("Only StandardRoadContribution has corner pictures that can be \"straight\".");
+                // The second sheet shapes corners and streets where diagonal roads run and join.
+                var diagonal = cel.Element("diagonal");
+                var junctions = diagonal?.Attribute("junctions")?.Value.Trim() ?? "plain";
+                if (junctions is not ("plain" or "shaped")) throw new InvalidDataException($"Diagonal junctions must be \"plain\" or \"shaped\", not \"{junctions}\".");
+                if (diagonal != null)
+                {
+                    if (className != "freetrain.contributions.road.StandardRoadContribution")
+                        throw new InvalidDataException("Only StandardRoadContribution can have a <diagonal> sheet.");
+                    if (corners == "straight")
+                        throw new InvalidDataException("A road has either straight corners or a <diagonal> sheet, not both.");
+                    diagonal = diagonal.Element("picture") ?? throw new InvalidDataException("<diagonal> requires a <picture>.");
+                }
                 var pic = cel.Element("picture") ?? throw new InvalidDataException("Missing <picture>.");
                 return new RoadContributionRecord(id, pluginId, className, sourcePath, line, cats,
-                    Str("name"), Str("description"), style, sidewalk, lanes, pic);
+                    Str("name"), Str("description"), style, sidewalk, lanes, corners == "straight", diagonal, junctions == "shaped", pic);
             }
             case "DummyCar":
             {

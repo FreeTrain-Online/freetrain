@@ -113,6 +113,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-more { height: 1px; }
 .catalog-item { border: 1px solid var(--border); background: var(--ui-button-alternative); }
 .catalog-item.catalog-active { outline: 2px solid var(--focus); outline-offset: -3px; background: var(--ui-notice-background); }
+.catalog-tag { display: inline-block; padding: 0 5px; border: 1px solid currentColor; border-radius: 3px; }
 .catalog-item .catalog-item-main { min-height: 88px; border: 0; background: transparent; box-shadow: none; }
 .catalog-options { display: grid; gap: 4px; padding: 0 8px 8px; }
 .catalog-option-buttons { display: flex; flex-wrap: wrap; gap: 4px; }

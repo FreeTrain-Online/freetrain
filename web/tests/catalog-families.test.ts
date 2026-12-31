@@ -31,7 +31,7 @@ Deno.test('every family is a localized catalog category with the same identities
   }
   assert(!isCatalogItem(category,'not-a-contribution'));
  }
- assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:1});
+ assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:5,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:1});
  // LandController groupBox: one card per source group, numbered choices within it.
  assert.deepEqual(catalogItems('ground','ja',catalog).map(i=>i.variants.length),[2,1,20,5,7,7,7,2]);
  assert.equal(catalogItems('fence','en',catalog).length,17);

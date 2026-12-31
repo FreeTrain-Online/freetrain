@@ -643,6 +643,19 @@ would reverse onto the previous leg, and rejects a node exactly behind on the
 previous line with `roadReversal`. Other
 railway infrastructure and removal queries do not accept nonempty `via`.
 
+Road build and removal queries optionally include `diagonal: true` (additive to
+Protocol 20). Each leg then snaps to the nearest of eight directions. With `lo`
+and `hi` the smaller and larger of `|dx|` and `|dy|` from the previous node, a leg
+is straight where `12·lo < 5·hi`. Otherwise it is a staircase of
+`(|dx| + |dy| + 1) / 2` steps along each axis, covering twice as many voxels plus
+one, which begins along X unless that would reverse the previous step. A diagonal
+straight back along a diagonal is refused with `roadReversal`. A diagonal build leg
+over track is refused with `roadDiagonalTrack`, except for `railballast` styles.
+Diagonal removal follows whichever of the two staircases between its ends has more
+road, and clears only the connections along it.
+[`road-legs.json`](../tests/fixtures/road-legs.json) lists the legs that server and
+client must agree on.
+
 
 Canonical manual driving was removed on 7 November 2026. Snapshot/Delta no longer
 include `fleetControl`, and the canonical fleet controller kinds are Simple,

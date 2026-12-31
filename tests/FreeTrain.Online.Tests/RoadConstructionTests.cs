@@ -467,6 +467,127 @@ public class RoadConstructionTests
         Assert.Equal(ConductivityVector(fixtures, "rho-1"), Rho(bare, p));
     }
 
+    // STRETCH-DIAGONAL-ROADS: a diagonal road is a staircase of ordinary corners.
+    private static RoadConstructionPlan Diagonal(MixedConstructionState s, Location from, Location to, params Location[] via) =>
+        RoadConstruction.Preview(s, from, to, Style.Reference, false, Now, via, diagonal: true);
+    private static RoadConstructionPlan RemoveDiagonal(MixedConstructionState s, Location from, Location to) =>
+        RoadConstruction.Preview(s, from, to, null, true, Now, diagonal: true);
+    private static Dictionary<Location, int> Masks(MixedConstructionState s) =>
+        s.World.Voxels.Where(v => v.Traffic?.Road != null).ToDictionary(v => v.Position, v => Mask(v.Traffic!.Road));
+    private static Location At(int x, int y) => new(x, y, 2);
+
+    // The web client reads the same table (road-route.test.ts).
+    [Fact]
+    public void Diagonal_legs_follow_the_table_shared_with_the_client()
+    {
+        var space = new WorldDimensions(256, 256, 4);
+        var terrain = new TerrainWorld(TerrainProfiles.Bundled, "Legs", space, 0, Enumerable.Repeat(new TerrainCell(2), 256 * 256), new(1, []), []);
+        var world = new MixedConstructionState(new MixedWorld(Profile, terrain, new(1, []), [], [], city: CityGraph.Empty(Profile.City!, terrain.Space)));
+        var origin = terrain.Space.ToLocation(new(128, 128, 2));
+        using var table = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Construction/road-legs.json")));
+        foreach (var row in table.RootElement.EnumerateArray())
+        {
+            Location[] Points(string name) => [.. row.GetProperty(name).EnumerateArray()
+                .Select(p => origin with { X = origin.X + p[0].GetInt32(), Y = origin.Y + p[1].GetInt32() })];
+            var points = Points("points");
+            var nodes = Points("nodes");
+            var plan = Diagonal(world, origin, points[^1], points[..^1]);
+            if (row.TryGetProperty("reason", out var reason)) { Assert.Equal(reason.GetString(), plan.Reason); continue; }
+            Assert.True(plan.Legal, $"{row}: {plan.Reason}");
+            var expected = new Dictionary<Location, int>();
+            var p = origin;
+            foreach (var step in row.GetProperty("steps").GetString()!)
+            {
+                var heading = new Heading("NESW".IndexOf(step) * 2);
+                expected[p] = RoadPattern.Attach(expected.GetValueOrDefault(p), heading);
+                p = p.Move(heading);
+                expected[p] = RoadPattern.Attach(expected.GetValueOrDefault(p), heading.Opposite);
+            }
+            Assert.Equal(nodes[^1], p);
+            Assert.Equal(expected, plan.Cells.ToDictionary(c => c.Position, c => Mask(c.After)));
+            // The client sends the nodes it has already snapped.
+            var again = Diagonal(world, origin, nodes[^1], nodes[..^1]);
+            Assert.Equal(plan.Cells.Select(c => (c.Position, Mask(c.After))), again.Cells.Select(c => (c.Position, Mask(c.After))));
+        }
+    }
+
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(-4, 4)]
+    [InlineData(4, -4)]
+    [InlineData(-4, -4)]
+    public void A_diagonal_costs_its_voxels_and_is_removed_from_either_end(int dx, int dy)
+    {
+        var empty = LandTradingTests.Empty().Construction;
+        var (from, to) = (At(16, 14), At(16 + dx, 14 + dy));
+        var plan = Diagonal(empty, from, to);
+        Assert.True(plan.Legal, plan.Reason);
+        Assert.Equal(9, plan.Cells.Length);
+        Assert.Equal(9 * RoadConstruction.BuildCellCost(2, 2, 0), plan.Cost);
+        Assert.All(plan.Cells[1..^1], c => Assert.Contains(Mask(c.After), new[] { 3, 6, 9, 12 }));
+        var built = RoadConstruction.Apply(empty, plan);
+        // From its far end the leg would begin the other staircase.
+        foreach (var removal in new[] { RemoveDiagonal(built, from, to), RemoveDiagonal(built, to, from) })
+        {
+            Assert.True(removal.Legal, removal.Reason);
+            Assert.Equal(9 * 300_000, removal.Cost);
+            Assert.Empty(RoadConstruction.Apply(built, removal).World.Voxels);
+        }
+        // Without the option the same points make a straight road.
+        Assert.All(Build(empty, from, to).Cells, c => Assert.Equal(from.Y, c.Position.Y));
+    }
+
+    [Fact]
+    public void Removing_a_diagonal_keeps_the_streets_it_crosses_and_meets()
+    {
+        var empty = LandTradingTests.Empty().Construction;
+        var streets = RoadConstruction.Apply(empty, Build(empty, At(10, 10), At(24, 10)));
+        streets = RoadConstruction.Apply(streets, Build(streets, At(10, 14), At(24, 14)));
+        streets = RoadConstruction.Apply(streets, Build(streets, At(10, 18), At(24, 18)));
+        var diagonal = Diagonal(streets, At(12, 10), At(20, 18));
+        Assert.True(diagonal.Legal, diagonal.Reason);
+        var built = RoadConstruction.Apply(streets, diagonal);
+        Assert.NotEqual(Masks(streets), Masks(built));
+        // The first leg along X lies in the street, so its connection was there before.
+        var removed = Masks(RoadConstruction.Apply(built, RemoveDiagonal(built, At(20, 18), At(12, 10))));
+        foreach (var (p, mask) in Masks(streets))
+        {
+            var shared = diagonal.Cells.Where(c => c.Position == p).ToArray();
+            if (shared.Length == 0) Assert.Equal(mask, removed[p]);
+            else Assert.True(removed.TryGetValue(p, out var rest) && (rest & ~mask) == 0, $"{p}: {rest}");
+        }
+        Assert.Equal(Masks(streets).Keys.ToHashSet(), removed.Keys.ToHashSet());
+    }
+
+    [Fact]
+    public void A_diagonal_is_refused_over_track_at_the_map_edge_and_straight_back()
+    {
+        var empty = LandTradingTests.Empty().Construction;
+        var rail = BuildRail(empty, At(10, 14), At(24, 14));
+        Assert.Equal("roadDiagonalTrack", Diagonal(rail, At(14, 12), At(18, 16)).Reason);
+        Assert.Equal("roadDiagonalTrack", Diagonal(rail, At(14, 12), At(16, 14)).Reason);
+        // A straight section of the same route crosses with gates.
+        var crossing = Diagonal(rail, At(20, 20), At(16, 12), At(16, 16));
+        Assert.True(crossing.Legal, crossing.Reason);
+        Assert.Equal(At(16, 14), Assert.Single(crossing.Cells, c => c.CreatesCrossing).Position);
+        // On another level the track is no reason to refuse. There the usual piers carry the road.
+        Assert.NotEqual("roadDiagonalTrack", Diagonal(rail, At(14, 12) with { Z = 5 }, At(18, 16) with { Z = 5 }).Reason);
+        var raised = Diagonal(empty, At(14, 12) with { Z = 5 }, At(18, 16) with { Z = 5 });
+        Assert.True(raised.Legal, raised.Reason);
+        Assert.NotEmpty(raised.ElectedPiers);
+        // Ballast lies under track and needs no gates.
+        var ballast = WithRoadStyle(empty, "railballast", "none");
+        var laid = Diagonal(BuildRail(ballast, At(10, 14), At(24, 14)), At(14, 12), At(18, 16));
+        Assert.True(laid.Legal, laid.Reason);
+        Assert.DoesNotContain(laid.Cells, c => c.CreatesCrossing);
+
+        var space = empty.World.Terrain.Space;
+        var corner = Enumerable.Range(0, 40).Select(x => At(x, 16)).First(space.ContainsHorizontal);
+        Assert.Equal("outside", Diagonal(empty, corner, corner with { X = corner.X - 3, Y = corner.Y + 3 }).Reason);
+        Assert.Equal("roadReversal", Diagonal(empty, At(16, 14), At(15, 13), At(18, 16)).Reason);
+        Assert.Equal("invalidInput", RoadConstruction.Preview(empty, At(16, 14), At(20, 18), null, true, Now, [At(18, 16)], diagonal: true).Reason);
+    }
+
     private static MixedConstructionState BuildRail(MixedConstructionState state, Location from, Location to,
         IReadOnlyList<Location>? via = null)
     {
@@ -517,7 +638,7 @@ public class RoadConstructionTests
         Assert.Equal("notAuthorized", Assert.IsType<RejectedMessage>(await Send(host, stale, observer)).Code);
         Assert.Equal(initial, await Save(host));
         var styles = Profile.City.Roads;
-        Assert.Equal([2, 2, 1], styles.Select(d => d.Lanes));
+        Assert.Equal([2, 2, 1, 1, 2], styles.Select(d => d.Lanes));
         for (var i = 0; i < styles.Length; i++)
         {
             var start = Start with { Y = Start.Y + 2*i };
@@ -535,7 +656,7 @@ public class RoadConstructionTests
         Assert.Equal(bytes, await Save(host));
         var reopened = SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
         Assert.Equal(bytes, SaveCodec.Write(reopened));
-        Assert.Equal(3, reopened.Construction.Accounts.Transactions.Length);
+        Assert.Equal(styles.Length, reopened.Construction.Accounts.Transactions.Length);
         Assert.All(reopened.Construction.Accounts.Transactions, t => Assert.Equal(900_000, t.Expenditure));
         Assert.Equal(styles.Select(s => s.Reference), reopened.World.Voxels.Select(v => v.Traffic!.Road!.Definition).Distinct());
         using var continuation = new SessionHost(reopened, "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
@@ -544,7 +665,7 @@ public class RoadConstructionTests
         Assert.Equal([16, 15, 14], quote.Cells.Select(c => c.Position.X));
         Assert.IsType<AcceptedMessage>(await Send(continuation, removal));
         Assert.Equal("staleRevision", Assert.IsType<RejectedMessage>(await Send(continuation, removal)).Code);
-        Assert.Equal(6, continuation.Snapshot().Mixed!.Voxels.Length);
+        Assert.Equal(3*(styles.Length-1), continuation.Snapshot().Mixed!.Voxels.Length);
     }
 
     [Fact]

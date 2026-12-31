@@ -24,7 +24,7 @@ public sealed partial class SessionHost
                 ? query.Routing != "source" || query.ExpectedMinute == null ||
                     (query.Action == "lay" ? query.RoadDefinition is not {PackId.Length: > 0 and <= 512, ContributionId.Length: > 0 and <= 512, RecipeId.Length: > 0 and <= 512}
                         : query.RoadDefinition != null)
-                : query.RoadDefinition != null) ||
+                : query.RoadDefinition != null || query.Diagonal) ||
             query.Speed is not ("low" or "medium" or "fast") || query.SpeedClimb is not (0 or 2 or 4 or 6) ||
             query.Infrastructure=="speed" && query.SpeedSlope && query.From!=query.To ||
             query.SignalDirection is not (0 or 2 or 4 or 6) ||
@@ -180,7 +180,8 @@ public sealed partial class SessionHost
         var d = query.RoadDefinition;
         var plan = RoadConstruction.Preview(active.Construction, new(query.From.X, query.From.Y, query.From.Z),
             new(query.To.X, query.To.Y, query.To.Z), d == null ? null : new(d.PackId, d.ContributionId, d.RecipeId),
-            query.Action == "remove", active.Clock.Time, query.Via?.Select(p => new Location(p.X, p.Y, p.Z)).ToArray());
+            query.Action == "remove", active.Clock.Time, query.Via?.Select(p => new Location(p.X, p.Y, p.Z)).ToArray(),
+            diagonal: query.Diagonal);
         return (plan, plan.Legal ? active.Successor(active.Revision, RoadConstruction.Apply(active.Construction, plan), active.ConstructionMode) : null);
     }
 

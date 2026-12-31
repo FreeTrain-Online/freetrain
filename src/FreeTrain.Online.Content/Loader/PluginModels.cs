@@ -147,7 +147,7 @@ public sealed record SpecialRailContributionRecord(
 
 public sealed record RoadContributionRecord(
     string Id, string PluginId, string Implementation, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,
-    string Name, string Description, string Style, string Sidewalk, int Lanes, XElement PictureXml)
+    string Name, string Description, string Style, string Sidewalk, int Lanes, bool StraightCorners, XElement? DiagonalXml, bool DiagonalJunctions, XElement PictureXml)
     : TypedContribution(Id, PluginId, "road", Implementation, SourcePath, Line, Categories, Name, Description: Description);
 
 public sealed record DummyCarContributionRecord(

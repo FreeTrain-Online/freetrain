@@ -117,6 +117,26 @@ public class CityRoadsTests
         Assert.False(B.Exact(off).World.City!.State.Settings.CityRoads);
     }
 
+    // STRETCH-DIAGONAL-ROADS: every voxel of a diagonal road is a corner.
+    [Fact]
+    public void Buildings_go_beside_a_diagonal_road_and_the_city_does_not_branch_off_its_middle()
+    {
+        var s = B.Scene(1979);
+        var plan = RoadConstruction.Preview(s.Construction, new(12, 6, 2), new(20, 14, 2), Style(false).Reference, false, s.Clock.Time, diagonal: true);
+        Assert.True(plan.Legal, plan.Reason);
+        s = s.Successor(s.Revision, RoadConstruction.Apply(s.Construction, plan), s.ConstructionMode);
+        var roads = Roads(s.World);
+        Assert.Equal(17, roads.Count);
+        // Beside its middle on both sides, where a building stays put.
+        Assert.All(new[] { new Location(15, 10, 2), new(18, 10, 2) }, p => Assert.Equal(p, CityRoads.Beside(s.World, At(House(Site), p.X, p.Y))));
+        // Its ends still go on.
+        Assert.NotEqual(new Location(20, 15, 2), CityRoads.Beside(s.World, At(House(Site), 20, 15)));
+        // Streets the city adds start at its ends, not at a corner in between.
+        foreach (var target in new[] { new Location(10, 14, 2), new(24, 8, 2) })
+            foreach (var leg in CityRoads.Routes(s.World, B.Id(s), At(House(Site), target.X, target.Y)).SelectMany(r => r))
+                Assert.DoesNotContain(leg.From, roads.Where(p => p.X is > 13 and < 19));
+    }
+
     // ---- Laying roads ----------------------------------------------------------------
 
     static HashSet<Location> Roads(MixedWorld w) => [..w.Voxels.Where(v => v.Traffic?.Road != null).Select(v => v.Position)];

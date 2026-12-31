@@ -32,9 +32,9 @@
   {#if description}<p class="hint">{description}</p>{/if}
   {#if metadata}
     {#if metadata.style === 'street' && metadata.sidewalk === 'shoulder'}
-      <p class="hint" data-testid="road-style-metadata">{text.roadStreetShoulder.replace('{count}', String(metadata.lanes))}</p>
+      <p class="hint" data-testid="road-style-metadata">{text.roadStreetShoulder.replace('{count}', String(metadata.lanes))}{metadata.diagonal ? ` · ${text.roadDiagonalTag}` : ''}</p>
     {:else}
-      <p class="hint" data-testid="road-style-metadata">{metadata.style} · {metadata.sidewalk} · {metadata.lanes}</p>
+      <p class="hint" data-testid="road-style-metadata">{metadata.style} · {metadata.sidewalk} · {metadata.lanes}{metadata.diagonal ? ` · ${text.roadDiagonalTag}` : ''}</p>
     {/if}
   {:else if unavailable}<p class="hint">{text.roadBinding}</p>{/if}
 {/if}

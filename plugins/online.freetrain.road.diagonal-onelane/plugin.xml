@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plug-in>
+  <title>One-Lane Diagonal Road</title>
+  <author>FreeTrain Online contributors←Syosei</author>
+  <homepage>https://github.com/FreeTrain-Online/freetrain</homepage>
+  <!-- Syosei's one-lane road with a second sheet for diagonal roads, in the original's kerbs and paving.
+       The ordinary tiles are the original's own, by reference. -->
+  <depend on="org.kohsuke.freetrain.road.syosei" />
+
+  <contribution type="road" id="{FCD3E3F4-E7D2-4B91-9A80-D2E57BF8E98B}">
+    <class name="freetrain.contributions.road.StandardRoadContribution" />
+    <name>One-lane road (diagonal)</name>
+    <description>One-lane road that also runs diagonally, with angular corners</description>
+    <style name="street" sidewalk="shoulder" lanes="1" />
+    <picture ref="{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}" size="32,16" offset="0" />
+    <diagonal junctions="shaped"><picture src="road-diagonal.png" size="32,16" offset="0" /></diagonal>
+    <category byid="81" />
+  </contribution>
+
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="One-Lane Diagonal Road">一車線道路(斜め対応)</text>
+      <text field="author" source="FreeTrain Online contributors←Syosei">FreeTrain Online contributors←鐘声さん</text>
+      <text contribution="{FCD3E3F4-E7D2-4B91-9A80-D2E57BF8E98B}" field="name" source="One-lane road (diagonal)">一車線道路(斜め対応)</text>
+      <text contribution="{FCD3E3F4-E7D2-4B91-9A80-D2E57BF8E98B}" field="description" source="One-lane road that also runs diagonally, with angular corners">斜めにも敷ける一車線の道路。曲がり角は角張っている</text>
+    </locale>
+  </localizations>
+</plug-in>

@@ -38,7 +38,7 @@ export interface RenderCatalog {
     name?: string | null; group?: string | null; subgroup?: string | null;
     description?: string | null; author?: string | null;
     href?: string; soundHref?: string;
-    style?: string; sidewalk?: string; lanes?: number;
+    style?: string; sidewalk?: string; lanes?: number; corners?: string; diagonal?: boolean;
     playerCannotBuild?: boolean; computerCannotBuild?: boolean;
     generatedFrom?: string;
     categories?: { byid: string; hide: boolean }[];

@@ -9,7 +9,7 @@ import { bundledProfiles } from './content-profiles.ts';
 const stationaryTypes = bundledProfiles.stationaryTypes;
 import { messages, type Locale } from './localization.ts';
 import {speedIcons} from './speed-limit-display.ts';
-import {roadDescription,roadGroupText,roadStyles,roadTitle} from './road-art.ts';
+import {roadDescription,roadDiagonal,roadGroupText,roadStyles,roadTitle} from './road-art.ts';
 import {roadCars,roadCarModel,roadCarSourceModel,roadCarTitle} from './road-cars.ts';
 import {roadAccessories,roadAccessoryTitle} from './road-accessories.ts';
 import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './land-edit.ts';
@@ -146,6 +146,8 @@ export interface CatalogVariant {
   sourceSubgroup?:string;
   categoryIds?:string[];
   search?:string;
+  /** A short property shown as a label on the card. */
+  tag?:string;
   /** A GenericStructure child: its parent, color and sprite (the card shows color and facing rows). */
   generic?:{parent:string;color:number;sprite:number;colors:number;sprites:number};
 }
@@ -239,7 +241,9 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   if (category === 'pole') return poleTypes.map(p => single(p.id, poleTitle(p.id, locale, content), text.poleDescription));
   if (category === 'specialRail') return specialRails.map(r => single(r.id, text[r.label], text[r.description], { search: r.tool }));
   if (category === 'road') return roadStyles.map(s => single(s.definition.contributionId, roadTitle(s, locale, content),
-    [roadGroupText(s, locale, content), roadDescription(s, locale, content)].filter(Boolean).join(' · ')));
+    [roadGroupText(s, locale, content), roadDescription(s, locale, content)].filter(Boolean).join(' · '),
+    // Either language finds the styles that suit diagonal roads.
+    roadDiagonal(content, s.definition) ? { tag: text.roadDiagonalTag, search: Object.values(messages).map(m => m.roadDiagonalTag).join(' ') } : {}));
   // DummyCars ControllerForm lists every declaration (sorted); one card per declared
   // type, grouped under its vehicle in the tree. Placement is free.
   if (category === 'car') return roadCars.map(c => {

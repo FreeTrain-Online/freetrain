@@ -10,8 +10,8 @@ Deno.test('prepared bundled catalog has exact digest, content key, and plugin/co
   const catalog = bundledCatalog() as Record<string, any>;
   assert(catalog.packId === 'fto-bundled' && catalog.version === '2');
   assert(catalog.contentKey === ptr.contentKey && /^[0-9a-f]{64}$/.test(ptr.contentKey));
-  assert(catalog.plugins.length === 47, `expected 47 plugins, got ${catalog.plugins.length}`);
-  assert(catalog.contributions.length === 532, `expected 532 contributions, got ${catalog.contributions.length}`);
+  assert(catalog.plugins.length === 49, `expected 49 plugins, got ${catalog.plugins.length}`);
+  assert(catalog.contributions.length === 534, `expected 534 contributions, got ${catalog.contributions.length}`);
 });
 
 Deno.test('prepared resources keep their hashes, native dimensions and Opus recordings', async () => {

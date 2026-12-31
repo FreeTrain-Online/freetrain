@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plug-in>
+  <title>Two-Lane Diagonal Road</title>
+  <author>FreeTrain Online contributors←romulanWarbird</author>
+  <homepage>https://github.com/FreeTrain-Online/freetrain</homepage>
+  <!-- romulanWarbird's two-lane road with a second sheet for diagonal roads, made from the original's tiles.
+       The ordinary tiles are the original's own, by reference. -->
+  <depend on="org.kohsuke.freetrain.road.dh" />
+
+  <contribution type="road" id="{7685544B-1E5D-4434-8967-5FB5E6EFEE17}">
+    <class name="freetrain.contributions.road.StandardRoadContribution" />
+    <name>Two-lane road (diagonal)</name>
+    <description>Two-lane road that also runs diagonally, with soft curves where it meets a street</description>
+    <style name="street" sidewalk="shoulder" lanes="2" />
+    <picture ref="{7254CD19-38B1-42DB-84E3-88F9A5C88E42}" size="32,16" offset="0" />
+    <diagonal><picture src="road-diagonal.png" size="32,16" offset="0" /></diagonal>
+    <category byid="81" />
+  </contribution>
+
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Two-Lane Diagonal Road">二車線道路(斜め対応)</text>
+      <text contribution="{7685544B-1E5D-4434-8967-5FB5E6EFEE17}" field="name" source="Two-lane road (diagonal)">二車線道路(斜め対応)</text>
+      <text contribution="{7685544B-1E5D-4434-8967-5FB5E6EFEE17}" field="description" source="Two-lane road that also runs diagonally, with soft curves where it meets a street">斜めにも敷ける二車線の道路。ほかの道路との接続部は緩やかなカーブになる</text>
+    </locale>
+  </localizations>
+</plug-in>

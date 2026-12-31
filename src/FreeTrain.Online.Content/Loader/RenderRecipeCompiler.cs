@@ -486,6 +486,40 @@ public sealed class RenderRecipeCompiler
                     AddFrame(frames, i.ToString(CultureInfo.InvariantCulture), picId, rect, anchor,
                         [0, 0, 0], 20, SpriteEffect.Simple, rd.Id, rd.SourcePath, new() { ["connections"] = i });
                 }
+                if (rd.DiagonalXml is { } sheet)
+                {
+                    // Four columns. Rows 0-2: corners N+E, E+S, N+W, S+W, where the diagonal goes on at both sides,
+                    // only at the N or S side, only at the E or W side. Rows 3-4: street N-S, rows 5-6: street E-W,
+                    // numbered a+3b from 1 to 8: the diagonal beyond the N or W end (a) and beyond the S or E end (b)
+                    // is 0 none, 1 turned to N or W, 2 turned to S or E. The client chooses (road-art.ts).
+                    var sheetId = ResolvePictureId(sheet, $"{rd.Id}/diagonal");
+                    var (w, h) = ParsePair(sheet.Attribute("size")!.Value);
+                    var off = int.Parse(sheet.Attribute("offset")!.Value.Trim(), CultureInfo.InvariantCulture);
+                    void AddDiagonal(int mask, int variant, int column, int row) =>
+                        AddFrame(frames, $"{mask}/diagonal/{variant}", sheetId, [column * w, row * h, w, h], [0, off],
+                            [0, 0, 0], 20, SpriteEffect.Simple, rd.Id, rd.SourcePath, new() { ["connections"] = mask, ["diagonal"] = variant });
+                    int[] corners = [3, 6, 9, 12];
+                    for (var row = 0; row < 3; row++)
+                        for (var column = 0; column < 4; column++)
+                            AddDiagonal(corners[column], row + 1, column, row);
+                    for (var street = 0; street < 2; street++)
+                        for (var variant = 1; variant <= 8; variant++)
+                            AddDiagonal(street == 0 ? 5 : 10, variant, (variant - 1) % 4, 3 + 2 * street + (variant - 1) / 4);
+                    if (rd.DiagonalJunctions)
+                    {
+                        // Row 7: dead ends N, E, S, W. Then the T junctions 7, 11, 13, 14, two rows each, and the crossing,
+                        // four rows. The variant is the sides where a diagonal leaves, as connection bits, in ascending order.
+                        for (var side = 0; side < 4; side++) AddDiagonal(1 << side, 1 << side, side, 7);
+                        var first = 8;
+                        foreach (var junction in (int[])[7, 11, 13, 14, 15])
+                        {
+                            var tile = 0;
+                            for (var leaving = 1; leaving <= 15; leaving++)
+                                if ((leaving & ~junction) == 0) { AddDiagonal(junction, leaving, tile % 4, first + tile / 4); tile++; }
+                            first += (tile + 1) / 4;
+                        }
+                    }
+                }
                 break;
             }
 
