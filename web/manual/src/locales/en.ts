@@ -125,7 +125,7 @@ export const chapters: ManualText['chapters'] = [
       'As Owner, open Game → Open and save. Choose a server slot and select Save slot, or select Download save to keep an independent copy. The slot details can show the world’s name, author and description, the date, minimap, dimensions, game time, cash and counts of trains and stations.',
       'To reopen a server save, select its slot and choose Load slot. To reopen a local FreeTrain Online save, choose Upload save or drop the file onto the game window. Review the confirmation before replacing the shared world. It opens paused for everyone.',
       'This release loads current-format Save 16 JSON files, up to 256 MiB, also in a .zip archive. Keep a copy that matches your server version. Choose the file again when you return to a local save. Server slots are the in-game list of saved worlds.',
-      'Game → World information shows the world’s name, author and description, which are saved with it. Only the Owner can change them.',
+      'Game → World information shows the world’s name, author and description, which are saved with it. Only the Owner can change them. Below them are the size of the map and the numbers of trains, stations and other objects.',
     ], links: ['troubleshooting'] },
     { id: 'import', title: 'Import a save from the Windows versions', body: [
       'The Owner can upload or drop a .ftgd or .ftgt file from FreeTrain SE, FreeTrain EX, or FreeTrain EX-Av (0.4, 0.6.x and stable 2.1.1.12). The import uses the plugins installed on the server. Files ending in .ftgd3 cannot be imported. The file can be up to 256 MiB. Put a larger save in a .zip archive with no other save in it, which is usually far smaller, and upload that. Keep the original file.',

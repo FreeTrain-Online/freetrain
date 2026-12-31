@@ -2,15 +2,35 @@
   // Game → World information: the name, author and description saved with the world. The Owner edits all
   // three and saves them together; the others read them. A change made elsewhere meanwhile is refused
   // rather than overwritten: the texts typed here stay, and the next Save replaces what is there now.
+  // Below them, for everyone: the size of the map and what stands on it now.
   import { untrack } from 'svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages } from './lib/localization.ts';
-  import { maximumAuthor, maximumDescription, maximumName, worldInfo } from './lib/world-info.ts';
+  import { forestCount, maximumAuthor, maximumDescription, maximumName, objectCount, voxelCounts, worldInfo } from './lib/world-info.ts';
+  import { maximumWorldObjects } from './lib/world-limits.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   let { model, view, onclose }: { model: ShellModel; view: ShellState; onclose: () => void } = $props();
   const text = $derived(messages[view.locale]);
   const current = $derived(view.read?.terrain && worldInfo(view.read.terrain));
   const editable = $derived(view.role === 'owner');
+  // Unchanged lists keep their identity between publications, so a running clock counts nothing again.
+  const voxels = $derived(view.read?.mixed?.voxels), onVoxels = $derived(voxelCounts(voxels));
+  const occupants = $derived(view.read?.terrain?.occupants ?? []), forests = $derived(forestCount(occupants));
+  const structures = $derived(view.read?.mixed?.city?.structures), sites = $derived(structures?.filter(s => s.construction.length).length ?? 0);
+  const sources = $derived({ empty: text.emptySource, heightmap: text.heightmapSource, generated: text.generatedSource, imported: text.importedSource });
+  // Trains and stations always, the rest only where the world has some.
+  const counts = $derived.by(() => {
+    const mixed = view.read?.mixed, city = mixed?.city, trains = mixed?.fleet?.trains ?? [];
+    const rows: [string, number][] = [
+      [text.saveCountTrains, trains.length], [text.saveCountStations, mixed?.stationGraph?.buildings.length ?? 0],
+      ...([[text.saveCountCars, trains.reduce((n, t) => n + t.cars.length, 0)], [text.saveCountPlatforms, mixed?.stationGraph?.platforms.length ?? 0],
+        [text.saveCountTrack, onVoxels.track], [text.saveCountSignals, onVoxels.signals], [text.saveCountRoads, onVoxels.roads],
+        [text.saveCountStructures, (structures?.length ?? 0) - sites], [text.saveCountSites, sites],
+        [text.saveCountLand, (city?.properties.length ?? 0) + (city?.ground.length ?? 0)], [text.saveCountForests, forests]] as [string, number][]).filter(([, n]) => n > 0),
+    ];
+    return rows;
+  });
+  const number = (n: number) => n.toLocaleString(view.locale);
   const opened = untrack(() => ({ epoch: view.read?.worldEpoch, info: current }));
   let expected = $state.raw(opened.info);
   let name = $state(opened.info?.name ?? ''), author = $state(opened.info?.author ?? ''), description = $state(opened.info?.description ?? '');
@@ -44,6 +64,15 @@
     {#if current.description}<p class="description">{current.description}</p>{/if}
     <p role="status">{text.worldInfoOwnerOnly}</p>
   {/if}
+  {#if view.read?.terrain}
+    <dl class="details facts" data-testid="world-facts">
+      <div><dt>{text.saveDimensions}</dt><dd>{view.read.map.width} × {view.read.map.height} × {view.read.map.levels}</dd></div>
+      <div><dt>{text.worldWater}</dt><dd>{view.read.terrain.waterLevel}</dd></div>
+      <div><dt>{text.worldSource}</dt><dd>{sources[view.read.terrain.provenance.source]}</dd></div>
+      {#each counts as [label, count] (label)}<div><dt>{label}</dt><dd>{number(count)}</dd></div>{/each}
+      <div><dt>{text.worldObjects}</dt><dd>{number(objectCount(view.read))} / {number(maximumWorldObjects)}</dd></div>
+    </dl>
+  {/if}
   {#snippet actions()}
     {#if editable}
       <button type="button" class="primary" disabled={saving || view.pending || view.connection !== 'ready'} onclick={save}>{text.worldInfoSave}</button>
@@ -56,7 +85,8 @@
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   input, textarea { box-sizing: border-box; inline-size: 100%; }
   textarea { font: inherit; resize: vertical; }
-  dt { flex: 0 0 auto; max-inline-size: 40%; }
+  .facts { border-block-start: 1px solid var(--border); padding-block-start: 8px; }
+  dt { flex: 0 0 auto; max-inline-size: 60%; }
   dd { min-inline-size: 0; overflow-wrap: anywhere; text-align: end; }
   .description { white-space: pre-line; overflow-wrap: anywhere; }
 </style>

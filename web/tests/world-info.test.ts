@@ -3,7 +3,8 @@ import { applyDelta, immutable, parseMessage } from '../src/lib/protocol.ts';
 import { snapshotRead } from '../src/lib/live-mixed-state.ts';
 import { unpackTerrain } from '../src/lib/state-transfer.ts';
 import { loginName } from '../src/lib/participants.ts';
-import { worldInfo } from '../src/lib/world-info.ts';
+import { forestCount, objectCount, voxelCounts, worldInfo } from '../src/lib/world-info.ts';
+import { bundledProfiles } from '../src/lib/content-profiles.ts';
 import type { Delta, Snapshot } from '../src/generated/contracts.ts';
 
 const json=async(path:string)=>JSON.parse(await Deno.readTextFile(new URL(path,import.meta.url)));
@@ -49,4 +50,16 @@ Deno.test('a delta replaces the whole information without touching terrain or ra
 });
 Deno.test('only a signed-in player has a name to put on a world',()=>{
  assert.equal(loginName('operator-1'),'operator-1');assert.equal(loginName('local-3f2a9c0d'),undefined);assert.equal(loginName(undefined),undefined);
+});
+Deno.test('the counts are of what stands in the world, without the terrain itself',async()=>{
+ const read=async(name:string)=>snapshotRead(parseMessage(JSON.stringify(await json(`../../protocol/fixtures/snapshot-${name}.json`))) as Snapshot);
+ const ground=await read('terrain');
+ assert.equal(objectCount(ground),0);assert.deepEqual(voxelCounts(undefined),{track:0,signals:0,roads:0});
+ assert.equal(forestCount(ground.terrain!.occupants),ground.terrain!.occupants.filter(o=>o.forest).length);assert(forestCount(ground.terrain!.occupants)>0);
+ const stations=await read('stations');
+ assert.equal(voxelCounts(stations.mixed!.voxels).track,stations.mixed!.voxels.filter(v=>v.traffic?.rail).length);
+ assert(objectCount(stations)>0);
+ const rail=(id:string)=>({...stations.mixed!.voxels[0],traffic:{...stations.mixed!.voxels[0].traffic!,rail:{...stations.mixed!.voxels[0].traffic!.rail!,definition:{packId:'fto-bundled',contributionId:id,recipeId:id}}}});
+ const id=(handler:string)=>bundledProfiles.railwayProfile.bindings.find(b=>b.handler===handler)!.reference.contributionId;
+ assert.deepEqual(voxelCounts([rail(id('signal')),rail(id('blocksystemsignal')),rail(id('monitoringpoint'))]),{track:3,signals:2,roads:0});
 });

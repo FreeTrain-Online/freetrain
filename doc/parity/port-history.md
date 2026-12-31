@@ -23,7 +23,7 @@ FreeTrain EX A-version, the game that was ported.
 
 ## After the port: 21–31 December
 
-**World information — 31 December:** **Game → World information** shows the world's name, author and description, and the Owner can change them. They are saved with the world and shown in the slot details. **New world** fills in the name you signed in with as the author; an anonymous local player has none. A world without a name is now **Nameless** (**ななしさん**, ExAV's default, in Japanese). Save 16 and Protocol 20 keep their numbers (the new fields are optional), but deploy the server and web build together. [Protocol notes](../../protocol/README.md#world-information-additive).
+**World information — 31 December:** **Game → World information** shows the world's name, author and description, and the Owner can change them. Below them it shows the map's size and the numbers of trains, stations and other objects. The texts are saved with the world and shown in the slot details. **New world** fills in the name you signed in with as the author; an anonymous local player has none. A world without a name is now **Nameless** (**ななしさん**, ExAV's default, in Japanese). Save 16 and Protocol 20 keep their numbers (the new fields are optional), but deploy the server and web build together. [Protocol notes](../../protocol/README.md#world-information-additive).
 
 **Signals that hold a train — 30 December:** Two more kinds of signal hold trains whatever their diagram. A **block signal** reserves the
 track up to the next one before it lets a train go, and trains that wait for the same track go in the order
