@@ -33,7 +33,9 @@ In addition to feature parity with FreeTrain EX A-version, we have the following
 - English and Japanese localizations
 - Smooth train movement
 - Seamless zooming of the game map
+- Road construction tool is able to lay diagonal roads
 - Minimap overview of the world
+- Optional train tracker strip attached to the minimap
 - Land value overlay
 - News ticker with a scrollable message history
 - UI color schemes as plugins

@@ -214,7 +214,7 @@ public class MixedContinuationTests
 
     [Theory]
     [InlineData("corrupt")][InlineData("handler")][InlineData("pack")][InlineData("hash")][InlineData("oversize")]
-    public async Task Invalid_startup_checkpoint_is_discarded_while_named_slots_and_rejected_uploads_are_preserved(string kind)
+    public async Task Invalid_startup_checkpoint_never_loads_while_named_slots_and_rejected_uploads_are_preserved(string kind)
     {
         var good=await Network.Value;var node=JsonNode.Parse(good)!;
         if(kind=="handler")node["mixed"]!["voxels"]!.AsArray().First(v=>v!["traffic"]?["rail"]!=null)!["traffic"]!["rail"]!["definition"]!["recipeId"]="unregistered:p4-21";
@@ -230,10 +230,16 @@ public class MixedContinuationTests
             if(kind=="oversize"){using var file=File.OpenWrite(path);file.SetLength(SaveCodec.MaximumBytes+1L);}
             var length=new FileInfo(path).Length;
             var slotPath=Path.Combine(directory,"slot3.json");File.Copy(path,slotPath);
+            if(kind is "pack" or "hash"){
+                // Other packs are a configuration error: startup stops and keeps the file until the operator moves it away.
+                using(var storage=new SaveStorage(directory))
+                    Assert.Contains(kind=="pack"?"absent:p4-21":" 999 (loaded: ",Assert.Throws<InvalidOperationException>(()=>new NetworkSession(new(),storage)).Message);
+                Assert.Equal(bad,File.ReadAllBytes(path));File.Delete(path);
+            }
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true)){
                 Assert.False(File.Exists(path));
                 await server.Bootstrap();var status=await server.Http.GetStringAsync("/api/saves/status");Assert.Contains("startupError",status);
-                Assert.Contains(kind=="oversize"?"saveTooLarge":kind is "pack" or "hash"?"incompatibleSave":"invalidSave",status);
+                if(kind is not ("pack" or "hash"))Assert.Contains(kind=="oversize"?"saveTooLarge":"invalidSave",status);
                 var before=await server.Http.GetByteArrayAsync("/api/saves/download");
                 var rejected=kind=="oversize"
                     ?await server.Http.PostAsync("/api/saves/slot3/load?expectedWorldEpoch=1",null)

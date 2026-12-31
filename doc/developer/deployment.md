@@ -223,7 +223,8 @@ running in memory, the previous `checkpoint.json` is kept, the failure is logged
 (the stack when the outcome changes, one line per repeat) and connected players
 see it in the news ticker; the next successful checkpoint clears it. An occupied save-directory lease prevents startup. If startup
 rejects a checkpoint, the server discards it, starts a fresh world and exposes
-the reason in the Saves panel and `/api/saves/status`. The proxy can return 502 while the game
+the reason in the Saves panel and `/api/saves/status`. This applies to damaged files and unsupported save formats. A good
+game that this server cannot use [is kept and stops the server at startup](#checkpoint-kept-at-startup). The proxy can return 502 while the game
 starts; readiness means the proxied health endpoint returns 200. Compose starts
 the dependencies but does not itself gate traffic on a healthcheck; monitor the
 endpoint and logs externally. A healthy process is not a substitute for a
@@ -472,11 +473,25 @@ with a fresh server incarnation/epoch; credentials must be exchanged again.
 
 Automatic checkpoints run every 30 seconds by default, after load/disconnect,
 and at graceful shutdown. Checkpoints are transient: a checkpoint that fails to load
-at startup is deleted, and fresh checkpointing remains enabled. Named saves are
-preserved. An abrupt crash can lose all changes since the last
+at startup because it is damaged or in an unsupported format is deleted, and fresh checkpointing
+remains enabled. Named saves are preserved. An abrupt crash can lose all changes since the last
 successful checkpoint; repeated disk-write failures can make that window
 longer. HTTP/WS acknowledgement means committed in memory, not crash-durable.
 Do not use `docker compose down --volumes` for a real deployment.
+
+### Checkpoint kept at startup
+
+The server refuses to start, and leaves `checkpoint.json` unchanged, when the checkpoint may be a good
+game that this server cannot use. The error in the game's log gives the reason:
+
+| Reason | What to do |
+| --- | --- |
+| The map is larger than the [map limit](#server-sizes) | Raise the limit again |
+| A plugin pack is not loaded; the error names the pack IDs | Start with those packs. The usual causes are a Compose command without `-f deploy/compose.additional-plugins.yaml`, or an unset pack directory |
+| A pack is loaded in another version, usually after an upgrade; the error names both versions | Go back to the matching release and pack. To keep the new version, move the file away, start the server, and upload the file in **Saves**, which checks whether the city can be loaded with the changed content |
+| The file cannot be read | Correct its owner or permissions (the game runs as UID 1654), or repair the disk |
+
+In every case, moving `checkpoint.json` out of the save directory starts a new world.
 
 ## Upgrade the release
 
@@ -488,7 +503,8 @@ Do not use `docker compose down --volumes` for a real deployment.
 4. Set `FREETRAIN_ONLINE_IMAGE` and, if used, `FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR`
    in `deploy/.env`. Run `compose up -d --no-build` with the
    [public host configuration](#controlled-public-linux-host). The game saves,
-   restarts and comes back paused. Players sign in again.
+   restarts and comes back paused. Players sign in again. If the release changes a pack's
+   version, the game [keeps the checkpoint and does not start](#checkpoint-kept-at-startup).
 5. Check `/health`, sign in, and verify the city before retiring the previous release.
 
 ## Restore and rollback

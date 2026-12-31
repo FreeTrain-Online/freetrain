@@ -811,7 +811,9 @@ origins use `FreeTrainOnline__AllowedOrigins__0`; lifecycle and queue settings u
 Save 15 checkpoints run every 30 seconds by default and at clean shutdown. A valid
 checkpoint restores the paused world with a fresh server incarnation. If startup
 rejects a checkpoint, the server reports the error, discards the checkpoint and
-starts a fresh world. Named slots and automatic checkpointing remain available.
+starts a fresh world. A checkpoint that may be good but cannot be used, such as one that
+needs a missing pack, [is kept and stops startup](doc/developer/deployment.md#checkpoint-kept-at-startup)
+instead. Named slots and automatic checkpointing remain available.
 Uncertain command outcomes are never replayed across connections.
 `web/dist/` contains the Svelte static artifact; production needs no frontend process.
 

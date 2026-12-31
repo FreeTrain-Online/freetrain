@@ -216,14 +216,18 @@ public class TerrainPersistenceTests
     }
 
     [Fact]
-    public async Task Missing_pack_checkpoint_is_discarded_and_replaced_on_shutdown()
+    public async Task Changed_pack_version_checkpoint_stops_startup_and_is_replaced_only_after_it_is_moved()
     {
         var node = JsonNode.Parse(SaveCodec.Write(Scene()))!; node["requiredPacks"]![0]!["version"] = "999";
         var rejected = Bytes(node); var directory = Path.Combine(Path.GetTempPath(), "freetrain-terrain-pack-" + Guid.NewGuid());
         try
         {
             using var storage = new SaveStorage(directory); await storage.Write("checkpoint", rejected);
-            var session = new NetworkSession(new(), storage, startupWorld: TestWorlds.SmallStartup()); Assert.Equal("incompatibleSave", session.StartupSaveError);
+            var error = Assert.Throws<InvalidOperationException>(() => new NetworkSession(new(), storage, startupWorld: TestWorlds.SmallStartup()));
+            Assert.Contains($"{TerrainProfiles.Bundled.Packs[0].Id} 999 (loaded: {TerrainProfiles.Bundled.Packs[0].Version})", error.Message);
+            Assert.Equal(rejected, storage.Read("checkpoint"));
+            File.Move(Path.Combine(directory, "checkpoint.json"), Path.Combine(directory, "moved.json"));
+            var session = new NetworkSession(new(), storage, startupWorld: TestWorlds.SmallStartup()); Assert.Null(session.StartupSaveError);
             Assert.Equal(TerrainProfile.Ruleset, session.Bootstrap().Ruleset);
             Assert.False(storage.Exists("checkpoint"));
             Assert.True(session.AutomaticCheckpointAvailable);

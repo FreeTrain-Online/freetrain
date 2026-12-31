@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Session;
 using FreeTrain.Online.Persistence;
@@ -51,7 +52,8 @@ public sealed partial class NetworkSession
             try { host = SessionComposition.CreateSavedHost(storage.Read("checkpoint")); return; }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
-                StartupSaveError = ex is InvalidDataException ? ex.Message : "saveFailed";
+                RequireCheckpointUsable(storage, ex);
+                StartupSaveError = ex.Message;
                 storage.DiscardCheckpoint();
                 logger?.LogWarning("Discarded checkpoint ({Reason}); generating a new world.", StartupSaveError);
             }
@@ -74,7 +76,8 @@ public sealed partial class NetworkSession
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
-                StartupSaveError = ex is InvalidDataException ? ex.Message : "saveFailed";
+                RequireCheckpointUsable(storage, ex);
+                StartupSaveError = ex.Message;
                 storage.DiscardCheckpoint();
                 logger?.LogWarning("Discarded checkpoint ({Reason}); starting a new world.", StartupSaveError);
             }
@@ -96,6 +99,29 @@ public sealed partial class NetworkSession
             throw new InvalidOperationException($"The saved game's map exceeds {WorldLimits.MapKey} ({limits.MaximumMapCells} cells). " +
                 "checkpoint.json was kept. Raise the limit, or move the file away to start a new world.");
         }
+    }
+    // Likewise a checkpoint that cannot be read (such as wrong permissions after a restore), or that needs a
+    // pack this server does not have, or has in another version. The load checks the JSON and the format
+    // first, so a damaged or retired file is still discarded.
+    private static void RequireCheckpointUsable(SaveStorage saves, Exception failure)
+    {
+        if (failure is IOException or UnauthorizedAccessException) throw Unreadable(failure);
+        if (failure is not InvalidDataException { Message: "incompatibleSave" }) return;
+        SaveRebindPack[] packs;
+        try { packs = SaveRebind.ComparePacks(saves.Read("checkpoint"), ContentProfiles.Active.Terrain.Packs); }
+        catch (InvalidDataException) { return; } // Discarded by the caller.
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw Unreadable(ex); }
+        var missing = packs.Where(p => p.Status == SaveRebindStatus.Absent).Select(p => p.Id).ToArray();
+        if (missing.Length > 0)
+            throw new InvalidOperationException($"The saved game needs plugin packs that are not loaded: {string.Join(", ", missing)}. " +
+                "checkpoint.json was kept. Start with these packs, or move the file away to start a new world.", failure);
+        var revised = packs.Where(p => p.Status == SaveRebindStatus.Revised).Select(p => $"{p.Id} {p.Version} (loaded: {p.InstalledVersion})").ToArray();
+        if (revised.Length > 0)
+            throw new InvalidOperationException($"The saved game needs other versions of the loaded plugin packs: {string.Join(", ", revised)}. " +
+                "checkpoint.json was kept. Start with the matching release and packs, or move the file away, start a new world and upload the file in Saves.", failure);
+
+        static InvalidOperationException Unreadable(Exception ex) => new($"The saved game could not be read: {ex.Message} " +
+            "checkpoint.json was kept. Make the file readable, or move it away to start a new world.", ex);
     }
     public bool SavingAvailable => host.SavingAvailable;
     public long WorldEpoch { get { lock (gate) return host.WorldEpoch; } }

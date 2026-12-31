@@ -16,7 +16,7 @@ credits and original notices.
 | Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. ExAV Release1.0 (`FreeTrain.Core` 1.0.1.0), `.ftgd3` and other ExAV versions are not imported. |
 | Pack fails at startup | Check the selected source or prepared directories and the logged manifest and contribution. Verify the declared dependency set and catalog hashes. Check duplicates among pack IDs, plugin directories, factories and explicit/generated contribution IDs, along with missing recipes and media. Startup validates registration before publishing the session. |
 | Object still present with a red X, or sound is silent | Check Missing pictures and sounds in Installed plugins. The browser lists the set, plugin, contribution, file and whether fetching, content verification or decoding failed. Reload to retry. |
-| Checkpoint failed after a restart | Check the startup error and server logs. A rejected checkpoint is discarded and fresh checkpointing can continue. Retain the named slots and independent downloads, then restore a compatible copy using the deployment procedure. |
+| Checkpoint failed after a restart | Check the startup error and server logs. A rejected checkpoint is discarded and fresh checkpointing can continue. If the server refuses to start instead, the checkpoint was kept: see [Checkpoint kept at startup](deployment.md#checkpoint-kept-at-startup) for the reasons and what to do. Retain the named slots and independent downloads, then restore a compatible copy using the deployment procedure. |
 
 The browser and CLI importers use the bundled world profile. Optional source
 and prepared packs have a separate startup and catalog registration path.

@@ -92,6 +92,32 @@ public sealed class SaveRebindAnalysis
 
 public static class SaveRebind
 {
+    /// <summary>The packs a current-format save requires, compared with <paramref name="installed"/>. Throws
+    /// <see cref="InvalidDataException"/> when the save is damaged or of another format or ruleset.</summary>
+    public static SaveRebindPack[] ComparePacks(byte[] data, IReadOnlyList<TerrainPack> installed)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Compare(ReadCurrent(data, default).Scan, installed.ToDictionary(p => p.Id, StringComparer.Ordinal));
+    }
+
+    private static SaveRebindPack[] Compare(Scan scan, Dictionary<string, TerrainPack> installed) =>
+        scan.Packs.Select(p => installed.TryGetValue(p.Id, out var i)
+            ? new SaveRebindPack(p.Id, p.Version, i.Version == p.Version ? SaveRebindStatus.Same : SaveRebindStatus.Revised, i.Version)
+            : new SaveRebindPack(p.Id, p.Version, SaveRebindStatus.Absent, null)).ToArray();
+
+    private static (Scan Scan, Span RequiredPacks) ReadCurrent(byte[] data, CancellationToken cancellation)
+    {
+        if (data.Length > SaveCodec.MaximumBytes) throw new InvalidDataException("saveTooLarge");
+        Scan scan;
+        try { scan = Scan.Run(data, cancellation); }
+        catch (JsonException ex) { throw new InvalidDataException("invalidSave", ex); }
+        var rules = (scan.Ruleset, scan.ContentVersion);
+        if (scan.SaveVersion != SaveCodec.Version || scan.RequiredPacks is not { } packs ||
+            rules != (ProtocolIdentity.MixedRuleset, ProtocolIdentity.MixedContent) && rules != (TerrainProfile.Ruleset, TerrainProfile.ContentVersion))
+            throw new InvalidDataException("incompatibleSave");
+        return (scan, packs);
+    }
+
     /// <summary>Analyse a current-format save against the installed packs. Throws
     /// <see cref="InvalidDataException"/> ("incompatibleSave" or "invalidSave") when it is not a D4 case.</summary>
     /// <param name="known">Whether the installed pack has a contribution or recipe ID (catalog lookup).</param>
@@ -99,19 +125,10 @@ public static class SaveRebind
         Func<string, string, bool> known, CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (data.Length > SaveCodec.MaximumBytes) throw new InvalidDataException("saveTooLarge");
-        Scan scan;
-        try { scan = Scan.Run(data, cancellation); }
-        catch (JsonException ex) { throw new InvalidDataException("invalidSave", ex); }
-        var rules = (scan.Ruleset, scan.ContentVersion);
-        if (scan.SaveVersion != SaveCodec.Version || scan.RequiredPacks is not { } packsSpan ||
-            rules != (ProtocolIdentity.MixedRuleset, ProtocolIdentity.MixedContent) && rules != (TerrainProfile.Ruleset, TerrainProfile.ContentVersion))
-            throw new InvalidDataException("incompatibleSave");
+        var (scan, packsSpan) = ReadCurrent(data, cancellation);
 
         var byId = installed.ToDictionary(p => p.Id, StringComparer.Ordinal);
-        var packs = scan.Packs.Select(p => byId.TryGetValue(p.Id, out var i)
-            ? new SaveRebindPack(p.Id, p.Version, i.Version == p.Version ? SaveRebindStatus.Same : SaveRebindStatus.Revised, i.Version)
-            : new SaveRebindPack(p.Id, p.Version, SaveRebindStatus.Absent, null)).ToArray();
+        var packs = Compare(scan, byId);
         if (packs.Length != scan.Packs.Count || packs.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != packs.Length)
             throw new InvalidDataException("invalidSave");
         if (packs.All(p => p.Status == SaveRebindStatus.Same) && installed.All(i => packs.Any(p => p.Id == i.Id)))

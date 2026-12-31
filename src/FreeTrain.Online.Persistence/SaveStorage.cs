@@ -39,7 +39,7 @@ public sealed class SaveStorage : IDisposable
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (updatedAt, null); }
         }
     }
-    // Checkpoints are transient recovery data. Called during startup before writers run.
+    // For a damaged or retired checkpoint only; startup keeps a good one it cannot use. Called before writers run.
     public void DiscardCheckpoint() => File.Delete(PathFor("checkpoint"));
     // Bounded opaque input only. Reading a file does not make its format supported.
     public byte[] Read(string id)

@@ -97,6 +97,31 @@ public class SaveRejectionTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_unreadable_checkpoint_stops_startup_and_is_never_discarded(bool customHost)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "freetrain-unreadable-save-" + Guid.NewGuid());
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "checkpoint.json");
+        File.WriteAllText(path, "the city");
+        try
+        {
+            using var storage = new SaveStorage(directory);
+            // An exclusive lock makes the read fail on every platform, also for root.
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var error = Assert.Throws<InvalidOperationException>(() => new NetworkSession(new(), storage, startupWorld: TestWorlds.SmallStartup(),
+                    hostFactory: customHost ? (epoch, _) => SessionComposition.CreateGeneratedHost(TestWorlds.SmallStartup(), epoch) : null));
+                Assert.Contains("could not be read", error.Message);
+                Assert.IsType<IOException>(error.InnerException);
+            }
+            Assert.Equal("the city", File.ReadAllText(path));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Theory]
     [InlineData(2)][InlineData(3)][InlineData(4)][InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]

@@ -437,6 +437,32 @@ public sealed class MultiPackContentTests : IDisposable
         Assert.False(blocked.Importable);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_checkpoint_that_needs_a_missing_pack_stops_startup_and_is_never_discarded(bool customHost)
+    {
+        // This process has only the bundled pack active: the server started without the optional pack.
+        var saves = Path.Combine(root, "saves");
+        Directory.CreateDirectory(saves);
+        var file = Path.Combine(saves, "checkpoint.json");
+        var checkpoint = SaveWithRetiredBuildings();
+        File.WriteAllBytes(file, checkpoint);
+        using var storage = new SaveStorage(saves);
+        NetworkSession Start() => new(new(), storage, startupWorld: TestWorlds.SmallStartup(),
+            hostFactory: customHost ? (epoch, _) => SessionComposition.CreateGeneratedHost(TestWorlds.SmallStartup(), epoch) : null);
+
+        var error = Record.Exception(() => { Start(); });
+        Assert.True(File.Exists(file), "The checkpoint was deleted.");
+        Assert.Contains(AdditionalPack, Assert.IsType<InvalidOperationException>(error).Message);
+        Assert.Equal(checkpoint, File.ReadAllBytes(file));
+
+        // A file that is damaged as well is not a good game: it is still discarded.
+        File.WriteAllBytes(file, checkpoint[..^1]);
+        Assert.Equal("invalidSave", Start().StartupSaveError);
+        Assert.False(File.Exists(file));
+    }
+
     [Fact]
     public void City_profile_admits_a_composed_binding_count_beyond_the_old_cap()
     {
