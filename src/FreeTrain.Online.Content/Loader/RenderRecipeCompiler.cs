@@ -329,7 +329,8 @@ public sealed class RenderRecipeCompiler
                 {
                     case "StaticLandBuilder":
                         handler = "land-0d";
-                        LoadDefaultSprites(frames, "land", land.RawXml.Element("sprite")!, land.Id, land.SourcePath, [1, 1, 1], "0d");
+                        // ExAV StaticLandBuilder uses load2D(spr, 1, 1, 0), so the sprite's "size" is ignored.
+                        LoadDefaultSprites(frames, "land", land.RawXml.Element("sprite")!, land.Id, land.SourcePath, [1, 1, 0], "2d");
                         break;
                     case "RandomLandBuilder":
                         handler = "random-land";
@@ -711,66 +712,57 @@ public sealed class RenderRecipeCompiler
         var (ox, oy) = ParsePair(node.Attribute("origin")?.Value ?? "");
         var records = new List<(int[] Cell, int[]? Rect, int[]? Anchor, bool Invisible)>();
 
-        if (mode == "0d")
-        {
-            var (w, h) = ParsePair(node.Attribute("size")?.Value ?? "32,32");
-            var off = int.Parse(node.Attribute("offset")!.Value.Trim(), CultureInfo.InvariantCulture);
-            records.Add(([0, 0, 0], [ox, oy, w, h], [0, off], false));
-        }
-        else
-        {
-            int X = dims[0], Y = dims[1], Z = dims[2];
-            var map = new Dictionary<(int, int, int), (int[] Cell, int[]? Rect, int[]? Anchor, bool Invisible)>();
-            void Emit(int x, int y, int z, int[] rect, int[] anchor) =>
-                map[(x, y, z)] = ([x, y, z], rect, anchor, rect[3] == 0);
+        int X = dims[0], Y = dims[1], Z = dims[2];
+        var map = new Dictionary<(int, int, int), (int[] Cell, int[]? Rect, int[]? Anchor, bool Invisible)>();
+        void Emit(int x, int y, int z, int[] rect, int[] anchor) =>
+            map[(x, y, z)] = ([x, y, z], rect, anchor, rect[3] == 0);
 
-            if (mode == "2d")
+        if (mode == "2d")
+        {
+            var h = int.Parse(node.Attribute("offset")?.Value.Trim() ?? Z.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            var maxh = int.Parse(node.Attribute("height")?.Value.Trim() ?? int.MaxValue.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            for (var y = 0; y < Y; y++)
+                for (var x = 0; x < X; x++)
+                    Emit(x, y, 0, [(x + y) * 16 + ox, oy, 32, Math.Min(maxh, h + 16 + (y - x) * 8)], [0, h + (y - x) * 8]);
+        }
+        else if (mode == "3d" && Z > 0)
+        {
+            var h = int.Parse(node.Attribute("offset")?.Value.Trim() ?? (((Z * 2) + (X - 1)) * 8).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            for (var y = 0; y < Y; y++)
+                for (var x = 0; x < X; x++)
+                {
+                    int vx = (x + y) * 16 + ox, vy = oy + h - 16 * (Z - 1) + (y - x) * 8;
+                    int sx = vx, sy = vy, w = 32, hh = 16;
+                    if (y == 0 || x == X - 1)
+                    {
+                        sy -= 16; hh += 16;
+                        if (y == 0 && x == X - 1) { }
+                        else if (y == 0 && Y > 1) w = 16;
+                        else if (x == X - 1 && X > 1) { sx += 16; w -= 16; }
+                    }
+                    if (sy < 0) { hh = Math.Max(0, hh + sy); sy = 0; }
+                    Emit(x, y, Z - 1, [sx, sy, w, hh], [vx - sx, vy - sy]);
+                }
+            if (Z > 1)
             {
-                var h = int.Parse(node.Attribute("offset")?.Value.Trim() ?? Z.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-                var maxh = int.Parse(node.Attribute("height")?.Value.Trim() ?? int.MaxValue.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-                for (var y = 0; y < Y; y++)
-                    for (var x = 0; x < X; x++)
-                        Emit(x, y, 0, [(x + y) * 16 + ox, oy, 32, Math.Min(maxh, h + 16 + (y - x) * 8)], [0, h + (y - x) * 8]);
-            }
-            else if (mode == "3d" && Z > 0)
-            {
-                var h = int.Parse(node.Attribute("offset")?.Value.Trim() ?? (((Z * 2) + (X - 1)) * 8).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
                 for (var y = 0; y < Y; y++)
                     for (var x = 0; x < X; x++)
                     {
-                        int vx = (x + y) * 16 + ox, vy = oy + h - 16 * (Z - 1) + (y - x) * 8;
-                        int sx = vx, sy = vy, w = 32, hh = 16;
-                        if (y == 0 || x == X - 1)
-                        {
-                            sy -= 16; hh += 16;
-                            if (y == 0 && x == X - 1) { }
-                            else if (y == 0 && Y > 1) w = 16;
-                            else if (x == X - 1 && X > 1) { sx += 16; w -= 16; }
-                        }
-                        if (sy < 0) { hh = Math.Max(0, hh + sy); sy = 0; }
-                        Emit(x, y, Z - 1, [sx, sy, w, hh], [vx - sx, vy - sy]);
+                        if (x != 0 && y != Y - 1) continue;
+                        int vx = (x + y) * 16 + ox, vy = oy + h + (y - x) * 8;
+                        int sx = vx, sy = vy - (Z - 2) * 16 - 8;
+                        int w = (x == 0 && y == Y - 1) ? 32 : 16;
+                        if (x != 0) sx += 16;
+                        Emit(x, y, 0, [sx, sy, w, 16 * (Z - 1) + 8], [vx - sx, vy - sy]);
                     }
-                if (Z > 1)
-                {
-                    for (var y = 0; y < Y; y++)
-                        for (var x = 0; x < X; x++)
-                        {
-                            if (x != 0 && y != Y - 1) continue;
-                            int vx = (x + y) * 16 + ox, vy = oy + h + (y - x) * 8;
-                            int sx = vx, sy = vy - (Z - 2) * 16 - 8;
-                            int w = (x == 0 && y == Y - 1) ? 32 : 16;
-                            if (x != 0) sx += 16;
-                            Emit(x, y, 0, [sx, sy, w, 16 * (Z - 1) + 8], [vx - sx, vy - sy]);
-                        }
-                }
-                for (var z = 0; z < Z; z++)
-                    for (var y = 0; y < Y; y++)
-                        for (var x = 0; x < X; x++)
-                            if (!map.ContainsKey((x, y, z)))
-                                map[(x, y, z)] = ([x, y, z], null, null, true);
             }
-            records.AddRange(map.Values);
+            for (var z = 0; z < Z; z++)
+                for (var y = 0; y < Y; y++)
+                    for (var x = 0; x < X; x++)
+                        if (!map.ContainsKey((x, y, z)))
+                            map[(x, y, z)] = ([x, y, z], null, null, true);
         }
+        records.AddRange(map.Values);
 
         for (var i = 0; i < records.Count; i++)
         {

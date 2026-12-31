@@ -614,6 +614,39 @@ public sealed class PluginLoaderTests : IDisposable
         }
     }
 
+    // ExAV's StaticLandBuilder reads its sprite with load2D(spr, 1, 1, 0), which ignores "size": the
+    // crop is always 32 wide and offset + 16 high.
+    [Theory]
+    [InlineData("offset=\"16\" size=\"16,32\"", 32, 16)] // jagaimo.freetrain.land.cemetery: only half of each tile was drawn
+    [InlineData("offset=\"16\"", 32, 16)]
+    [InlineData("offset=\"0\"", 16, 0)] // must not reach into the next row of the sheet
+    [InlineData("offset=\"0\" size=\"32,16\"", 16, 0)]
+    public void Static_land_crop_follows_the_offset_and_ignores_the_authored_size(string attributes, int height, int anchorY)
+    {
+        var setDir = CreateMinimalValidSet("static-land", pluginXmlOverride: $$"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Static land</title>
+              <author>Test Author</author>
+              <contribution type="land" id="{AAAA0002-0000-0000-0000-000000000001}">
+                <group>Ground</group><name>Ground</name><price>100</price>
+                <class name="freetrain.contributions.land.StaticLandBuilder" />
+                <sprite origin="32,0" {{attributes}}><picture src="sheet.png" /></sprite>
+                <computerCannotBuild /><category byid="00" />
+              </contribution>
+            </plug-in>
+            """);
+        File.WriteAllBytes(Path.Combine(setDir, "plugins/com.example.valid/sheet.png"), CreateRgb8Png(64, 48));
+        var prepared = PluginPackCompiler.PrepareSet(setDir, Path.Combine(tempRoot, "cache"), Path.Combine(RepoRoot(), "content/core"));
+
+        using var catalog = JsonDocument.Parse(File.ReadAllBytes(prepared.CatalogPath));
+        var recipe = Assert.Single(catalog.RootElement.GetProperty("renderRecipes").EnumerateArray());
+        Assert.Equal("land-0d", recipe.GetProperty("handler").GetString());
+        var frame = Assert.Single(recipe.GetProperty("frames").EnumerateArray());
+        Assert.Equal(new[] { 32, 0, 32, height }, frame.GetProperty("rectangle").EnumerateArray().Select(v => v.GetInt32()).ToArray());
+        Assert.Equal(new[] { 0, anchorY }, frame.GetProperty("anchor").EnumerateArray().Select(v => v.GetInt32()).ToArray());
+    }
+
     [Fact]
     public void Loader_accepts_authored_forest_densities_up_to_127_and_rejects_above_127()
     {
