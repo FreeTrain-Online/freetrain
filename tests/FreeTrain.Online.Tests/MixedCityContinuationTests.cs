@@ -566,13 +566,14 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
             System.IO.File.WriteAllBytes(File("slot1.json"), before);
             var slot3 = Fingerprint("slot3.json");
             var checkpoint = Fingerprint("checkpoint.json");
+            if (kind == "pack") TestWorlds.StartupKeepsThenRemoveCheckpoint(directory, " 999 (loaded: ");
             await using (var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true))
             {
                 var epoch = (await server.Bootstrap()).WorldEpoch;
                 // The rejected checkpoint is reported and discarded; named slots stay. With no operator connected, the
                 // new world may already have been checkpointed in its place, so it must be gone or different.
                 Assert.True(!System.IO.File.Exists(File("checkpoint.json")) || !Fingerprint("checkpoint.json").AsSpan().SequenceEqual(checkpoint));
-                Assert.Contains($"\"startupError\":\"{code}\"", await server.Http.GetStringAsync("/api/saves/status"));
+                Assert.Contains(kind == "pack" ? "\"startupError\":null" : $"\"startupError\":\"{code}\"", await server.Http.GetStringAsync("/api/saves/status"));
                 Assert.Equal(before, System.IO.File.ReadAllBytes(File("slot1.json")));
                 // Restore the backup, then continue it to the build minute.
                 Assert.True((await Post(server, "/api/saves/slot1/load", epoch)).IsSuccessStatusCode);

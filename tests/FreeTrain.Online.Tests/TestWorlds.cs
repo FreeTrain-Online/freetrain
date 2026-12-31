@@ -1,4 +1,6 @@
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Server;
+using Xunit;
 
 internal static class TestWorlds
 {
@@ -13,4 +15,16 @@ internal static class TestWorlds
         Hills = 0,
         TreesPercent = 0
     };
+
+    // A checkpoint for other packs is a configuration error: startup stops and keeps the file.
+    // Then does what the operator would, and takes the file out of the way.
+    public static void StartupKeepsThenRemoveCheckpoint(string directory, string reason)
+    {
+        var path = Path.Combine(directory, "checkpoint.json");
+        var bytes = File.ReadAllBytes(path);
+        using (var storage = new SaveStorage(directory))
+            Assert.Contains(reason, Assert.Throws<InvalidOperationException>(() => new NetworkSession(new(), storage, startupWorld: SmallStartup())).Message);
+        Assert.Equal(bytes, File.ReadAllBytes(path));
+        File.Delete(path);
+    }
 }
