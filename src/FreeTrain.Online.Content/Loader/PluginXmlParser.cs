@@ -349,8 +349,8 @@ public static class PluginXmlParser
         }
 
         var root = doc.Root!;
-        if (root.Name.LocalName is not ("plug-in" or "plugin"))
-            issues.Add(new("error", sourcePath, LineOf(root), null, $"Root element must be <plug-in> or <plugin> (found <{root.Name.LocalName}>)."));
+        if (root.Name.LocalName != "plug-in")
+            issues.Add(new("error", sourcePath, LineOf(root), null, $"Root element must be <plug-in> (found <{root.Name.LocalName}>)."));
 
         var titles = root.Elements("title").ToList();
         var authors = root.Elements("author").ToList();

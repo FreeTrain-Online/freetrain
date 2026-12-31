@@ -163,8 +163,7 @@ credits and its notices:
   optional sets included. If several contributions share a block, such as
   `<population>` or a group of `<price>`, `<size>` and `<height>` values, write
   it out in each one.
-- The root element is `<plug-in>` (`<plugin>` is also accepted for ExAV
-  compatibility).
+- The root element is `<plug-in>`.
 - Comments are allowed and ignored. Use them for credits and design notes.
 
 ### Plugin-level elements
