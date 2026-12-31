@@ -36,6 +36,10 @@ public static class ContentProfiles
     /// <summary>The optional packs' gameplay records behind <see cref="Active"/>.</summary>
     public static IReadOnlyList<PreparedContentCatalog> ActiveRules => activeRules;
 
+    /// <summary>Whether an enabled pack has this contribution or recipe ID: the lookup for a save written with other pack versions.</summary>
+    public static bool Knows(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
+        PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null || activeRules.Any(r => r.FindDefinition(pack, id) != null);
+
     /// <summary>Optional definitions left out of the most recent composition, for operator logs.</summary>
     public static IReadOnlyList<ContentDiagnostic> LastDiagnostics { get; private set; } = [];
 

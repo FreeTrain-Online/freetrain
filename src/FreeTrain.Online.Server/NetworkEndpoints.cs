@@ -804,12 +804,9 @@ public static class NetworkEndpoints
         async Task<byte[]> PartialInput(HttpContext context) => context.Request.Query["slot"] is { Count: 1 } slot
             ? session.ReadSlot(slot.ToString()) : await ImportBody(context, SaveCodec.MaximumBytes);
         // D4 checks references against every enabled pack (W1: a save needing an absent pack lands here).
-        bool KnownContribution(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
-            PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null ||
-            ContentProfiles.ActiveRules.Any(r => r.FindDefinition(pack, id) != null);
         // Not inline in Partial, which could then not let go of the bytes (NetworkSession.PrepareAsync).
         Task<SaveRebindAnalysis> Analyse(byte[] bytes, string? fileName, CancellationToken token) =>
-            Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, KnownContribution, token), token);
+            Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, ContentProfiles.Knows, token), token);
         async Task<object> Partial(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
         {
             progress.Report("scan");

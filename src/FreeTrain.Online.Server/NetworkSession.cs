@@ -49,14 +49,8 @@ public sealed partial class NetworkSession
         if (hostFactory == null && storage?.Exists("checkpoint") == true)
         {
             RequireCheckpointFits(storage);
-            try { host = SessionComposition.CreateSavedHost(storage.Read("checkpoint")); return; }
-            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
-            {
-                RequireCheckpointUsable(storage, ex);
-                StartupSaveError = ex.Message;
-                storage.DiscardCheckpoint();
-                logger?.LogWarning("Discarded checkpoint ({Reason}); generating a new world.", StartupSaveError);
-            }
+            SessionHost? saved = null;
+            if (RestoreCheckpoint(storage, bytes => saved = SessionComposition.CreateSavedHost(bytes))) { host = saved!; return; }
         }
         if (hostFactory == null && startupWorld.Scenario != null)
             logger?.LogInformation("Preparing startup developer scenario {Scenario}; a build that is not cached can take minutes.", startupWorld.Scenario);
@@ -69,19 +63,7 @@ public sealed partial class NetworkSession
             }
         host = this.hostFactory(1, options.InputExpiry);
         if (hostFactory != null && storage?.Exists("checkpoint") == true)
-        {
-            try
-            {
-                var load = host.LoadSave(storage.Read("checkpoint")); host.Pump(); load.GetAwaiter().GetResult();
-            }
-            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
-            {
-                RequireCheckpointUsable(storage, ex);
-                StartupSaveError = ex.Message;
-                storage.DiscardCheckpoint();
-                logger?.LogWarning("Discarded checkpoint ({Reason}); starting a new world.", StartupSaveError);
-            }
-        }
+            RestoreCheckpoint(storage, bytes => { var load = host.LoadSave(bytes); host.Pump(); load.GetAwaiter().GetResult(); });
     }
     private readonly Func<long, TimeSpan, SessionHost> hostFactory;
     private readonly WorldLimits limits;
@@ -100,34 +82,64 @@ public sealed partial class NetworkSession
                 "checkpoint.json was kept. Raise the limit, or move the file away to start a new world.");
         }
     }
-    // Likewise a checkpoint that cannot be read (such as wrong permissions after a restore), or that needs a
-    // pack this server does not have, or has in another version. The load checks the JSON and the format
-    // first, so a damaged or retired file is still discarded.
-    private static void RequireCheckpointUsable(SaveStorage saves, Exception failure)
+    // Loads the checkpoint, or discards a damaged or retired one and returns false. A game that may be good but
+    // cannot be loaded here stops startup and keeps the file: it cannot be read (such as wrong permissions after
+    // a restore), or needs a pack or content this server does not have.
+    private bool RestoreCheckpoint(SaveStorage saves, Action<byte[]> load)
     {
-        if (failure is IOException or UnauthorizedAccessException) throw Unreadable(failure);
-        if (failure is not InvalidDataException { Message: "incompatibleSave" }) return;
-        SaveRebindPack[] packs;
-        try { packs = SaveRebind.ComparePacks(saves.Read("checkpoint"), ContentProfiles.Active.Terrain.Packs); }
-        catch (InvalidDataException) { return; } // Discarded by the caller.
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw Unreadable(ex); }
-        var missing = packs.Where(p => p.Status == SaveRebindStatus.Absent).Select(p => p.Id).ToArray();
-        if (missing.Length > 0)
-            throw new InvalidOperationException($"The saved game needs plugin packs that are not loaded: {string.Join(", ", missing)}. " +
-                "checkpoint.json was kept. Start with these packs, or move the file away to start a new world.", failure);
-        var revised = packs.Where(p => p.Status == SaveRebindStatus.Revised).Select(p => $"{p.Id} {p.Version} (loaded: {p.InstalledVersion})").ToArray();
-        if (revised.Length > 0)
-            throw new InvalidOperationException($"The saved game needs other versions of the loaded plugin packs: {string.Join(", ", revised)}. " +
-                "checkpoint.json was kept. Start with the matching release and packs, or move the file away, start a new world and upload the file in Saves.", failure);
-
-        static InvalidOperationException Unreadable(Exception ex) => new($"The saved game could not be read: {ex.Message} " +
-            "checkpoint.json was kept. Make the file readable, or move it away to start a new world.", ex);
+        string reason;
+        try { load(ReadCheckpoint(saves)); return true; }
+        catch (InvalidDataException ex) { reason = ex.Message; }
+        // The load checks the JSON and the format before the packs, so only this code can mean other packs.
+        if (reason == "incompatibleSave" && RebindCheckpoint(saves) is var (rebound, versions))
+        {
+            try { load(rebound); }
+            catch (InvalidDataException ex)
+            {
+                throw Kept($"The saved game was made with other versions of the loaded plugin packs ({versions}) and could not be converted to them: " +
+                    $"{ex.Message}{(ex.InnerException is { } inner ? ": " + inner.Message : "")}.", "Start with the matching release and packs", ex);
+            }
+            logger?.LogInformation("Loaded the checkpoint with changed plugin packs: {Packs}. All of its content is available.", versions);
+            return true;
+        }
+        StartupSaveError = reason;
+        saves.DiscardCheckpoint();
+        logger?.LogWarning("Discarded checkpoint ({Reason}); starting a new world.", reason);
+        return false;
     }
+    // The checkpoint bound to the loaded pack versions, as Saves does for an upload (SaveRebind), when every
+    // contribution it refers to is available. Null when its packs are not the reason it failed to load.
+    private static (byte[] Rebound, string Versions)? RebindCheckpoint(SaveStorage saves)
+    {
+        SaveRebindAnalysis analysis;
+        try { analysis = SaveRebind.Analyse(ReadCheckpoint(saves), null, ContentProfiles.Active.Terrain.Packs, ContentProfiles.Knows); }
+        catch (InvalidDataException) { return null; }
+        // Not loaded even if the city uses nothing from the pack: more likely it was forgotten.
+        var absent = analysis.Packs.Where(p => p.Status == SaveRebindStatus.Absent).Select(p => p.Id).ToArray();
+        if (absent.Length > 0)
+            throw Kept($"The saved game needs plugin packs that are not loaded: {string.Join(", ", absent)}.", "Start with these packs");
+        var versions = string.Join(", ", analysis.Packs.Where(p => p.Status == SaveRebindStatus.Revised)
+            .Select(p => $"{p.Id} {p.Version} (loaded: {p.InstalledVersion})"));
+        if (versions.Length == 0) return null;
+        if (analysis.Rebound is { } rebound) return (rebound, versions);
+        const int shown = 10;
+        var missing = analysis.Missing.Select(m => $"{m.PackId} {m.ContributionId}").Distinct().ToArray();
+        throw Kept($"The saved game was made with other versions of the loaded plugin packs: {versions}. They lack {missing.Length} contribution(s) it uses: " +
+            $"{string.Join(", ", missing.Take(shown))}{(missing.Length > shown ? ", …" : "")}.", "Start with the matching release and packs");
+    }
+    private static byte[] ReadCheckpoint(SaveStorage saves)
+    {
+        try { return saves.Read("checkpoint"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { throw Kept($"The saved game could not be read: {ex.Message}", "Make the file readable", ex); }
+    }
+    private static InvalidOperationException Kept(string problem, string remedy, Exception? cause = null) =>
+        new($"{problem} checkpoint.json was kept. {remedy}, or move the file away to start a new world.", cause);
     public bool SavingAvailable => host.SavingAvailable;
     public long WorldEpoch { get { lock (gate) return host.WorldEpoch; } }
     // While a map loads, the checkpoint already holds the stopped city.
     public bool AutomaticCheckpointAvailable => SavingAvailable && Loading == null;
-    public string? StartupSaveError { get; }
+    public string? StartupSaveError { get; private set; }
     private bool disconnectCheckpoint;
     // The latest automatic checkpoint's failure code (null while checkpoints succeed). A failed
     // checkpoint leaves the game running in memory and the previous checkpoint file in place;

@@ -31,7 +31,9 @@ Deno.test('all twenty static definitions render prepared seasonal sprites and su
   const original=JSON.stringify(read);
   const frame=source.renderRecipes.find(r=>r.id===d.reference.recipeId)!.frames[0];
   assert.equal(frame.status,'ready');
-  assert.equal(frame.rectangle![3],d.reference.recipeId.endsWith(',4')?16:32);
+  // ExAV loads these with load2D(spr,1,1,0): offset 0 crops exactly one 32x16 tile, never the sheet's next row.
+  const [column,row]=d.reference.recipeId.split('-').at(-1)!.split(',').map(Number);
+  assert.deepEqual(frame.rectangle,[column*32,row*16,32,16]);assert.deepEqual(frame.anchor,[0,0]);
   assert.deepEqual(catalogPreviewLayers(source,d.reference.recipeId).map(l=>l.frame),[frame]);
   for(const season of ['spring','summer','autumn','winter'] as const)for(const night of [false,true]){
    const variant={season,night},plan=new CityRenderPlan(read,catalog,variant);assert.equal(plan.layers.filter(l=>l.entityId===g.id).length,1);

@@ -488,10 +488,14 @@ game that this server cannot use. The error in the game's log gives the reason:
 | --- | --- |
 | The map is larger than the [map limit](#server-sizes) | Raise the limit again |
 | A plugin pack is not loaded; the error names the pack IDs | Start with those packs. The usual causes are a Compose command without `-f deploy/compose.additional-plugins.yaml`, or an unset pack directory |
-| A pack is loaded in another version, usually after an upgrade; the error names both versions | Go back to the matching release and pack. To keep the new version, move the file away, start the server, and upload the file in **Saves**, which checks whether the city can be loaded with the changed content |
+| A pack is loaded in another version, usually after an upgrade, and the city uses content that version lacks or cannot be converted; the error names the versions and the missing content | Go back to the matching release and pack |
 | The file cannot be read | Correct its owner or permissions (the game runs as UID 1654), or repair the disk |
 
 In every case, moving `checkpoint.json` out of the save directory starts a new world.
+
+A changed pack version alone does not stop the server. When everything the city uses is still available
+under the same IDs, the server loads the city with the new version and logs both versions. The next
+checkpoint is written for the new version, so keep the backup if you may go back.
 
 ## Upgrade the release
 
@@ -503,8 +507,8 @@ In every case, moving `checkpoint.json` out of the save directory starts a new w
 4. Set `FREETRAIN_ONLINE_IMAGE` and, if used, `FREETRAIN_ONLINE_ADDITIONAL_PACK_DIR`
    in `deploy/.env`. Run `compose up -d --no-build` with the
    [public host configuration](#controlled-public-linux-host). The game saves,
-   restarts and comes back paused. Players sign in again. If the release changes a pack's
-   version, the game [keeps the checkpoint and does not start](#checkpoint-kept-at-startup).
+   restarts and comes back paused. Players sign in again. If the release removes content that
+   the city uses, the game [keeps the checkpoint and does not start](#checkpoint-kept-at-startup).
 5. Check `/health`, sign in, and verify the city before retiring the previous release.
 
 ## Restore and rollback

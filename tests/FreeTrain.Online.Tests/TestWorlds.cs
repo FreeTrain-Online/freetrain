@@ -27,4 +27,17 @@ internal static class TestWorlds
         Assert.Equal(bytes, File.ReadAllBytes(path));
         File.Delete(path);
     }
+
+    // A checkpoint from other versions of the loaded packs loads as the game it holds when all of its content is available.
+    public static void StartupLoadsThenRemoveCheckpoint(string directory, byte[] expected)
+    {
+        using (var storage = new SaveStorage(directory))
+        {
+            var session = new NetworkSession(new(), storage, startupWorld: SmallStartup());
+            Assert.Null(session.StartupSaveError);
+            var capture = session.CaptureSave(); session.Tick(DateTimeOffset.UtcNow);
+            Assert.Equal(expected, capture.GetAwaiter().GetResult());
+        }
+        File.Delete(Path.Combine(directory, "checkpoint.json"));
+    }
 }

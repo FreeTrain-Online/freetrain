@@ -230,7 +230,8 @@ public class MixedContinuationTests
             if(kind=="oversize"){using var file=File.OpenWrite(path);file.SetLength(SaveCodec.MaximumBytes+1L);}
             var length=new FileInfo(path).Length;
             var slotPath=Path.Combine(directory,"slot3.json");File.Copy(path,slotPath);
-            if(kind is "pack" or "hash")TestWorlds.StartupKeepsThenRemoveCheckpoint(directory,kind=="pack"?"absent:p4-21":" 999 (loaded: ");
+            if(kind=="pack")TestWorlds.StartupKeepsThenRemoveCheckpoint(directory,"absent:p4-21");
+            if(kind=="hash")TestWorlds.StartupLoadsThenRemoveCheckpoint(directory,good);
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true)){
                 Assert.False(File.Exists(path));
                 await server.Bootstrap();var status=await server.Http.GetStringAsync("/api/saves/status");Assert.Contains("startupError",status);

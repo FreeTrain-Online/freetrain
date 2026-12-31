@@ -566,7 +566,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
             System.IO.File.WriteAllBytes(File("slot1.json"), before);
             var slot3 = Fingerprint("slot3.json");
             var checkpoint = Fingerprint("checkpoint.json");
-            if (kind == "pack") TestWorlds.StartupKeepsThenRemoveCheckpoint(directory, " 999 (loaded: ");
+            if (kind == "pack") TestWorlds.StartupLoadsThenRemoveCheckpoint(directory, site);
             await using (var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true))
             {
                 var epoch = (await server.Bootstrap()).WorldEpoch;

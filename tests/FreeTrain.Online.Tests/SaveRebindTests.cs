@@ -3,6 +3,7 @@ using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
+using FreeTrain.Online.Server;
 using Xunit;
 
 namespace FreeTrain.Online.Tests;
@@ -52,6 +53,63 @@ public sealed class SaveRebindTests
         Assert.NotNull(LegacyPortWorldBuilder.Admit(analysis.Rebound!, RailwayProfiles.Bundled));
         Assert.Contains("revised on this server", analysis.ToText());
         Assert.Contains("改訂版", analysis.ToText("ja"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_checkpoint_from_a_revised_catalog_loads_at_startup(bool customHost)
+    {
+        await WithCheckpoint(DowngradeVersion(Save.Value), async (storage, start) =>
+        {
+            var session = start(customHost);
+            Assert.Null(session.StartupSaveError);
+            var current = session.CaptureSave(); session.Tick(DateTimeOffset.UtcNow);
+            var restored = await current;
+            Assert.Contains($"\"version\":\"{InstalledVersion}\"", Encoding.UTF8.GetString(restored));
+            Assert.DoesNotContain($"\"version\":\"{OldVersion}\"", Encoding.UTF8.GetString(restored));
+            // The same game as the unchanged save, which then restarts without conversion.
+            await storage.Write("checkpoint", Save.Value);
+            var session2 = start(customHost); var expected = session2.CaptureSave(); session2.Tick(DateTimeOffset.UtcNow);
+            Assert.Equal(await expected, restored);
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_checkpoint_the_revised_catalog_cannot_hold_stops_startup_and_is_kept(bool customHost)
+    {
+        const string unknown = "{00000000-0000-0000-0000-00000000D4D4}";
+        using var document = JsonDocument.Parse(Save.Value);
+        var structure = document.RootElement.GetProperty("mixed").GetProperty("city").GetProperty("structures")[0]
+            .GetProperty("definition").GetProperty("contributionId").GetString()!;
+        var old = DowngradeVersion(Save.Value);
+        var lacking = Replace(old, $"\"contributionId\":\"{structure}\"", $"\"contributionId\":\"{unknown}\"");
+        // Every ID is known, but the load refuses the converted game.
+        var refused = Replace(old, "\"coordinateSystem\":\"hv\"", "\"coordinateSystem\":\"xy\"");
+        foreach (var (bytes, reason) in new[] { (lacking, unknown), (refused, "could not be converted to them: invalidSave") })
+            await WithCheckpoint(bytes, (storage, start) =>
+            {
+                var error = Assert.Throws<InvalidOperationException>(() => start(customHost));
+                Assert.Contains($"{OldVersion} (loaded: {InstalledVersion})", error.Message);
+                Assert.Contains(reason, error.Message);
+                Assert.Equal(bytes, storage.Read("checkpoint"));
+                return Task.CompletedTask;
+            });
+    }
+
+    private static async Task WithCheckpoint(byte[] bytes, Func<SaveStorage, Func<bool, NetworkSession>, Task> check)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "freetrain-revised-checkpoint-" + Guid.NewGuid());
+        try
+        {
+            using var storage = new SaveStorage(directory);
+            await storage.Write("checkpoint", bytes);
+            await check(storage, customHost => new(new(), storage, startupWorld: TestWorlds.SmallStartup(),
+                hostFactory: customHost ? (epoch, _) => SessionComposition.CreateGeneratedHost(TestWorlds.SmallStartup(), epoch) : null));
+        }
+        finally { Directory.Delete(directory, true); }
     }
 
     [Fact]

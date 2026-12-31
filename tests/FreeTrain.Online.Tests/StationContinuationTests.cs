@@ -131,7 +131,7 @@ public partial class StationYardStopTests
         {
             File.WriteAllBytes(Path.Combine(directory,"checkpoint.json"),bad);
             File.WriteAllBytes(Path.Combine(directory,"slot3.json"),bad);
-            if(kind=="pack") TestWorlds.StartupKeepsThenRemoveCheckpoint(directory," 999 (loaded: ");
+            if(kind=="pack") TestWorlds.StartupLoadsThenRemoveCheckpoint(directory,good);
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true))
             {
                 await server.Bootstrap();
