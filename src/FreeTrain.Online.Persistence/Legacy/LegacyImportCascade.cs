@@ -287,6 +287,7 @@ public static class LegacyImportCascade
             var (land, property, fenceHosts) = Land();
             var traffic = Traffic(property);
             var (trains, controllers) = Fleet();
+            var keptControllers = controllers.Select(c => c.SourceId).ToHashSet();
             var (histories, account, bank) = Accounts();
             var development = Development();
             var subsidiaries = Subsidiaries();
@@ -341,7 +342,7 @@ public static class LegacyImportCascade
                 ConstructionSites = sites,
                 Subsidiaries = subsidiaries,
                 Trains = trains,
-                TrainGroups = Groups(),
+                TrainGroups = Groups(keptControllers),
                 RootTrainGroupId = model.RootTrainGroupId,
                 TrainControllers = controllers,
                 Development = development,
@@ -898,6 +899,7 @@ public static class LegacyImportCascade
                 }
                 controllers.Add(c);
             }
+            var keptControllers = controllers.Select(c => c.SourceId).ToHashSet();
             var faults = model.Trains.Select(t => (Train: t, Fault: TrainFault(t))).ToArray();
             // Substitutes fill the fleet only up to the port's limits, after the trains that need none.
             var (room, carRoom) = (StockAdmission.MaximumFleetTrains - faults.Count(x => x.Fault is null),
@@ -921,7 +923,7 @@ public static class LegacyImportCascade
                         continue;
                     }
                 }
-                trains.Add(train with { Controller = Controller(t.SourceId, t.Controller, LegacyControllerKind.Simple) });
+                trains.Add(train with { Controller = Controller(t.SourceId, t.Controller, LegacyControllerKind.Simple, keptControllers) });
             }
             return (trains, controllers);
         }
@@ -968,21 +970,25 @@ public static class LegacyImportCascade
                 : $"cars [{string.Join(", ", actual)}] differ from the port's {(t.IsReversed ? "reversed " : "")}{length}-car formation [{string.Join(", ", expected)}]";
         }
 
-        /// <summary>CASCADE-F02: a removed (or unknown) controller falls back to ExAV's constructor default:
-        /// Train → SimpleTrainControllerImpl, TrainGroup → DelegationTrainControllerImpl.</summary>
-        private LegacyControllerRef? Controller(int holder, LegacyControllerRef? controller, LegacyControllerKind fallback)
+        /// <summary>CASCADE-F02: a removed, detached (deleted in FreeTrain/ExAV, leaving trains pointing at it) or
+        /// unknown controller falls back to ExAV's constructor default: Train → SimpleTrainControllerImpl,
+        /// TrainGroup → DelegationTrainControllerImpl.</summary>
+        private LegacyControllerRef? Controller(int holder, LegacyControllerRef? controller, LegacyControllerKind fallback, HashSet<int> keptControllers)
         {
             if (controller is null) return null;
-            var gone = controller.Kind == LegacyControllerKind.Unknown || controller.ControllerId is int id && removed.Contains(id);
+            var gone = controller.Kind == LegacyControllerKind.Unknown ||
+                controller.Kind is LegacyControllerKind.Tat or LegacyControllerKind.Manual && (controller.ControllerId is not int id || !keptControllers.Contains(id));
             if (!gone) return controller;
-            Adjust(holder, LegacyAdjustmentKind.DefaultController, null, $"controller {controller.ControllerId} removed → {fallback.ToString().ToLowerInvariant()}");
+            var reason = controller.Kind != LegacyControllerKind.Unknown && controller.ControllerId is int missing && !removed.Contains(missing)
+                ? "not in World.trainControllers" : "removed";
+            Adjust(holder, LegacyAdjustmentKind.DefaultController, null, $"controller {controller.ControllerId} {reason} → {fallback.ToString().ToLowerInvariant()}");
             return new(fallback, null);
         }
 
-        private List<LegacyTrainGroup> Groups() => model.TrainGroups.Select(g => g with
+        private List<LegacyTrainGroup> Groups(HashSet<int> keptControllers) => model.TrainGroups.Select(g => g with
         {
             ItemIds = g.ItemIds.Where(i => !removed.Contains(i)).ToArray(),
-            Controller = Controller(g.SourceId, g.Controller, LegacyControllerKind.Delegation),
+            Controller = Controller(g.SourceId, g.Controller, LegacyControllerKind.Delegation, keptControllers),
         }).ToList();
 
         // ---------------------------------------------------------------------------- economy and development

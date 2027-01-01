@@ -340,6 +340,26 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
         Assert.Contains(plan.Adjustments, a => a.SourceId == other.SourceId && a.Kind == LegacyAdjustmentKind.DefaultController);
     }
 
+    [Fact]
+    public void DeletedTatControllerNotInWorldFallsBackToDefaultController()
+    {
+        var m = Model(Stable);
+        var train = m.Trains[0];
+        var group = m.TrainGroups[0];
+        // CASCADE-F02 (TrainControllerDialog.cs:256): deleting a TAT controller in FreeTrain/ExAV removes it
+        // from World.trainControllers while leaving trains and groups pointing at the detached controller ID.
+        var detached = new LegacyControllerRef(LegacyControllerKind.Tat, 888_888);
+        var trains = m.Trains.Select(t => t.SourceId == train.SourceId ? t with { Controller = detached } : t).ToArray();
+        var groups = m.TrainGroups.Select(g => g.SourceId == group.SourceId ? g with { Controller = detached } : g).ToArray();
+        var plan = Plan(With(m, ("Trains", trains), ("TrainGroups", groups)));
+        Assert.True(plan.Valid, string.Join("\n", plan.Violations));
+
+        Assert.Equal(new LegacyControllerRef(LegacyControllerKind.Simple, null), plan.World.Trains.Single(t => t.SourceId == train.SourceId).Controller);
+        Assert.Equal(new LegacyControllerRef(LegacyControllerKind.Delegation, null), plan.World.TrainGroups.Single(g => g.SourceId == group.SourceId).Controller);
+        Assert.Contains(plan.Adjustments, a => a.SourceId == train.SourceId && a.Kind == LegacyAdjustmentKind.DefaultController);
+        Assert.Contains(plan.Adjustments, a => a.SourceId == group.SourceId && a.Kind == LegacyAdjustmentKind.DefaultController);
+    }
+
     /// <summary>ExAV's Train.reverse swaps the car array and toggles isReversed together, so only a car list
     /// mirrored with its flag is the port's formation (CASCADE-F09).</summary>
     [Theory]
