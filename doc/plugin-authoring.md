@@ -396,7 +396,7 @@ ignores `codebase`.
 | `DummyCar` | Road traffic sprite | Colour variants via `colorMapped`. Built into core (`jp.co.tripod.chiname.lib` is retired; no `<depend>` needed). |
 | `land` | Ground cover, fence, forest, field | `<class name>` selects the builder: `StaticLandBuilder`, `RandomLandBuilder`, `FenceBuilder`, `ForestBuilder`, `RiceFieldBuilder`, `XVinylHouseBuilder`/`YVinylHouseBuilder` or `CreekBuilder`. |
 | `trainCar` | Rolling-stock car | `<class name>` is `SymTrainCarImpl`, `AsymTrainCarImpl`, `ReverseTrainCarImpl` or `ColoredTrainCarImpl`. Capacity, seats. See [Train colors](#train-colors) for the last one. |
-| `train` | Train formation for sale | `<composition>`, `<price>`, `<speed>`, `<fare>`, `<amenity>`. |
+| `train` | Train formation for sale | `<composition>`, `<price>`, `<speed>`, `<fare>`, `<amenity>`. Optional `<triprange>`: `short` (the default), `middle` or `long`. |
 | `colorMapTrainPicture` | Train livery template | See [Train colors](#train-colors). |
 | `trainDepartureBell` | Departure bell | WAV. |
 | `bgm` | Background music | Ogg Opus with loop metadata. |

@@ -681,6 +681,54 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Equal(new[] { 0, anchorY }, frame.GetProperty("anchor").EnumerateArray().Select(v => v.GetInt32()).ToArray());
     }
 
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData("<triprange>short</triprange>", 0)]
+    [InlineData("<triprange> middle </triprange>", 1)]
+    [InlineData("<triprange>long</triprange>", 2)]
+    [InlineData("<triprange>lnog</triprange>", null)]
+    [InlineData("<triprange>Long</triprange>", null)]
+    [InlineData("<triprange>2</triprange>", null)]
+    [InlineData("<triprange />", null)]
+    public void Train_trip_range_is_short_middle_or_long_and_defaults_to_short(string element, int? expected)
+    {
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        var setDir = CreateMinimalValidSet("trip-range", pluginXmlOverride: $$"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Train</title>
+              <author>Test Author</author>
+              <contribution type="trainCar" id="{AAAA0003-0000-0000-0000-000000000001}">
+                <class name="freetrain.contributions.train.SymTrainCarImpl" />
+                <capacity>100</capacity>
+                <sprite origin="0,0"><picture src="sheet.png" /></sprite>
+              </contribution>
+              <contribution type="train" id="{AAAA0003-0000-0000-0000-000000000002}">
+                <company>C</company><type>T</type><name>N</name>
+                <price>100</price><speed>fast</speed><fare>100</fare>{{element}}
+                <composition><body carRef="{AAAA0003-0000-0000-0000-000000000001}" /></composition>
+              </contribution>
+            </plug-in>
+            """);
+        File.WriteAllBytes(Path.Combine(setDir, "plugins/com.example.valid/sheet.png"), CreateRgb8Png(256, 64));
+
+        var check = PluginPackCompiler.CheckSets([setDir], coreDir);
+        if (expected == null)
+        {
+            var error = Assert.Single(check.Errors);
+            Assert.Contains("<triprange> must be", error.Message, StringComparison.Ordinal);
+            Assert.Equal("{AAAA0003-0000-0000-0000-000000000002}", error.ContributionId);
+            return;
+        }
+        Assert.True(check.Ok, string.Join('\n', check.Errors.Select(e => e.ToString())));
+
+        var prepared = PluginPackCompiler.PrepareSet(setDir, Path.Combine(tempRoot, "cache"), coreDir);
+        using var catalog = JsonDocument.Parse(File.ReadAllBytes(prepared.CatalogPath));
+        var train = Assert.Single(catalog.RootElement.GetProperty("renderRecipes").EnumerateArray(),
+            r => r.GetProperty("handler").GetString() == "train-composition");
+        Assert.Equal(expected, train.GetProperty("fields").GetProperty("triprange").GetInt32());
+    }
+
     [Fact]
     public void Loader_accepts_authored_forest_densities_up_to_127_and_rejects_above_127()
     {

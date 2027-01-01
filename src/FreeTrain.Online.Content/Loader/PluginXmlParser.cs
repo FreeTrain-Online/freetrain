@@ -655,7 +655,10 @@ public static class PluginXmlParser
                 var speed = Str("speed");
                 var fare = Int("fare", 0);
                 var amenity = OptInt("amenity", 100, 0, 1000);
+                // ExAV silently reads an unknown range as "short"; reject it here so that a typo is reported.
                 var tripRange = Str("triprange", "short");
+                if (tripRange is not ("short" or "middle" or "long"))
+                    throw new InvalidDataException($"<triprange> must be 'short', 'middle' or 'long' (got '{tripRange}').");
                 string? head = null, body = null, tail = null;
                 Dictionary<int, ImmutableArray<string>>? patterns = null;
                 if (impl == "freetrain.contributions.train.ParamTrainImpl")
