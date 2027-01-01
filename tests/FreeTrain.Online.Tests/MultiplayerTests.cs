@@ -286,7 +286,10 @@ public class MultiplayerTests
         Assert.Equal("observer", Assert.IsType<JoinMessage>(await Read(observerSocket)).Role);
         Assert.Equal(Json(join.Snapshot), Json(operatorJoin.Snapshot));
         foreach (var http in new[] { builder, viewer })
+        {
             Assert.Equal(HttpStatusCode.Forbidden, (await http.PostAsync("/api/saves/upload?expectedWorldEpoch=1", new StringContent("{}"))).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/api/saves/slot1/download")).StatusCode);
+        }
         await Send(observerSocket, Command("shared", new StepCommand()));
         Assert.Equal("notAuthorized", Assert.IsType<RejectedMessage>(await Until(observerSocket, m => m is RejectedMessage)).Code);
         await Send(operatorSocket, Command("shared", new StepCommand()));

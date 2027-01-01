@@ -4,7 +4,7 @@ import { mkdtempSync,readFileSync,rmSync,truncateSync,writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect,test } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready,saveInNewSlot } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,saveInNewSlot,dismissSaveError } from './browser-helpers.ts';
 for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, replacement, reconnect and recovery ${locale}`,async({page,browser})=>{
  const fixture=browserFixture('mixed');
  test.setTimeout(120_000);await page.goto('/');await ready(page);
@@ -34,11 +34,11 @@ for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, repla
   for(const [invalid,message] of [[Buffer.from('{broken'),text.invalidSave],[Buffer.from(network.toString().replace(/"version":"[^"]+"/,`"version":"999"`)),text.incompatibleSave]] as const){
    await expect(page.getByLabel(text.uploadSave,{exact:true})).toBeEnabled();
    await page.getByLabel(text.uploadSave,{exact:true}).setInputFiles({name:'rejected-mixed.json',mimeType:'application/json',buffer:invalid});
-   await expect(page.getByTestId('save-feedback')).toContainText(message);await assertExact(await saved(),network,"await saved()");
+   await dismissSaveError(page,message);await assertExact(await saved(),network,"await saved()");
    await expect(page.locator('.decision-dialog')).toHaveCount(0);
   }
   const oversized=mkdtempSync(join(tmpdir(),'mixed-oversize-')),large=join(oversized,'large.json');
-  try{await expect(page.getByLabel(text.uploadSave,{exact:true})).toBeEnabled();writeFileSync(large,'x');truncateSync(large,256*1024*1024+1);await page.getByLabel(text.uploadSave,{exact:true}).setInputFiles(large);await expect(page.getByTestId('save-feedback')).toHaveText(text.saveTooLarge);await assertExact(await saved(),network,"await saved()");}
+  try{await expect(page.getByLabel(text.uploadSave,{exact:true})).toBeEnabled();writeFileSync(large,'x');truncateSync(large,256*1024*1024+1);await page.getByLabel(text.uploadSave,{exact:true}).setInputFiles(large);await dismissSaveError(page,text.saveTooLarge);await assertExact(await saved(),network,"await saved()");}
   finally{rmSync(oversized,{recursive:true,force:true});}
   await expect(page.getByLabel(text.uploadSave,{exact:true})).toBeEnabled();
   await page.getByLabel(text.uploadSave,{exact:true}).setInputFiles({name:'mixed-network.json',mimeType:'application/json',buffer:network});

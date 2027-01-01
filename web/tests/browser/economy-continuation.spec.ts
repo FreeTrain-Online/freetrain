@@ -2,7 +2,7 @@ import {readFileSync,mkdtempSync,writeFileSync,truncateSync,rmSync} from 'node:f
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,closePanel,ready,saveCard,saveInNewSlot} from './browser-helpers.ts';
+import {openPanel,closePanel,ready,saveCard,saveInNewSlot,dismissSaveError} from './browser-helpers.ts';
 import {assertSaveBytes} from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 
@@ -92,7 +92,7 @@ test('P8-25 EN owner and JA narrow observer keep the integrated economy exact th
     for(const [buffer,message] of rejected){
      const upload=page.getByLabel(en.uploadSave,{exact:true});await expect(upload).toBeEnabled();
      await upload.setInputFiles({name:'rejected-economy.json',mimeType:'application/json',buffer});
-     await expect(page.getByTestId('save-feedback')).toContainText(message);
+     await dismissSaveError(page,message);
      await expect(page.locator('.decision-dialog')).toHaveCount(0);
      expect((await owner.ready()).worldEpoch).toBe(epoch);
     }
@@ -100,7 +100,7 @@ test('P8-25 EN owner and JA narrow observer keep the integrated economy exact th
     try{
      writeFileSync(large,'x');truncateSync(large,256*1024*1024+1);
      const upload=page.getByLabel(en.uploadSave,{exact:true});await expect(upload).toBeEnabled();await upload.setInputFiles(large);
-     await expect(page.getByTestId('save-feedback')).toHaveText(en.saveTooLarge);
+     await dismissSaveError(page,en.saveTooLarge);
     }finally{rmSync(directory,{recursive:true,force:true});}
     await closePanel(page);
     await exact(beforeBytes,'rejections keep the world');

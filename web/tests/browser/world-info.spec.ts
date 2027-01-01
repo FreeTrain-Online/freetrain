@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,closePanel,openMenu,openPanel,ready,saveCard,saveInNewSlot} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,dismissSaveError,openMenu,openPanel,ready,saveCard,saveInNewSlot} from './browser-helpers.ts';
 const [en,ja]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const dialog=(p:Page)=>p.locator('dialog.decision-dialog');
 const open=async(p:Page,tap=false)=>{await openMenu(p,'file',tap);const item=p.locator('#game-menu button[data-menu-source~="port:world-info"]');await (tap?item.tap():item.click());await expect(dialog(p)).toBeVisible();};
@@ -98,7 +98,15 @@ test('the world name, author and description belong to the save and only the Own
   for(const id of ['slot3','slot4'])expect((await page.request.post(`/api/saves/${id}/delete?expectedWorldEpoch=${(await state(page)).worldEpoch}`)).ok()).toBe(true);
   await closePanel(page);await openPanel(page,'saves');
   await saveCard(page,'slot1').click();await expect(details.locator('h3')).toHaveText(`${en.saveDetails} · ${en.saveSlot} 1`);
-  await write.click();await expect(page.getByTestId('save-feedback')).toHaveText(en.saved);await expect(list).toHaveCount(3);
+  await write.click();await expect(page.getByTestId('save-feedback')).toHaveText('');await expect(write).toBeEnabled();await expect(list).toHaveCount(3);
+  // Export downloads the selected save, not the running game.
+  const exported=page.getByRole('button',{name:en.downloadSave,exact:true});
+  for(const id of ['slot1','checkpoint']){
+   await saveCard(page,id).click();
+   const [file,response]=await Promise.all([page.waitForEvent('download'),page.waitForResponse(r=>r.url().endsWith(`/api/saves/${id}/download`)),exported.click()]);
+   expect(response.ok()).toBe(true);expect(file.suggestedFilename()).toBe(`freetrain-online-${id}.json`);
+   expect(JSON.parse(readFileSync(await file.path(),'utf8')).saveVersion).toBeGreaterThan(0);
+  }
   // The checkpoint can be loaded but not saved over.
   await saveCard(page,'checkpoint').click();await expect(write).toBeDisabled();await expect(load).toBeEnabled();await saveCard(page,'slot1').click();
   for(const value of ['Mine','Hoshino',en.worldDescription,'A quiet valley.'])await expect(details).toContainText(value);
@@ -110,15 +118,15 @@ test('the world name, author and description belong to the save and only the Own
   await testInfo.attach('save-delete.png',{body:await page.screenshot(),contentType:'image/png'});
   await page.keyboard.press('Escape');await expect(dialog(page)).toHaveCount(0);await expect(list).toHaveCount(3);await expect(remove).toBeFocused();
   await remove.click();await dialog(page).getByRole('button',{name:en.deleteSlot,exact:true}).click();
-  await expect(page.getByTestId('save-feedback')).toHaveText(en.slotDeleted);await expect(list).toHaveCount(2);await expect(saveCard(page,'slot1')).toHaveCount(0);
+  await expect(list).toHaveCount(2);await expect(saveCard(page,'slot1')).toHaveCount(0);
   await expect(saveCard(page,'slot2')).toBeFocused();await expect(details).toContainText(en.selectSave);
-  for(const button of [write,load,remove])await expect(button).toBeDisabled();
+  for(const button of [write,load,remove,exported])await expect(button).toBeDisabled();
   expect(await info(page)).toEqual(running);
   // One that was deleted elsewhere leaves the list when it is used.
   await saveCard(page,'slot2').click();
   expect((await page.request.post(`/api/saves/slot2/delete?expectedWorldEpoch=${(await state(page)).worldEpoch}`)).ok()).toBe(true);
   await remove.click();await dialog(page).getByRole('button',{name:en.deleteSlot,exact:true}).click();
-  await expect(page.getByTestId('save-feedback')).toHaveText(en.missingSave);await expect(list).toHaveCount(1);
+  await testInfo.attach('save-error.png',{body:await page.screenshot(),contentType:'image/png'});await dismissSaveError(page,en.missingSave);await expect(list).toHaveCount(1);
   // Long names are cut with an ellipsis, so every card has the same size; the details and the tooltip have the whole name.
   const names=['Short','A very long world name that goes on well past the edge of its card','とても長い名前の世界'.repeat(8),'W'.repeat(100)];
   const preview={width:30,height:42,levels:6,cash:null,absoluteMinute:null,trains:null,stations:null,thumbnail:null};

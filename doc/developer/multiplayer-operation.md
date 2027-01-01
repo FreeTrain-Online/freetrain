@@ -107,8 +107,9 @@ separate browsers or profiles when more independent identities are needed.
 | Write or delete save slots, or replace the world by loading/uploading | Yes | No | No |
 
 The current browser disables the whole save panel for Operators and Observers.
-The API permits authenticated participants to list/download saves; writing saves
-and replacing the world require Owner authority.
+The API permits authenticated participants to list saves and download the running
+game; downloading a stored save, writing saves and replacing the world require
+Owner authority.
 
 Train control requires an exclusive five-second lease, including for Owners.
 Successful manual input renews the lease. **Take control** acquires or renews it;

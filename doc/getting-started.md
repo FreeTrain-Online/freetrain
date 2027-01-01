@@ -81,7 +81,7 @@ the seed yourself.
 ## Saves
 
 The server saves the world by itself every 30 seconds and when it shuts down. **Game → Open
-and save** also keeps up to 20 saves of your own, and can download the world as a file or open one.
+and save** also keeps up to 20 saves of your own, and can export a save as a file or import one.
 
 With the commands above, saves are kept in `src/FreeTrain.Online.Server/data/saves`. To keep
 them elsewhere, set `FreeTrainOnline__Saves__Directory`. Copy that directory to back up

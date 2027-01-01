@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,stepClock,withoutStockOpening } from './browser-helpers.ts';
+import { closePanel,dismissSaveError,openPanel,ready,stepClock,withoutStockOpening } from './browser-helpers.ts';
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const bootPath='/api/bootstrap?protocolVersion=20&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const bootstrap=(page:Page)=>bootstrapSnapshot(page,bootPath);
@@ -78,7 +78,7 @@ test('canonical save download, upload confirmation and socket epoch replacement 
   await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
   const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(saveFormatVersion);
   await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save in new slot',exact:true})).toBeEnabled();
-  await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
+  await page.getByLabel('Import save data',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
   const confirmation=page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true});
   await expect(confirmation).toBeVisible();await confirmation.getByRole('button',{name:'Confirm load',exact:true}).click();
   await expect(canvas).toHaveAttribute('data-world-epoch',String(BigInt(before.worldEpoch)+1n));await expect(canvas).toHaveAttribute('data-instance','save-preserved');
@@ -88,9 +88,9 @@ test('canonical save download, upload confirmation and socket epoch replacement 
 test('prototype and corrupt saves report errors without replacement confirmation or mutation',async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page);await openPanel(page,'saves');
   for(const [body,message] of [['{"saveVersion":1}','not supported'],['{broken','Invalid save data']] as const){
-    await expect(page.getByLabel('Upload save',{exact:true})).toBeEnabled();
-    await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'unsupported.json',mimeType:'application/json',buffer:Buffer.from(body)});
-    await expect(page.getByTestId('save-feedback')).toContainText(message);await expect(page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true})).toHaveCount(0);
+    await expect(page.getByLabel('Import save data',{exact:true})).toBeEnabled();
+    await page.getByLabel('Import save data',{exact:true}).setInputFiles({name:'unsupported.json',mimeType:'application/json',buffer:Buffer.from(body)});
+    await dismissSaveError(page,message);await expect(page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true})).toHaveCount(0);
     await assertExact(await bootstrap(page),before,"await bootstrap(page)");
   }
 });
@@ -102,9 +102,9 @@ test('random state validation rejects incompatible saves before confirmation and
     const save=JSON.parse(bytes.toString());
     if(mutation==='algorithm')save.random.algorithm='future';
     if(mutation==='zero')save.random.streams[0].state.values.fill(0);
-    await expect(page.getByLabel('Upload save',{exact:true})).toBeEnabled();
-    await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'random.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
-    await expect(page.getByTestId('save-feedback')).toContainText(message);
+    await expect(page.getByLabel('Import save data',{exact:true})).toBeEnabled();
+    await page.getByLabel('Import save data',{exact:true}).setInputFiles({name:'random.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
+    await dismissSaveError(page,message);
     await expect(page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true})).toHaveCount(0);
     await assertExact(await bootstrap(page),before,"await bootstrap(page)");
     await assertExact(await(await page.request.get('/api/saves/download')).body(),bytes,"await(await page.request.get('/api/saves/download')).body()");
@@ -165,9 +165,9 @@ test('save availability must be known before upload, and Cancel never sends a re
   try{
     await page.goto('/');await ready(page);const before=await bootstrap(page),save=await(await page.request.get('/api/saves/download')).body();
     await openPanel(page,'saves');await expect.poll(()=>waiting).toBe(true);
-    await expect(page.getByLabel('Upload save',{exact:true})).toBeDisabled();
-    release();await expect(page.getByLabel('Upload save',{exact:true})).toBeEnabled();
-    await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
+    await expect(page.getByLabel('Import save data',{exact:true})).toBeDisabled();
+    release();await expect(page.getByLabel('Import save data',{exact:true})).toBeEnabled();
+    await page.getByLabel('Import save data',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
     const modal=page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true});await expect(modal).toBeVisible();
     expect(uploads).toBe(0);await modal.getByRole('button',{name:'Cancel',exact:true}).click();await expect(modal).toHaveCount(0);
     expect(uploads).toBe(0);await assertExact(await bootstrap(page),before,"await bootstrap(page)");
@@ -225,9 +225,9 @@ test('invalid entity graphs report localized save errors before confirmation and
   for(const mutation of ['owner'] as const){
     const save=JSON.parse(bytes.toString());
     if(mutation==='owner')save.rails[0].entityId='999';
-    await expect(page.getByLabel('Upload save',{exact:true})).toBeEnabled();
-    await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'entities.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
-    await expect(page.getByTestId('save-feedback')).toContainText('Invalid save data');
+    await expect(page.getByLabel('Import save data',{exact:true})).toBeEnabled();
+    await page.getByLabel('Import save data',{exact:true}).setInputFiles({name:'entities.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
+    await dismissSaveError(page,'Invalid save data');
     await expect(page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true})).toHaveCount(0);
     await assertExact(await bootstrap(page),before,"await bootstrap(page)");await assertExact(await(await page.request.get('/api/saves/download')).body(),bytes,"await(await page.request.get('/api/saves/download')).body()");
   }

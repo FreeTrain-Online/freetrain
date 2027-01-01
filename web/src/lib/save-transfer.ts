@@ -1,6 +1,7 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'slotDeleted' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'slotLimit' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'outOfMemory' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory' | 'importObjectLimit';
+/** Why a save action failed. A cancelled import is not a failure to report. */
+export type SaveFailure = 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'slotLimit' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'outOfMemory' | 'staleEpoch' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory' | 'importObjectLimit';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -38,7 +39,7 @@ export function saveThumbnailUrl({ width, height, pixels }: SaveThumbnail): stri
 }
 export interface LegacyCount { key: string; count: number }
 export interface LegacyAnalysis { digest: string; epoch: number; kept: LegacyCount[]; removed: LegacyCount[]; substituted?: LegacyCount[]; text: string; importable: boolean }
-export class SaveError extends Error { constructor(readonly code: SaveFeedback) { super(code); } }
+export class SaveError extends Error { constructor(readonly code: SaveFailure | 'importCancelled') { super(code); } }
 
 // D4 current-format saves with changed content: analyse, then confirm with the same file. (Legacy files are jobs:
 // legacy-import.ts.) The request asks for progress=1: the server streams NDJSON phase lines and a final
@@ -48,11 +49,11 @@ export interface ImportProgress { phase: string; fraction: number; step?: number
 export type ImportSource = File | string;
 /** The largest file the server receives, and the largest FreeTrain Online save. */
 export const maximumBytes = 256 * 1024 * 1024;
-const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'outOfMemory']);
+const importCodes = new Set<SaveFailure>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'outOfMemory']);
 function importError(code: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');
   if (code === 'worldLoading') return new SaveError('importBusy');
-  return new SaveError(importCodes.has(code as SaveFeedback) ? code as SaveFeedback : 'saveFailed');
+  return new SaveError(importCodes.has(code as SaveFailure) ? code as SaveFailure : 'saveFailed');
 }
 /** Complete NDJSON lines from a growing response text, from a character offset; returns the lines and the next offset. */
 export function importLines(text: string, offset: number): { lines: Record<string, unknown>[]; offset: number } {
@@ -118,6 +119,11 @@ export function importRequest(action: 'analyse' | 'confirm', source: ImportSourc
 }
 /** Saves the running game to a new slot; returns its ID. */
 export const saveNewSlot = async (epoch: string): Promise<string> => (await saveRequest('new', epoch)).id!;
+async function saveError(response: Response): Promise<SaveError> {
+  const result = await response.json().catch(() => ({}));
+  const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'slotLimit', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch', 'outOfMemory'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
+  return new SaveError(code);
+}
 export async function saveRequest(path: string, epoch: string, body?: File): Promise<{ id?: string }> {
   if (body && body.size > maximumBytes) throw new SaveError('saveTooLarge');
   let response: Response;
@@ -126,21 +132,15 @@ export async function saveRequest(path: string, epoch: string, body?: File): Pro
     // A load first saves the running game.
     signal: AbortSignal.timeout(60_000), credentials: 'same-origin',
   }); } catch { throw new SaveError('saveFailed'); }
-  if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'slotLimit', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch', 'outOfMemory'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
-    throw new SaveError(code);
-  }
+  if (!response.ok) throw await saveError(response);
   return response.json();
 }
-export async function downloadSave(): Promise<void> {
-  const response = await fetch('/api/saves/download', { signal: AbortSignal.timeout(15000), credentials: 'same-origin' });
-  if (!response.ok) {
-    const result=await response.json().catch(()=>({}));
-    throw new SaveError(result.code==='savingUnavailable'?'savingUnavailable':result.code==='worldLoading'?'importBusy':'saveFailed');
-  }
+/** Downloads a stored save, not the running game. */
+export async function downloadSave(id: string): Promise<void> {
+  const response = await fetch(`/api/saves/${id}/download`, { signal: AbortSignal.timeout(60_000), credentials: 'same-origin' });
+  if (!response.ok) throw await saveError(response);
   const url = URL.createObjectURL(await response.blob());
-  const link = document.createElement('a'); link.href = url; link.download = 'freetrain-online-save.json'; link.click();
+  const link = document.createElement('a'); link.href = url; link.download = `freetrain-online-${id}.json`; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function listSaveSlots(): Promise<SaveSlot[]> {
@@ -149,7 +149,7 @@ export async function listSaveSlots(): Promise<SaveSlot[]> {
   if (!response.ok) throw new SaveError('saveFailed');
   return response.json();
 }
-export interface SaveStatus { savingAvailable:boolean;loadingAvailable:boolean;startupError:SaveFeedback|null;legacyImportBytes:number;maximumSlots:number }
+export interface SaveStatus { savingAvailable:boolean;loadingAvailable:boolean;startupError:SaveFailure|null;legacyImportBytes:number;maximumSlots:number }
 export async function saveStatus():Promise<SaveStatus> {
   const response=await fetch('/api/saves/status',{signal:AbortSignal.timeout(5000),credentials:'same-origin'});
   if(!response.ok)throw new SaveError('saveFailed');

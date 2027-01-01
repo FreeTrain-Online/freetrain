@@ -142,4 +142,21 @@ public sealed class SaveSlotTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await server.Http.PostAsync($"/api/saves/new?expectedWorldEpoch={epoch}", null)).StatusCode);
         Assert.Equal($"slot{SaveStorage.DefaultMaximumSlots + 1}", (await List())[^1].Id);
     }
+
+    [Fact]
+    public async Task A_stored_save_is_downloaded_as_written_and_not_the_running_game()
+    {
+        await using var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true);
+        await server.Bootstrap();
+        var stored = World("Stored elsewhere"); // Not loadable here, but its owner can still take it out.
+        await File.WriteAllBytesAsync(At("slot3.json"), stored);
+        var response = await server.Http.GetAsync("/api/saves/slot3/download");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("freetrain-online-slot3.json", response.Content.Headers.ContentDisposition?.FileName);
+        Assert.Equal(stored, await response.Content.ReadAsByteArrayAsync());
+        Assert.NotEqual(stored, await server.Http.GetByteArrayAsync("/api/saves/download"));
+        var missing = await server.Http.GetAsync("/api/saves/slot4/download");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode); Assert.Contains("missingSave", await missing.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.BadRequest, (await server.Http.GetAsync("/api/saves/slot03/download")).StatusCode);
+    }
 }

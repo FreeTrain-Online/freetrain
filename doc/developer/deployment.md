@@ -441,11 +441,12 @@ See the [legacy reader limits](../parity/parity-legacy-import-reader.md),
 
 ## Back up and stop/redeploy
 
-Prefer the browser's **Download save** for an independent, consistent JSON
-backup while playing. It captures through the host queue, without credentials.
-Copy it outside this repository/container/host and retain dated backups. An
+Prefer the browser's **Export** for an independent, consistent JSON
+backup while playing. It downloads the selected save as it is stored, without
+credentials, so save the running game to a slot first. Copy it outside this repository/container/host and retain dated backups. An
 authenticated CLI can exchange the key with `/api/access`, retain its cookie,
-and GET `/api/saves/download`; protect cookie/key files and avoid putting the
+and GET `/api/saves/download` for the running game, or `/api/saves/slot1/download`
+for a stored save; protect cookie/key files and avoid putting the
 key in command history or access logs.
 
 [`deploy/backup.sh`](../../deploy/backup.sh) archives the checkpoint and the manual slots
@@ -548,7 +549,7 @@ and retain both copies; inspect logs/version compatibility. A second writer
 must never start on the original directory during this exercise.
 
 To restore through the running game, sign in as Owner, open **Saves**, choose
-**Upload save**, and confirm replacement after validation. If a Save 16 file
+**Import save data**, and confirm replacement after validation. If a Save 16 file
 was written against a different catalog, review the changed-content check before
 confirming. Missing referenced IDs or failed admission block the load. The game
 opens a restored world paused. For pack errors, ExAV reports and offline import,

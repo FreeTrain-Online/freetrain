@@ -2,7 +2,7 @@ import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { canonicalState, closePanel, openPanel, ready, stepClock } from './browser-helpers.ts';
+import { canonicalState, closePanel, dismissSaveError, openPanel, ready, saveInNewSlot, stepClock } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { zip, type Entry } from '../zip.ts';
 
@@ -26,7 +26,7 @@ for (const { label, path, size: [width, height], missing } of acceptanceSamples)
     await ready(page);
     const original = await owner.ready();
     await openPanel(page, 'saves');
-    await page.getByLabel('Upload save', { exact: true }).setInputFiles(path);
+    await page.getByLabel('Import save data', { exact: true }).setInputFiles(path);
     await startImport(page);
     const preview = page.getByRole('dialog', { name: 'Import this game?' });
     await preview.getByRole('button', { name: 'Import', exact: true }).click({ timeout: 30_000 });
@@ -51,7 +51,7 @@ test('missing objects are substituted only when the Owner asks', async ({ page }
   await page.goto('/');
   await ready(page);
   await openPanel(page, 'saves');
-  const input = page.getByLabel('Upload save', { exact: true });
+  const input = page.getByLabel('Import save data', { exact: true });
   const question = page.getByRole('dialog', { name: 'Stop the game for this import?' });
   const trains = question.getByRole('checkbox', { name: 'Substitute trains' }), objects = question.getByRole('checkbox', { name: 'Substitute immobile objects' });
   const preview = page.getByRole('dialog', { name: 'Import this game?' });
@@ -88,7 +88,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   test.setTimeout(180_000);
   const owner = await sessions.observe(page, 'owner');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
-  const input = page.getByLabel('Upload save', { exact: true });
+  const input = page.getByLabel('Import save data', { exact: true });
   const capture = async () => {
     const response = await page.request.get('/api/saves/download');
     expect(response.ok()).toBe(true);
@@ -112,8 +112,10 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   });
   const backupPath = await test.step('Download an independent backup', async () => {
     await openPanel(page, 'saves');
+    await expect(button('Export')).toBeDisabled();
+    await saveInNewSlot(page, { saveNewSlot: 'Save in new slot' });
     const download = page.waitForEvent('download');
-    await button('Download save').click();
+    await button('Export').click();
     return (await download).path();
   });
   const backup = readFileSync(backupPath);
@@ -134,7 +136,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
       await expect(input).toBeEnabled();
       await input.setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
       if (name.endsWith('.ftgd')) await startImport(page);
-      await expect(page.getByTestId('save-feedback')).toContainText(message);
+      await dismissSaveError(page, message);
       await expect(page.locator('.decision-dialog')).toHaveCount(0);
       // The stopped city is read back after a refused conversion.
       await expect(page.getByTestId('world-loading')).toHaveCount(0, { timeout: 30_000 });
@@ -181,7 +183,7 @@ test('legacy file analyses, cancels, then imports and shows a selectable report'
     transfer.items.add(new File([bytes], 'sample.ftgd', { type: 'application/octet-stream' }));
     window.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
   }, buffer.toString('base64'));
-  const input = page.getByLabel('Upload save', { exact: true });
+  const input = page.getByLabel('Import save data', { exact: true });
   const dialog = page.getByRole('dialog', { name: 'Import this game?' });
   await startImport(page);
   await expect(dialog).toContainText('Kept');
@@ -224,7 +226,7 @@ test('Japanese narrow import preview and Observer authority', async ({ browser }
     await page.goto('/'); await ready(page, 'ja');
     await openPanel(page, 'saves', 'ja');
     const buffer = readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd');
-    await page.getByLabel('保存ファイルをアップロード', { exact: true }).setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
+    await page.getByLabel('セーブデータを取り込む', { exact: true }).setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
     const question = page.getByRole('dialog', { name: '取り込みのためゲームを止める？' });
     expect(await question.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await startImport(page, '取り込みを開始');
@@ -238,7 +240,7 @@ test('Japanese narrow import preview and Observer authority', async ({ browser }
     await page.getByLabel('アクセスキーを入力してゲームに参加', { exact: true }).fill('observer-test');
     await page.getByRole('button', { name: '接続', exact: true }).click(); await ready(page, 'ja');
     await openPanel(page, 'saves', 'ja');
-    await expect(page.getByLabel('保存ファイルをアップロード', { exact: true })).toBeDisabled();
+    await expect(page.getByLabel('セーブデータを取り込む', { exact: true })).toBeDisabled();
   } finally { await context.close(); }
 });
 
@@ -249,7 +251,8 @@ test('import progress shows its phase and Cancel leaves the world unchanged', as
   const buffer = readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd');
   // Hold the confirmation so the progress dialog stays up; Cancel aborts the request.
   await page.route('**/api/saves/legacy/jobs/*/confirm?*', () => {});
-  await page.getByLabel('Upload save', { exact: true }).setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
+  const input = page.getByLabel('Import save data', { exact: true });
+  await input.setInputFiles({ name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer });
   await startImport(page);
   const dialog = page.getByRole('dialog', { name: 'Import this game?' });
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
@@ -260,7 +263,7 @@ test('import progress shows its phase and Cancel leaves the world unchanged', as
   await expect(progress.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(progress).toHaveCount(0);
-  await expect(page.getByTestId('save-feedback')).toHaveText('Cancelled. The current game is unchanged.');
+  await expect(input).toBeEnabled(); await expect(page.locator('.decision-dialog')).toHaveCount(0);
   expect((await canonicalState(page)).worldEpoch).toBe(before.worldEpoch);
 });
 
@@ -269,7 +272,7 @@ test('an import continues after a reload, and Cancel during the conversion delet
   const before = await canonicalState(page);
   await openPanel(page, 'saves');
   const sample = { name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer: readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd') };
-  const input = page.getByLabel('Upload save', { exact: true });
+  const input = page.getByLabel('Import save data', { exact: true });
   const dialog = page.getByRole('dialog', { name: 'Import this game?' });
   const progress = page.getByRole('dialog', { name: 'Checking the file' });
   // Hold the progress stream so that the page is still waiting when it reloads.
@@ -297,7 +300,7 @@ test('an import continues after a reload, and Cancel during the conversion delet
   const job = (await watching).url().replace(/\/events$/, '');
   expect((await page.request.get(job)).status()).toBe(200);
   await progress.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByTestId('save-feedback')).toHaveText('Cancelled. The current game is unchanged.');
+  await expect(input).toBeEnabled(); await expect(page.locator('.decision-dialog')).toHaveCount(0);
   await expect.poll(async () => (await page.request.get(job)).status()).toBe(404);
   await page.reload(); await ready(page);
   await expect(page.locator('.decision-dialog')).toHaveCount(0);
@@ -311,7 +314,7 @@ test('a current save written with another catalog revision is analysed and loade
   const ver = JSON.parse(text).requiredPacks[0].version as string;
   const old = Buffer.from(text.replaceAll(`"version":"${ver}"`, '"version":"1"'));
   await openPanel(page, 'saves');
-  const input = page.getByLabel('Upload save', { exact: true });
+  const input = page.getByLabel('Import save data', { exact: true });
   await expect(input).toBeEnabled();
   await input.setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: old });
   const dialog = page.getByRole('dialog', { name: 'Load this save with changed content?' });
@@ -332,13 +335,13 @@ test('zip archives are accepted with a save of either kind, and refused without 
   const before = await canonicalState(page);
   const current = await (await page.request.get('/api/saves/download')).body();
   await openPanel(page, 'saves');
-  const input = page.getByLabel('Upload save', { exact: true }), feedback = page.getByTestId('save-feedback');
+  const input = page.getByLabel('Import save data', { exact: true });
   const choose = async (...entries: Entry[]) => {
     await expect(input).toBeEnabled();
     await input.setInputFiles({ name: 'city.zip', mimeType: 'application/zip', buffer: Buffer.from(zip(entries)) });
   };
   await choose({ name: 'readme.txt' });
-  await expect(feedback).toHaveText('The .zip archive must contain exactly one save (.json, .ftgd or .ftgt) and no password.');
+  await dismissSaveError(page, 'The .zip archive must contain exactly one save (.json, .ftgd or .ftgt) and no password.');
 
   await choose({ name: 'city.json', data: Uint8Array.from(current) });
   const replace = page.getByRole('dialog').filter({ hasText: 'city.zip' });
@@ -364,7 +367,7 @@ test('an import stops the game for everyone, and it continues when the import is
     await other.goto('/'); await ready(other);
     const before = await canonicalState(page);
     await openPanel(page, 'saves');
-    const input = page.getByLabel('Upload save', { exact: true });
+    const input = page.getByLabel('Import save data', { exact: true });
     const sample = { name: 'sample.ftgd', mimeType: 'application/octet-stream', buffer: readFileSync('../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd') };
     const screen = page.getByTestId('world-loading'), otherScreen = other.getByTestId('world-loading');
 

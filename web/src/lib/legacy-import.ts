@@ -1,4 +1,4 @@
-import { readLines, SaveError, type ImportProgress, type LegacyAnalysis, type SaveFeedback } from './save-transfer.ts';
+import { readLines, SaveError, type ImportProgress, type LegacyAnalysis, type SaveFailure } from './save-transfer.ts';
 
 // A legacy import is a job on the server (doc/developer/save-content-compatibility.md, Staged imports): the file is
 // sent once, converted there, and confirmed by loading the result. The conversion outlives this page, so
@@ -8,7 +8,7 @@ const root = '/api/saves/legacy/jobs';
 const storageKey = 'freetrain-online.import';
 interface StoredJob { id: string; name: string }
 
-const codes: Record<string, SaveFeedback> = {
+const codes: Record<string, SaveFailure> = {
   staleEpoch: 'staleEpoch', invalidSave: 'invalidSave', mapTooLarge: 'mapTooLarge', worldObjectLimit: 'importObjectLimit', saveTooLarge: 'legacySaveTooLarge', saveArchive: 'saveArchive',
   staleCandidate: 'importStale', importOutOfMemory: 'importOutOfMemory', importFailed: 'importFailed', outOfMemory: 'outOfMemory',
   // Nobody here cancelled: the server restarted, the job expired, or another Owner removed it.

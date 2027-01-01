@@ -703,6 +703,18 @@ public static class NetworkEndpoints
             catch (InvalidOperationException ex) when (ex.Message == NetworkSession.WorldLoadingCode) { return Results.Json(new { code = ex.Message }, statusCode: 409); }
             catch (InvalidOperationException) { return Results.Json(new { code = "queueFull" }, statusCode: 503); }
         });
+        // A stored save exactly as written, so also one this server cannot load. Owner only, like the previews in the list.
+        app.MapGet("/api/saves/{id}/download", (HttpContext context, string id) =>
+        {
+            if (Identity(context) is not { } participant) return Results.Unauthorized();
+            if (participant.Role != ParticipantRole.Owner) return Results.StatusCode(403);
+            try { return Results.File(session.ReadSlot(id), "application/json", $"freetrain-online-{id}.json"); }
+            catch (InvalidDataException ex)
+            { return ex.Message == "saveTooLarge" ? Results.Json(new { code = ex.Message }, statusCode: 413) : Results.BadRequest(new { code = "invalidSave" }); }
+            catch (FileNotFoundException) { return Results.NotFound(new { code = "missingSave" }); }
+            catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
+            { return Results.Json(new { code = "saveFailed" }, statusCode: 503); }
+        });
         async Task<IResult> SaveOperation(HttpContext context, Func<long, ParticipantContext, Task> action)
         {
             var participant = Identity(context);

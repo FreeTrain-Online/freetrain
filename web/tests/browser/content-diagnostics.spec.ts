@@ -8,7 +8,7 @@ import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content
 import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState as state, openMenu, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState as state, dismissSaveError, openMenu, openPanel, ready } from './browser-helpers.ts';
 import { panMapBy } from './map-picking.ts';
 import { browserFixture } from './generated-fixtures.ts';
 
@@ -171,6 +171,8 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await input.setInputFiles({ name: 'older.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...city, saveVersion: 12 })) });
   await expect(diagnosis).toHaveAttribute('data-verdict', 'format');
   await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisFormatOlder.replace('{save}', '12').replace('{current}', currentSaveFormat));
+  await page.screenshot({ path: evidence('content-diagnostics-en-format.png') });
+  await dismissSaveError(page, en.incompatibleSave); await expect(diagnosis).toHaveCount(0);
   await assertExact(await save(page), initial, 'diagnostics never change the save');
   expect(errors).toEqual([]);
 });

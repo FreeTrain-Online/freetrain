@@ -10,7 +10,10 @@ Deno.test('unsupported save and unavailable writer codes reach the presentation 
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'incompatibleSave'},{status:400}));
     await rejects(()=>saveRequest('upload','1',new File(['{"saveVersion":1}'],'old.json')),'incompatibleSave');
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'savingUnavailable'},{status:409}));
-    await rejects(()=>downloadSave(),'savingUnavailable');
+    await rejects(()=>downloadSave('slot1'),'savingUnavailable');
+    globalThis.fetch=url=>Promise.resolve(Response.json({code:url==='/api/saves/slot2/download'?'missingSave':'other'},{status:404}));
+    await rejects(()=>downloadSave('slot2'),'missingSave');
+    globalThis.fetch=()=>Promise.resolve(Response.json({code:'savingUnavailable'},{status:409}));
     await rejects(()=>saveRequest('slot1/save','1'),'savingUnavailable');
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'mapTooLarge',maximumCells:65536},{status:413}));
     await rejects(()=>saveRequest('slot1/load','1'),'mapTooLarge');

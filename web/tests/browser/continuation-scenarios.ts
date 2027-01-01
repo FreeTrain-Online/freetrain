@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test, expect, type Page, type Browser } from './fixtures.ts';
 import { browserFixture } from './generated-fixtures.ts';
-import { openPanel, closePanel, ready, saveInNewSlot } from './browser-helpers.ts';
+import { openPanel, closePanel, ready, saveInNewSlot, dismissSaveError } from './browser-helpers.ts';
 import { assertCanonicalState, assertSaveBytes } from './assertions.ts';
 import type { SessionFixture } from './session.ts';
 
@@ -62,7 +62,7 @@ export function continuationScenario(domain: 'station' | 'fleet', mode: string, 
             [Buffer.from(JSON.stringify(badPack)), text.incompatibleSave], [Buffer.from(JSON.stringify(badGraph)), text.invalidSave]] as const) {
             const upload = page.getByLabel(text.uploadSave, { exact: true }); await expect(upload).toBeEnabled();
             await upload.setInputFiles({ name: `rejected-${domain}.json`, mimeType: 'application/json', buffer });
-            await expect(page.getByTestId('save-feedback')).toContainText(message);
+            await dismissSaveError(page, message);
             await exact(await saved(), original, 'rejected upload'); expect((await owner.ready()).worldEpoch).toBe(epoch);
             await sessions.converge(initial, 'rejection preserves both browsers');
             await expect(page.locator('.decision-dialog')).toHaveCount(0);
@@ -71,7 +71,7 @@ export function continuationScenario(domain: 'station' | 'fleet', mode: string, 
           try {
             writeFileSync(large, 'x'); truncateSync(large, 256 * 1024 * 1024 + 1);
             const upload = page.getByLabel(text.uploadSave, { exact: true }); await expect(upload).toBeEnabled(); await upload.setInputFiles(large);
-            await expect(page.getByTestId('save-feedback')).toHaveText(text.saveTooLarge); await exact(await saved(), original, 'oversized upload');
+            await dismissSaveError(page, text.saveTooLarge); await exact(await saved(), original, 'oversized upload');
           } finally { rmSync(directory, { recursive: true, force: true }); }
         });
         await test.step('Load the named slot and converge on its replacement epoch', async () => {

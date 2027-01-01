@@ -87,7 +87,7 @@ test('sign-in Return validates the form and nested credits never trigger the und
 
 test('Return on a file input opens its picker without activating the dialog default', async ({ page }) => {
   await page.goto('/'); await ready(page); await openPanel(page, 'saves');
-  const upload = page.getByLabel('Upload save', { exact: true });
+  const upload = page.getByLabel('Import save data', { exact: true });
   await expect(upload).toBeEnabled();
   const choosing = page.waitForEvent('filechooser');
   await upload.press('Enter');
