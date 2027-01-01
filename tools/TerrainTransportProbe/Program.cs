@@ -1,14 +1,42 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
+using FreeTrain.Online.Scenarios;
 using FreeTrain.Online.Server;
 using FreeTrain.Online.Simulation;
 
 var json = new JsonSerializerOptions(WireJson.CreateOptions()) { WriteIndented = true };
+if (args is ["--demo-showcase", var demoOutput])
+{
+    var sw = Stopwatch.StartNew();
+    var showcase = DemoShowcaseScene.Build();
+    var raw = SaveCodec.Write(showcase);
+    Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(demoOutput))!);
+    if (demoOutput.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
+    {
+        using var fs = File.Create(demoOutput);
+        using var gz = new GZipStream(fs, CompressionLevel.SmallestSize);
+        gz.Write(raw, 0, raw.Length);
+    }
+    else
+    {
+        File.WriteAllBytes(demoOutput, raw);
+    }
+    var outBytes = new FileInfo(demoOutput).Length;
+    var w = showcase.World;
+    Console.WriteLine($"Built showcase in {sw.Elapsed.TotalSeconds:F2}s -> {demoOutput} ({raw.Length / 1024} KB raw, {outBytes / 1024} KB file)");
+    Console.WriteLine($"  Map: {w.Terrain.Space.HorizontalSize}x{w.Terrain.Space.VerticalSize}x{w.Terrain.Space.Levels} (water={w.Terrain.WaterLevel})");
+    Console.WriteLine($"  Rails: {w.Voxels.Count(v => v.Traffic?.Rail != null)}, Roads: {w.Voxels.Count(v => v.Traffic?.Road != null)}, RoadCars: {w.Voxels.Count(v => v.Traffic?.Car != null && w.Fleet == null || v.Traffic?.Accessory != null && w.Profile.Resolve(v.Traffic.Accessory.Definition).Handler == RailwayHandler.DummyCar)}");
+    Console.WriteLine($"  Stations: {w.Stations?.Buildings.Length ?? 0}, Platforms: {w.Stations?.Platforms.Length ?? 0}, Trains: {w.Fleet?.Trains.Length ?? 0}");
+    Console.WriteLine($"  Structures: {w.City?.State.Structures.Length ?? 0}, GroundCovers: {w.City?.State.Ground.Length ?? 0}, Fences: {w.City?.State.Fences.Length ?? 0}");
+    Console.WriteLine($"  TerrainOccupants: {w.Terrain.Occupants.Length} (Trees: {w.Terrain.RealizedTreeCount}, Creeks: {w.Terrain.Occupants.Count(o => o.Kind == TerrainOccupantKind.Creek)}, Terraces: {w.Terrain.Occupants.Count(o => o.Kind == TerrainOccupantKind.Terrace)})");
+    return;
+}
 if(args is ["--clock-rates",var clockOutput,var clockSeconds,..var clockSaves]&&clockSaves.Length>0)
 {await ClockRates.Run(clockOutput,double.Parse(clockSeconds,System.Globalization.CultureInfo.InvariantCulture),clockSaves.Where(s=>s!="--unbudgeted").ToArray(),clockSaves.Contains("--unbudgeted"));return;}
 if(args is ["--city-accepted",var acceptedMode,var acceptedDirectory]){CityCapacity.Run(acceptedMode,acceptedDirectory,acceptOnly:true);return;}

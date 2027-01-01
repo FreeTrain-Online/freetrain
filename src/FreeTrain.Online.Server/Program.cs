@@ -54,6 +54,7 @@ var worldLimits = new WorldLimits(builder.Configuration.GetValue(WorldLimits.Map
     builder.Configuration.GetValue(WorldLimits.ForestKey, WorldLimits.DefaultForestCells));
 worldLimits.Validate();
 var devScenarios = builder.Configuration.GetSection("FreeTrainOnline:DevScenarios").Get<DevScenarioOptions>() ?? new();
+var demoBackdropsOptions = builder.Configuration.GetSection(DemoBackdropsOptions.Section).Get<DemoBackdropsOptions>() ?? new();
 var checkpointOptions = builder.Configuration.GetSection("FreeTrainOnline:Saves").Get<CheckpointOptions>() ?? new();
 if (checkpointOptions.Interval < TimeSpan.FromSeconds(1) || checkpointOptions.Interval > TimeSpan.FromMinutes(5))
     throw new InvalidOperationException("Checkpoint interval must be between one second and five minutes.");
@@ -68,6 +69,7 @@ builder.Services.AddSingleton(services => DevScenarioCache.Create(devScenarios, 
 builder.Services.AddSingleton<NetworkSession>(services => new(networkOptions, services.GetRequiredService<SaveStorage>(),
     services.GetRequiredService<ILogger<NetworkSession>>(), null, startupWorld,
     services.GetRequiredService<DevScenarioCache>(), worldLimits));
+builder.Services.AddSingleton(services => DemoBackdropRegistry.Load(demoBackdropsOptions, services.GetRequiredService<ILogger<DemoBackdropRegistry>>()));
 builder.Services.AddSingleton<SessionDriver>();
 builder.Services.AddHostedService(services => services.GetRequiredService<SessionDriver>());
 // The final checkpoint is written after requests have drained. Stop waiting for a stuck request well
@@ -89,6 +91,7 @@ app.UseDeployment();
 app.MapGet("/health", (SessionDriver driver) => Results.Json(new { status = driver.CheckpointError == null ? "ok" : "degraded", stage = "deployment", protocolVersion = ProtocolIdentity.Version, checkpointError = driver.CheckpointError }, statusCode: driver.CheckpointError == null ? 200 : 503));
 app.MapNetwork();
 app.MapPluginContent();
+app.MapDemoBackdrops();
 app.Run();
 
 return 0;

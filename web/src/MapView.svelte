@@ -33,8 +33,7 @@
   import { homeLocation, mapSpace } from './lib/map-space.ts';
   import { localSpatialPreview, matchesSpatialPreview } from './lib/spatial-preview.ts';
   import type { Position, Track, SpatialPreview } from './generated/contracts.ts';
-  import { demoScene, demoCamera } from './lib/demo-scene.ts';
-  import { demoLoopPeriod } from './lib/demo-railway-path.ts';
+  import { demoCameraAt, demoFallbackMap, loadDemoBackdrop, type DemoBackdrop } from './lib/demo-backdrop.ts';
   import { roadAccessories } from './lib/road-accessories.ts';
   import { tools, toolStrip, fleetStrip, activeStripItem, toolAvailability, type FleetTab, type StripButton, type StripItem, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
   import StationControls from './StationControls.svelte';
@@ -70,9 +69,11 @@
   const weatherPreview = parseWeatherPreview();
   const weatherKind = $derived(resolveWeatherKind(view.read?.mixed?.weather, weatherPreview));
   let glCanvas = $state<HTMLCanvasElement>();
+  let demoBackdrop = $state.raw<DemoBackdrop | null>(null);
+  let demoOpacity = $state(1);
   let renderer: MapRenderer | undefined;
-  const space = $derived(mapSpace(view.read?.map ?? demoScene.map));
-  let camera: Camera = demoCamera(1280,900);
+  const space = $derived(mapSpace(view.read?.map ?? demoBackdrop?.read.map ?? demoFallbackMap));
+  let camera: Camera = { x: 0, y: 0, zoom: 1 };
   let toolActivation = 0;
   let narrowRailOffset=0;
   let zoomPercent = $state(100);
@@ -120,7 +121,7 @@
     camera=centreOn(plan,point,camera,width,height,visibleCenter());dirty=true;
   }
   function visibleWorldCentre(){const c=visibleCenter();return {x:camera.x+(c.x-width/2)/camera.zoom,y:camera.y+(c.y-height/2)/camera.zoom};}
-  const cutLevels=$derived(view.read?.map.levels??demoScene.map.levels);
+  const cutLevels=$derived(view.read?.map.levels??demoBackdrop?.read.map.levels??demoFallbackMap.levels);
   // HeightCutMenuItem labels: なし (no cut) at the top level, 地表 at the water level, else relative to it.
   const heightCutText=(z:number)=>formatHeightCut(heightCutLabel(z,cutLevels,view.read?.terrain?.waterLevel??0),text);
   function changeHeightCut(step:number){const next=stepHeightCut(heightCut,step,cutLevels);if(next!==heightCut)heightCut=next;}
@@ -656,7 +657,7 @@
   function frameWorld() {
     cancelGesture();
     narrowRailOffset=0;
-    const read=view.read, location=homeLocation(read?.map??demoScene.map);
+    const read=view.read, location=homeLocation(read?.map??demoBackdrop?.read.map??demoFallbackMap);
     if(read?.terrain && (isTerrainWorld(read)||isMixedWorld(read))) {
       const h=Math.floor(read.map.width/2),v=Math.floor(read.map.height/2);
       location.z=Math.max(read.terrain.waterLevel,read.terrain.cells[v*read.map.width+h].ground);
@@ -708,13 +709,35 @@
         if (epoch !== read.worldEpoch) renderState='loading';
         epoch = read.worldEpoch; mapSize = size; followingTrainId=undefined; heightCut=read.map.levels-1;railLevel=Math.min(railLevel,read.map.levels-1);removeLevel=Math.min(removeLevel,read.map.levels-1);resetInteraction(); compactPlacement.stop(); tool = 'inspect'; frameWorld();
       }
+      demoOpacity = 1;
       renderer?.setRead(read); dirty = true;
     } else {
       // P9-07: a dropped connection pauses following; reconnecting to the same world resumes it while
       // the train is still placed. Leaving, signing out or a new world (epoch above) stops it.
       if(!view.read||view.leaving||view.signedOut)followingTrainId=undefined;
-      renderer?.setRead(demoScene); resetInteraction(); tool = 'inspect';
-      renderState = renderState === 'failed' ? 'failed' : 'loading'; dirty = true;
+      resetInteraction(); tool = 'inspect';
+      renderState = renderState === 'failed' ? 'failed' : 'loading';
+      renderer?.setRead(demoBackdrop?.read);
+      dirty = true;
+      if (demoBackdrop) return;
+      // Defer loading the demo backdrop during fast auto-join so authenticated startup pays zero cost.
+      // On login, disconnect, or version mismatch screens, load immediately; during an active WebSocket
+      // join/sync, skip loading the demo backdrop altogether.
+      const immediate = view.connection !== 'loading' || view.signedOut || view.leaving;
+      const slowBootstrap = view.connection === 'loading' && view.connectionStage === 'bootstrap';
+      if (!immediate && !slowBootstrap) return;
+      let cancelled = false;
+      const start = () => {
+        if (cancelled) return;
+        void loadDemoBackdrop().then(loaded => {
+          if (cancelled || !loaded) return;
+          demoBackdrop = loaded;
+          if (!liveScene) { renderer?.setRead(loaded.read); dirty = true; }
+        });
+      };
+      if (immediate) { start(); return () => { cancelled = true; }; }
+      const timer = setTimeout(start, 250);
+      return () => { cancelled = true; clearTimeout(timer); };
     }
   });
   $effect(()=>{if(followingTrainId&&!trainLocation(view.read,followingTrainId))followingTrainId=undefined;});
@@ -749,8 +772,8 @@
     const density = () => { narrow = compact.matches; }; density(); compact.addEventListener('change', density);
     const resize = new ResizeObserver(entries => { cancelGesture();width = entries[0].contentRect.width; height = entries[0].contentRect.height; dirty = true; }); resize.observe(canvas);
     renderer = new MapRenderer(canvas, () => { if (active) dirty = true; }, glCanvas);
-    renderer.setRead(liveScene && view.read ? view.read : demoScene);
-    frameWorld();
+    if (liveScene && view.read) { renderer.setRead(view.read); frameWorld(); }
+    else if (demoBackdrop) renderer.setRead(demoBackdrop.read);
     dirty = true;
     const paint = (now:number) => {
       if (!active) return;
@@ -763,12 +786,13 @@
         if(resumeMotion){renderer.resumeTrainMotion(now);resumeMotion=false;dirty=true;}
         else if(missed>motionInterruptionMs){renderer.recoverTrainMotion(now,missed);dirty=true;}
       }
-      const animate=!liveScene&&!document.hidden&&!reduced.matches;
-      if(animate) {
-        if(lastDemoTick!==undefined)demoTime=(demoTime+now-lastDemoTick)%demoLoopPeriod;
-        if(now-lastDemoPaint>=1000/30){dirty=true;lastDemoPaint=now;}
+      const demo = !liveScene ? demoBackdrop : null;
+      const animate = !!demo && !document.hidden && !reduced.matches;
+      if (animate) {
+        if (lastDemoTick !== undefined) demoTime += now - lastDemoTick;
+        if (now - lastDemoPaint >= 1000 / 60) { dirty = true; lastDemoPaint = now; }
       }
-      lastDemoTick=animate?now:undefined;
+      lastDemoTick = animate ? now : undefined;
       if (lastDpr !== devicePixelRatio) { lastDpr = devicePixelRatio; dirty = true; }
       const metering=mapViewOptions.frameRate&&liveScene&&!document.hidden;
       if(metering){const stats=frameMeter.frame(now);if(stats)frameStats=stats;}
@@ -783,9 +807,23 @@
       if (dirty && renderer && width && height && !document.hidden) {
         const drawStart=performance.now();
         try {
-          const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,signalOverlay:signals,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, showPassengers:mapViewOptions.showPassengers, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, terrainBrush, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
-            : { heightCut: demoScene.map.levels-1, level: 1, night: false, shape: 'buffer', remove: false, demoTime });
+          let ready = false;
+          if (liveScene) {
+            ready = renderer.draw(camera, width, height, devicePixelRatio, { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&smoothTrains,motionTime:now,directionTrainId,placementOutline,junctionArrows,signalOverlay:signals,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, showPassengers:mapViewOptions.showPassengers, weather:weatherKind, weatherEffects:mapViewOptions.weatherEffects, reducedMotion:reduced.matches, night, season, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, terrainBrush, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' });
+          } else if (demo) {
+            const effectiveTime = reduced.matches ? 0 : demoTime;
+            const cam = demoCameraAt(demo.camera, demo.space, effectiveTime, width, height);
+            demoOpacity = reduced.matches ? 1 : cam.opacity;
+            const demoCars = demo.motion ? demo.motion.sample(effectiveTime) : undefined;
+            ready = renderer.draw(cam.camera, width, height, devicePixelRatio, {
+              heightCut: demo.heightCut, level: 1, season: demo.season, night: demo.night,
+              shape: 'buffer', remove: false, reducedMotion: reduced.matches, demoTime: effectiveTime,
+              demoMovingCars: demoCars, demoStepCount: demo.motion?.stepCount,
+            });
+          } else {
+            // Still awaiting /api/bootstrap or /api/demo; paint neutral background cleanly.
+            renderer.draw(camera, width, height, devicePixelRatio, { heightCut: 15, level: 1, night: false, shape: 'buffer', remove: false, demoTime: 0 });
+          }
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
           if(liveScene)overview?.sync(camera,width,height);
@@ -856,7 +894,7 @@
 
 {#snippet toolIcon(icon:string)}{#if isToolIconName(icon)}<ToolIcon name={icon}/>{:else}<RailToolIcon {...{[icon]:true}}/>{/if}{/snippet}
 
-<div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
+<div class="map-viewport" class:demo={!live} style:opacity={!live && demoOpacity < 1 ? demoOpacity : undefined} inert={!live} aria-hidden={!live}>
   {#if webgl}<canvas bind:this={glCanvas} class="world-canvas-gl" aria-hidden="true"></canvas>{/if}
   <canvas bind:this={canvas} class="world-canvas" class:layered={webgl} data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={lostPointer} onlostpointercapture={lostPointer} onpointerleave={() => { ondeploymenthover?.();railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); brushHover=undefined; if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}

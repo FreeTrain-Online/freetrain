@@ -43,8 +43,6 @@ function worldCatalog(catalog: RenderCatalog, read: ReadState, previous?: Refere
   return { state: read.mixed, ids, base: catalog, ready };
 }
 import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
-import { DemoRailway } from './demo-railway.ts';
-import { demoCar, demoLoop } from './demo-railway-path.ts';
 import type { RailwayPickPolicy } from './railway-renderer.ts';
 import type { TerrainOperationIndex } from './terrain-operation-index.ts';
 import {stationNamePositions,type StationLabels} from './station-labels.ts';
@@ -89,6 +87,10 @@ export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' |
 /** The cells a click would fill with a train or, when it cannot stand there, the pointed track. */
 export interface PlacementOutline {legal:boolean;cells:Position[];/** The quote of a train that can stand there. */train?:import('../generated/contracts.ts').FleetDeploymentPreview}
 export interface MapOptions {
+  /** Optional moving train cars supplied by a recorded demo backdrop. */
+  demoMovingCars?:readonly MovingCar[];
+  /** Total recorded motion steps of the active demo backdrop (for diagnostics). */
+  demoStepCount?:number;
   /** Land value inspection heatmap: terrain only, ground faces colored by band (P9-12 extension). */
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
@@ -132,7 +134,6 @@ export class MapRenderer {
   private terrainScene?:TerrainScene;
   private terrainViewport?:TerrainViewport|WebGLMapView;
   needsFrame=false;
-  private demoRailway?:DemoRailway;
   private terrainError?:unknown;
   private terrainView?:{x:number;y:number;zoom:number};
   /** With `glCanvas`, a canvas right below the other one, WebGL2 paints the map and
@@ -156,7 +157,15 @@ export class MapRenderer {
     }
     return new TerrainViewport(scene);
   }
-  setRead(read: ReadState) {
+  setRead(read: ReadState | undefined) {
+    if (!read) {
+      this.read=undefined;this.space=undefined;this.visualRead=undefined;this.visualFlash=null;
+      this.terrainKey='';this.terrainPreparedKey='';this.terrainWorldKey='';this.terrainScene=undefined;
+      this.dropViewport();this.terrainView=undefined;this.references=undefined;this.lastMoving.clear();
+      this.motion.reset();this.weatherOverlay.reset();this.items=[];this.buildings.clear();
+      delete this.canvas.dataset.demoTrain;delete this.canvas.dataset.demoLoop;
+      return;
+    }
     if(this.read&&this.read.worldEpoch!==read.worldEpoch){this.lastMoving.clear();this.weatherOverlay.reset();}
     this.motion.update(read,performance.now());
     this.read=read;
@@ -257,8 +266,8 @@ export class MapRenderer {
       this.canvas.width=Math.round(width*dpr); this.canvas.height=Math.round(height*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.imageSmoothingEnabled=false;
-    const decorative=options.demoTime!==undefined&&this.read?.worldEpoch==='local-demo-only';
-    ctx.fillStyle=decorative?'#0072bc':options.night?'#17232b':'#d8e5d9'; ctx.fillRect(0,0,width,height);
+    const decorative=options.demoTime!==undefined;
+    ctx.fillStyle=options.night?'#17232b':'#d8e5d9'; ctx.fillRect(0,0,width,height);
     this.hits=[]; let drawn=0, culled=0;
     if (!this.read || !this.space) return false;
     if(isTerrainWorld(this.read)||isMixedWorld(this.read)) {
@@ -272,19 +281,19 @@ export class MapRenderer {
         this.canvas.dataset.presentation='pending';
         // Keep the front buffer during edits and sprite/cut changes in this world.
         // setScene renders into the spare buffer and flips only when complete.
-        if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.dropViewport();this.demoRailway=undefined;this.terrainView=undefined;this.references=undefined;}
+        if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.dropViewport();this.terrainView=undefined;this.references=undefined;}
         this.terrainKey=key;this.terrainWorldKey=worldKey;this.terrainError=undefined;
         const packKey=packKeyOf(read);
         if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.references=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
         this.catalog??=bundledCatalog();const crowds=showPassengers?this.crowds.current:undefined;
-        this.catalog.then(c=>(this.references=worldCatalog(c,read,this.references)).ready).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues,crowds),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
+        this.catalog.then(c=>(this.references=worldCatalog(c,read,this.references)).ready).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues,crowds),Promise.resolve(c)])).then(([scene,c])=>{
           if(this.terrainKey===key){
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;
-            if(!decorative&&scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
+            if(scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
               if(this.terrainViewport)this.terrainViewport.setScene(scene);
               else this.terrainViewport=this.newViewport(scene);
             }else this.dropViewport();
-            this.demoRailway=railway;this.invalidate();
+            this.invalidate();
           }
         }).catch(error=>{this.references=undefined;if(this.terrainKey===key){this.terrainError=error;this.invalidate();}});
       }
@@ -313,17 +322,20 @@ export class MapRenderer {
       this.canvas.dataset.terrainUpdate=progressive?.updateKind??'full';
       this.canvas.dataset.renderZoom=String(progressive?.renderZoom??camera.zoom);
       if(progressive&&!progressive.ready){this.canvas.dataset.assets='loading';return false;}
-      let count=gl?0:progressive?.drawn??(this.demoRailway
-        ?this.demoRailway.draw(ctx,this.terrainScene,this.terrainView,width,height,dpr,options.demoTime!)
-        :this.terrainScene.draw(ctx,this.terrainView,width,height));
-      if(this.demoRailway){this.canvas.dataset.demoLoop=String(demoLoop.length);this.canvas.dataset.demoTrain=JSON.stringify(demoCar(options.demoTime!,0));}
-      this.motion.setEnabled(options.smoothTrains!==false);
+      let count=gl?0:progressive?.drawn??this.terrainScene.draw(ctx,this.terrainView,width,height);
+      const demoCars=options.demoMovingCars;
+      if(demoCars?.length){
+        this.canvas.dataset.demoLoop=String(options.demoStepCount??demoCars.length);
+        const lead=demoCars[0];
+        this.canvas.dataset.demoTrain=JSON.stringify({trainId:lead.trainId,carId:lead.carId,from:lead.from.position,to:lead.to.position,progress:+lead.progress.toFixed(3)});
+      }
+      this.motion.setEnabled(!decorative&&options.smoothTrains!==false);
       // The heatmap hides trains with every other structure.
       // A completed route still covers its old raster car until the matching
       // scene is visible. Otherwise the old car flashes back when the queue drains.
-      const sampled=landValues?[]:this.motion.sample(options.motionTime??performance.now(),!presentationReady);
-      const moving=[...sampled];
-      if(!presentationReady&&!landValues&&!read.paused&&(read.playbackRate??1)<=1&&options.smoothTrains!==false) {
+      const sampled=demoCars?[]:landValues?[]:this.motion.sample(options.motionTime??performance.now(),!presentationReady);
+      const moving=demoCars?[...demoCars]:[...sampled];
+      if(!demoCars&&!presentationReady&&!landValues&&!read.paused&&(read.playbackRate??1)<=1&&options.smoothTrains!==false) {
         const present=new Set(sampled.map(car=>car.carId));
         const inside=new Set(read.mixed?.fleet?.trains.flatMap(train=>train.cars.filter(car=>car.state.kind==='inside').map(car=>car.id)));
         // A car that has left the map stays hidden until the scene drops it too.
@@ -664,7 +676,7 @@ export class MapRenderer {
       this.canvas.dataset.terrainCut=String(options.heightCut);
       return true;
     }
-    this.terrainKey='';this.terrainWorldKey='';this.terrainScene=undefined;this.dropViewport();this.demoRailway=undefined;this.terrainView=undefined;
+    this.terrainKey='';this.terrainWorldKey='';this.terrainScene=undefined;this.dropViewport();this.terrainView=undefined;
     const space=this.space;
     const screen=(p:Position)=>toScreen(p,camera,width,height,space);
     const zoom=camera.zoom;

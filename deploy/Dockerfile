@@ -5,6 +5,7 @@ COPY global.json ./
 COPY eng/ eng/
 COPY src/ src/
 COPY content/core/ content/core/
+COPY content/demo/ content/demo/
 COPY web/src/locales/ web/src/locales/
 COPY plugins/ plugins/
 COPY doc/notices/StbImageSharp/ doc/notices/StbImageSharp/

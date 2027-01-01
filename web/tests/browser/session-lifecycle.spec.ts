@@ -19,6 +19,7 @@ test('offline demo gate is local, inert, bounded and traps focus without a servi
   expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Shift+Tab'); expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Tab'); expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets', 'ready', { timeout: 15_000 });
   const demo = await page.locator('canvas.world-canvas').getAttribute('data-camera');
   await page.mouse.move(40, 40); await page.mouse.wheel(0, -300); await page.keyboard.press('ArrowUp');
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-camera', demo!);
