@@ -567,6 +567,28 @@ Deno.test('neighboring voxel grid strokes stay behind opaque creek pixels',async
   assert(neighborGrid?.terrainMasks?.some(m=>m.rows[Math.floor(sharedEdge.y-m.top)]?.[Math.floor(sharedEdge.x-m.left)]==='1'));
   equal(scene.pick(sharedEdge,view)?.id,e.id);
 });
+Deno.test('exposed cut steps above water draw and pick the water plane and mask neighboring ground grids',async()=>{
+  const s=flat(3,5,1),space=new WorldSpace(3,5,6);
+  s.terrain!.waterLevel=1;
+  s.terrain!.cells[2*3+1]={ground:2,surface:'cut'};
+  const raised=space.location({h:1,v:2,z:2}),gap={...raised,z:1};
+  const scene=await TerrainScene.prepare(s,catalog,cache(),day,5);
+  equal(scene.pick(space.center(gap),view)?.surface,'water');
+  equal(scene.pick(space.center(gap),view)?.position,gap);
+  equal(scene.pick(space.center(raised),view)?.surface,'ground');
+  equal(scene.pick(space.center(raised),view)?.position,raised);
+  // S and W neighbors draw after the water diamond; their ground grid must mask its pixels.
+  for(const d of [4,6] as const) {
+    const neighbor=move(gap,d),ns=space.storage(neighbor);
+    const grid=scene.columnOperations(ns.v*3+ns.h).find(op=>'points' in op&&op.color==='transparent'&&op.edge==='#bbab73');
+    const c=space.center(gap);
+    assert(grid?.terrainMasks?.some(m=>m.rows[Math.floor(c.y-m.top)]?.[Math.floor(c.x-m.left)]==='1'));
+  }
+  // Once the SW foreground tile (v+2) covers the z=waterLevel diamond, no hidden water polygon is emitted.
+  s.terrain!.cells[4*3+1]={ground:2,surface:'cut'};
+  const covered=await TerrainScene.prepare(s,catalog,cache(),day,5);
+  assert(!covered.columnOperations(2*3+1).some(op=>op.target.kind==='terrain'&&op.target.surface==='water'));
+});
 Deno.test('owned creek review admits ordered route skips and exact junction art',()=>{
   const definition=groundCatalogDefinitions.find(d=>d.handler==='creek')!.reference;
   const start={x:8,y:8,z:1},middle={x:9,y:8,z:1},end={x:9,y:9,z:1};

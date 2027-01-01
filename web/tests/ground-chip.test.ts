@@ -25,9 +25,9 @@ function pixels(kind: GroundKind, night = false) {
 }
 
 Deno.test('a ground chip fills the 15 rows of the ExAV bitmap and outlines only submerged and underground tiles', () => {
-  for (const kind of ['spring', 'winter', 'water', 'underground'] as const) for (const night of [false, true]) {
+  for (const kind of ['spring', 'winter', 'water', 'surface', 'underground'] as const) for (const night of [false, true]) {
     const drawn = pixels(kind, night), shapes = groundChip(kind, night, origin);
-    assert.equal(shapes.length, kind === 'spring' || kind === 'winter' ? 1 : 2);
+    assert.equal(shapes.length, kind === 'spring' || kind === 'winter' || kind === 'surface' ? 1 : 2);
     for (let y = -4; y < 21; y++) for (let x = -6; x < 38; x++) {
       const start = 2 * Math.abs(y - 8), inside = x >= start && x < 32 - start;
       const expected = !inside ? undefined : x === start || x === 31 - start ? shapes[0].color : shapes.at(-1)!.color;

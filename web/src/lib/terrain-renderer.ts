@@ -332,6 +332,20 @@ export class TerrainScene {
     // sources in the buckets: they can still overhang exposed neighbors.
     const isFlat=(surface:Occupant|undefined)=>surface?.kind!=='mountain'||
       surface.ne===0&&surface.se===0&&surface.sw===0&&surface.nw===0;
+    /** ExAV QuarterViewDrawer paints z=waterLevel water even when ground>waterLevel.
+     * Skip columns at the map's lower edge or already covered by their SW (v+2) tile. */
+    const waterUnderGround=(h:number,v:number,ground:number):boolean=>{
+      if(!full||ground<=t.waterLevel||v+2>=read.map.height)return false;
+      const fg=t.cells[(v+2)*read.map.width+h];
+      if(fg.surface==='terrace'&&fg.ground-1===t.waterLevel+1)return false;
+      if(fg.ground===t.waterLevel+1&&isFlat(at.get(key(space.location({h,v:v+2,z:fg.ground})))))return false;
+      return true;
+    };
+    const showsWaterAt=(p:Position,h:number,v:number,c:typeof t.cells[number]):boolean=>{
+      if(!full||c.ground===t.waterLevel)return false;
+      if(c.ground>t.waterLevel&&!waterUnderGround(h,v,c.ground))return false;
+      return !(c.surface==='terrace'&&c.ground-1===t.waterLevel&&at.get(key({...p,z:t.waterLevel}))?.kind==='terrace');
+    };
     const drawsBareGround=(p:Position,flat:boolean)=>flat&&!heat&&p.z<=cut&&(!full||p.z>=t.waterLevel);
     const drawsGround=(p:Position,flat:boolean)=>drawsBareGround(p,flat)&&
       !stations.contains(p)&&!city.contains(p)&&(!railway||railway.drawGround(p,read.map.levels));
@@ -400,9 +414,10 @@ export class TerrainScene {
         // Terrain faces can overhang a neighbor. Include its corners/ground in
         // the dependency key, alongside this column's exact saved operations.
         const old=reusable?.get(index);
-        const terrain=sameTerrain&&old?old.signature.terrain:JSON.stringify([t.waterLevel,cell,...[base,move(base,0),move(base,2),move(base,4),move(base,6)].map(p=>{
-          const s=space.storage(p),surface=at.get(key(p)),backing=at.get(key({...p,z:p.z-1}));
-          return [space.containsHorizontal(p)?t.cells[s.v*read.map.width+s.h]:null,surface,backing,surface&&entities.get(surface.entityId)?.definition,backing&&entities.get(backing.entityId)?.definition];
+        const terrain=sameTerrain&&old?old.signature.terrain:JSON.stringify([t.waterLevel,cell,...[base,move(base,0),move(base,2),move(base,4),move(base,5),move(base,6)].map(p=>{
+          const s=space.storage(p),nc=space.containsHorizontal(p)?t.cells[s.v*read.map.width+s.h]:null;
+          const gp=nc?{...p,z:nc.ground}:p,surface=at.get(key(gp)),backing=at.get(key({...gp,z:gp.z-1}));
+          return [nc,surface,backing,surface&&entities.get(surface.entityId)?.definition,backing&&entities.get(backing.entityId)?.definition];
         })]);
         signature=heat?{terrain,grid:emptyGrid,band:heat.bands[index]}:
           {terrain,grid:groundVisible?terrainMasks(base):emptyGrid,railway:railway.signature(index),station:stations.signature(index),city:city.signature(index),passengers:passengers.signature(index)};
@@ -414,6 +429,13 @@ export class TerrainScene {
       }
       const target=(p:Position,surface:TerrainTarget['surface'],id?:string):TerrainTarget=>({kind:'terrain',id:id??`cell:${h},${v}`,position:{...p},surface});
       const terrace=at.get(key({...base,z:base.z-1}));
+      if(showsWaterAt(base,h,v,cell)) {
+        // ExAV paints the water plane with emptyChip.drawShape(waterSurfaceColor),
+        // matching the 15-row staircase of neighboring ground chips and land sprites.
+        const p={...base,z:t.waterLevel};
+        if(heat||!stations.contains(p)&&!city.contains(p))addChip('surface',p,target(p,'water'));
+        if(cell.ground<t.waterLevel)continue;
+      }
       const visibleTerrace=terrace?.kind==='terrace'&&base.z-1<=cut&&(!full||base.z-1>=t.waterLevel);
       if(visibleTerrace) {
         const p={...base,z:base.z-1},tt=target(p,'terrace',terrace.entityId);
@@ -424,12 +446,6 @@ export class TerrainScene {
         // draws its sprite instead of an underground chip over it.
         if(!(terrace?.kind==='terrace'&&cut===base.z-1)&&(heat||!stations.contains({...base,z:cut})&&!city.contains({...base,z:cut})&&(!railway||railway.drawGround({...base,z:cut},read.map.levels))))addChip('underground',{...base,z:cut},target({...base,z:cut},'underground'));
         continue;
-      }
-      if(full&&cell.ground<t.waterLevel) {
-        // Seal adjacent sea diamonds at fractional zoom: Canvas antialiasing
-        // otherwise leaves pale seams through an opaque, continuous water plane.
-        const p={...base,z:t.waterLevel},color=terrainColor([0,114,188],variant.night);
-        if(heat||!stations.contains(p)&&!city.contains(p))addPolygon(p,target(p,'water'),diamond,color,color);continue;
       }
       const mountain=surface?.kind==='mountain'?surface:undefined;
       if(flat&&heat) {
@@ -449,7 +465,14 @@ export class TerrainScene {
         addChip(base.z<t.waterLevel?'water':variant.season==='winter'?'winter':'spring',base,ground,railMasks);
         if(base.z>=t.waterLevel){
           addPolygon(base,ground,diamond,'transparent',groundEdge);
-          if(grid.length)ops[ops.length-1].terrainMasks=grid.map(e=>e.mask);
+          const masks=grid.map(e=>e.mask);
+          if(full&&base.z===t.waterLevel)for(const d of [0,2] as const) {
+            const neighbor=move(base,d);
+            if(!space.containsHorizontal(neighbor))continue;
+            const ns=space.storage(neighbor),nc=t.cells[ns.v*read.map.width+ns.h];
+            if(showsWaterAt(neighbor,ns.h,ns.v,nc))masks.push(chipPixels(space.project(neighbor)));
+          }
+          if(masks.length)ops[ops.length-1].terrainMasks=masks;
         }
         // Outline the upper rim even when the lower cell's slope reaches this
         // top: that continuous join is the normal edge of a natural plateau.
@@ -547,7 +570,7 @@ export class TerrainScene {
       const [ax,ay]=l.frame.anchor,[,,w,h]=l.frame.rectangle;marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
     }
     return finish(new TerrainScene([],await cache.ready(catalog,templates,variant),{build,width:read.map.width,height:read.map.height,levels:read.map.levels,marginX,marginY,
-      span:index=>{if(structured(index))return;const ground=t.cells[index].ground;return [Math.min(ground-1,cut),Math.max(ground,full?t.waterLevel:0)];}},background));
+      span:index=>{if(structured(index))return;const ground=t.cells[index].ground;return [Math.min(ground-1,cut,waterUnderGround(index%read.map.width,Math.floor(index/read.map.width),ground)?t.waterLevel:cut),Math.max(ground,full?t.waterLevel:0)];}},background));
   }
   changedColumns(previous:TerrainScene):readonly number[]|undefined {
     if(this.cacheIdentity!==previous.cacheIdentity||!this.read||!previous.read)return;

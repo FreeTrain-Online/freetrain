@@ -1,6 +1,6 @@
 // Flat ground as ExAV's EmptyChip.bmp and EmptyChip_n.bmp show it, drawn without a bitmap.
 import type {Point} from './map-geometry.ts';
-export type GroundKind='spring'|'winter'|'water'|'underground';
+export type GroundKind='spring'|'winter'|'water'|'surface'|'underground';
 /** A pattern of holes at a map position: '1' keeps what is already drawn there. */
 export type TerrainMask={left:number;top:number;rows:readonly string[];key:string};
 export type ChipShape={points:Point[];color:string;terrainMasks:readonly TerrainMask[]};
@@ -20,6 +20,7 @@ const colors:Record<GroundKind,readonly [day:readonly [string,string?],night:rea
   spring:[['#dbc383'],['#373121']],
   winter:[['#ffffff'],['#404040']],
   water:[['#606a91','#000080'],['#181b24','#000000']],
+  surface:[['#0072bc'],['#001c2f']],
   underground:[['#878fa3','#808080'],['#222429','#404040']],
 };
 const solid=Array.from({length:16},(_,y)=>face[y+3].slice(5,37).replace(/[01]/g,c=>c==='1'?'0':'1'));
