@@ -2,7 +2,7 @@
 
 Deploy one authoritative world with multiple participants and one save-directory writer.
 See the [multiplayer operation guide](multiplayer-operation.md) for participant
-credentials, owner/operator/observer permissions and train leases.
+credentials and owner/operator/observer permissions.
 The [Compose configuration](../../deploy/compose.yaml) runs a Linux x64 .NET service
 serving the release static client, Caddy for one HTTPS/WSS origin, and named
 persistent save and TLS volumes. Production runs neither Deno nor Node.

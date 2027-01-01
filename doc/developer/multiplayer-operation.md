@@ -1,171 +1,163 @@
 # Operating multiplayer games
 
-**1 December 2026:** the default canonical world also supports land trading,
-ground cover, fences, roads and crossings, fixed/variable/half-voxel buildings,
-actual city population, passenger feedback and automatic development. Owner and
-Operator can submit legal city edits. Development settings are Owner-only.
-Observer reads/previews remain nonmutating. Save11/protocol13 retain exact city,
-station and fleet state across reopen, checkpoint and crash recovery. See the
-[P7-33 operation/witness reconciliation](../parity/parity-city-delivery.md). The
-11 November note below is historical.
+Everyone connected to a server plays in the same world. What each player can do depends on
+their role: Owner, Operator or Observer. The role belongs to the access key they sign in
+with, and you set the keys in the server's configuration.
 
-**11 November 2026:** the default canonical world supports constructed stations,
-platform/host/lane/passage/stair edits and actual Simple/shared TAT passenger
-service with controlled population inputs. Owner and Operator can submit legal
-edits; Observer reads/previews remain nonmutating. Save10/protocol9 retain exact
-station/fleet/provider state across reopen and checkpoint recovery. Departure
-bells are committed live effects, with no reconnect/reopen replay. See the
-[P6-27 operation/witness reconciliation](../parity/parity-station-delivery.md).
-Earlier prototype walkthroughs below retain their historical scope.
-
-Run several browser clients against one authoritative world to test Owner,
-Operator and Observer permissions. Roles come from server configuration and the
-access key used to sign in.
-
-**7 November 2026:** manual train driving and its canonical leases/input have
-been removed. Use shared Simple or timetable controllers. Saves containing Manual
-controller records are rejected. Historical prototype walkthroughs below describe
-the regression harness, not canonical gameplay. See the
-[removal decision](../parity/parity-fleet-manual.md).
+This guide shows how to try all three roles on one computer, and what each role can do. To
+invite players from elsewhere, also read [Invited players](deployment.md#invited-players).
 
 ## Default local mode
 
-Without `FreeTrainOnline__OperatorSecret`, loopback access automatically assigns an
-independent Owner identity to each browser cookie jar. Firefox and Chrome can
-therefore both show Owner on the same machine. Tabs sharing cookies share one
-participant identity.
+Without an owner key, the server accepts connections from its own computer only, and every
+browser that connects is an Owner. Firefox and Chrome are then two Owners of the same world.
+Tabs that share cookies count as one player.
 
-To exercise other roles, configure the main owner key as well as the additional
-participant keys. Setting the owner key disables automatic Owner access and
-makes the browser show the sign-in form.
+To use the other roles, set an owner key as well as a key for each extra player. An owner key
+turns off automatic access, and the browser asks for a key.
 
 ## Start a server with three test identities
 
-Use the .NET and Deno versions in the [development guide](development.md#toolchain).
-Run the following commands from the repository root.
+You need the programs listed in [Getting started](../getting-started.md#install). Run the
+commands from the top directory of the repository.
 
-Stop the existing backend, then start it with these local test credentials:
+1. Stop the server if it is running, then start it with these test keys:
 
-```sh
-FreeTrainOnline__OperatorSecret=owner-test \
-FreeTrainOnline__Participants__0__Id=builder \
-FreeTrainOnline__Participants__0__Role=operator \
-FreeTrainOnline__Participants__0__Secret=operator-test \
-FreeTrainOnline__Participants__1__Id=viewer \
-FreeTrainOnline__Participants__1__Role=observer \
-FreeTrainOnline__Participants__1__Secret=observer-test \
-dotnet run --project src/FreeTrain.Online.Server --no-launch-profile
-```
+   ```sh
+   FreeTrainOnline__OperatorSecret=owner-test \
+   FreeTrainOnline__Participants__0__Id=builder \
+   FreeTrainOnline__Participants__0__Role=operator \
+   FreeTrainOnline__Participants__0__Secret=operator-test \
+   FreeTrainOnline__Participants__1__Id=viewer \
+   FreeTrainOnline__Participants__1__Role=observer \
+   FreeTrainOnline__Participants__1__Secret=observer-test \
+   dotnet run -c Release --project src/FreeTrain.Online.Server
+   ```
 
-The backend normally listens on `http://127.0.0.1:5080`. The example keys are for
-local testing. Keep real access keys in backend configuration; use the
-[deployment guide](deployment.md#invited-players) for remote operation, where the
-keys of invited players go into `deploy/players.env`.
+2. In another terminal, build and serve the web client, unless it is already running:
 
-In another terminal, start the frontend, or leave the existing frontend running:
+   ```sh
+   deno task --cwd web build
+   deno task --cwd web preview
+   ```
 
-```sh
-deno task --cwd web dev
-```
+3. Open the address that the last command prints.
 
-Open the frontend URL printed by Vite. Its default proxy forwards `/api` requests
-and WebSockets to the backend on port 5080. All clients must use the same backend
-to share the world. Existing saves and checkpoints continue to use the configured
-save directory; enabling authenticated access does not create a separate world.
+The server continues the world it had before. Setting keys does not create a separate one.
+
+These keys are for local testing only. For a real server, use long random keys and keep them
+in the server's configuration, as the [deployment guide](deployment.md#invited-players)
+describes.
+
+The `FreeTrainOnline__Participants__<index>__` settings follow these rules:
+
+- `Id` is the player's name in the game: up to 64 letters, digits and hyphens. Each player
+  needs a different one. `operator-1` is reserved for the owner key.
+- `Role` is `owner`, `operator` or `observer`.
+- `Secret` is the access key. Each player needs a different one.
+- You can add up to 32 players. By default, 32 can be connected at once. To change that, set
+  `FreeTrainOnline__Network__MaximumPeers` to a number from 2 to 256.
+
+The server does not start if a setting breaks these rules.
 
 ## Sign in from separate browsers
 
-Restarting the backend invalidates existing login cookies. Reload each browser
-and enter a key in the **Operator access key** field. Despite that field's label,
-it accepts the configured keys for all three roles.
+Open the game in three browsers. In each one, type a key under **Enter access key to join
+game** and choose **Connect**.
 
-| Browser/session | Access key | Participant ID | Expected role |
+| Browser | Access key | Player | Role |
 | --- | --- | --- | --- |
 | Firefox | `owner-test` | `operator-1` | Owner |
 | Chrome | `operator-test` | `builder` | Operator |
-| Private/incognito window | `observer-test` | `viewer` | Observer |
+| Private window | `observer-test` | `viewer` | Observer |
 
-The role appears beside **Reconnect** and the connection status. **Leave game**
-ends the current login, disconnects its socket, releases its train control and
-returns to the sign-in form. Other participants remain connected. Labels are
-localized when the UI language is Japanese.
+The players button at the right end of the top bar shows how many players are connected. It
+opens the **Session** panel, which lists everyone with their role and marks you with
+**(you)**.
 
-Each participant supports one active socket. Signing in with the same key in two
-clients gives them the same identity; the second client shows **Already connected
-elsewhere** and joins by itself when the first one disconnects. **Log out** there
-returns to the sign-in form to enter another key. Use separate configured identities for simultaneous clients. Private
-windows may share cookies with other private windows in the same browser, so use
-separate browsers or profiles when more independent identities are needed.
+Each key is one player with one connection. If you use a key that is already connected, the
+page shows **Already connected elsewhere** and joins by itself when the other connection
+ends. To use another key instead, choose **Log out**.
+
+Private windows of one browser may share cookies with each other. Use separate browsers or
+browser profiles if you need more players.
 
 ## Expected permissions and shared behavior
 
 | Action | Owner | Operator | Observer |
 | --- | --- | --- | --- |
-| Inspect the map and receive shared updates | Yes | Yes | Yes |
-| Run/pause/step, rename stations, build/remove track | Yes | Yes | No |
-| Acquire train control and change controller/send manual input | Yes | Yes | No |
-| Write or delete save slots, or replace the world by loading/uploading | Yes | No | No |
+| Look around, inspect objects, see every change as it happens | Yes | Yes | Yes |
+| Change their own display, sound and language settings | Yes | Yes | Yes |
+| **Run** and **Pause**, or step one minute while paused | Yes | Yes | No |
+| Build, remove, change terrain, trade land and rename stations | Yes | Yes | No |
+| Buy, place and group trains, and edit their diagrams | Yes | Yes | No |
+| Use the bank and stock market, and trade subsidiaries | Yes | Yes | No |
+| Choose the game speed | Yes | No | No |
+| Change **World information**, **City growth parameters**, **Bankruptcy** and **Default departure bell** | Yes | No | No |
+| Turn **Map authoring mode** on or off | Yes | No | No |
+| Save, load, export, import and delete games, and create a **New world** | Yes | No | No |
 
-The current browser disables the whole save panel for Operators and Observers.
-The API permits authenticated participants to list saves and download the running
-game; downloading a stored save, writing saves and replacing the world require
-Owner authority.
+The server checks the role for every change, whatever the browser shows. Operators and
+Observers can open **Open and save** and **New world**, but the controls there are disabled.
 
-Train control requires an exclusive five-second lease, including for Owners.
-Successful manual input renews the lease. **Take control** acquires or renews it;
-**Release control**, disconnect or expiry makes the train available to another
-participant. The inspector shows the current holder.
+Everyone shares one clock, one set of funds and one company:
+
+- **Trains** follow their diagrams. Any Owner or Operator can change any train or diagram.
+- **Changes** are applied one at a time. If someone else changed the same thing first, the
+  game asks you to review it and try again.
+- **Time** keeps running while players use tools, open panels or switch to another tab. Only
+  **Pause** stops it for everyone.
+- **Loading or importing a game, or creating a new world,** replaces the world for everyone.
+  The new one starts paused. The current game is stopped while another one loads, and
+  continues if that fails or is cancelled.
+- **When the last Owner or Operator disconnects**, the server waits one second, then pauses
+  and saves. An Observer alone does not keep the game running. The game stays paused until an
+  Owner or Operator chooses **Run**.
 
 For a quick manual check:
 
-1. Rename the station as Owner and confirm that Operator and Observer see the
-   same committed name. Operator can also rename; Observer's mutation controls
-   should be disabled.
-2. Take train control as Owner, then immediately try **Take control** as Operator
-   while the lease is valid. Expect a message that another participant controls
-   the train. Release it as Owner, then acquire it as Operator.
-3. Run the game as Owner or Operator. Select a construction tool or hide another
-   browser tab and confirm that shared time continues. Use **Pause** explicitly
-   when needed.
-4. Refresh one client. It should retain its authenticated identity and recover
-   confirmed world state. Train control must be reacquired after disconnect.
-5. Close all Owner/Operator clients while leaving Observer connected. The game
-   should pause after the default one-second disconnect grace. Observer alone
-   does not keep unattended simulation running.
+1. Open the **Session** panel in each browser. All three should list the same three players
+   with the right roles.
+2. As Operator, lay some track with **Railway → Lay track**. It should appear in the other
+   two browsers, and the funds should fall in all three. The construction tools should be
+   disabled for the Observer.
+3. As Owner, build a station with **Railway → Build station**, select it on the map and
+   change its **Station name**. The Operator and Observer should see the new name when they
+   select the station. The Operator can change the name too; the Observer cannot.
+4. As Operator, choose **Run**. The clock should run in all three browsers, and keep running
+   when you choose a tool or hide a tab. In the speed menu beside **Pause**, the Operator
+   should be able to choose only **Pause** and the current speed, and the Owner every speed.
+5. Open **Game → Open and save** in each browser. Only the Owner should be able to use it.
+6. Reload one browser. It should return to the same world as the same player, without asking
+   for a key.
+7. With the game running, close the Owner's and Operator's browsers. The Observer should see
+   the game pause after about a second.
 
 ## Change roles or return to automatic local access
 
-To change an identity's role, edit its `FreeTrainOnline__Participants__<index>__Role`
-setting to `owner`, `operator` or `observer`, then restart the backend. Reload
-clients and sign in again. Additional identities need distinct IDs and keys;
-`operator-1` is reserved for the main owner key.
+**To change a player's role,** change their `Role` setting and restart the server. The world
+is saved first and comes back paused. A restart signs everyone out, so each player enters
+their key again.
 
-To sign in with a different key without restarting the server, click **Leave
-game**, enter the other key and click **Connect**. The old login credential is
-revoked on the server, so copying or restoring its cookie cannot reuse it. The
-configured access keys remain valid for signing in again. Tabs sharing the same
-login cookie are signed out together.
+**To sign in with another key,** choose **Game → Leave game**, enter the other key and choose
+**Connect**. Leaving signs out every tab that shares the same cookies. Other players stay
+connected, and everything you built remains. If the page shows **Leave not confirmed**,
+choose **Retry leave**.
 
-After leaving, refreshing the browser keeps it at sign-in. In automatic local
-mode, the form explains that you can leave the key blank and click **Connect** to
-join as a new local Owner. When the main owner key is configured, a valid key is
-required. If leaving cannot be confirmed, the displayed world is cleared and
-**Leave game** remains available to retry.
+After you leave, the page stays at the sign-in form, also when you reload it. In default
+local mode you can leave the key blank and choose **Connect** to join as a new Owner.
 
-Leaving preserves the shared world and changes already committed by the server.
-The existing last-operator disconnect policy still pauses/checkpoints after its
-grace period. Login sessions expire after eight hours or a server restart. The
-server retains at most 1,024 unexpired login credentials; expired sessions are
-pruned, and leaving frees that login's capacity immediately.
+A sign-in lasts for eight hours, or until the server restarts. The same key then works again.
 
-To restore automatic local Owner access, stop the configured backend and restart
-it with the owner key and additional participant settings removed. The inline
-environment assignments in the example apply only to that launch; if those
-settings were exported separately or put in a configuration file, remove them
-there as well.
+**To return to automatic local access,** stop the server and start it without the owner key
+and the `Participants` settings. In the example above they apply to that one command only. If
+you exported them or put them in a configuration file, remove them there.
 
-If all clients still show Owner, verify that the active backend was restarted
-with `FreeTrainOnline__OperatorSecret` set and that the frontend points to that backend.
-If a second tab keeps reconnecting, check whether another tab uses the same
-participant. The access endpoint allows ten sign-in attempts per minute across
-the server; after HTTP 429, wait for that window to reset before retrying.
+### If something does not work
+
+- **Everyone is still an Owner:** the server was started without
+  `FreeTrainOnline__OperatorSecret`, or the web client is connected to another server.
+- **Already connected elsewhere:** another tab, browser or device uses the same key.
+- **Access failed with the right key:** the server allows ten sign-in attempts per minute
+  from one address, and successful ones count too. All browsers on one computer share that
+  limit when they use the web client above. Wait a minute and try again.
