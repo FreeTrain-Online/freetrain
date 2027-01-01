@@ -4,8 +4,8 @@
  // construction progress have their own rows in the inspector. P8-10 adds the
  // company's subsidiary status (SubsidiaryCompany.isOwned, on sale) and its
  // current market price (評価額), which can differ from Entity.isOwned for a
- // half-voxel owner (ECON-D008). P8-19: a named stadium shows its own name
- // (StadiumStructure.name); an unnamed one the localized contribution name (ECON-D029).
+ // half-voxel owner (ECON-D008). A stadium shows its catalog name like any other
+ // building, unlike StadiumStructure.name; its own name is in StadiumProperties.
  import {messages,type Locale} from './lib/localization.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
  import {catalogHasPack} from './lib/catalog-index.ts';
@@ -13,7 +13,7 @@
  import type {CityStructure} from './generated/contracts.ts';
  import type {CompanyStatus} from './lib/subsidiary-market.ts';
  import {formatMoney} from './lib/account-report.ts';
- let {building,company,locale,name:ownName}:{building:Pick<CityStructure,'definition'|'owned'|'height'>&{construction:readonly unknown[]};company?:CompanyStatus;locale:Locale;name?:string}=$props();
+ let {building,company,locale}:{building:Pick<CityStructure,'definition'|'owned'|'height'>&{construction:readonly unknown[]};company?:CompanyStatus;locale:Locale}=$props();
  const text=$derived(messages[locale]);
  let name=$state<string>();
  $effect(()=>{
@@ -23,7 +23,7 @@
  });
 </script>
 <dl class="details" data-testid="city-owner-information">
- <div><dt>{ownName === undefined ? text.catalogName : text.cityBuildingName}</dt><dd data-testid="city-building-name">{building.construction.length?`${text.cityConstructionSite} · `:''}{ownName??name??building.definition.contributionId}</dd></div>
+ <div><dt>{text.catalogName}</dt><dd data-testid="city-building-name">{building.construction.length?`${text.cityConstructionSite} · `:''}{name??building.definition.contributionId}</dd></div>
  <div><dt>{text.height}</dt><dd data-testid="city-height">{building.height}</dd></div>
  <div><dt>{text.cityOwnership}</dt><dd data-testid="city-ownership" data-owned={building.owned}>{building.owned?text.cityOwnedByCompany:building.construction.length?text.cityUnownedSite:text.cityUnowned}</dd></div>
  {#if company}

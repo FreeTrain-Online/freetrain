@@ -47,7 +47,7 @@ test('P8-19 stadium properties: EN Owner and JA narrow Operator rename, reinforc
   await operator.goto('/');await ready(operator,'ja');await observer.goto('/');await ready(observer);
   await operatorSession.ready();await observerSession.ready();
 
-  // EN Owner: the dialog in source order; unnamed shows the contribution name (ECON-D029).
+  // EN Owner: the dialog in source order; the building row shows the contribution name.
   await inspectStadium(page,'en',false);
   await expect(page.getByTestId('city-building-name')).toHaveText('Soccer stadium');
   await expect(page.getByTestId('stadium-name')).toHaveValue('');await expect(page.getByTestId('stadium-team')).toHaveValue('');
@@ -98,14 +98,15 @@ test('P8-19 stadium properties: EN Owner and JA narrow Operator rename, reinforc
   expect(cash-BigInt((await snapshot(page)).cash)).toBe(10_000_000n);
   await page.getByTestId('stadium-ok').click();
   await expect(page.getByTestId('stadium-names-status')).toHaveText(en.stadiumNamesApplied);
-  await expect(page.getByTestId('city-building-name')).toHaveText('Riverside Park');
+  // The stadium's own name never replaces the contribution name.
+  await expect(page.getByTestId('city-building-name')).toHaveText('Soccer stadium');
   await assertExact([(await stadium(page)).stadiumName,(await stadium(page)).teamName],['Riverside Park','Riverside FC'],'trimmed names');
   expect(BigInt((await snapshot(page)).cash)).toBe(cash-10_000_000n);
 
   // The Operator's draft was edited from the unnamed stadium: stale until Cancel.
   await expect(operator.getByTestId('stadium-names-status')).toHaveText(ja.stadiumNamesStale);
   await expect(operator.getByTestId('stadium-ok')).toBeDisabled();
-  await expect(operator.getByTestId('city-building-name')).toHaveText('Riverside Park');
+  await expect(operator.getByTestId('city-building-name')).toHaveText('サッカースタジアム');
   await operator.screenshot({path:evidence('stadium-properties-ja-stale')});
   await operator.getByTestId('stadium-cancel').click();
   await expect(operator.getByTestId('stadium-name')).toHaveValue('Riverside Park');await expect(operator.getByTestId('stadium-team')).toHaveValue('Riverside FC');

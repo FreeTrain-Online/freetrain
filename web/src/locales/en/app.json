@@ -1437,7 +1437,6 @@
   "cityOwnedByCompany": "Your railway company",
   "cityUnowned": "None (city building; development may rebuild it)",
   "cityConstructionSite": "Construction site",
-  "cityBuildingName": "Building",
   "cityUnownedSite": "None (construction sites are never rebuilt by development)",
   "accountSummary": "Sales report",
   "accountCash": "Funds",

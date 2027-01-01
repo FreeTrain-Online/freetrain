@@ -912,7 +912,7 @@
           {:else if station}
             {@render objectName(text.stationName, 120)}
           {:else if cityBuilding}
-            <CityOwnerInformation building={cityBuilding} company={companyStatus(read,cityBuilding.id)} locale={view.locale} name={cityStadium?.stadiumName??undefined}/>
+            <CityOwnerInformation building={cityBuilding} company={companyStatus(read,cityBuilding.id)} locale={view.locale}/>
             {#if cityStadium}{#key `${read!.worldEpoch}/${cityStadium.ownerId}`}<StadiumProperties bind:this={stadiumProperties} {model} {view} id={cityStadium.ownerId} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{stadiumDirty=dirty;stadiumCanApply=canApply;stadiumDraft=draft;}}/>{/key}{/if}
             <CityPopulation {model} {view} id={cityBuilding.id}/>
             {#if cityBuilding.construction.length}<p data-testid="city-progress">{text.cityProgress}: {cityBuilding.construction.reduce((sum,v)=>sum+v.cell.state,0)}/{4*cityBuilding.construction.length}</p>{/if}

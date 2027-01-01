@@ -1437,7 +1437,6 @@
   "cityOwnedByCompany": "自社",
   "cityUnowned": "なし（都市の建物。発展で建て替えられることがあります）",
   "cityConstructionSite": "建設現場",
-  "cityBuildingName": "建物",
   "cityUnownedSite": "なし（建設現場は発展で建て替えられません）",
   "accountSummary": "売上情報",
   "accountCash": "資金",
