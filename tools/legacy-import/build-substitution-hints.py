@@ -36,6 +36,45 @@ OBJECTS = {'commercial', 'varHeightBuilding', 'GenericStructure', 'HalfVoxelStru
 SPEEDS = ('slow', 'medium', 'fast', 'superb')
 JAPANESE = re.compile('[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]')
 
+# Curated fallback hints for historical or separately distributed plugins not present in the
+# pinned archives above (applied via setdefault, so any live manifest in --additional-root or
+# --extra-root takes precedence).
+CURATED_HINTS = {
+    'trains': {
+        # Horitake (horitake11): Horitake Railway (Fictional)
+        '{607DACC8-4508-45A5-806D-61AE0EE0AADB}': [1, 10000000, 400, 'ホリタケ鉄道 １０００型 基本', 'Horitake Railway 1000 Series Standard'],
+        '{6A85196A-7702-4CDD-83F8-E559FDAC6100}': [1, 10000000, 400, 'ホリタケ鉄道 １０００型 帯あり', 'Horitake Railway 1000 Series With Stripe'],
+        '{A31A4C0E-A612-4A32-B2B4-C24906D775DB}': [2, 15500000, 400, 'ホリタケ鉄道 １１０００型 基本', 'Horitake Railway 11000 Series Standard'],
+        '{AAAE48D8-FC0B-45C6-BBB5-D5FF32EE89D3}': [2, 15000000, 400, 'ホリタケ鉄道 １００００型 基本', 'Horitake Railway 10000 Series Standard'],
+    },
+    'objects': {
+        # Horitake (horitake7 / snowmanset.zip): Snowman Set
+        '{12CA8CE9-7D92-44CA-BB96-47C4A60A831}': ['5031', '', 2000000, 2, 2, 4, 4, '雪だるま 1', 'Snowman Plain'],
+        '{12CA8CE9-7D92-44CA-BB96-47C4A60A835}': ['5031', '', 2000000, 2, 2, 4, 4, '雪だるま 3', 'Snowman With Hat and Buttons'],
+        '{12CA8CE9-7D92-44CA-BB96-47C4A60A839}': ['5031', '', 2000000, 2, 2, 4, 4, '雪だるま 標準', 'Snowman Standard (With Hat)'],
+        '{12CA8CE9-7D92-44CA-BB96-47C4A60A83TDR}': ['5031', '', 2000000, 2, 2, 4, 4, '雪だるま 4', 'Snowman With Buttons'],
+        # Hermes / 白川郷の人 (pre-2009 standalone Gassho-zukuri house, predecessor of gassho.Hermes)
+        '{1CDCD81D-8368-4CBC-HERM-0F1FDBD1E996}': ['0101', 'Residential', 500000, 1, 1, 1, 1, '合掌造り', 'Gassho-zukuri House'],
+        # Horitake (horitake12): Shop-Houses
+        '{55FFDE0B-C94E-40AE-996D-EBC0C0942B4F}': ['1001,0101,4001', 'Residential', 500000, 1, 1, 1, 1, '店舗付き住宅', 'Shop-Houses'],
+        # Horitake (horitake8 / horitake9 / horitake10): Simple Station Buildings (Brown / Green / Blue)
+        '{6D9891CA-FA39-48DE-B271-6AE312DEDF}': ['80', '', 7000000, 1, 1, 1, 1, '青色の駅舎 (3)', 'Blue Station Building (3)'],
+        '{6D9891CA-FA39-48DE-B271-6AE312DEDF9}': ['80', '', 7000000, 1, 1, 1, 1, '緑色の駅舎 (3)', 'Green Station Building (3)'],
+        '{6D9891CA-FA39-48DE-B271-6AE312DEDF9B}': ['80', '', 7000000, 1, 1, 1, 1, '茶色の駅舎 (3)', 'Brown Station Building (3)'],
+        '{8A3F6CB3-6B06-49C4-848C-3982D74BB3}': ['80', '', 7000000, 1, 1, 1, 1, '青色の駅舎 (2)', 'Blue Station Building (2)'],
+        '{8A3F6CB3-6B06-49C4-848C-3982D74BB3D}': ['80', '', 7000000, 1, 1, 1, 1, '緑色の駅舎 (2)', 'Green Station Building (2)'],
+        '{8A3F6CB3-6B06-49C4-848C-3982D74BB3D1}': ['80', '', 7000000, 1, 1, 1, 1, '茶色の駅舎 (2)', 'Brown Station Building (2)'],
+        '{97AC9A93-225D-421C-842B-51E70525A}': ['80', '', 7000000, 1, 1, 1, 1, '青色の駅舎 (4)', 'Blue Station Building (4)'],
+        '{97AC9A93-225D-421C-842B-51E70525AB9}': ['80', '', 7000000, 1, 1, 1, 1, '緑色の駅舎 (4)', 'Green Station Building (4)'],
+        '{97AC9A93-225D-421C-842B-51E70525AB94}': ['80', '', 7000000, 1, 1, 1, 1, '茶色の駅舎 (4)', 'Brown Station Building (4)'],
+        '{DB312B67-7C80-4C60-B252-7FAE4D3745}': ['80', '', 7000000, 1, 1, 1, 1, '青色の駅舎 (1)', 'Blue Station Building (1)'],
+        '{DB312B67-7C80-4C60-B252-7FAE4D37458}': ['80', '', 7000000, 1, 1, 1, 1, '緑色の駅舎 (1)', 'Green Station Building (1)'],
+        '{DB312B67-7C80-4C60-B252-7FAE4D374583}': ['80', '', 7000000, 1, 1, 1, 1, '茶色の駅舎 (1)', 'Brown Station Building (1)'],
+        # Horitake (horitake.HM / HM.zip): Haunted Mansion (TDR 25th Anniversary)
+        '{A92EF375-E1DF-4E0C-BB77-B206A7F7DC}': ['5031', 'LeisureLand', 100000000, 2, 2, 3, 3, 'ホーンテッド・マンション', 'Haunted Mansion'],
+    },
+}
+
 
 def text(node, tag):
     return re.sub(r'\s+', ' ', node.findtext(tag) or '').strip()
@@ -107,6 +146,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--check', action='store_true', help='verify only; write nothing')
     parser.add_argument('--additional-root', required=True)
+    parser.add_argument('--extra-root', action='append', default=[],
+                        help='additional plugin-set root (e.g. NoveltyPluginSet); may be repeated')
     parser.add_argument('--releases-root', required=True)
     parser.add_argument('--freetrain-se-root', required=True)
     args = parser.parse_args()
@@ -119,6 +160,8 @@ def main():
     def sources():
         yield from directory_manifests(ROOT / 'plugins')
         yield from directory_manifests(Path(args.additional_root).expanduser() / 'plugins')
+        for extra in args.extra_root:
+            yield from directory_manifests(Path(extra).expanduser() / 'plugins')
         for historical in (packages, se):
             for _, _, _, directory, data, read_relative in reversed(historical.result()[1]):
                 yield directory, data, read_relative
@@ -137,6 +180,10 @@ def main():
             unread += 1
             continue
         for table, identifier, row in rows(root):
+            tables[table].setdefault(identifier, row)
+
+    for table, curated in CURATED_HINTS.items():
+        for identifier, row in curated.items():
             tables[table].setdefault(identifier, row)
 
     lines = ['{', '"generatedBy": "tools/legacy-import/build-substitution-hints.py",']
