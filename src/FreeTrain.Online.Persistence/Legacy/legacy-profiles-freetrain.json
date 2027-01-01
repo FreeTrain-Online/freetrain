@@ -433,6 +433,53 @@
     }
    ]
   },
+  "freetrain.world.soccerstadium.Game": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["opponent", "class", "freetrain.world.soccerstadium.OpponentTeam"],
+      ["date", "class", "freetrain.world.Time"],
+      ["stadium", "class", "freetrain.world.soccerstadium.StadiumStructure"],
+      ["_score", "string"],
+      ["_audience", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.soccerstadium.OpponentTeam": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["name", "string"],
+      ["strength", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.soccerstadium.StadiumStructure": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "evidence": "sample",
+     "members": [
+      ["_strength", "p", 8],
+      ["_popularity", "p", 8],
+      ["stadiumName", "string"],
+      ["teamName", "string"],
+      ["futureGames", "class", "System.Collections.ArrayList"],
+      ["pastGames", "class", "System.Collections.ArrayList"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PopulatedStructure+stationListener", "class", "freetrain.world.structs.StationListenerImpl"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
   "freetrain.world.structs.VarHeightBuilding": {
    "assembly": "FreeTrain.Core",
    "variants": [

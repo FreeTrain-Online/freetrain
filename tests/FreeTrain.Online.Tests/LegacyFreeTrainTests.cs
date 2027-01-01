@@ -19,6 +19,8 @@ public sealed class LegacyFreeTrainTests
     private const string Horitake = "tmp/堀竹鉄道株式会社.ftgt";
     // Not in the repository: a map of FreeTrain Ex's signal test build of March 2008.
     private const string Signals = "tmp/新信号システム導入マップ.ftgd";
+    // Not in the repository: a FreeTrain Ex save with a FreeTrain 1.0 SoccerStadium.
+    private const string LocalLine = "tmp/田舎のローカル線.ftgd";
     private const string FenceId = "{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0";
 
     private static readonly Lazy<LegacyContributionCatalog> catalog = new(() =>
@@ -475,5 +477,40 @@ public sealed class LegacyFreeTrainTests
         var world = Build(LegacyImportCascade.Apply(model, LegacyContributionResolver.Resolve(model, catalog.Value), definitions.Value));
         Assert.StartsWith("mountain voxel off ground level", Assert.Single(world.Notes, n => n.SourceId == slope).Detail);
         Assert.Empty(world.State!.World.City!.State.Fences);
+    }
+
+    [Fact]
+    public void FreeTrain10StadiumLayoutsHaveExactAdapterRules()
+    {
+        var table = LegacyProfileTable.FreeTrain;
+        foreach (var type in new[] { "freetrain.world.soccerstadium.StadiumStructure", "freetrain.world.soccerstadium.Game", "freetrain.world.soccerstadium.OpponentTeam" })
+        {
+            var layouts = table.Layouts[type];
+            var stable = layouts.Stable!;
+            var ft = Assert.Single(layouts.Variants, v => v.Profiles.Contains("freetrain-1.0"));
+            LegacyLayoutAdapters.Verify(table.Rules, type, ft, stable);
+        }
+    }
+
+    [LegacySampleFact(LocalLine)]
+    public void TheLocalLineMapWithStadiumConvertsWithObjectSubstitution()
+    {
+        var bytes = File.ReadAllBytes(PathOf(LocalLine));
+        var substitutes = new LegacySubstitutes(new(Objects: true), catalog.Value, RailwayProfiles.Bundled);
+        var analysis = LegacyImportAnalysis.Run(bytes, Path.GetFileName(LocalLine), catalog.Value, definitions.Value, substitutes: substitutes);
+        Assert.True(analysis.Plan.Valid, string.Join("; ", analysis.Plan.Violations));
+        var built = Build(analysis.Plan);
+        var session = built.State!;
+        var stadium = Assert.Single(session.World.Economy!.State.Stadiums);
+        Assert.Equal(("銅砂田奈スタジアム　AKASATANASUTAZIAMU", "銅砂田奈", 40000), (stadium.StadiumName, stadium.TeamName, stadium.Capacity));
+        Assert.Equal((100, 98, 14, 8), (stadium.Strength, stadium.Popularity, stadium.Games.Length, stadium.Past.Length));
+        Assert.Equal(607162L, stadium.DecayCallback!.DueMinute);
+        Assert.NotNull(stadium.NewYearCallback);
+        var listener = Assert.Single(session.World.Stations!.Listeners, l => l.ProviderId == stadium.OwnerId);
+        Assert.NotEmpty(listener.Stations);
+        // Advance through the next scheduled stadium game (minute 588840) and its audience return.
+        while (session.Clock.Capture().AbsoluteMinute <= 588840 + StadiumState.ReturnEndDelay) session.AdvanceOneMinute();
+        var after = Assert.Single(session.World.Economy!.State.Stadiums);
+        Assert.Equal(1, after.Matches);
     }
 }

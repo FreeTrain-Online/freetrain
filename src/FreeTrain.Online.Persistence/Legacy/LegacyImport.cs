@@ -458,9 +458,12 @@ public static class LegacyImport
             _ => LegacyValue.Null,
         };
 
-        /// <summary>The two [OnDeserialized] repairs of TransactionHistory (IMPORT-F10).</summary>
+        /// <summary>The two [OnDeserialized] repairs of TransactionHistory (IMPORT-F10), and moving FreeTrain 1.0's
+        /// PopulatedStructure+stationListener to StadiumStructure.specialstationListener.</summary>
         private LegacyValue Repair(int ownerId, LegacyClass owner, string member)
         {
+            if (owner.TypeName == "freetrain.world.soccerstadium.StadiumStructure" && member == "specialstationListener")
+                return owner.Values("PopulatedStructure+stationListener").FirstOrDefault();
             var id = nextSynthetic++;
             counters.Synthetic++;
             if (LegacyLayoutAdapters.RecorderArrays.TryGetValue(member, out var length))

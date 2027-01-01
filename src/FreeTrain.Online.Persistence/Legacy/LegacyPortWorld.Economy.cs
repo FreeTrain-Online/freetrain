@@ -175,10 +175,13 @@ public static partial class LegacyPortWorldBuilder
         private ImmutableArray<StadiumState> Stadiums(CityPart city)
         {
             var result = ImmutableArray.CreateBuilder<StadiumState>();
+            var freeTrain10 = w.Profile.Id == LegacyProfileId.FreeTrain10;
             foreach (var s in w.Structures.Where(s => s.Stadium is not null).OrderBy(s => Identities[s.SourceId]))
             {
                 var source = s.Stadium!;
                 var owner = Identities[s.SourceId];
+                var capacity = source.Capacity > 0 || !freeTrain10 ? source.Capacity
+                    : city.Graph!.Profile.Structure(city.Graph.State.Structures.Single(x => x.Id == owner).Definition).Capacity;
                 var ids = source.Games.OrderBy(g => g.SourceId).Select((g, i) => (g.SourceId, Id: (long)i + 1))
                     .ToDictionary(p => p.SourceId, p => p.Id);
                 if (source.FutureGameIds.Concat(source.PastGameIds).Any(id => !ids.ContainsKey(id)))
@@ -189,12 +192,21 @@ public static partial class LegacyPortWorldBuilder
                 {
                     var gameId = ids[g.SourceId];
                     var opponent = Array.FindIndex(StadiumOpponentNames, name => name == g.OpponentName);
-                    if (opponent < 0) opponent = Enumerable.Range(0, StadiumOpponents.All.Length).FirstOrDefault(i =>
-                        StadiumOpponents.All[i].Strength == g.OpponentStrength && StadiumOpponents.All[i].Popularity == g.OpponentPopularity, -1);
-                    if (opponent < 0) throw new ArgumentException($"stadium game {g.SourceId} has an unknown opponent");
-                    if (StadiumOpponents.All[opponent].Strength != g.OpponentStrength ||
-                        StadiumOpponents.All[opponent].Popularity != g.OpponentPopularity)
-                        throw new ArgumentException($"stadium game {g.SourceId} has inconsistent opponent data");
+                    if (freeTrain10 && g.OpponentPopularity == 0)
+                    {
+                        // FreeTrain 1.0 OpponentTeam had no popularity and a smaller 11-team table (including strength 80).
+                        if (opponent < 0) opponent = Enumerable.Range(0, StadiumOpponents.All.Length)
+                            .OrderBy(i => Math.Abs(StadiumOpponents.All[i].Strength - g.OpponentStrength)).First();
+                    }
+                    else
+                    {
+                        if (opponent < 0) opponent = Enumerable.Range(0, StadiumOpponents.All.Length).FirstOrDefault(i =>
+                            StadiumOpponents.All[i].Strength == g.OpponentStrength && StadiumOpponents.All[i].Popularity == g.OpponentPopularity, -1);
+                        if (opponent < 0) throw new ArgumentException($"stadium game {g.SourceId} has an unknown opponent");
+                        if (StadiumOpponents.All[opponent].Strength != g.OpponentStrength ||
+                            StadiumOpponents.All[opponent].Popularity != g.OpponentPopularity)
+                            throw new ArgumentException($"stadium game {g.SourceId} has inconsistent opponent data");
+                    }
                     if (g.OpponentName != StadiumOpponentNames[opponent])
                         Note(LegacyPortNoteKind.UnrepresentedState, g.SourceId, s.BaseLocation, "stadium opponent name is not in the port's source-name table");
                     var play = OneShot(g.SourceId, "freetrain.world.soccerstadium.Game", "onGameDate", EconomyHandlers.GamePlay(owner, gameId));
@@ -208,7 +220,9 @@ public static partial class LegacyPortWorldBuilder
                         if (parts.Length != 2 || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var home) ||
                             !int.TryParse(parts[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var away))
                             throw new ArgumentException($"stadium game {g.SourceId} has an invalid score");
-                        played = new(new(home, away), g.Audience, g.ReturningAudience);
+                        var returning = freeTrain10 && g.ReturningAudience == 0
+                            ? (start is null && end is not null ? g.Audience / 3 : StadiumState.BaseAudience) : g.ReturningAudience;
+                        played = new(new(home, away), g.Audience, returning);
                     }
                     if (played is not null && !past.Contains(g.SourceId) && timeout is null && end is null)
                         continue; // An expired game with no remaining action is not part of the port state.
@@ -217,10 +231,13 @@ public static partial class LegacyPortWorldBuilder
                     games.Add(new(gameId, opponent, g.Date.Minutes, played, play, timeout, start, end));
                 }
                 var decay = Repeated(source.RepeatHandle, EconomyHandlers.StadiumDecay(owner), StadiumState.DecayInterval)
+                    ?? TimersOf(s.SourceId, "onClock").Select(t => RepeatedById(t.SourceId, EconomyHandlers.StadiumDecay(owner), StadiumState.DecayInterval)).FirstOrDefault(a => a is not null)
                     ?? throw new ArgumentException($"stadium {s.SourceId} has no decay callback");
                 var newYear = OneShot(s.SourceId, "freetrain.world.soccerstadium.StadiumStructure", "onNewYear", EconomyHandlers.StadiumNewYear(owner))
-                    ?? throw new ArgumentException($"stadium {s.SourceId} has no new-year callback");
-                result.Add(new(owner, source.StadiumName, source.TeamName, source.Capacity,
+                    ?? (freeTrain10 ? Register(EconomyHandlers.StadiumNewYear(owner), now + ((13 - new GameTime(now).Month) * 30 + 5) * GameTime.Day, 0, s.SourceId,
+                        "FreeTrain 1.0 stadium had no new-year callback")
+                    : throw new ArgumentException($"stadium {s.SourceId} has no new-year callback"));
+                result.Add(new(owner, source.StadiumName, source.TeamName, capacity,
                     source.Strength, source.Popularity, source.Matches, source.Wins, source.Draws,
                     source.Base, source.Entering, games.ToImmutable(),
                     source.PastGameIds.Select(id => ids[id]).ToImmutableArray(), ids.Count + 1, decay, newYear));

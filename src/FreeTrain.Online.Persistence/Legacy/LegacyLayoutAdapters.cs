@@ -66,6 +66,14 @@ internal static class LegacyLayoutAdapters
         ["freetrain.world.rail.Train"] = [("boughtThisTrain", Rule.Default), ("_forwarding", Rule.Default)],
         // Int32 → Int64, as finalPrice: ExAV widened the land values.
         ["freetrain.world.development.ULV"] = [("landValue", Rule.Widen), ("entityValue", Rule.Widen)],
+        // FreeTrain 1.0 soccer stadium: derived from PopulatedStructure (ordinary stationListener, no
+        // capacity, no PopulationImpl, no annual counters, no repeatHandler, no returning audience, no opponent popularity).
+        ["freetrain.world.soccerstadium.Game"] = [("_returingAudience", Rule.Default)],
+        ["freetrain.world.soccerstadium.OpponentTeam"] = [("popularity", Rule.Default)],
+        ["freetrain.world.soccerstadium.StadiumStructure"] =
+            [("_maches", Rule.Default), ("_wins", Rule.Default), ("_draws", Rule.Default),
+             ("specialstationListener", Rule.Repair), ("_population", Rule.Default), ("capacity", Rule.Default),
+             ("repeatHandler", Rule.Default), ("PopulatedStructure+stationListener", Rule.Drop)],
     };
 
     /// <summary>The summary view each repaired TransactionHistory member holds.</summary>

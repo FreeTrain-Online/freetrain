@@ -888,13 +888,14 @@ public static class LegacyWorldMapper
                     new(Long(Object(game, "date"), "currentTime")), String(game, "_score"), (int)Long(game, "_audience"),
                     (int)Long(game, "_returingAudience")));
             }
-            var population = Object(c, "_population");
+            var population = Object(c, "_population", optional: true);
             return new(String(c, "stadiumName"), String(c, "teamName"), (int)Long(c, "_strength"), (int)Long(c, "_popularity"), (int)Long(c, "_maches"),
                 (int)Long(c, "_wins"), (int)Long(c, "_draws"), (int)Long(c, "capacity"), future, past,
                 Ref(c, "_population", optional: true), listener, Handle(c, "repeatHandler"))
             {
-                Games = games, Base = (int)Long(population, "_populs"),
-                Entering = (int)Long(population, "_enters"),
+                Games = games,
+                Base = population is not null ? (int)Long(population, "_populs") : 10,
+                Entering = population is not null ? (int)Long(population, "_enters") : 10,
             };
         }
 
