@@ -383,7 +383,7 @@ ignores `codebase`.
 | `GenericStructure` | Fixed-size or variable-height building | Preferred for new buildings where applicable. See [GenericStructure buildings](#genericstructure-buildings). |
 | `commercial` | Fixed-size building | `<size>`, `<height>`, 3D `<sprite>`. |
 | `varHeightBuilding` | Building with stacked floors | `<pictures>` with `<top>` and `<bottom>`, `<minHeight>`/`<maxHeight>`. |
-| `HalfVoxelStructure` | Half-tile building | Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
+| `HalfVoxelStructure` | Half-tile building | See [Half-tile patterns](#half-tile-patterns). Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
 | `station` | Station building | Same sprite model as `commercial`. |
 | `railStationary` | Rail accessory or pier | Same sprite model as `commercial`. |
 | `railSignal` | Signal | `<side>` left or right. Stops trains only when their diagram says so. |
@@ -436,6 +436,25 @@ Osaka Castle groups two sprite variants under one contribution.
 - When converting a published `commercial` or `varHeightBuilding`, account
   for the old contribution IDs used in saves.
   [Save compatibility and plugin IDs](developer/save-content-compatibility.md)
+
+### Half-tile patterns
+
+A `HalfVoxelStructure` fills half a voxel. Each `<pattern>` in its `<sprite>`
+gives the picture for one facing:
+
+| Attribute | Value |
+| --- | --- |
+| `direction` | The way the building faces: `north`, `east`, `south` or `west`. |
+| `side` | The half of the voxel the picture is for. `fore` is the half nearer the viewer, lower on the screen. `back` is the half behind it. `either` uses the same picture for both, and is the default. |
+| `origin` | Top-left corner of the crop in the sheet. The crop is 24 pixels wide and 8 + 16 × `<height>` pixels tall. |
+
+`side` is not the front of the building: that is `direction`. Any other value,
+such as `front`, is an error. If the two halves need different pictures, write
+one `fore` and one `back` pattern for the same `direction`.
+
+For colour variants, put `<map from="0,0,*" to="{COLORLIB-PASTEL}" />` in the
+`<sprite>`. `to` is the ID of a colour library and gives one variant per
+colour. The `*` marks the channel to recolour: red, green or blue.
 
 ### Diagonal road sheet
 
@@ -609,7 +628,7 @@ porting a desktop plugin.
 | Images | Bundled sprite sheets use BMP. | Use 8-bit RGB PNG for authored sprites. Preserve the top-left colour key and night markers when converting the artwork. |
 | Code | `<class name codebase>`, `<implementation>` and factory contributions can load .NET DLLs. | Contribution types and class names select built-in handlers. Port missing behaviour in the game and remove dependencies on retired libraries. |
 | Categories | `lib.generic` reads `<category>` with `byid` or `byname` inside the `<structure>` of `GenericStructure`. | Put `<category byid="…"/>` directly under the contribution. The loader requires it for 15 types and rejects unknown IDs. `hide` is optional. |
-| Validation | Some declarations can fall back to defaults. | Missing or cyclic dependencies, duplicate IDs, ambiguous paths, path escapes and stale translations fail validation. |
+| Validation | Some declarations can fall back to defaults. A half-tile pattern with an unknown `side` is not drawn. | Unknown `side` and `triprange` values fail validation. Missing or cyclic dependencies, duplicate IDs, ambiguous paths, path escapes and stale translations fail validation. |
 | Music | The desktop player plays MIDI. | MIDI references are kept as source data. For playback, point `<href metadata="…">` directly at an Ogg Opus recording with matching loop metadata. |
 | Bells | WAV. | Use PCM WAV via `<sound href="…"/>`. |
 | Picture overrides | Seasons inherit spring. Only the first child override can be the night image. | The same ordering and inheritance apply. |

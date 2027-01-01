@@ -179,9 +179,13 @@ halfVoxelContribution =
 halfVoxelSpriteBody =
   ( pictureElement
   & element spriteType { spriteTypeBody }?
+  # One variant per color of the ColorLibrary contribution whose ID is in "to"
+  & element map { attribute from { hueStarText }, attribute to { nonEmptyText } }?
+  # side is the half of the voxel the picture is for: "fore" is nearer the viewer, "back" is behind it.
+  # Omitted means "either".
   & element pattern {
       attribute direction { "north" | "east" | "south" | "west" },
-      attribute side { "front" | "back" | "either" }?,
+      attribute side { "fore" | "back" | "either" }?,
       attribute origin { pairText },
       attribute height { xsd:integer }?
     }+
@@ -281,10 +285,14 @@ roadContribution =
     contributionId,
     ( element name { text }?
     & element description { text }?
+    # Type, Sidewalk and CarLanes are read only when name, sidewalk or lanes is missing
     & element style {
         attribute name { text }?,
+        attribute Type { text }?,
         attribute sidewalk { text }?,
+        attribute Sidewalk { text }?,
         attribute lanes { xsd:integer }?,
+        attribute CarLanes { xsd:integer }?,
         attribute corners { "round" | "straight" }?
       }?
     & element diagonal { attribute junctions { "plain" | "shaped" }?, pictureElement }?
@@ -670,8 +678,9 @@ pairText = xsd:token { pattern = "[\-+]?[0-9]+ ?, ?[\-+]?[0-9]+" }
 rgbText = xsd:token { pattern = "[0-9]{1,3} ?, ?[0-9]{1,3} ?, ?[0-9]{1,3}" }
 # The channel a hueTransform replaces: "*" in its place ("*,0,0" is red), or its name in any case
 hueMaskText =
-  xsd:token { pattern = "[*],[^,]*,[^,]*|[^,]*,[*],[^,]*|[^,]*,[^,]*,[*]" }
+  hueStarText
   | xsd:token { pattern = "[rR]([eE][dD])?|[gG]([rR][eE][eE][nN])?|[bB]([lL][uU][eE])?" }
+hueStarText = xsd:token { pattern = "[*],[^,]*,[^,]*|[^,]*,[*],[^,]*|[^,]*,[^,]*,[*]" }
 bcp47Tag = xsd:token { pattern = "[a-z]{2,3}(-[A-Za-z0-9]{2,8})*" }
 
 anyElement = element * { anyContent }

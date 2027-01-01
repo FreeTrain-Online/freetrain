@@ -343,6 +343,49 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Contains("unknown ColorLibrary '{COLORLIB-PASTEL}'", ex.Message);
     }
 
+    [Theory]
+    [InlineData("", new[] { 0, 1 })]
+    [InlineData("side=\"either\"", new[] { 0, 1 })]
+    [InlineData("side=\"fore\"", new[] { 0 })]
+    [InlineData("side=\"back\"", new[] { 1 })]
+    [InlineData("side=\"front\"", null)]
+    [InlineData("side=\"\"", null)]
+    public void Half_voxel_pattern_side_is_strict_and_defaults_to_either(string side, int[]? expected)
+    {
+        var setDir = CreateMinimalValidSet("test-half-voxel-side", pluginXmlOverride: $$"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Half-voxel side test</title>
+              <author>Test Author</author>
+              <contribution type="HalfVoxelStructure" id="{44444444-4444-4444-4444-444444444444}">
+                <group>Test Group</group>
+                <name>Shed</name>
+                <height>1</height>
+                <price>100</price>
+                <sprite>
+                  <picture src="sheet.png" />
+                  <pattern direction="west" {{side}} origin="0,0" />
+                </sprite>
+                <category byid="5040" />
+              </contribution>
+            </plug-in>
+            """);
+        PreparedPackSummary Prepare() => PluginPackCompiler.PrepareSet(setDir, Path.Combine(tempRoot, "cache"),
+            Path.Combine(RepoRoot(), "content/core"));
+        if (expected == null)
+        {
+            var ex = Assert.Throws<InvalidDataException>(() => Prepare());
+            Assert.Contains("half-voxel side must be 'fore', 'back' or 'either'", ex.Message);
+            return;
+        }
+        var summary = Prepare();
+
+        using var catalog = JsonDocument.Parse(File.ReadAllBytes(summary.CatalogPath));
+        var recipe = Assert.Single(catalog.RootElement.GetProperty("renderRecipes").EnumerateArray());
+        Assert.Equal(expected, recipe.GetProperty("frames").EnumerateArray()
+            .Select(f => f.GetProperty("selector").GetProperty("side").GetInt32()));
+    }
+
     [Fact]
     public async Task Optional_color_schemes_follow_the_bundled_ones_in_the_composed_profile()
     {

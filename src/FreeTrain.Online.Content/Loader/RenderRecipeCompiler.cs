@@ -208,7 +208,14 @@ public sealed class RenderRecipeCompiler
                         var other => throw new InvalidDataException($"{hv.Id}: invalid half-voxel direction '{other}'.")
                     };
                     var sideAttr = pat.Attribute("side")?.Value.Trim();
-                    int[] sides = sideAttr switch { "either" => [0, 1], "fore" => [0], "back" => [1], _ => [] };
+                    // ExAV parseSide means a missing side as "either", but reads the absent attribute's Value
+                    // before its null check and throws. Adapted: the intended default applies.
+                    // ExAV silently draws nothing for an unknown side; reject it here so that a typo is reported.
+                    int[] sides = sideAttr switch
+                    {
+                        null or "either" => [0, 1], "fore" => [0], "back" => [1],
+                        _ => throw new InvalidDataException($"{hv.Id}: half-voxel side must be 'fore', 'back' or 'either' (got '{sideAttr}').")
+                    };
                     var (ox, oy) = ParsePair(pat.Attribute("origin")?.Value ?? "");
                     foreach (var si in sides)
                     {
