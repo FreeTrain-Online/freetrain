@@ -46,15 +46,34 @@ async function fetchVerified(url: string, hash: string, signal?: AbortSignal): P
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+const browseCache = new Map<string, Promise<BrowseDocument>>();
+const browseKey = (pack: PackDescriptor) => `${pack.id}#${pack.browseUrl ?? ''}#${pack.browseHash ?? ''}`;
+
+/** Shares an already hash-verified browse document with bundledCatalog() so startup never decodes it twice. */
+export function rememberBrowse(pack: PackDescriptor, candidate: unknown): void {
+  if (!pack.browseUrl || !pack.browseHash || !safeUrl(pack.browseUrl, pack.id) || !/^[0-9a-f]{64}$/.test(pack.browseHash)) return;
+  const browse = candidate as Partial<BrowseDocument> | null;
+  if (!browse || browse.schemaVersion !== 1 || browse.packId !== pack.id || browse.version !== pack.version || !Array.isArray(browse.shards) ||
+      browse.shards.some(s => !safeUrl(s.url, pack.id) || !/^[0-9a-f]{64}$/.test(s.sha256))) return;
+  browseCache.set(browseKey(pack), Promise.resolve(browse as BrowseDocument));
+}
+
 /** One pack's verified browse document. */
 export async function loadBrowse(pack: PackDescriptor, signal?: AbortSignal): Promise<BrowseDocument> {
   if (!pack.browseUrl || !pack.browseHash || !safeUrl(pack.browseUrl, pack.id) || !/^[0-9a-f]{64}$/.test(pack.browseHash))
     throw new Error('Invalid browse descriptor');
-  const browse = await fetchVerified(pack.browseUrl, pack.browseHash, signal) as BrowseDocument;
-  if (browse.schemaVersion !== 1 || browse.packId !== pack.id || browse.version !== pack.version || !Array.isArray(browse.shards) ||
-      browse.shards.some(s => !safeUrl(s.url, pack.id) || !/^[0-9a-f]{64}$/.test(s.sha256)))
-    throw new PluginContentError('Invalid browse document');
-  return browse;
+  const key = browseKey(pack);
+  const existing = browseCache.get(key);
+  if (existing) return existing;
+  const pending = (async () => {
+    const browse = await fetchVerified(pack.browseUrl!, pack.browseHash!, signal) as BrowseDocument;
+    if (browse.schemaVersion !== 1 || browse.packId !== pack.id || browse.version !== pack.version || !Array.isArray(browse.shards) ||
+        browse.shards.some(s => !safeUrl(s.url, pack.id) || !/^[0-9a-f]{64}$/.test(s.sha256)))
+      throw new PluginContentError('Invalid browse document');
+    return browse;
+  })().catch(error => { browseCache.delete(key); throw error; });
+  browseCache.set(key, pending);
+  return pending;
 }
 
 /** Composition state shared by every catalog derived from one base. */

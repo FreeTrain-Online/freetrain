@@ -109,7 +109,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     unsubscribeLoading?.(); unsubscribeLoading = undefined;
     client?.dispose(); client = undefined;
   };
-  const reconnect = () => {
+  const startReconnect = (delay: number) => {
     if (disposed || state.leaving || leaveRequested) return;
     const ambiguous = (state.pending && client?.mode === 'remote') || state.feedback === 'unresolved';
     release();
@@ -155,8 +155,9 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           });
         });
       } catch { release(); update({ connection: 'disconnected', feedback: 'unavailable' }); }
-    }, reconnectDelay);
+    }, delay);
   };
+  const reconnect = () => startReconnect(reconnectDelay);
   const send = async (payload: CommandPayload) => {
     if (disposed || !client || !state.read || state.pending || state.connection !== 'ready') return false;
     const current = generation;
@@ -207,7 +208,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       return !failure && live();
     } };
   };
-  reconnect();
+  startReconnect(0);
   return {
     get state() { return state; },
     async previewFleetTrade(query:import('../generated/contracts.ts').FleetTradeQuery,signal:AbortSignal) {
@@ -474,12 +475,12 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
         if (disposed || current !== generation) return;
         leaveRequested = false;
         update({ leaving: false, signedOut: true });
-        reconnect();
+        startReconnect(0);
       } catch {
         if (!disposed && current === generation) update({ leaving: false, connection: 'disconnected', feedback: 'leaveFailed' });
       }
     },
-    connectAuthorized() { if (leaveRequested || state.leaving) return; update({ signedOut: false }); reconnect(); },
+    connectAuthorized() { if (leaveRequested || state.leaving) return; update({ signedOut: false }); startReconnect(0); },
     send, reconnect,
     dispose() { disposed = true; release(); listeners.clear(); },
   };

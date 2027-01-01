@@ -1,13 +1,13 @@
 import { loadRenderCatalog } from './content-recipes.ts';
-import { getEnabledPacks } from './content-profiles.ts';
+import { getEnabledPacks, type BundledPackInfo } from './content-profiles.ts';
 import { composeBrowse, loadBrowse } from './pack-catalogs.ts';
 
 let basePending: ReturnType<typeof loadRenderCatalog> | undefined;
 let pending: ReturnType<typeof loadRenderCatalog> | undefined;
 
 /** The verified bundled pack's own catalog, shared by bundledCatalog() and bundled-only readers (such as BGM). */
-export function baseCatalog(): ReturnType<typeof loadRenderCatalog> {
-  return basePending ??= loadRenderCatalog().catch(error => { basePending = undefined; throw error; });
+export function baseCatalog(bundled?: BundledPackInfo): ReturnType<typeof loadRenderCatalog> {
+  return basePending ??= loadRenderCatalog(undefined, undefined, bundled).catch(error => { basePending = undefined; throw error; });
 }
 
 // Catalog previews and source attribution share the same verified base catalog: the bundled

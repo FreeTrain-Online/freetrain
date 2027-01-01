@@ -270,8 +270,18 @@ async function digestHex(bytes: Uint8Array): Promise<string> {
 
 /** An enabled optional pack as /api/content announces it. */
 export interface EnabledPackInfo { id: string; version: string; browseUrl?: string | null; browseHash?: string | null }
-interface ContentIndex { bundled?: BundledPackInfo; profiles?: ComposedProfilesInfo; packs?: EnabledPackInfo[] }
+export interface ContentIndex { setHash?: string; bundled?: BundledPackInfo; profiles?: ComposedProfilesInfo; packs?: (EnabledPackInfo | PluginPack)[] }
 let activePacks: readonly EnabledPackInfo[] = [];
+let initialContentIndex: { setHash: string; packs: PluginPack[] } | null = null;
+/** Consumes the initial /api/content response if its setHash still matches, avoiding a duplicate fetch on startup. */
+export function consumeInitialContentIndex(expectedHash: string): { setHash: string; packs: PluginPack[] } | null {
+  if (initialContentIndex?.setHash === expectedHash) {
+    const cached = initialContentIndex;
+    initialContentIndex = null;
+    return cached;
+  }
+  return null;
+}
 /** The optional packs whose content the active profiles compose (empty in Deno tests and bundled-only servers). */
 export function getEnabledPacks(): readonly EnabledPackInfo[] {
   return activePacks;
@@ -304,10 +314,14 @@ export function getActiveProfiles(): ComposedProfilesInfo | null {
   return activeProfiles;
 }
 
-export async function initContent(signal?: AbortSignal): Promise<BundledProfilesBundle> {
+export async function initContent(signal?: AbortSignal, onIndex?: (index: ContentIndex) => void): Promise<BundledProfilesBundle> {
   const res = await fetch('/api/content', { signal, credentials: 'same-origin', cache: 'no-store' });
   if (!res.ok) throw new Error(`Content index unavailable (${res.status})`);
   const data = await res.json() as ContentIndex;
+  if (typeof data.setHash === 'string' && Array.isArray(data.packs)) {
+    initialContentIndex = { setHash: data.setHash, packs: data.packs as PluginPack[] };
+  }
+  onIndex?.(data);
   await loadProfilesFromDescriptor(data, signal);
 
   // Subscribe to dev-mode hot reload events when running in a browser.

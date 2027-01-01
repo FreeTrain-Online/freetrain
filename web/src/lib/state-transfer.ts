@@ -1,7 +1,5 @@
-import Ajv from 'ajv';
-import schema from '../../../protocol/schema.json' with {type:'json'};
 import type { Definition, Snapshot, SpatialEntity, Terrain, TerrainTree, TerrainOccupant, StateChunk, WireMessage } from '../generated/contracts.ts';
-import { parseMessageValue, validWireShape } from './protocol.ts';
+import { parseMessageValue, validPackedTerrain, validWireShape } from './protocol.ts';
 import { terrainProfile } from './terrain-state.ts';
 import { worldInfo } from './world-info.ts';
 
@@ -9,7 +7,6 @@ export const stateChunkBytes=48*1024,maximumStateBytes=256*1024*1024;
 export interface PackedTerrain extends Omit<Terrain,'cells'|'occupants'> {
   encoding:'terrain-packed-1';definitions:Definition[];cells:string;occupantCount:number;occupants:string;
 }
-const validatePacked=new Ajv({strict:true,validateFormats:false}).compile({$defs:schema.$defs,$ref:'#/$defs/PackedTerrain'});
 function bytes(text:string,maximum:number):Uint8Array {
   if(text.length>4*Math.ceil(maximum/3))throw new Error('Packed data limit');
   const raw=atob(text);if(raw.length>maximum||btoa(raw)!==text)throw new Error('Invalid base64');
@@ -91,7 +88,7 @@ export class StateAssembler {
     const message=payload.message,snapshot=message.type==='join'?message.snapshot:message.type==='snapshot'?message:undefined;
     if(!snapshot||snapshot.worldEpoch!==h.worldEpoch||snapshot.revision!==h.revision)throw new Error('State identity');
     if(payload.packedTerrain!==null) {
-      if(snapshot.terrain!==undefined||(!snapshot.mixed&&!snapshot.liveMixed&&snapshot.entities?.length!==0)||!validatePacked(payload.packedTerrain))throw new Error('Packed state header');
+      if(snapshot.terrain!==undefined||(!snapshot.mixed&&!snapshot.liveMixed&&snapshot.entities?.length!==0)||!validPackedTerrain(payload.packedTerrain))throw new Error('Packed state header');
       const unpacked=unpackTerrain(payload.packedTerrain,snapshot.map);
       if(snapshot.mixed||snapshot.liveMixed)unpacked.entities.push(...(snapshot.entities??[]));
       Object.assign(snapshot,unpacked);

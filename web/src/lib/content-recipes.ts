@@ -66,6 +66,7 @@ export function validateCatalog(c:RenderCatalog, enabled?:{id:string;version:str
   if (c.schemaVersion!==2 || (enabled ? c.packId!==enabled.id || c.version!==enabled.version :
       c.packId!=='fto-bundled' || c.version!=='2' || c.source.revision!=='883cf7d81cf49db25ff38cd3a25d0f140afe31a0')) throw new Error('Unsupported render catalog');
   const ids=new Set<string>(),surfaceOwners=new Map<string,{pluginId:string;contributionId:string}>();
+  const validatedMasks=new Map<string,number>();
   for(const recipe of c.renderRecipes) {
     const owner={pluginId:recipe.pluginId,contributionId:recipe.id};
     if(ids.has(recipe.id)) throw new PluginContentError('Duplicate render recipe',owner.pluginId,owner.contributionId); ids.add(recipe.id);
@@ -78,10 +79,26 @@ export function validateCatalog(c:RenderCatalog, enabled?:{id:string;version:str
          ![...rect,...anchor,...frame.cell].every(Number.isSafeInteger) ||
          !frame.surfaceSet || !c.surfaceSets[frame.surfaceSet] || !frame.baseSurfaceSet || !c.surfaceSets[frame.baseSurfaceSet] || !frame.masks)
         throw new PluginContentError('Invalid render frame',owner.pluginId,owner.contributionId);
+      const w=rect[2], h=rect[3], expectedDim=w*16777216+h;
       for(const [key,maskId] of Object.entries(frame.masks)) {
-        const binding=c.surfaceSets[frame.surfaceSet][key], mask=c.masks[maskId];
-        if(!binding || !mask || mask.length!==rect[3] || mask.some(row=>row.length!==rect[2] || /[^01]/.test(row)))
-          throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
+        const binding=c.surfaceSets[frame.surfaceSet][key];
+        if(!binding) throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
+        const seen=validatedMasks.get(maskId);
+        if(seen!==undefined) {
+          if(seen!==expectedDim) throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
+          continue;
+        }
+        const mask=c.masks[maskId];
+        if(!mask || mask.length!==h) throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
+        for(let i=0;i<h;i++) {
+          const row=mask[i];
+          if(row.length!==w) throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
+          for(let j=0;j<w;j++) {
+            const ch=row.charCodeAt(j);
+            if(ch!==48 && ch!==49) throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
+          }
+        }
+        validatedMasks.set(maskId,expectedDim);
       }
     }
   }
@@ -96,8 +113,8 @@ export function validateCatalog(c:RenderCatalog, enabled?:{id:string;version:str
   }
   return c;
 }
-export async function loadRenderCatalog(expectedHash?: string, signal?: AbortSignal): Promise<RenderCatalog> {
-  let bundled: BundledPackInfo | null = getActiveBundledPack();
+export async function loadRenderCatalog(expectedHash?: string, signal?: AbortSignal, bundledOverride?: BundledPackInfo): Promise<RenderCatalog> {
+  let bundled: BundledPackInfo | null = bundledOverride ?? getActiveBundledPack();
   if (!bundled) {
     const indexRes = await fetch('/api/content', { signal, credentials: 'same-origin', cache: 'no-store' });
     if (!indexRes.ok) throw new Error('Bundled content index unavailable');

@@ -17,41 +17,48 @@ import { maximumGameMinute } from './game-time.ts';
 import { validWorldInfo, withWorldInfo } from './world-info.ts';
 import { terrainById, validTerrainDelta, shareTerrainValidation, shareIdOrder } from './terrain-state.ts';
 const validatedReads=new WeakSet<object>();
-const ajv = new Ajv({ strict: true });
+const ajv = new Ajv({ strict: true, inlineRefs: false, code: { optimize: 0 } });
 for (const [name, unsigned] of [['int64', false], ['uint63', true]] as const) {
   ajv.addFormat(name, (value: string) => /^(0|-?[1-9][0-9]*)$/.test(value) &&
     BigInt(value) >= (unsigned ? 0n : -9223372036854775808n) && BigInt(value) <= 9223372036854775807n);
 }
-const validate = ajv.compile(schema.$defs.WireMessage ? { ...schema, $ref: '#/$defs/WireMessage' } : schema);
+const schemaId = schema.$id ?? 'freetrain-protocol';
+ajv.addSchema(schema, schemaId);
+const compiledValidators = new Map<string, ReturnType<typeof ajv.compile>>();
+function validator(definition?: string): ReturnType<typeof ajv.compile> {
+  const key = definition ?? '';
+  let check = compiledValidators.get(key);
+  if (!check) {
+    check = definition ? ajv.getSchema(`${schemaId}#/$defs/${definition}`) : ajv.getSchema(schemaId);
+    if (!check) throw new Error(`Missing protocol schema definition: ${definition ?? 'root'}`);
+    compiledValidators.set(key, check);
+  }
+  return check;
+}
+const validate = (value: unknown) => validator(schema.$defs.WireMessage ? 'WireMessage' : undefined)(value);
+export function validPackedTerrain(value: unknown): boolean { return !!validator('PackedTerrain')(value); }
 // Compile a focused diagnostic only on rejection. Report schema paths/reasons,
 // never message contents, credentials or the saved world.
-const diagnosticValidators=new Map<string,ReturnType<typeof ajv.compile>>();
 const diagnosticDefinitions=new Map([['snapshot','Snapshot'],['delta','Delta'],['join','Join'],['stateChunk','StateChunk'],['accepted','Accepted'],['rejected','Rejected']]);
 function invalidMessage(value:unknown):string {
   const type=value&&typeof value==='object'&&'type' in value?value.type:undefined;
   const definition=typeof type==='string'?diagnosticDefinitions.get(type):undefined;
   if(!definition)return 'Invalid protocol message';
-  let check=diagnosticValidators.get(definition);
-  if(!check){check=ajv.compile({...schema,$id:undefined,$ref:`#/$defs/${definition}`});diagnosticValidators.set(definition,check);}
+  const check=validator(definition);
   check(value);
   const details=check.errors?.slice(0,3).map(e=>`${e.instancePath||'/'} ${e.message}`).join('; ');
   return `Invalid protocol message (${type})${details?': '+details:''}`;
 }
-const validatePreview=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/SpatialPreview'});
-const validateCorner=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/CornerTerrainPreview'});
-const validateSlope=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/SlopePreview'});
-const validateCity=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/CityPreview'});
 export function parseCityPreview(value:unknown):import('../generated/contracts.ts').CityPreview {
-  if(!validateCity(value))throw new Error('Invalid city preview');
+  if(!validator('CityPreview')(value))throw new Error('Invalid city preview');
   const p=value as import('../generated/contracts.ts').CityPreview;
   if(p.query.ownerId!==p.structure.id||p.query.expectedOwnerRevision!==p.structure.revision||p.cost!=='0'||
     p.canCancel!==!!p.structure.construction.length||(p.canCancel?p.reason!==null:p.reason!=='operationUnavailable'))throw new Error('Inconsistent city preview');
   return p;
 }
-const validateEconomy=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/EconomyPreview'});
 const economyAmounts:Record<string,string>={stadium:'10000000'};
 export function parseEconomyPreview(value:unknown):import('../generated/contracts.ts').EconomyPreview {
-  if(!validateEconomy(value))throw new Error('Invalid economy preview');
+  if(!validator('EconomyPreview')(value))throw new Error('Invalid economy preview');
   const p=value as import('../generated/contracts.ts').EconomyPreview,q=p.query;
   // Exactly the inspected subject, whose identity echoes the query.
   const subjects={subsidiary:p.subsidiary?.structureId,loan:p.loan?.id,deposit:p.deposit?.id,company:p.company?.id,stadium:p.stadium?.ownerId,
@@ -66,9 +73,8 @@ export function parseEconomyPreview(value:unknown):import('../generated/contract
       p.bank!.terms.map(t=>t.years).join()!=='1,3,5'))throw new Error('Inconsistent economy preview');
   return p;
 }
-const validateRemoval=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/RemovalPreview'});
 export function parseRemovalPreview(value:unknown):import('../generated/contracts.ts').RemovalPreview {
-  if(!validateRemoval(value))throw new Error('Invalid removal preview');
+  if(!validator('RemovalPreview')(value))throw new Error('Invalid removal preview');
   const p=value as import('../generated/contracts.ts').RemovalPreview;
   if(p.legal ? p.reason!==null||p.positions.length===0 : p.reason===null||p.positions.length!==0)throw new Error('Inconsistent removal preview');
   if(new Set(p.positions.map(p=>`${p.x},${p.y},${p.z}`)).size!==p.positions.length)throw new Error('Duplicate removal positions');
@@ -78,30 +84,27 @@ export function parseRemovalPreview(value:unknown):import('../generated/contract
   return p;
 }
 export function parseSlopePreview(value:unknown):import('../generated/contracts.ts').SlopePreview {
-  if(!validateSlope(value))throw new Error('Invalid slope preview');
+  if(!validator('SlopePreview')(value))throw new Error('Invalid slope preview');
   const p=value as import('../generated/contracts.ts').SlopePreview;
   const unique=new Set(p.members.map(m=>JSON.stringify(m.position)));
   if(BigInt(p.cost)<0n || (p.legal ? p.reason!==null||p.members.length!==8||unique.size!==8||p.rails.length!==4 : p.reason===null||p.cost!=='0'))throw new Error('Inconsistent slope preview');
   return p;
 }
-const validateFleetDeployment=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/FleetDeploymentPreview'});
 export function parseFleetDeploymentPreview(value:unknown):import('../generated/contracts.ts').FleetDeploymentPreview {
-  if(!validateFleetDeployment(value))throw new Error('Invalid deployment preview');
+  if(!validator('FleetDeploymentPreview')(value))throw new Error('Invalid deployment preview');
   const p=value as import('../generated/contracts.ts').FleetDeploymentPreview;
   if(p.legal ? p.reason!==null||p.query.action==='place'&&!p.cars.length||p.query.action==='withdraw'&&!!p.cars.length : p.reason===null||!!p.cars.length)throw new Error('Inconsistent deployment preview');
   if(new Set(p.cars.map(c=>c.carId)).size!==p.cars.length||new Set(p.cars.map(c=>JSON.stringify(c.location))).size!==p.cars.length)throw new Error('Duplicate deployment pose');
   return p;
 }
-const validateFleetTrade=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/FleetTradePreview'});
 export function parseFleetTradePreview(value:unknown):import('../generated/contracts.ts').FleetTradePreview {
-  if(!validateFleetTrade(value))throw new Error('Invalid fleet quote');
+  if(!validator('FleetTradePreview')(value))throw new Error('Invalid fleet quote');
   const p=value as import('../generated/contracts.ts').FleetTradePreview;
   if([p.price,p.normalCapacity,p.seatedCapacity,p.packedCapacity].some(n=>BigInt(n)<0n)||BigInt(p.seatedCapacity)>BigInt(p.normalCapacity)||BigInt(p.packedCapacity)!==2n*BigInt(p.normalCapacity)-BigInt(p.seatedCapacity))throw new Error('Inconsistent fleet quote');
   return p;
 }
-const validateRailway=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/RailwayPreview'});
 export function parseRailwayPreview(value:unknown):import('../generated/contracts.ts').RailwayPreview {
-  if(!validateRailway(value))throw new Error('Invalid railway preview');
+  if(!validator('RailwayPreview')(value))throw new Error('Invalid railway preview');
   const result=value as import('../generated/contracts.ts').RailwayPreview;
   if(BigInt(result.cost)<0n || (result.legal ? result.reason!==null||(result.query.infrastructure==='speed'&&result.query.speedSlope?result.cells.length!==4:result.query.infrastructure==='stationary'?result.cells.length<1:['signal','pole','car','accessory'].includes(result.query.infrastructure??'')?result.cells.length!==1:result.cells.length<2) : result.reason===null||result.cost!=='0'))throw new Error('Inconsistent railway preview');
   if(result.query.infrastructure==='road'){
@@ -124,13 +127,13 @@ export function parseRailwayPreview(value:unknown):import('../generated/contract
   return result;
 }
 export function parseCornerPreview(value:unknown):CornerTerrainPreview {
-  if(!validateCorner(value))throw new Error('Invalid corner preview');
+  if(!validator('CornerTerrainPreview')(value))throw new Error('Invalid corner preview');
   const result=value as CornerTerrainPreview;
   if(result.cost!=='0'||(result.legal?(result.reason!==null||result.changes.length===0&&result.action!=='plantForest'):(result.reason===null||result.changes.length!==0)))throw new Error('Inconsistent corner preview');
   return result;
 }
 export function parseSpatialPreview(value:unknown):SpatialPreview {
-  if(!validatePreview(value))throw new Error('Invalid spatial preview');
+  if(!validator('SpatialPreview')(value))throw new Error('Invalid spatial preview');
   return value as SpatialPreview;
 }
 export function parseMessage(text: string): WireMessage {
@@ -379,27 +382,24 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
   return validSnapshot(next)?immutable(next):undefined;
 }
 
-const validateFixedCity=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/FixedCityPreview'});
 export function parseFixedCityPreview(value:unknown):import('../generated/contracts.ts').FixedCityPreview {
-  if(!validateFixedCity(value))throw new Error('Invalid city preview');
+  if(!validator('FixedCityPreview')(value))throw new Error('Invalid city preview');
   const p=value as import('../generated/contracts.ts').FixedCityPreview;
   if(BigInt(p.cost)<0n || (p.legal ? p.reason!==null||!p.positions.length : p.reason===null||p.cost!=='0'))throw new Error('Inconsistent city preview');
   if(new Set(p.positions.map(p=>`${p.x},${p.y},${p.z}`)).size!==p.positions.length)throw new Error('Duplicate city positions');
   return p;
 }
 
-const validateStationBuilding=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/StationBuildingPreview'});
 export function parseStationBuildingPreview(value:unknown):import('../generated/contracts.ts').StationBuildingPreview {
-  if(!validateStationBuilding(value))throw new Error('Invalid station preview');
+  if(!validator('StationBuildingPreview')(value))throw new Error('Invalid station preview');
   const p=value as import('../generated/contracts.ts').StationBuildingPreview;
   if(BigInt(p.cost)<0n || (p.legal ? p.reason!==null||!p.positions.length : p.reason===null||p.cost!=='0'))throw new Error('Inconsistent station preview');
   if(new Set(p.positions.map(p=>`${p.x},${p.y},${p.z}`)).size!==p.positions.length)throw new Error('Duplicate station positions');
   return p;
 }
 
-const validateThinPlatform=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/ThinPlatformPreview'});
 export function parseThinPlatformPreview(value:unknown):import('../generated/contracts.ts').ThinPlatformPreview {
-  if(!validateThinPlatform(value))throw new Error('Invalid station preview');
+  if(!validator('ThinPlatformPreview')(value))throw new Error('Invalid station preview');
   const p=value as import('../generated/contracts.ts').ThinPlatformPreview;
   if(BigInt(p.cost)<0n || (p.legal ? p.reason!==null||!p.positions.length : p.reason===null||p.cost!=='0'))throw new Error('Inconsistent station preview');
   if(new Set(p.positions.map(p=>`${p.x},${p.y},${p.z}`)).size!==p.positions.length)throw new Error('Duplicate station positions');
@@ -412,24 +412,21 @@ export function parseThinPlatformPreview(value:unknown):import('../generated/con
   return p;
 }
 
-const validateLandValueMap=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/LandValueMap'});
 export function parseLandValueMap(value:unknown):import('../generated/contracts.ts').LandValueMap {
- if(!validateLandValueMap(value))throw new Error('Invalid land value map');
+ if(!validator('LandValueMap')(value))throw new Error('Invalid land value map');
  const p=value as import('../generated/contracts.ts').LandValueMap;
  // CityHeat.Value truncates before multiplying by ten.
  if(p.values.length!==p.horizontalSize*p.verticalSize||p.values.some(v=>v%10!==0))throw new Error('Inconsistent land value map');
  return p;
 }
-const validateSignalStatus=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/SignalStatus'});
 export function parseSignalStatus(value:unknown):import('../generated/contracts.ts').SignalStatus {
- if(!validateSignalStatus(value))throw new Error('Invalid signal status');
+ if(!validator('SignalStatus')(value))throw new Error('Invalid signal status');
  const p=value as import('../generated/contracts.ts').SignalStatus;
  if(p.trainId===null&&(p.waitingFor.length||p.routeLength||!p.complete)||p.waitingFor.includes(p.trainId!))throw new Error('Inconsistent signal status');
  return p;
 }
-const validateStationInformation=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/StationInformation'});
 export function parseStationInformation(value:unknown):import('../generated/contracts.ts').StationInformation {
- if(!validateStationInformation(value))throw new Error('Invalid station information');
+ if(!validator('StationInformation')(value))throw new Error('Invalid station information');
  const p=value as import('../generated/contracts.ts').StationInformation;
  const absent=p.query.stationId==='0';
  if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||!p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale station observation');
@@ -439,11 +436,10 @@ export function parseStationInformation(value:unknown):import('../generated/cont
    ['wait','pass','forwarding','ready'].includes(p.reason)&&(p.stopIndex===null||p.stopIndex<0||p.yardIndex!==p.stopIndex||!p.controllerId||p.controllerId==='0'))throw new Error('Inconsistent station information');
  return p;
 }
-const validateAccountReport=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/AccountReport'});
 // P8-06: one entry per genre in registration order; recorder totals nest
 // (month = day + completed days, year = month + completed months).
 export function parseAccountReport(value:unknown):import('../generated/contracts.ts').AccountReport {
- if(!validateAccountReport(value))throw new Error('Invalid account report');
+ if(!validator('AccountReport')(value))throw new Error('Invalid account report');
  const p=value as import('../generated/contracts.ts').AccountReport;
  if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
    !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale account report');
@@ -451,21 +447,19 @@ export function parseAccountReport(value:unknown):import('../generated/contracts
    BigInt(r.thisMonth)<BigInt(r.today)||BigInt(r.thisYear)<BigInt(r.thisMonth))))throw new Error('Inconsistent account report');
  return p;
 }
-const validateAccountHistory=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/AccountHistoryReport'});
 // P8-07: one entry per genre in registration order, observed no earlier than asked.
 export function parseAccountHistory(value:unknown):import('../generated/contracts.ts').AccountHistoryReport {
- if(!validateAccountHistory(value))throw new Error('Invalid account history');
+ if(!validator('AccountHistoryReport')(value))throw new Error('Invalid account history');
  const p=value as import('../generated/contracts.ts').AccountHistoryReport;
  if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
    !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale account history');
  if(p.genres.some((g,i)=>g.genre!==accountGenres[i]))throw new Error('Inconsistent account history');
  return p;
 }
-const validateSubsidiaryMarket=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/SubsidiaryMarketReport'});
 // P8-10: SELL rows are owned and unlisted (in city structure order); BUY rows
 // are listed and unowned, newest listing first (ECON-D009); each company once.
 export function parseSubsidiaryMarket(value:unknown):import('../generated/contracts.ts').SubsidiaryMarketReport {
- if(!validateSubsidiaryMarket(value))throw new Error('Invalid subsidiary market');
+ if(!validator('SubsidiaryMarketReport')(value))throw new Error('Invalid subsidiary market');
  const p=value as import('../generated/contracts.ts').SubsidiaryMarketReport;
  if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
    !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale subsidiary market');
@@ -478,11 +472,10 @@ export function parseSubsidiaryMarket(value:unknown):import('../generated/contra
    !newest())throw new Error('Inconsistent subsidiary market');
  return p;
 }
-const validateBalanceSheet=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/BalanceSheet'});
 // P8-21: the sheet adds up exactly (BigInt, as the Int128 totals need): assets are
 // cash plus the five asset lines, liabilities are the loans, net their difference.
 export function parseBalanceSheet(value:unknown):import('../generated/contracts.ts').BalanceSheet {
- if(!validateBalanceSheet(value))throw new Error('Invalid balance sheet');
+ if(!validator('BalanceSheet')(value))throw new Error('Invalid balance sheet');
  const p=value as import('../generated/contracts.ts').BalanceSheet;
  if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
    !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale balance sheet');
@@ -491,16 +484,14 @@ export function parseBalanceSheet(value:unknown):import('../generated/contracts.
   throw new Error('Inconsistent balance sheet');
  return p;
 }
-const validateProperties=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/PlatformProperties'});
 export function parsePlatformProperties(value:unknown):import('../generated/contracts.ts').PlatformProperties {
- if(!validateProperties(value))throw new Error('Invalid platform properties');
+ if(!validator('PlatformProperties')(value))throw new Error('Invalid platform properties');
  const p=value as import('../generated/contracts.ts').PlatformProperties;
  if(new Set(p.candidates.map(c=>c.id)).size!==p.candidates.length||p.candidates.some(c=>c.id==='0'||c.stationId==='0'||c.id===p.query.platformId||c.isStation&&(c.id!==c.stationId||c.revision!==c.stationRevision||JSON.stringify(c.location)!==JSON.stringify(c.stationLocation))))throw new Error('Invalid platform host candidates');
  return p;
 }
-const validateWidePlatform=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/WidePlatformPreview'});
 export function parseWidePlatformPreview(value:unknown):import('../generated/contracts.ts').WidePlatformPreview {
-  if(!validateWidePlatform(value))throw new Error('Invalid station preview');
+  if(!validator('WidePlatformPreview')(value))throw new Error('Invalid station preview');
   const p=value as import('../generated/contracts.ts').WidePlatformPreview;
   if(BigInt(p.cost)<0n || (p.legal ? p.reason!==null||!p.positions.length : p.reason===null||p.cost!=='0'))throw new Error('Inconsistent station preview');
   if(new Set(p.positions.map(p=>`${p.x},${p.y},${p.z}`)).size!==p.positions.length)throw new Error('Duplicate station positions');
@@ -518,18 +509,16 @@ export function parseWidePlatformPreview(value:unknown):import('../generated/con
   return p;
 }
 
-const validatePassage=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/PassagePreview'});
 export function parsePassagePreview(value:unknown):import('../generated/contracts.ts').PassagePreview {
- if(!validatePassage(value))throw new Error('Invalid passage preview');
+ if(!validator('PassagePreview')(value))throw new Error('Invalid passage preview');
  const p=value as import('../generated/contracts.ts').PassagePreview;
  const path=p.query.part==='stairs'?(JSON.stringify(p.query.from)===JSON.stringify(p.query.to)?[p.query.from]:[]):passagePath(p.query.from,p.query.to);
  if(p.cost!=='0'||(p.legal?p.reason!==null||!path.length||JSON.stringify(path)!==JSON.stringify(p.positions):p.reason===null||p.positions.length!==0))throw new Error('Inconsistent passage preview');
  return p;
 }
 
-const validateLand=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/LandPreview'});
 export function parseLandPreview(value:unknown):import('../generated/contracts.ts').LandPreview {
- if(!validateLand(value))throw new Error('Invalid land preview');
+ if(!validator('LandPreview')(value))throw new Error('Invalid land preview');
  const p=value as import('../generated/contracts.ts').LandPreview;
  const key=(p:{x:number;y:number;z:number})=>`${p.x},${p.y},${p.z}`;
  if(BigInt(p.amount)<0n || (p.legal?p.reason!==null:p.reason===null||p.amount!=='0') ||
