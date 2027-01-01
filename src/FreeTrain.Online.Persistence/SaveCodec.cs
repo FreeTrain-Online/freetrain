@@ -113,7 +113,7 @@ public static class SaveCodec
             var containers = 0;
             CheckUniqueProperties(root, ref containers);
             if (!root.TryGetProperty("revision", out _)) throw new JsonException("Missing revision.");
-            var data = JsonSerializer.Deserialize<Document>(bytes, Json) ?? throw new JsonException();
+            var data = JsonSerializer.Deserialize<Document>(bytes, Json) ?? throw new JsonException("The save is empty.");
             if (data.Random.Version != RandomStreams.Version || data.Random.Algorithm != GameRandom.Algorithm)
                 throw new InvalidDataException("incompatibleSave");
             if (data.Ruleset == ProtocolIdentity.MixedRuleset)
@@ -124,7 +124,7 @@ public static class SaveCodec
                 if (data.ContentVersion != ProtocolIdentity.MixedContent ||
                     !mixedProfile.Terrain.Covers(TerrainProfile.Ruleset,TerrainProfile.ContentVersion,packs)) throw new InvalidDataException("incompatibleSave");
                 if (data.Map.CoordinateSystem != "hv" || data.Rails.Length != 0 || data.PackedTerrain == null || data.Mixed == null ||
-                    data.Spatial.NextEntityId != data.Mixed.NextEntityId) throw new JsonException();
+                    data.Spatial.NextEntityId != data.Mixed.NextEntityId) throw new JsonException("The map, terrain and city data do not belong together.");
                 FleetWire.ValidateQueue(data.Mixed,data.Clock);
                 var t = data.PackedTerrain.Restore(new(data.Map.Width,data.Map.Height,data.Map.Levels,"hv"),mixedProfile.Terrain,
                     data.Clock,data.Paused,data.Random,data.Revision, MixedWire.TunnelBackups(data.Mixed,mixedProfile),MixedWire.ConstructionBindings(data.Mixed));
@@ -134,7 +134,7 @@ public static class SaveCodec
                 MixedWire.ValidateAdmission(state);
                 return new(null,null,state);
             }
-            if (data.Mixed != null) throw new JsonException();
+            if (data.Mixed != null) throw new JsonException("City data in a world without a city.");
             if (data.Ruleset == TerrainProfile.Ruleset)
             {
                 var terrainProfile = terrainResolver?.Invoke(data.Ruleset, data.ContentVersion,
@@ -143,15 +143,15 @@ public static class SaveCodec
                 if (!terrainProfile.Covers(data.Ruleset, data.ContentVersion,
                     data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version)))) throw new InvalidDataException("incompatibleSave");
                 if (data.Map.CoordinateSystem != "hv" || data.Rails.Length != 0 || data.PackedTerrain == null ||
-                    data.Spatial.Entities.Length != 0 || data.Spatial.NextEntityId != data.PackedTerrain.NextEntityId) throw new JsonException();
+                    data.Spatial.Entities.Length != 0 || data.Spatial.NextEntityId != data.PackedTerrain.NextEntityId) throw new JsonException("The map and terrain data do not belong together.");
                 return new(null, data.PackedTerrain.Restore(new(data.Map.Width, data.Map.Height, data.Map.Levels, "hv"),
                     terrainProfile, data.Clock, data.Paused, data.Random, data.Revision));
             }
-            if (data.PackedTerrain != null || data.Revision != 0) throw new JsonException();
+            if (data.PackedTerrain != null || data.Revision != 0) throw new JsonException("Terrain data in a world without terrain.");
             var profile = WorldProfiles.Resolve(data.Ruleset, data.ContentVersion, data.RequiredPacks);
             if (profile != WorldProfiles.Reference || data.Map.CoordinateSystem != profile.CoordinateSystem)
                 throw new InvalidDataException("incompatibleSave");
-            if (data.Rails.Any(r => r == null) || data.Spatial.Entities.Any(e => e == null || e.Definition == null || e.Anchor == null || e.Footprint == null || e.Footprint.Any(m => m == null || m.Offset == null))) throw new JsonException();
+            if (data.Rails.Any(r => r == null) || data.Spatial.Entities.Any(e => e == null || e.Definition == null || e.Anchor == null || e.Footprint == null || e.Footprint.Any(m => m == null || m.Offset == null))) throw new JsonException("An object of the world is incomplete.");
             if (data.Spatial.Entities.Any(e => !profile.Contains(e.Definition))) throw new InvalidDataException("incompatibleSave");
             var spatial = new SpatialState(data.Spatial.NextEntityId, data.Spatial.Entities.Select(e => new SpatialEntity(e.Id,e.Revision,
                 new(e.Definition.PackId,e.Definition.ContributionId,e.Definition.RecipeId),new(e.Anchor.X,e.Anchor.Y,e.Anchor.Z),

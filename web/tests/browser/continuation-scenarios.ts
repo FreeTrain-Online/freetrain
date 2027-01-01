@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test, expect, type Page, type Browser } from './fixtures.ts';
 import { browserFixture } from './generated-fixtures.ts';
-import { openPanel, closePanel, ready, saveInNewSlot, dismissSaveError } from './browser-helpers.ts';
+import { openPanel, closePanel, ready, saveInNewSlot, declineChangedContent, dismissSaveError } from './browser-helpers.ts';
 import { assertCanonicalState, assertSaveBytes } from './assertions.ts';
 import type { SessionFixture } from './session.ts';
 
@@ -59,10 +59,10 @@ export function continuationScenario(domain: 'station' | 'fleet', mode: string, 
           if (domain === 'station') badGraph.mixed.stationGraph.platforms[0].hostId = '999999';
           else badGraph.mixed.fleet.trains[0].controllerId = '999999';
           for (const [buffer, message] of [[Buffer.from('{broken'), text.invalidSave], [Buffer.from(JSON.stringify(badVersion)), text.incompatibleSave],
-            [Buffer.from(JSON.stringify(badPack)), text.incompatibleSave], [Buffer.from(JSON.stringify(badGraph)), text.invalidSave]] as const) {
+            [Buffer.from(JSON.stringify(badPack)), undefined], [Buffer.from(JSON.stringify(badGraph)), text.invalidSave]] as const) {
             const upload = page.getByLabel(text.uploadSave, { exact: true }); await expect(upload).toBeEnabled();
             await upload.setInputFiles({ name: `rejected-${domain}.json`, mimeType: 'application/json', buffer });
-            await dismissSaveError(page, message);
+            if (message) await dismissSaveError(page, message); else await declineChangedContent(page, text);
             await exact(await saved(), original, 'rejected upload'); expect((await owner.ready()).worldEpoch).toBe(epoch);
             await sessions.converge(initial, 'rejection preserves both browsers');
             await expect(page.locator('.decision-dialog')).toHaveCount(0);

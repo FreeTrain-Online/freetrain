@@ -710,7 +710,7 @@ public static class NetworkEndpoints
             if (participant.Role != ParticipantRole.Owner) return Results.StatusCode(403);
             try { return Results.File(session.ReadSlot(id), "application/json", $"freetrain-online-{id}.json"); }
             catch (InvalidDataException ex)
-            { return ex.Message == "saveTooLarge" ? Results.Json(new { code = ex.Message }, statusCode: 413) : Results.BadRequest(new { code = "invalidSave" }); }
+            { return ex.Message == "saveTooLarge" ? Results.Json(new { code = ex.Message }, statusCode: 413) : Results.BadRequest(new { code = "invalidSave", detail = ImportProgress.Reason(ex) }); }
             catch (FileNotFoundException) { return Results.NotFound(new { code = "missingSave" }); }
             catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
             { return Results.Json(new { code = "saveFailed" }, statusCode: 503); }
@@ -727,7 +727,7 @@ public static class NetworkEndpoints
             catch (InvalidDataException ex)
             {
                 var code = ex.Message is "saveTooLarge" or "incompatibleSave" or "savingUnavailable" ? ex.Message : "invalidSave";
-                return Results.Json(new { code }, statusCode: code == "saveTooLarge" ? 413 : code == "savingUnavailable" ? 409 : 400);
+                return Results.Json(new { code, detail = code == "invalidSave" ? ImportProgress.Reason(ex) : null }, statusCode: code == "saveTooLarge" ? 413 : code == "savingUnavailable" ? 409 : 400);
             }
             catch (FileNotFoundException) { return Results.NotFound(new { code = "missingSave" }); }
             catch (InvalidOperationException ex) { return Results.Json(new { code = ex.Message is "staleEpoch" or "slotLimit" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, statusCode: 409); }

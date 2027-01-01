@@ -87,10 +87,11 @@ test('canonical save download, upload confirmation and socket epoch replacement 
 
 test('prototype and corrupt saves report errors without replacement confirmation or mutation',async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page);await openPanel(page,'saves');
-  for(const [body,message] of [['{"saveVersion":1}','not supported'],['{broken','Invalid save data']] as const){
+  for(const [body,message,detail] of [['{"saveVersion":1}','not supported',undefined],['{broken','Invalid save data','LineNumber: 0']] as const){
     await expect(page.getByLabel('Import save data',{exact:true})).toBeEnabled();
     await page.getByLabel('Import save data',{exact:true}).setInputFiles({name:'unsupported.json',mimeType:'application/json',buffer:Buffer.from(body)});
-    await dismissSaveError(page,message);await expect(page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true})).toHaveCount(0);
+    if(detail)await expect(page.getByTestId('save-error-detail')).toContainText(detail);
+    await test.info().attach(`save-error-${detail?'invalid':'format'}.png`,{body:await page.screenshot(),contentType:'image/png'});await dismissSaveError(page,message);await expect(page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true})).toHaveCount(0);
     await assertExact(await bootstrap(page),before,"await bootstrap(page)");
   }
 });

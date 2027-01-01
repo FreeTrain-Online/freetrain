@@ -3,7 +3,7 @@
   import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale, type Messages } from './lib/localization.ts';
-  import { downloadSave, importRequest, listSaveSlots, maximumBytes, saveThumbnailUrl, saveNewSlot, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFailure, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, importRequest, listSaveSlots, maximumBytes, readSlot, saveThumbnailUrl, saveNewSlot, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFailure, type SaveSlot } from './lib/save-transfer.ts';
   import { openArchive } from './lib/save-archive.ts';
   import { confirmImport, discardImport, pendingImport, resumeImport, startImport, type RunningImport } from './lib/legacy-import.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
@@ -31,7 +31,7 @@
   } as const satisfies Record<string, keyof Messages>;
   const countName = (key: string) => Object.hasOwn(countNames, key) ? text[countNames[key as keyof typeof countNames]] : key;
   // Shown in a popup until it is closed. Success needs no message: the list or the game shows it.
-  let failure = $state<SaveFailure>();
+  let failure = $state<SaveFailure>(), failureDetail = $state<string>();
   let busy = $state(false);
   let slots = $state<SaveSlot[]>([]);
   let maximumSlots = $state(0);
@@ -41,10 +41,11 @@
   let legacyImportBytes = $state(512 * 1024 * 1024);
   const legacyLimit = $derived(Math.max(1, Math.floor(legacyImportBytes / (1024 * 1024))).toLocaleString(locale));
   const failureText = $derived(failure ? text[failure].replace('{limit}', legacyLimit) : '');
-  function dismiss() { failure = undefined; diagnosis = undefined; }
+  function dismiss() { failure = undefined; failureDetail = undefined; diagnosis = undefined; }
   function fail(error: unknown) {
     const code = error instanceof SaveError ? error.code : 'saveFailed';
     failure = code === 'importCancelled' ? undefined : code;
+    failureDetail = code === 'invalidSave' ? (error as SaveError).detail : undefined;
     return code;
   }
   $effect(() => { if (failure && !busy) untrack(onmodal); });
@@ -88,7 +89,7 @@
     finally { if (importing?.controller === controller) importing = undefined; }
   }
   /** D4: a save the plain load refused as incompatible may only have been written with other content. Then the
-   * candidate (importable or not) replaces the failure. */
+   * candidate (importable or not) replaces the failure. Returns the code of a new refusal. */
   async function analyseChanged(source: ImportSource) {
     if (!epoch) return;
     const captured = epoch;
@@ -96,7 +97,7 @@
       const analysis = await track(text.importAnalysing, options => importRequest('analyse', source, captured, locale, options));
       if (epoch !== captured || disabled) { failure = 'staleEpoch'; return; }
       legacyEpoch = captured; legacy = { kind: 'partial', source, name: typeof source === 'string' ? slotName(source) : source.name, analysis }; dismiss(); onmodal();
-    } catch (error) { fail(error); }
+    } catch (error) { return fail(error); }
   }
   /** Follows a legacy import to its analysis. Its conversion may take minutes, so the world it will replace is
    * the one at the end. */
@@ -163,11 +164,13 @@
     finally { busy = false; onbusy(false); }
   }
 
-  // P9-13 (MAN-A21/O10): a rejected upload is explained against this server's content before anything is
+  // P9-13 (MAN-A21/O10): a rejected upload or slot is explained against this server's content before anything is
   // replaced; nothing is imported or converted. Cleared by the next save action.
   let diagnosis = $state<{ identity?: SaveIdentity; result?: SaveDiagnosis }>();
-  async function explain(file: File) {
-    const identity = await readSaveIdentity(file).catch(() => undefined);
+  async function explain(source: ImportSource) {
+    const save = typeof source === 'string' ? await readSlot(source).catch(() => undefined) : source;
+    if (!save) return;
+    const identity = await readSaveIdentity(save).catch(() => undefined);
     diagnosis = { identity, result: identity && diagnoseSave(identity, installed, saveFormatVersion) };
   }
   let confirmLoad = $state(false);
@@ -234,7 +237,7 @@
       if (code === 'missingSave') await refresh(); // Deleted elsewhere since the list was read.
       else if (code === 'incompatibleSave' && file) await explain(file);
       // D4: a stored slot written before a content revision is analysed like an uploaded one.
-      else if (code === 'incompatibleSave' && changedSlot) await analyseChanged(changedSlot);
+      else if (code === 'incompatibleSave' && changedSlot && await analyseChanged(changedSlot) === 'incompatibleSave') await explain(changedSlot);
       return false;
     } finally { busy = false; onbusy(false); upload = undefined; }
   }
@@ -423,6 +426,7 @@
   {#if failure && !busy}
     <DecisionModal title={text.errorTitle} wide={diagnosis !== undefined} oncancel={dismiss}>
       <p data-testid="save-error" role="alert">{failureText}</p>
+      {#if failureDetail}<p class="hint">{text.errorDetailsLabel}: <span lang="en" data-testid="save-error-detail">{failureDetail}</span></p>{/if}
       {#if diagnosis && failure === 'incompatibleSave'}{@render explanation(diagnosis)}{/if}
       {#snippet actions()}<button class="primary" onclick={dismiss}>{text.close}</button>{/snippet}
     </DecisionModal>

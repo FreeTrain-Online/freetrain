@@ -144,6 +144,28 @@ public sealed class SaveSlotTests : IDisposable
     }
 
     [Fact]
+    public async Task A_refused_save_says_what_is_wrong_with_it()
+    {
+        await using var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true);
+        var epoch = (await server.Bootstrap()).WorldEpoch;
+        var save = await server.Http.GetStringAsync("/api/saves/download");
+        async Task<(string? Code, string? Detail)> Validate(string text)
+        {
+            var response = await server.Http.PostAsync($"/api/saves/validate?expectedWorldEpoch={epoch}", new StringContent(text));
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            return (body.RootElement.GetProperty("code").GetString(), body.RootElement.GetProperty("detail").GetString());
+        }
+        var broken = await Validate("{broken");
+        Assert.Equal("invalidSave", broken.Code); Assert.Contains("LineNumber: 0", broken.Detail);
+        var unfinished = await Validate(save[..(save.Length / 2)]);
+        Assert.Equal("invalidSave", unfinished.Code); Assert.NotNull(unfinished.Detail);
+        // A bare code or an exception without words is no reason.
+        Assert.Equal(("invalidSave", null), await Validate("[]"));
+        Assert.Equal(("incompatibleSave", null), await Validate("""{"saveVersion":1}"""));
+    }
+
+    [Fact]
     public async Task A_stored_save_is_downloaded_as_written_and_not_the_running_game()
     {
         await using var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true);

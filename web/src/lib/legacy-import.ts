@@ -14,9 +14,9 @@ const codes: Record<string, SaveFailure> = {
   // Nobody here cancelled: the server restarted, the job expired, or another Owner removed it.
   missingJob: 'importInterrupted', cancelled: 'importInterrupted',
 };
-function failure(error: { code?: unknown; activeJobId?: unknown }): SaveError {
+function failure(error: { code?: unknown; detail?: unknown; activeJobId?: unknown }): SaveError {
   if (error.code === 'worldLoading' || error.code === 'queueFull' && error.activeJobId) return new SaveError('importBusy');
-  return new SaveError(codes[String(error.code)] ?? 'saveFailed');
+  return new SaveError(codes[String(error.code)] ?? 'saveFailed', error.detail);
 }
 
 let current: StoredJob | undefined;
@@ -113,10 +113,10 @@ export class RunningImport {
     try {
       return await work(progress => { this.progress = progress; this.onprogress?.(progress); }, id => { this.#id = id; }, this.controller.signal);
     } catch (error) {
-      const code = error instanceof SaveError ? error.code : 'saveFailed';
+      const reason = error instanceof SaveError ? error : new SaveError('saveFailed');
       // After a lost connection the job may still finish, so the tab keeps it.
-      if (this.#id && code !== 'saveFailed') { remember(undefined); void discard(this.#id); }
-      throw new SaveError(code);
+      if (this.#id && reason.code !== 'saveFailed') { remember(undefined); void discard(this.#id); }
+      throw reason;
     } finally { if (running === this) running = undefined; }
   }
 }

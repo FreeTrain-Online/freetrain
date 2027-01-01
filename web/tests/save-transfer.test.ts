@@ -15,6 +15,8 @@ Deno.test('unsupported save and unavailable writer codes reach the presentation 
     await rejects(()=>downloadSave('slot2'),'missingSave');
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'savingUnavailable'},{status:409}));
     await rejects(()=>saveRequest('slot1/save','1'),'savingUnavailable');
+    globalThis.fetch=()=>Promise.resolve(Response.json({code:'invalidSave',detail:'Invalid city identity graph.'},{status:400}));
+    await saveRequest('slot1/load','1').then(()=>assert(false),error=>assert(error.code==='invalidSave'&&error.detail==='Invalid city identity graph.'));
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'mapTooLarge',maximumCells:65536},{status:413}));
     await rejects(()=>saveRequest('slot1/load','1'),'mapTooLarge');
     globalThis.fetch=()=>Promise.resolve(Response.json({code:'outOfMemory'},{status:503}));

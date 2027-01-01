@@ -75,9 +75,19 @@ internal sealed class ImportProgress
         UnauthorizedAccessException => (new { code = "forbidden" }, 403),
         InvalidOperationException => (new { code = ex.Message is "staleEpoch" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, 409),
         InvalidDataException when ex.Message is "incompatibleSave" or "saveTooLarge" => (new { code = ex.Message }, ex.Message == "saveTooLarge" ? 413 : 400),
-        LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException => (new { code = "invalidSave", detail = ex.Message }, 400),
+        LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException => (new { code = "invalidSave", detail = Reason(ex) }, 400),
         _ => null,
     };
+
+    /// <summary>Why a save was refused, in English, for the player who chose it; null when the exception has no words of its own.</summary>
+    public static string? Reason(Exception ex)
+    {
+        // SaveCodec wraps the cause in "invalidSave".
+        var message = (ex is InvalidDataException { InnerException: { } cause } ? cause : ex).Message;
+        return Wordless.Contains(message) || !message.Contains(' ') ? null : message; // One word is a code.
+    }
+    private static readonly string[] Wordless =
+        [new JsonException().Message, new ArgumentException().Message, new NullReferenceException().Message, new InvalidOperationException().Message];
 
     public async Task<IResult> Finish(object body, int status = StatusCodes.Status200OK)
     {

@@ -4,7 +4,7 @@ import { mkdtempSync,readFileSync,rmSync,truncateSync,writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect,test } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready,saveInNewSlot,dismissSaveError } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,saveInNewSlot,declineChangedContent,dismissSaveError } from './browser-helpers.ts';
 for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, replacement, reconnect and recovery ${locale}`,async({page,browser})=>{
  const fixture=browserFixture('mixed');
  test.setTimeout(120_000);await page.goto('/');await ready(page);
@@ -31,10 +31,10 @@ for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, repla
   await openPanel(page,'session',locale);await page.getByRole('button',{name:text.reconnect,exact:true}).click();await ready(page,locale);
   await page.reload();await ready(page,locale);await assertExact(await saved(),network,"await saved()");
   await openPanel(page,'saves',locale);
-  for(const [invalid,message] of [[Buffer.from('{broken'),text.invalidSave],[Buffer.from(network.toString().replace(/"version":"[^"]+"/,`"version":"999"`)),text.incompatibleSave]] as const){
+  for(const [invalid,message] of [[Buffer.from('{broken'),text.invalidSave],[Buffer.from(network.toString().replace(/"version":"[^"]+"/,`"version":"999"`)),undefined]] as const){
    await expect(page.getByLabel(text.uploadSave,{exact:true})).toBeEnabled();
    await page.getByLabel(text.uploadSave,{exact:true}).setInputFiles({name:'rejected-mixed.json',mimeType:'application/json',buffer:invalid});
-   await dismissSaveError(page,message);await assertExact(await saved(),network,"await saved()");
+   if(message)await dismissSaveError(page,message);else await declineChangedContent(page,text);await assertExact(await saved(),network,"await saved()");
    await expect(page.locator('.decision-dialog')).toHaveCount(0);
   }
   const oversized=mkdtempSync(join(tmpdir(),'mixed-oversize-')),large=join(oversized,'large.json');

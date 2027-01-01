@@ -39,7 +39,11 @@ export function saveThumbnailUrl({ width, height, pixels }: SaveThumbnail): stri
 }
 export interface LegacyCount { key: string; count: number }
 export interface LegacyAnalysis { digest: string; epoch: number; kept: LegacyCount[]; removed: LegacyCount[]; substituted?: LegacyCount[]; text: string; importable: boolean }
-export class SaveError extends Error { constructor(readonly code: SaveFailure | 'importCancelled') { super(code); } }
+/** The detail is the server's own English reason, when it has one. */
+export class SaveError extends Error {
+  readonly detail?: string;
+  constructor(readonly code: SaveFailure | 'importCancelled', detail?: unknown) { super(code); if (typeof detail === 'string') this.detail = detail; }
+}
 
 // D4 current-format saves with changed content: analyse, then confirm with the same file. (Legacy files are jobs:
 // legacy-import.ts.) The request asks for progress=1: the server streams NDJSON phase lines and a final
@@ -50,10 +54,10 @@ export type ImportSource = File | string;
 /** The largest file the server receives, and the largest FreeTrain Online save. */
 export const maximumBytes = 256 * 1024 * 1024;
 const importCodes = new Set<SaveFailure>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'outOfMemory']);
-function importError(code: unknown): SaveError {
+function importError(code: unknown, detail?: unknown): SaveError {
   if (code === 'cancelled') return new SaveError('importCancelled');
   if (code === 'worldLoading') return new SaveError('importBusy');
-  return new SaveError(importCodes.has(code as SaveFailure) ? code as SaveFailure : 'saveFailed');
+  return new SaveError(importCodes.has(code as SaveFailure) ? code as SaveFailure : 'saveFailed', detail);
 }
 /** Complete NDJSON lines from a growing response text, from a character offset; returns the lines and the next offset. */
 export function importLines(text: string, offset: number): { lines: Record<string, unknown>[]; offset: number } {
@@ -94,7 +98,7 @@ export function importRequest(action: 'analyse' | 'confirm', source: ImportSourc
       for (const line of next.lines) {
         if (line.progress) options.onprogress?.(line.progress as ImportProgress);
         else if (line.result) result = line.result as LegacyAnalysis;
-        else if (line.error) failure = importError((line.error as { code?: unknown }).code);
+        else if (line.error) { const { code, detail } = line.error as { code?: unknown; detail?: unknown }; failure = importError(code, detail); }
       }
     };
     request.open('POST', `/api/saves/partial/${action}?${query}`);
@@ -103,9 +107,9 @@ export function importRequest(action: 'analyse' | 'confirm', source: ImportSourc
     request.onprogress = read;
     request.onload = () => {
       if (request.status !== 200) {
-        let code: unknown;
-        try { code = JSON.parse(request.responseText).code; } catch { /* no body */ }
-        reject(importError(code)); return;
+        let error: { code?: unknown; detail?: unknown } = {};
+        try { error = JSON.parse(request.responseText); } catch { /* no body */ }
+        reject(importError(error.code, error.detail)); return;
       }
       try { read(); } catch { reject(new SaveError('saveFailed')); return; }
       if (result) resolve(result); else reject(failure ?? new SaveError('saveFailed'));
@@ -122,7 +126,7 @@ export const saveNewSlot = async (epoch: string): Promise<string> => (await save
 async function saveError(response: Response): Promise<SaveError> {
   const result = await response.json().catch(() => ({}));
   const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'slotLimit', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch', 'outOfMemory'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
-  return new SaveError(code);
+  return new SaveError(code, result.detail);
 }
 export async function saveRequest(path: string, epoch: string, body?: File): Promise<{ id?: string }> {
   if (body && body.size > maximumBytes) throw new SaveError('saveTooLarge');
@@ -135,11 +139,15 @@ export async function saveRequest(path: string, epoch: string, body?: File): Pro
   if (!response.ok) throw await saveError(response);
   return response.json();
 }
-/** Downloads a stored save, not the running game. */
-export async function downloadSave(id: string): Promise<void> {
+/** A stored save as it was written. */
+export async function readSlot(id: string): Promise<Blob> {
   const response = await fetch(`/api/saves/${id}/download`, { signal: AbortSignal.timeout(60_000), credentials: 'same-origin' });
   if (!response.ok) throw await saveError(response);
-  const url = URL.createObjectURL(await response.blob());
+  return response.blob();
+}
+/** Downloads a stored save, not the running game. */
+export async function downloadSave(id: string): Promise<void> {
+  const url = URL.createObjectURL(await readSlot(id));
   const link = document.createElement('a'); link.href = url; link.download = `freetrain-online-${id}.json`; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
