@@ -94,6 +94,19 @@ jobs:
       - name: Run save import tool tests
         run: python3 -m unittest discover -s tools/legacy-import/tests
 
+  plugin-schemas:
+    name: Plugin XML schemas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the RELAX NG validator
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jing
+      - name: Validate plugin.xml files
+        run: jing -c content/schemas/plugin.rnc plugins/*/plugin.xml
+      - name: Validate plugin-set.xml
+        run: jing -c content/schemas/plugin-set.rnc plugins/plugin-set.xml
+
   container:
     name: Release container
     runs-on: ubuntu-latest
