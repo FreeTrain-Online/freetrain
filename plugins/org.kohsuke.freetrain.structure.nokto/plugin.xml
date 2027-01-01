@@ -46,7 +46,10 @@
 		<price>34000000</price>
 		<size>2,3</size>
 		<height>3</height>
-		<base>400</base>
+		<population>
+			<class name="freetrain.contributions.population.OfficePopulation" />
+			<base>400</base>
+		</population>
 		<sprite origin="0,0" offset="27">
 			<picture src="factory.png" />
 		</sprite>
