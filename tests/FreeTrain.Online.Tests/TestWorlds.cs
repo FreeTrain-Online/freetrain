@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Server;
 using Xunit;
@@ -15,6 +16,15 @@ internal static class TestWorlds
         Hills = 0,
         TreesPercent = 0
     };
+
+    // A slot file as the server wrote it, read without SaveStorage.
+    public static byte[] ReadSlot(string directory, string id)
+    {
+        using var file = File.OpenRead(Path.Combine(directory, id + ".json.gz"));
+        using var gzip = new GZipStream(file, CompressionMode.Decompress);
+        using var bytes = new MemoryStream(); gzip.CopyTo(bytes);
+        return bytes.ToArray();
+    }
 
     // A checkpoint for other packs is a configuration error: startup stops and keeps the file.
     // Then does what the operator would, and takes the file out of the way.

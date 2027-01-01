@@ -487,7 +487,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
                 Assert.Equal(before, await Download(server));
                 // The Owner's backup in a named slot.
                 Assert.True((await Post(server, "/api/saves/slot1/save", epoch)).IsSuccessStatusCode);
-                Assert.Equal(before, System.IO.File.ReadAllBytes(File("slot1.json")));
+                Assert.Equal(before, TestWorlds.ReadSlot(directory, "slot1"));
                 // The development build minute, stepped over the socket.
                 await Steps(server, epoch, 1);
                 Assert.Equal(site, await Download(server));
@@ -519,7 +519,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
                 await Steps(server, epoch, 60);
                 Assert.Equal(hour, await Download(server));
             }
-            Assert.Equal(before, System.IO.File.ReadAllBytes(File("slot1.json")));
+            Assert.Equal(before, TestWorlds.ReadSlot(directory, "slot1"));
         }
         finally { Directory.Delete(directory, true); }
     }

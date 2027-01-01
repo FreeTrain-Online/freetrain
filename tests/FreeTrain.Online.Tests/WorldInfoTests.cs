@@ -91,8 +91,7 @@ public class WorldInfoTests
     public void A_slot_preview_shows_the_author_and_description()
     {
         var state = Open(Saved("terrain-v16.json")).Terrain!; state.SetInfo(new("世界", "作者", "1\n2"));
-        using var stream = new MemoryStream(SaveCodec.Write(state));
-        var preview = SavePreview.Read(stream)!;
+        var preview = SavePreview.Read(SaveCodec.Write(state))!;
         Assert.Equal(("世界", "作者", "1\n2"), (preview.Name, preview.Author, preview.Description));
     }
 }

@@ -57,8 +57,10 @@ var devScenarios = builder.Configuration.GetSection("FreeTrainOnline:DevScenario
 var checkpointOptions = builder.Configuration.GetSection("FreeTrainOnline:Saves").Get<CheckpointOptions>() ?? new();
 if (checkpointOptions.Interval < TimeSpan.FromSeconds(1) || checkpointOptions.Interval > TimeSpan.FromMinutes(5))
     throw new InvalidOperationException("Checkpoint interval must be between one second and five minutes.");
+if (checkpointOptions.MaximumSlots is < 1 or > 1000)
+    throw new InvalidOperationException("FreeTrainOnline:Saves:MaximumSlots must be between 1 and 1000.");
 builder.Services.AddSingleton(checkpointOptions);
-builder.Services.AddSingleton(_ => new SaveStorage(checkpointOptions.Directory));
+builder.Services.AddSingleton(_ => new SaveStorage(checkpointOptions.Directory, checkpointOptions.MaximumSlots));
 builder.Services.AddSingleton(networkOptions);
 builder.Services.AddLegacyImports(builder.Configuration.GetSection(LegacyImportOptions.Section).Get<LegacyImportOptions>() ?? new(),
     checkpointOptions.Directory, allPluginDirs, pluginCacheDir);

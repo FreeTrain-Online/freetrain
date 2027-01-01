@@ -2,7 +2,7 @@ import {readFileSync,mkdtempSync,writeFileSync,truncateSync,rmSync} from 'node:f
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,liveMixed,openPanel,closePanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,liveMixed,openPanel,closePanel,ready,saveCard,saveInNewSlot} from './browser-helpers.ts';
 import {assertExact,assertSaveBytes} from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 
@@ -48,9 +48,9 @@ test('P7-31 EN owner and JA narrow observer keep the mixed city exact through ba
   });
   const epoch=(await owner.ready()).worldEpoch;
 
+  let backup='';
   await test.step('Back up to a named slot and download exact bytes',async()=>{
-   await openPanel(page,'saves');await page.getByLabel(en.saveSlot,{exact:true}).selectOption('slot2');
-   await button(en.saveGame).click();await expect(page.getByTestId('save-feedback')).toHaveText(en.saved);
+   await openPanel(page,'saves');backup=await saveInNewSlot(page,en);
    const file=page.waitForEvent('download');await button(en.downloadSave).click();
    await assertSaveBytes(readFileSync((await (await file).path())!),before,{phase:'backup download',peer:'owner'});
   });
@@ -103,7 +103,7 @@ test('P7-31 EN owner and JA narrow observer keep the mixed city exact through ba
   });
 
   await test.step('The backup restores independently and replays the build minute',async()=>{
-   await openPanel(page,'saves');await page.getByLabel(en.saveSlot,{exact:true}).selectOption('slot2');
+   await openPanel(page,'saves');await saveCard(page,backup).click();
    const replaced=String(BigInt((await owner.ready()).worldEpoch)+1n);
    await button(en.loadGame).click();await button(en.confirmLoad).click();
    await expect.poll(async()=>(await owner.ready()).worldEpoch).toBe(replaced);

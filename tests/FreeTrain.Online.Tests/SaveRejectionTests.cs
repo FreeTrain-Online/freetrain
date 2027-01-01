@@ -82,7 +82,7 @@ public class SaveRejectionTests
             var saved = storage.Read("checkpoint");
             Assert.NotNull(SaveCodec.ReadWorld(saved, TerrainProfiles.Resolve).Terrain);
             var slot = session.Checkpoint("slot1"); session.Tick(DateTimeOffset.UtcNow); await slot;
-            Assert.NotNull(SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(directory, "slot1.json")), FreeTrain.Online.Content.TerrainProfiles.Resolve).Terrain);
+            Assert.NotNull(SaveCodec.ReadWorld(TestWorlds.ReadSlot(directory, "slot1"), FreeTrain.Online.Content.TerrainProfiles.Resolve).Terrain);
             session.PrepareShutdown(); await session.FinalCheckpoint();
             Assert.Equal(saved, storage.Read("checkpoint"));
             Assert.Equal(text, File.ReadAllText(Path.Combine(directory, "slot2.json")));
@@ -90,7 +90,7 @@ public class SaveRejectionTests
             Assert.Null(restarted.StartupSaveError);
             var restored = restarted.CaptureSave(); restarted.Tick(DateTimeOffset.UtcNow);
             Assert.Equal(saved, await restored);
-            Assert.True(File.Exists(Path.Combine(directory, "slot1.json")));
+            Assert.True(File.Exists(Path.Combine(directory, "slot1.json.gz")));
             Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
         }
         finally { Directory.Delete(directory, true); }

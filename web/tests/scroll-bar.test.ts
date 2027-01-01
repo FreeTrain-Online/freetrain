@@ -28,7 +28,7 @@ Deno.test('every scrolling frame uses the shared bar, or is a panel, toolbar or 
   const native = ['.tool-strip', '.catalog-strip-options', '.panel-body', '.tool-card', '.game-menu', '.fleet-placement .fleet-details', '.fleet-sidebar, .fleet-details',
     '.error-details', '.roll', '.full', ':global(.decision-dialog:has(iframe) .panel-body)', '.task-review', '.table-scroll@SubsidiaryMarket.svelte'];
   const shared = ['.train-strip-cells', '.catalog-content', '.rail-losses', '.fleet-sidebar .catalog', '.catalog-tree-region', '.account-list', '.table-scroll',
-    '.bank-review .details', '.diagram-list', '.import-rules', '.legacy-counts', '.prices', '.holdings-list', '.shares-list', '.stock-description', '.save-details .save-description'];
+    '.bank-review .details', '.diagram-list', '.import-rules', '.legacy-counts', '.prices', '.holdings-list', '.shares-list', '.stock-description', '.save-details .save-description', '.save-list'];
   const src = new URL('../src/', import.meta.url), unknown: string[] = [];
   for await (const file of Deno.readDir(src)) {
     if (!/\.svelte$|^style\.css$/.test(file.name)) continue;

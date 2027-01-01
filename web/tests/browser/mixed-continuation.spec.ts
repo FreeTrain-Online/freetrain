@@ -4,7 +4,7 @@ import { mkdtempSync,readFileSync,rmSync,truncateSync,writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect,test } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,saveInNewSlot } from './browser-helpers.ts';
 for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, replacement, reconnect and recovery ${locale}`,async({page,browser})=>{
  const fixture=browserFixture('mixed');
  test.setTimeout(120_000);await page.goto('/');await ready(page);
@@ -19,8 +19,7 @@ for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, repla
   if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);await ready(page,'ja');await page.setViewportSize({width:430,height:850});}
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
   await peer.goto('/');await ready(peer);
-  await openPanel(page,'saves',locale);await page.getByLabel(text.saveSlot,{exact:true}).selectOption('slot2');
-  await page.getByRole('button',{name:text.saveGame,exact:true}).click();await expect(page.getByTestId('save-feedback')).toHaveText(text.saved);
+  await openPanel(page,'saves',locale);await saveInNewSlot(page,text);
   await assertExact(await saved(),network,"await saved()");
   const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:text.downloadSave,exact:true}).click()]);
   await assertExact(readFileSync((await download.path())!),network,"readFileSync((await download.path())!)");

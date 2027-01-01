@@ -77,7 +77,7 @@ test('source H/V targeting checks eight-direction snapping without changing the 
 test('canonical save download, upload confirmation and socket epoch replacement preserve the canvas', { tag: '@smoke' }, async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
   const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(saveFormatVersion);
-  await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save slot',exact:true})).toBeEnabled();
+  await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save in new slot',exact:true})).toBeEnabled();
   await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
   const confirmation=page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true});
   await expect(confirmation).toBeVisible();await confirmation.getByRole('button',{name:'Confirm load',exact:true}).click();

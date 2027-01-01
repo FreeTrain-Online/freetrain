@@ -185,7 +185,7 @@ public class MixedContinuationTests
                 Assert.Equal(data,await server.Http.GetByteArrayAsync("/api/saves/download"));
                 foreach(var slot in new[]{"slot1","slot2","slot3","checkpoint"}){
                     Assert.True((await server.Http.PostAsync($"/api/saves/{slot}/save?expectedWorldEpoch=2",null)).IsSuccessStatusCode);
-                    Assert.Equal(data,File.ReadAllBytes(Path.Combine(directory,slot+".json")));
+                    Assert.Equal(data,slot=="checkpoint"?File.ReadAllBytes(Path.Combine(directory,"checkpoint.json")):TestWorlds.ReadSlot(directory,slot));
                 }
                 using var slots = System.Text.Json.JsonDocument.Parse(await server.Http.GetStringAsync("/api/saves"));
                 var preview = slots.RootElement.EnumerateArray().Single(slot => slot.GetProperty("id").GetString() == "slot1").GetProperty("preview");
@@ -248,7 +248,7 @@ public class MixedContinuationTests
                 Assert.Equal(good,await server.Http.GetByteArrayAsync("/api/saves/download"));
                 Assert.Equal(length,new FileInfo(slotPath).Length); // Named input survives recovery.
                 Assert.True((await server.Http.PostAsync("/api/saves/slot2/save?expectedWorldEpoch=2",null)).IsSuccessStatusCode);
-                Assert.Equal(good,File.ReadAllBytes(Path.Combine(directory,"slot2.json")));
+                Assert.Equal(good,TestWorlds.ReadSlot(directory,"slot2"));
             }
         }finally{Directory.Delete(directory,true);}
     }

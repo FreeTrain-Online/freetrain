@@ -152,7 +152,7 @@ public class ReferenceWorldTests
                 var oversized=await server.Http.SendAsync(oversizedRequest);
                 Assert.Equal(System.Net.HttpStatusCode.RequestEntityTooLarge,oversized.StatusCode);
                 Assert.True((await server.Http.PostAsync("/api/saves/slot1/save?expectedWorldEpoch=1",null)).IsSuccessStatusCode);
-                Assert.Equal(saved,File.ReadAllBytes(Path.Combine(directory,"slot1.json")));
+                Assert.Equal(saved,TestWorlds.ReadSlot(directory,"slot1"));
                 Assert.True((await server.Http.PostAsync("/api/saves/upload?expectedWorldEpoch=1",new ByteArrayContent(saved))).IsSuccessStatusCode);
                 Assert.Equal(2,Assert.IsType<SnapshotMessage>(await NetworkTests.Until(socket,m=>m is SnapshotMessage)).WorldEpoch);
                 Assert.Equal(2,(await server.Bootstrap()).WorldEpoch);

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test, expect, type Page, type Browser } from './fixtures.ts';
 import { browserFixture } from './generated-fixtures.ts';
-import { openPanel, closePanel, ready } from './browser-helpers.ts';
+import { openPanel, closePanel, ready, saveInNewSlot } from './browser-helpers.ts';
 import { assertCanonicalState, assertSaveBytes } from './assertions.ts';
 import type { SessionFixture } from './session.ts';
 
@@ -48,8 +48,7 @@ export function continuationScenario(domain: 'station' | 'fleet', mode: string, 
       const initial = await owner.ready(), epoch = initial.worldEpoch;
       if (['rejected uploads', 'slot and download', 'complete journey'].includes(scenario)) {
         await test.step('Write the named slot and verify downloaded bytes', async () => {
-          await openPanel(page, 'saves', locale); await page.getByLabel(text.saveSlot, { exact: true }).selectOption('slot2');
-          await button(text.saveGame).click(); await expect(page.getByTestId('save-feedback')).toHaveText(text.saved);
+          await openPanel(page, 'saves', locale); await saveInNewSlot(page, text);
           const download = page.waitForEvent('download'); await button(text.downloadSave).click();
           await exact(readFileSync((await (await download).path())!), original, 'slot download');
         });

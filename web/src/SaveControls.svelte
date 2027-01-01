@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
   import ScrollFrame from './ScrollFrame.svelte';
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale, type Messages } from './lib/localization.ts';
-  import { downloadSave, importRequest, listSaveSlots, maximumBytes, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, importRequest, listSaveSlots, maximumBytes, saveThumbnailUrl, saveNewSlot, saveStatus, saveRequest, SaveError, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
   import { openArchive } from './lib/save-archive.ts';
   import { confirmImport, discardImport, pendingImport, resumeImport, startImport, type RunningImport } from './lib/legacy-import.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
   import { formatMoney } from './lib/account-report.ts';
   import { formatGameTime } from './lib/game-time.ts';
   import { saveFormatVersion } from './lib/app-identity.ts';
-  let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable('slot1') }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
+  let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable() }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
   const text = $derived(messages[locale]);
   // The object kinds the server counts in an import analysis.
   const countNames = {
@@ -33,6 +33,8 @@
   let feedback = $state<SaveFeedback>('idle');
   let busy = $state(false);
   let slots = $state<SaveSlot[]>([]);
+  let maximumSlots = $state(0);
+  let list = $state<HTMLElement>(), details = $state<HTMLElement>(), newButton = $state<HTMLButtonElement>();
   let savingAvailable=$state(false),loadingAvailable=$state(false),availabilityKnown=$state(false);
   let startupError=$state<SaveFeedback|null>(null);
   let legacyImportBytes = $state(512 * 1024 * 1024);
@@ -68,13 +70,9 @@
     destroyed = true;
     if (watching) { watching.onprogress = undefined; onbusy(false); }
   });
-  const slotName = (id: string) => id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${id.slice(-1)}`;
-  const defaultSlots: SaveSlot[] = ['checkpoint', 'slot1', 'slot2', 'slot3'].map(id => ({ id, exists: false }));
-  function slotLabel(item: SaveSlot) {
-    if (!item.exists) return `${slotName(item.id)} (${text.emptySlot})`;
-    if (item.id === 'checkpoint') return text.checkpoint;
-    return item.preview ? item.preview.name?.trim() || text.unnamedWorld : slotName(item.id);
-  }
+  const slotName = (id: string) => id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${id.slice('slot'.length)}`;
+  const worldName = (item: SaveSlot) => item.preview ? item.preview.name?.trim() || text.unnamedWorld : slotName(item.id);
+  const slotTitle = (item: SaveSlot) => item.preview ? `${slotName(item.id)} · ${worldName(item)}` : slotName(item.id);
   async function track<T>(title: string, run: (options: { onprogress: (progress: ImportProgress) => void; signal: AbortSignal }) => Promise<T>) {
     const controller = new AbortController();
     importing = { title, controller }; onmodal();
@@ -178,10 +176,15 @@
   let confirmLoad = $state(false);
   let upload: File | undefined = $state();
   let confirmationEpoch = $state<string>();
-  const selected = $derived(slots.find(item => item.id === slot));
+  const cards = $derived(slots.map(item => {
+    const savedAt = item.updatedAt ? new Date(item.updatedAt) : undefined;
+    return { item, savedAt: savedAt && Number.isFinite(savedAt.getTime()) ? savedAt : undefined,
+      thumbnail: item.preview?.thumbnail ? saveThumbnailUrl(item.preview.thumbnail) : undefined };
+  }));
+  const selectedCard = $derived(cards.find(card => card.item.id === slot && card.item.exists));
+  const selected = $derived(selectedCard?.item);
   const preview = $derived(selected?.preview);
-  const thumbnail = $derived(preview?.thumbnail ? saveThumbnailUrl(preview.thumbnail) : undefined);
-  const savedAt = $derived(selected?.updatedAt ? new Date(selected.updatedAt) : undefined);
+  const slotsFull = $derived(slots.filter(item => item.id !== 'checkpoint').length >= maximumSlots);
   let refreshSequence = 0;
   async function refresh() {
     const sequence = ++refreshSequence;
@@ -194,6 +197,7 @@
       loadingAvailable = status.loadingAvailable;
       startupError = status.startupError;
       legacyImportBytes = status.legacyImportBytes;
+      maximumSlots = status.maximumSlots;
     } catch {
       if (sequence === refreshSequence) feedback = 'saveFailed';
     }
@@ -217,61 +221,102 @@
   }
   const cancel = () => { confirmLoad = false; upload = undefined; };
   $effect(() => { if (epoch && !disabled) { void refresh(); } });
-  async function act(action: () => Promise<void>, outcome: SaveFeedback, changedSlot?: string) {
+  async function act(action: () => Promise<unknown>, outcome: SaveFeedback, changedSlot?: string) {
     if (busy || disabled) return;
     const file = upload;
     busy = true; onbusy(true); feedback = 'saving'; confirmLoad = false; diagnosis = undefined;
     try { await action(); feedback = outcome; await refresh(); }
     catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; if (feedback === 'incompatibleSave' && file) await explain(file); }
     finally { busy = false; onbusy(false); upload = undefined; }
+    if (feedback === 'missingSave') { await refresh(); return; } // Deleted elsewhere since the list was read.
     // D4: a stored slot written before a content revision is analysed like an uploaded one.
     if (feedback === 'incompatibleSave' && !file && changedSlot) await analyseChanged(changedSlot);
   }
+  async function select(id: string) {
+    slot = id; confirmLoad = false; upload = undefined;
+    await tick();
+    // In a narrow panel the details are below the list.
+    details?.scrollIntoView({ block: 'nearest' });
+  }
+  async function saveNew() {
+    await act(async () => { slot = await saveNewSlot(epoch!); }, 'saved');
+    await tick();
+    list?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+  let deleting = $state<SaveSlot>();
+  async function deleteSlot({ id }: SaveSlot) {
+    const cardButtons = () => [...list?.querySelectorAll<HTMLButtonElement>('button.save-card') ?? []];
+    const index = cardButtons().findIndex(button => button.dataset.slot === id);
+    deleting = undefined;
+    await act(async () => { await saveRequest(`${id}/delete`, epoch!); slot = undefined; }, 'slotDeleted');
+    await tick();
+    // The Delete button is disabled now, so the card in this place takes the focus. Nothing is selected.
+    if (feedback === 'slotDeleted') (cardButtons()[index] ?? cardButtons().at(-1) ?? newButton)?.focus();
+  }
 </script>
+{#snippet time(savedAt: Date)}<time datetime={savedAt.toISOString()}>{savedAt.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time>{/snippet}
+{#snippet picture(thumbnail?: string)}<span class="save-thumbnail">{#if thumbnail}<img src={thumbnail} alt="" />{/if}</span>{/snippet}
 <div class="save-controls">
   {#if !savingAvailable}<p data-testid="saving-unavailable">{text.savingUnavailable}</p>{/if}
   {#if startupError}<p data-testid="startup-save-error" role="alert">{text[startupError]}</p>{/if}
-  <label for="save-slot">{text.saveSlot}</label>
-  <div class="form-actions save-actions">
-    <select id="save-slot" bind:value={slot} disabled={busy || disabled} onchange={() => { confirmLoad = false; upload = undefined; }}>
-      {#each slots.length ? slots : defaultSlots as item (item.id)}
-        <option value={item.id} title={slotName(item.id)}>{slotLabel(item)}</option>
-      {/each}
-    </select>
-    <div class="form-actions slot-buttons">
-      <button class="primary" disabled={busy || disabled || !savingAvailable || slot === 'checkpoint'} onclick={() => act(() => saveRequest(`${slot}/save`, epoch!), 'saved')}>{text.saveGame}</button>
-      <button disabled={busy || disabled || !selected?.exists} onclick={() => { upload = undefined; checkOrConfirm(); }}>{text.loadGame}</button>
-      <button disabled={busy || disabled || !savingAvailable} onclick={() => act(downloadSave, 'saved')}>{text.downloadSave}</button>
+  <div class="save-browser">
+    <div class="save-slots">
+      <ScrollFrame><ul class="save-list" aria-label={text.savedGames} bind:this={list}>
+        {#each cards as { item, savedAt, thumbnail } (item.id)}
+          <li>
+            {#if item.exists}
+              <button class="save-card" data-slot={item.id} title={slotTitle(item)} aria-pressed={selected?.id === item.id} disabled={busy || disabled} onclick={() => void select(item.id)}>
+                {@render picture(thumbnail)}
+                <span class="save-summary">
+                  {#if item.id === 'checkpoint'}<span class="save-kind">{text.checkpoint}</span>{/if}
+                  {#if item.preview || item.id !== 'checkpoint'}<strong>{worldName(item)}</strong>{/if}
+                  {#if savedAt}{@render time(savedAt)}{/if}
+                </span>
+              </button>
+            {:else}
+              <div class="save-card save-placeholder" data-slot={item.id}>
+                {@render picture()}
+                <span class="save-summary"><span class="save-kind">{text.checkpoint}</span><span>{text.noCheckpoint}</span></span>
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ul></ScrollFrame>
+      <button class="save-new" bind:this={newButton} disabled={busy || disabled || !savingAvailable || slotsFull} aria-describedby={availabilityKnown && slotsFull ? 'save-slots-full' : undefined} onclick={() => void saveNew()}>{text.saveNewSlot}</button>
+      {#if availabilityKnown && slotsFull}<p class="hint" id="save-slots-full">{text.slotLimit}</p>{/if}
     </div>
-  </div>
-  {#if availabilityKnown}
-    <section class="save-details" aria-labelledby="save-details-heading" data-testid="save-details">
-      <h3 id="save-details-heading">{text.saveDetails} · {slotName(slot)}</h3>
-      {#if selected?.exists}
+    <section class="save-details" aria-labelledby="save-details-heading" data-testid="save-details" bind:this={details}>
+      <h3 id="save-details-heading">{text.saveDetails}{selected ? ` · ${slotName(selected.id)}` : ''}</h3>
+      {#if selected}
         <div class="save-preview">
-          {#if thumbnail}<img src={thumbnail} alt={text.saveMinimap} />{/if}
+          {#if selectedCard?.thumbnail}<img src={selectedCard.thumbnail} alt={text.saveMinimap} />{/if}
           <dl class="details">
             {#if preview}
               <div><dt>{text.worldName}</dt><dd>{preview.name?.trim() || text.unnamedWorld}</dd></div>
-              {#if preview.author}<div><dt>{text.worldAuthor}</dt><dd>{preview.author}</dd></div>{/if}
+              <div><dt>{text.worldAuthor}</dt><dd>{preview.author || '—'}</dd></div>
               <div><dt>{text.saveDimensions}</dt><dd>{preview.width} × {preview.height} × {preview.levels}</dd></div>
               {#if preview.cash != null}<div><dt>{text.cash}</dt><dd>{formatMoney(preview.cash, locale)}</dd></div>{/if}
               {#if preview.absoluteMinute != null}<div><dt>{text.time}</dt><dd>{formatGameTime(preview.absoluteMinute, locale, true)}</dd></div>{/if}
               {#if preview.trains != null}<div><dt>{text.saveTrainCount}</dt><dd>{preview.trains.toLocaleString(locale)}</dd></div>{/if}
               {#if preview.stations != null}<div><dt>{text.saveStationCount}</dt><dd>{preview.stations.toLocaleString(locale)}</dd></div>{/if}
             {/if}
-            {#if savedAt && Number.isFinite(savedAt.getTime())}
-              <div><dt>{text.saveUpdatedAt}</dt><dd><time datetime={savedAt.toISOString()}>{savedAt.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time></dd></div>
-            {/if}
+            {#if selectedCard?.savedAt}<div><dt>{text.saveUpdatedAt}</dt><dd>{@render time(selectedCard.savedAt)}</dd></div>{/if}
+            {#if preview && !preview.description}<div><dt>{text.worldDescription}</dt><dd>—</dd></div>{/if}
           </dl>
         </div>
-        {#if preview?.description}<ScrollFrame style="margin-block-start:6px" watch={preview.description}><p class="save-description">{preview.description}</p></ScrollFrame>{/if}
+        {#if preview?.description}<p class="save-description-label">{text.worldDescription}</p><ScrollFrame watch={preview.description}><p class="save-description">{preview.description}</p></ScrollFrame>{/if}
         {#if !preview}<p class="hint">{text.saveDetailsUnavailable}</p>{/if}
       {:else}
-        <p class="hint">{text.saveSlotEmpty}</p>
+        <p class="hint">{text.selectSave}</p>
       {/if}
+      <div class="form-actions slot-buttons">
+        <button class="primary" disabled={busy || disabled || !savingAvailable || !selected || selected.id === 'checkpoint'} onclick={() => act(() => saveRequest(`${slot}/save`, epoch!), 'saved')}>{text.saveGame}</button>
+        <button disabled={busy || disabled || !selected} onclick={() => { upload = undefined; checkOrConfirm(); }}>{text.loadGame}</button>
+        <button disabled={busy || disabled || !selected || selected.id === 'checkpoint'} onclick={() => { onmodal(); deleting = selected; }}>{text.deleteSlot}</button>
+      </div>
     </section>
-  {/if}
+  </div>
+  <button disabled={busy || disabled || !savingAvailable} onclick={() => act(downloadSave, 'saved')}>{text.downloadSave}</button>
   <label class="field upload-field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,.zip,application/json,application/zip" aria-describedby="upload-save-help" disabled={busy || disabled || !availabilityKnown} onchange={event => {
     const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
   }} /></label>
@@ -322,10 +367,22 @@
   {/if}
   {#if confirmLoad}
     <DecisionModal title={text.replaceWorld} oncancel={cancel}>
-      <p>{text.sharedReplacement}</p><p>{upload?.name ?? (selected ? slotLabel(selected) : slotName(slot))}</p>
+      <p>{text.sharedReplacement}</p><p>{upload?.name ?? (selected ? slotTitle(selected) : '')}</p>
       {#snippet actions()}
         <button class="primary" disabled={busy || disabled || epoch !== confirmationEpoch} onclick={() => act(() => saveRequest(upload ? 'upload' : `${slot}/load`, confirmationEpoch!, upload), 'loaded', upload ? undefined : slot)}>{text.confirmLoad}</button>
         <button onclick={cancel}>{text.cancel}</button>
+      {/snippet}
+    </DecisionModal>
+  {/if}
+  {#if deleting}
+    {@const target = deleting}
+    <DecisionModal title={text.deleteSlotTitle} oncancel={() => { deleting = undefined; }}>
+      <p>{slotTitle(target)}</p>
+      {#if selectedCard?.savedAt}<p>{text.saveUpdatedAt}: {@render time(selectedCard.savedAt)}</p>{/if}
+      <p>{text.deleteSlotHint}</p>
+      {#snippet actions()}
+        <button class="primary" disabled={busy || disabled} onclick={() => void deleteSlot(target)}>{text.deleteSlot}</button>
+        <button onclick={() => { deleting = undefined; }}>{text.cancel}</button>
       {/snippet}
     </DecisionModal>
   {/if}
@@ -360,11 +417,27 @@
 </div>
 
 <style>
-  .save-actions { margin-block-start: 2px; gap: 6px; }
-  .save-actions select { flex: 1 1 160px; max-inline-size: 100%; text-overflow: ellipsis; }
-  .slot-buttons { flex: 0 0 auto; max-inline-size: 100%; }
+  /* Side by side in a wide panel, otherwise the list above the details. */
+  .save-browser { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-block-end: 10px; padding-block-end: 10px; border-block-end: 1px solid var(--border); }
+  .save-slots { flex: 1 1 240px; }
+  .save-list { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--border); overflow: hidden auto; overscroll-behavior: contain; scroll-padding-block: 4px;
+    /* Always four cards of 66px with their gaps, however many saves there are; less only where that would fill the screen. */
+    block-size: min(calc(4 * 66px + 3 * 4px + 10px), 60vh); }
+  .save-list li + li { margin-block-start: 4px; }
+  .save-card { display: flex; align-items: center; gap: 8px; inline-size: 100%; block-size: 66px; padding: 4px; text-align: start; }
+  .save-card[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .save-placeholder { border: 1px dashed var(--border); color: var(--muted); }
+  .save-thumbnail { flex: 0 0 64px; block-size: 56px; background: #17241e22; }
+  .save-thumbnail img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; image-rendering: pixelated; }
+  .save-summary { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* One line each, so that every card has the same size. The details show the whole name. */
+  .save-summary > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .save-kind { font-size: 12px; }
+  .save-new { inline-size: 100%; margin-block-start: 6px; }
+  #save-slots-full { margin-block: 4px 0; }
+  .slot-buttons { flex-wrap: wrap; margin-block-start: 8px; }
   .slot-buttons button { white-space: nowrap; }
-  .save-details { border-block: 1px solid var(--border); margin-block: 10px; padding-block: 8px; }
+  .save-details { flex: 1 1 300px; }
   .save-details h3 { margin: 0 0 6px; }
   .save-details p { margin: 0; }
   .save-preview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
@@ -372,6 +445,7 @@
   .save-preview dl { flex: 1 1 200px; margin: 0; }
   .save-preview dt { flex-shrink: 0; max-inline-size: 45%; }
   .save-preview dd { text-align: end; }
+  .save-details .save-description-label { margin-block-start: 6px; color: var(--muted); }
   .save-details .save-description { max-block-size: 9em; overflow: auto; white-space: pre-line; overflow-wrap: anywhere; }
   .upload-field { margin-block-end: 4px; }
   #upload-save-help { margin-block-start: 0; }

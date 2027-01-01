@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {restartWorldServer} from './session.ts';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,closePanel,liveRescues,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,liveRescues,openPanel,ready,saveCard} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const E10='10000000000',E11='100000000000',E12='1000000000000';
@@ -203,7 +203,7 @@ test('hard bankruptcy: the Owner turns continuing off, and every peer sees Game 
   await expect(dialog(page,en)).toHaveCount(0);await expect(page.locator('.primary-panel h2')).toHaveText(en.saves);
   await closePanel(page);await expect(dialog(page,en)).toBeVisible();
   await button(page,en,en.gameOverLoad).click();
-  await page.locator('#save-slot').selectOption('slot1');
+  await saveCard(page,'slot1').click();
   await page.getByRole('button',{name:en.loadGame,exact:true}).click();
   await page.getByRole('button',{name:en.confirmLoad,exact:true}).click();
   await expect(dialog(peer,ja)).toHaveCount(0);await expect(dialog(page,en)).toHaveCount(0);

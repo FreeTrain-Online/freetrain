@@ -12,7 +12,7 @@ type Descriptor = { labelKey: keyof typeof messages.en; icon: 'pointer' | 'rail'
   | { kind: 'tool'; tool: Tool }
   | { kind: 'panel'; panel: Panel }
   | { kind: 'menu'; menu: 'game' }
-  | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'credits-modal' | 'license-modal' | 'about-modal' | 'plugins-modal' | 'world-info-modal' }
+  | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'delete-modal' | 'credits-modal' | 'license-modal' | 'about-modal' | 'plugins-modal' | 'world-info-modal' }
   | { kind: 'switch'; destination: 'view' | 'settings' | 'sound' }
   | { kind: 'field'; destination: 'tool-card' | Panel | 'session-gate' }
 );
@@ -208,8 +208,11 @@ export const registry = {
   'create-world': action('createWorld', 'replace-modal', 'owner-save'),
   'cancel-world': action('cancel', 'newWorld', 'owner-save'),
   'save-slot': field('saveSlot', 'saves', 'owner-save'),
+  'write-new-save': action('saveNewSlot', 'saves', 'owner-save'),
   'write-save': action('saveGame', 'saves', 'owner-save'),
   'load-save': action('loadGame', 'saves', 'owner-save'),
+  'delete-save': action('deleteSlot', 'saves', 'owner-save'),
+  'confirm-delete-save': action('deleteSlot', 'delete-modal', 'owner-save'),
   'download-save': action('downloadSave', 'saves', 'owner-save'),
   'upload-save': field('uploadSave', 'saves', 'owner-save'),
   'replace-world': action('confirmLoad', 'replace-modal', 'owner-save'),

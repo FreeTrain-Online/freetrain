@@ -9,12 +9,11 @@ public sealed record SavePreview(string? Name, int Width, int Height, int Levels
     string? AbsoluteMinute, int? Trains, int? Stations, SaveThumbnail? Thumbnail,
     string? Author = null, string? Description = null)
 {
-    internal static SavePreview? Read(Stream stream)
+    internal static SavePreview? Read(ReadOnlyMemory<byte> save)
     {
-        if (stream.Length > SaveCodec.MaximumBytes) return null;
         try
         {
-            using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { MaxDepth = 32 });
+            using var document = JsonDocument.Parse(save, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
             var map = Property(root, "map");
             var width = Integer(Property(map, "width"));

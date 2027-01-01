@@ -1,6 +1,6 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'outOfMemory' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory' | 'importObjectLimit';
+export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'slotDeleted' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'slotLimit' | 'saveTooLarge' | 'mapTooLarge' | 'legacySaveTooLarge' | 'saveArchive' | 'missingSave' | 'saveFailed' | 'outOfMemory' | 'staleEpoch' | 'importCancelled' | 'importInterrupted' | 'importBusy' | 'importStale' | 'importFailed' | 'importOutOfMemory' | 'importObjectLimit';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -15,6 +15,7 @@ export interface SavePreview {
   author?: string | null;
   description?: string | null;
 }
+/** The checkpoint, listed first even when there is none, or a slot in use. */
 export interface SaveSlot { id: string; exists: boolean; updatedAt?: string | null; preview?: SavePreview | null }
 
 export function saveThumbnailUrl({ width, height, pixels }: SaveThumbnail): string | undefined {
@@ -115,7 +116,9 @@ export function importRequest(action: 'analyse' | 'confirm', source: ImportSourc
     request.send(typeof source === 'string' ? null : source);
   });
 }
-export async function saveRequest(path: string, epoch: string, body?: File): Promise<void> {
+/** Saves the running game to a new slot; returns its ID. */
+export const saveNewSlot = async (epoch: string): Promise<string> => (await saveRequest('new', epoch)).id!;
+export async function saveRequest(path: string, epoch: string, body?: File): Promise<{ id?: string }> {
   if (body && body.size > maximumBytes) throw new SaveError('saveTooLarge');
   let response: Response;
   try { response = await fetch(`/api/saves/${path}?expectedWorldEpoch=${encodeURIComponent(epoch)}`, {
@@ -125,9 +128,10 @@ export async function saveRequest(path: string, epoch: string, body?: File): Pro
   }); } catch { throw new SaveError('saveFailed'); }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch', 'outOfMemory'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
+    const code = ['invalidSave', 'incompatibleSave', 'savingUnavailable', 'slotLimit', 'saveTooLarge', 'mapTooLarge', 'missingSave', 'staleEpoch', 'outOfMemory'].includes(result.code) ? result.code : result.code === 'worldLoading' ? 'importBusy' : 'saveFailed';
     throw new SaveError(code);
   }
+  return response.json();
 }
 export async function downloadSave(): Promise<void> {
   const response = await fetch('/api/saves/download', { signal: AbortSignal.timeout(15000), credentials: 'same-origin' });
@@ -140,11 +144,12 @@ export async function downloadSave(): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function listSaveSlots(): Promise<SaveSlot[]> {
-  const response = await fetch('/api/saves', { signal: AbortSignal.timeout(5000), credentials: 'same-origin' });
+  // The server reads a whole save the first time it describes it.
+  const response = await fetch('/api/saves', { signal: AbortSignal.timeout(30_000), credentials: 'same-origin' });
   if (!response.ok) throw new SaveError('saveFailed');
   return response.json();
 }
-export interface SaveStatus { savingAvailable:boolean;loadingAvailable:boolean;startupError:SaveFeedback|null;legacyImportBytes:number }
+export interface SaveStatus { savingAvailable:boolean;loadingAvailable:boolean;startupError:SaveFeedback|null;legacyImportBytes:number;maximumSlots:number }
 export async function saveStatus():Promise<SaveStatus> {
   const response=await fetch('/api/saves/status',{signal:AbortSignal.timeout(5000),credentials:'same-origin'});
   if(!response.ok)throw new SaveError('saveFailed');

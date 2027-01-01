@@ -132,7 +132,7 @@ public class FleetStorageRecoveryTests
                 Assert.Equal(bytes,storage.Read("checkpoint"));Assert.Equal(bytes,storage.Read("slot2"));
                 // A directory at the destination forces rename to fail after
                 // the complete temporary write, portably on Windows and Unix.
-                Directory.CreateDirectory(Path.Combine(directory,"slot3.json"));
+                Directory.CreateDirectory(Path.Combine(directory,"slot3.json.gz"));
                 await Assert.ThrowsAnyAsync<IOException>(()=>storage.Write("slot3",bytes));
                 Assert.Equal(bytes,storage.Read("checkpoint"));Assert.Equal(bytes,storage.Read("slot2"));
                 Assert.Equal(new[]{orphan},Directory.GetFiles(directory,"*.tmp"));

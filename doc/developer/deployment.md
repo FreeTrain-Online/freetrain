@@ -203,6 +203,7 @@ on the target host. Record those host checks separately from local emulation res
 | `FREETRAIN_ONLINE_ADDITIONAL_PACK_HASH` | SHA-256 of the pack's `prepared-pack.json`, recorded by `deploy/deploy.sh`. The game refuses to start with any other pack; empty (default) means no check. See [Pack check](#pack-check) |
 | `FREETRAIN_ONLINE_SAVE_VOLUME` | Optional existing/new named save volume; default `<project>_saves` |
 | `FREETRAIN_ONLINE_CHECKPOINT_INTERVAL` | Default `00:00:30`; supported range one second to five minutes |
+| `FREETRAIN_ONLINE_MAXIMUM_SAVE_SLOTS` | Manual save slots the Owner can create, 1 to 1000; default 20. A lower limit keeps the slots already in use |
 | `FREETRAIN_ONLINE_SITE`, `FREETRAIN_ONLINE_TLS` | Hostname and private-CA `internal` or public-certificate email |
 | `FREETRAIN_ONLINE_BIND`, `FREETRAIN_ONLINE_HTTP_PORT`, `FREETRAIN_ONLINE_HTTPS_PORT` | Host binding and public ports |
 | `FREETRAIN_ONLINE_MEMORY` | Game container memory; default `3200m` |
@@ -418,8 +419,12 @@ packs). The list must name every optional pack. Plugin hot reload is off while i
 | Desktop save upload (`.ftgd` binary or `.ftgt` SOAP) | 256 MiB per file. The file can be a zip archive with one save in it; the save itself can be up to `FreeTrainOnline__LegacyImport__MaximumBytes`, by default 512 MiB. The reader also bounds object counts, array sizes and nesting; the object and record limits grow with the file limit. |
 | Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. The browser unpacks a save in a zip archive before sending it. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
-| Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |
+| Download or named slot | 256 MiB per Save 16 JSON document, before compression. The Owner creates slots as needed, up to 20 by default (`FREETRAIN_ONLINE_MAXIMUM_SAVE_SLOTS`). Slots are stored compressed, as `slot1.json.gz`, `slot2.json.gz` and so on. Real cities of 2 to 19 MB took 0.2 to 3.4 MB, so 20 slots of the largest take about 65 MB, and as much again in every backup archive. |
 | Automatic or explicit checkpoint | One rotating `checkpoint.json`, with the same 256 MiB per-file limit. The writer flushes a temporary file before replacing the previous checkpoint. Allow space for both copies during a write. |
+
+A slot written by an earlier release (`slot1.json`) still loads, and is compressed when the Owner saves over it.
+Earlier releases do not see compressed slots: before going back to one, unpack them with `gunzip slot*.json.gz`
+and keep only slots 1 to 3. To put a slot back by hand, copy in a plain or a compressed file; if both exist, the newer one counts.
 
 These are transfer and storage ceilings. Import, decompression of packed world
 data, and save validation also require working memory. The default Compose

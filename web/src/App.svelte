@@ -274,7 +274,7 @@
   let menuLeft = $state(0);
   let menuTop = $state(0);
   let scheme = $state(initialScheme());
-  let savedSlot = $state('slot1');
+  let savedSlot = $state<string>();
   let legacyReport = $state<string>();
   let droppedSave = $state<File>();
   function dragSave(event: DragEvent) {
@@ -878,7 +878,7 @@
       {#snippet objectName(label: string, maxlength: number)}
         <label class="field">{label}<input value={view.draft} {maxlength} disabled={nameLocked} oninput={event=>model.setDraft(event.currentTarget.value)} oncompositionstart={()=>model.setComposing(true)} oncompositionend={()=>model.setComposing(false)} onblur={()=>void model.saveName()} onkeydowncapture={objectNameKey}/></label>
       {/snippet}
-      {#key panel}<PanelFrame width={panel === 'saves' ? '528px' : panel === 'bank' || panel === 'development' ? '880px' : panel === 'shares' ? '960px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && !!cityStadium)}>
+      {#key panel}<PanelFrame width={panel === 'saves' ? '720px' : panel === 'bank' || panel === 'development' ? '880px' : panel === 'shares' ? '960px' : undefined} locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && !!cityStadium)}>
         {#if panel === 'fleet'}
           <FleetControls ondiagram={id=>{mapDiagramId=id;}} ontab={next => { fleetTab = next; }} ontrain={id=>{placementTrainId=id;}} onoutline={outline=>{placementOutline=outline;}} onmove={moveToTrain} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}

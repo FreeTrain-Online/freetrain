@@ -295,6 +295,16 @@ export async function openDiagramLocations(manager: Locator, text: Record<string
   if (await settings.isVisible()) await settings.click();
   await locations.click();
 }
+/** A card of the Open and save list. */
+export const saveCard = (page: Page, id: string) => page.locator(`button.save-card[data-slot="${id}"]`);
+/** Saves to a new slot with Open and save open; returns its ID. The new slot is selected. */
+export async function saveInNewSlot(page: Page, text: Record<string, string>) {
+  await page.getByRole('button', { name: text.saveNewSlot, exact: true }).click();
+  await expect(page.getByTestId('save-feedback')).toHaveText(text.saved);
+  const card = page.locator('button.save-card[aria-pressed="true"]');
+  await expect(card).toHaveCount(1);
+  return (await card.getAttribute('data-slot'))!;
+}
 export async function openPanel(page: Page, id: string, language = 'en') {
   const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新規作成'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物類別一覧'], saves: ['Open and save', '開く・保存'], view: ['Display', '表示'], settings: ['Options', 'オプション'], sound: ['Music & sound effects', '音楽・効果音'], development: ['City growth parameters', '発展パラメータ調整'], accounts: ['Sales report', '売上情報'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank', '銀行'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '証券会社'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Online help', 'オンラインヘルプ'] };
   await closePanel(page);

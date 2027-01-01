@@ -398,7 +398,7 @@ public class EconomyContinuationTests(ITestOutputHelper output)
                 Assert.Equal(scene.Before, await Download(server));
                 // The Owner's backup in a named slot.
                 Assert.True((await Post(server, "/api/saves/slot1/save", epoch)).IsSuccessStatusCode);
-                Assert.Equal(scene.Before, System.IO.File.ReadAllBytes(File("slot1.json")));
+                Assert.Equal(scene.Before, TestWorlds.ReadSlot(directory, "slot1"));
                 // The event minute, stepped over the socket.
                 await Steps(server, epoch, 1);
                 Assert.Equal(scene.Site, await Download(server));
@@ -428,7 +428,7 @@ public class EconomyContinuationTests(ITestOutputHelper output)
                 await Steps(server, epoch, 60);
                 Assert.Equal(scene.Hour, await Download(server));
             }
-            Assert.Equal(scene.Before, System.IO.File.ReadAllBytes(File("slot1.json")));
+            Assert.Equal(scene.Before, TestWorlds.ReadSlot(directory, "slot1"));
         }
         finally { Directory.Delete(directory, true); }
     }

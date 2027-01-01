@@ -104,7 +104,7 @@ separate browsers or profiles when more independent identities are needed.
 | Inspect the map and receive shared updates | Yes | Yes | Yes |
 | Run/pause/step, rename stations, build/remove track | Yes | Yes | No |
 | Acquire train control and change controller/send manual input | Yes | Yes | No |
-| Write save slots or replace the world by loading/uploading | Yes | No | No |
+| Write or delete save slots, or replace the world by loading/uploading | Yes | No | No |
 
 The current browser disables the whole save panel for Operators and Observers.
 The API permits authenticated participants to list/download saves; writing saves

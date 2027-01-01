@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {test,expect} from './fixtures.ts';
-import {ready,openPanel,closePanel,setGameSpeed} from './browser-helpers.ts';
+import {ready,openPanel,closePanel,saveInNewSlot,setGameSpeed} from './browser-helpers.ts';
 const hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
 const stats=(v:number[])=>{const a=[...v].sort((a,b)=>a-b);return {count:a.length,p50:a[Math.max(0,Math.ceil(a.length*.5)-1)],p95:a[Math.max(0,Math.ceil(a.length*.95)-1)],max:a.at(-1)};};
 // P7-32 city scenes keep the station checks; shared development may replace or
@@ -135,7 +135,7 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
  }
  await cdp.send('HeapProfiler.collectGarbage');await memory();
  const images=await page.evaluate(()=>(window as any).cap.images);
- const final=await saved();const saveStart=Date.now();await openPanel(page,'saves');await page.getByLabel(text.saveSlot,{exact:true}).selectOption('slot2');await button('saveGame').click();await expect(page.getByTestId('save-feedback')).toHaveText(text.saved);const saveMs=Date.now()-saveStart;await closePanel(page);
+ const final=await saved();const saveStart=Date.now();await openPanel(page,'saves');await saveInNewSlot(page,text);const saveMs=Date.now()-saveStart;await closePanel(page);
  const context=await browser.newContext({baseURL}),peer=await context.newPage();const joinStart=Date.now();await peer.goto('/');await ready(peer);await expect(peer.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');const joinMs=Date.now()-joinStart;await context.close();
  const restartStart=Date.now();await restartWorldServer(worldServer);await page.request.post('/api/access',{data:{secret:''}});await page.reload();await settled();const restartMs=Date.now()-restartStart;await assertSaveBytes(await saved(),final,{phase:'capacity checkpoint',peer:'owner'});
  await centerFleet();await waitForMapDraw(page,60000);await settled();await page.screenshot({path:join(output,mode+'.png'),fullPage:true});expect(errors).toEqual([]);

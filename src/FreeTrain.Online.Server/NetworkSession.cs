@@ -171,6 +171,16 @@ public sealed partial class NetworkSession
         if (storage == null) return;
         await storage.Write(id, await CaptureSave(epoch, participant));
     }
+    /// <summary>Saves to a new slot; returns its ID.</summary>
+    public async Task<string> SaveNewSlot(long epoch, ParticipantContext participant)
+    {
+        if (!SavingAvailable) throw new InvalidDataException("savingUnavailable");
+        if (storage == null) throw new InvalidOperationException("unavailable");
+        storage.RequireFreeSlot(); // Before the world is captured; writing checks again.
+        return await storage.WriteNew(await CaptureSave(epoch, participant));
+    }
+    /// <summary>Deletes a manual slot. The running world is not touched.</summary>
+    public Task DeleteSlot(string id) => storage?.Delete(id) ?? throw new InvalidOperationException("unavailable");
     // A world that ended in hard bankruptcy keeps its previous checkpoint: overwriting it
     // would leave nothing to load but the game over.
     public async Task AutomaticCheckpoint()
@@ -260,12 +270,14 @@ public sealed partial class NetworkSession
     /// <summary>A stored slot's bytes, for the D4 analysis of a slot written against other content.</summary>
     public byte[] ReadSlot(string id) => storage?.Read(id) ?? throw new InvalidOperationException("unavailable");
     public Task LoadSlot(string id, long epoch, ParticipantContext? participant = null) => LoadSave(storage?.Read(id) ?? throw new InvalidOperationException("unavailable"), epoch, participant);
-    public object[] SaveSlots(bool includePreviews) => SaveStorage.Slots.Select(id =>
+    public int MaximumSaveSlots => storage?.MaximumSlots ?? 0;
+    /// <summary>The checkpoint first, also when there is none, then the slots in use, oldest slot first.</summary>
+    public object[] SaveSlots(bool includePreviews) => (storage?.Slots() ?? []).Prepend(SaveStorage.Checkpoint).Select(id =>
         {
             var (updatedAt, preview) = storage?.Describe(id, includePreviews) ?? default;
             return new { id, exists = updatedAt.HasValue, updatedAt, preview };
         })
-        .OrderByDescending(slot => slot.updatedAt).ThenBy(slot => Array.IndexOf(SaveStorage.Slots, slot.id))
+        .Where(slot => slot.exists || slot.id == SaveStorage.Checkpoint) // A slot deleted while the list was read.
         .ToArray();
     public void PrepareShutdown()
     {
@@ -551,6 +563,7 @@ public sealed class CheckpointOptions
 {
     public string Directory { get; init; } = "data/saves";
     public TimeSpan Interval { get; init; } = TimeSpan.FromSeconds(30);
+    public int MaximumSlots { get; init; } = SaveStorage.DefaultMaximumSlots;
 }
 
 /// <summary>Why a session socket was refused. The values are WebSocket close codes (protocol README, Refused connections).</summary>

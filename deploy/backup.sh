@@ -17,7 +17,7 @@ trap 'rm -f "$directory/$name.part"' EXIT
 docker run --rm --network none --volumes-from "$container:ro" --entrypoint tar \
   "$(docker inspect --format '{{.Image}}' "$container")" \
   -czf - -C /data/saves --exclude=./.writer.lock --exclude=./imports '--exclude=./.save-*' . > "$directory/$name.part"
-tar -tzf "$directory/$name.part" | grep -q '\.json$' || { echo "The archive holds no saves." >&2; exit 1; }
+tar -tzf "$directory/$name.part" | grep -Eq '\.json(\.gz)?$' || { echo "The archive holds no saves." >&2; exit 1; }
 mv "$directory/$name.part" "$directory/$name"
 if [ -n "$bucket" ]; then gcloud storage cp "$directory/$name" "$bucket/$name"; fi
 # Names sort by time; delete all but the newest.

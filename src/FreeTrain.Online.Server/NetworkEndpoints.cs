@@ -692,6 +692,7 @@ public static class NetworkEndpoints
             ? Results.Ok(session.SaveSlots(participant.Role == ParticipantRole.Owner)) : Results.Unauthorized());
         app.MapGet("/api/saves/status", (HttpContext context) => Authorized(context)
             ? Results.Ok(new { savingAvailable = session.SavingAvailable, loadingAvailable = session.SavingAvailable, startupError = session.StartupSaveError,
+                maximumSlots = session.MaximumSaveSlots,
                 legacyImportBytes = app.Services.GetService<ImportJobs>()?.Options.MaximumBytes ?? 0 }) : Results.Unauthorized());
         app.MapGet("/api/saves/download", async (HttpContext context) =>
         {
@@ -717,7 +718,7 @@ public static class NetworkEndpoints
                 return Results.Json(new { code }, statusCode: code == "saveTooLarge" ? 413 : code == "savingUnavailable" ? 409 : 400);
             }
             catch (FileNotFoundException) { return Results.NotFound(new { code = "missingSave" }); }
-            catch (InvalidOperationException ex) { return Results.Json(new { code = ex.Message is "staleEpoch" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, statusCode: 409); }
+            catch (InvalidOperationException ex) { return Results.Json(new { code = ex.Message is "staleEpoch" or "slotLimit" or NetworkSession.WorldLoadingCode ? ex.Message : "queueFull" }, statusCode: 409); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             { return Results.Json(new { code = "saveFailed" }, statusCode: 503); }
             catch (OutOfMemoryException ex)
@@ -837,11 +838,21 @@ public static class NetworkEndpoints
             ImportProgress.PartialAnalyse, (b, e, p, r, t) => Partial(context, false, b, e, p, r, t), PartialInput));
         app.MapPost("/api/saves/partial/confirm", async Task<IResult> (HttpContext context) => await ImportOperation(context, true,
             ImportProgress.PartialConfirm, (b, e, p, r, t) => Partial(context, true, b, e, p, r, t), PartialInput));
+        app.MapPost("/api/saves/new", async Task<IResult> (HttpContext context) =>
+        {
+            string? id = null;
+            var result = await SaveOperation(context, async (epoch, participant) => id = await session.SaveNewSlot(epoch, participant));
+            return id == null ? result : Results.Ok(new { status = "confirmed", id });
+        });
         app.MapPost("/api/saves/{id}/save", (HttpContext context, string id) => SaveOperation(context, async (epoch, participant) =>
         {
             if (session.Bootstrap().WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
-            if (!SaveStorage.Slots.Contains(id)) throw new InvalidDataException("invalidSlot");
             await session.Checkpoint(id, epoch, participant);
+        }));
+        app.MapPost("/api/saves/{id}/delete", (HttpContext context, string id) => SaveOperation(context, async (epoch, _) =>
+        {
+            if (session.Bootstrap().WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
+            await session.DeleteSlot(id);
         }));
         app.MapPost("/api/saves/{id}/load", (HttpContext context, string id) => SaveOperation(context, (epoch, participant) => session.LoadSlot(id, epoch, participant)));
         if (app.Services.GetService<ImportJobs>() is { } imports) app.MapLegacyImports(imports, session, Identity);
