@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {test,expect,type Page} from './fixtures.ts';
+import {test,expect,type Locator,type Page} from './fixtures.ts';
 import {canonicalState as state,closePanel,dismissSaveError,openMenu,openPanel,ready,saveCard,saveInNewSlot} from './browser-helpers.ts';
 const [en,ja]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const dialog=(p:Page)=>p.locator('dialog.decision-dialog');
@@ -73,31 +73,35 @@ test('the world name, author and description belong to the save and only the Own
    payload:{kind:'configureWorldInfo',expected,info:{name:'Denied'}}});
   expect(denied.type==='rejected'&&denied.code).toBe('notAuthorized');
 
-  // The list of saves: the automatic checkpoint first, no slots yet, and nothing to save over or load until one is selected.
+  // The list of saves: the automatic checkpoint first, selected when there is one, and no slots yet.
   await openPanel(page,'saves');
   const list=page.locator('.save-list > li > *'),details=page.getByTestId('save-details');
   const write=page.getByRole('button',{name:en.saveGame,exact:true}),load=page.getByRole('button',{name:en.loadGame,exact:true});
   await expect(list).toHaveCount(1);await expect(list.first()).toHaveAttribute('data-slot','checkpoint');await expect(list.first()).toContainText(en.checkpoint);
-  await expect(details).toContainText(en.selectSave);await expect(write).toBeDisabled();await expect(load).toBeDisabled();
+  await expect(saveCard(page,'checkpoint')).toHaveAttribute('aria-pressed','true');await expect(write).toBeDisabled();await expect(load).toBeEnabled();
   const height=()=>page.locator('.save-list').evaluate(l=>l.getBoundingClientRect().height),empty=await height();
   // Each new slot goes to the end and is selected; its details show what was saved.
   expect(await saveInNewSlot(page,en)).toBe('slot1');expect(await saveInNewSlot(page,en)).toBe('slot2');
   await expect(list).toHaveCount(3);await expect(list.last()).toHaveAttribute('data-slot','slot2');await expect(list.last()).toContainText('Mine');
   await expect(list.last().locator('img')).toHaveCount(1);await expect(write).toBeEnabled();await expect(load).toBeEnabled();
-  // The list is four cards high, however many there are.
-  for(let n=3;n<=4;n++)expect(await saveInNewSlot(page,en)).toBe(`slot${n}`);
-  await expect(list).toHaveCount(5);expect(await height()).toBe(empty);
-  expect(await page.locator('.save-list').evaluate(l=>{const cards=[...l.children].map(c=>c.getBoundingClientRect());return l.clientHeight-8-(cards[3].bottom-cards[0].top);})).toBe(0);
+  // Beside the details the list is five cards high, however many there are.
+  for(let n=3;n<=5;n++)expect(await saveInNewSlot(page,en)).toBe(`slot${n}`);
+  await expect(list).toHaveCount(6);expect(await height()).toBe(empty);
+  const spare=(cards:number)=>page.locator('.save-list').evaluate((l,n)=>{const all=[...l.children].map(c=>c.getBoundingClientRect());return l.clientHeight-8-(all[n-1].bottom-all[0].top);},cards);
+  expect(await spare(5)).toBe(0);
   await expect(page.locator('.save-slots').getByTestId('scroll-bar')).toBeVisible();
-  await testInfo.attach('saves-five.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
-  // On a phone too, and a selected save still brings its buttons into view.
-  await page.setViewportSize({width:390,height:780});expect(await height()).toBe(empty);
+  await testInfo.attach('saves-six.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
+  // Four on a phone, where the details are below it, and a selected save still brings its buttons into view.
+  await page.setViewportSize({width:390,height:780});expect(await spare(4)).toBe(0);
   await saveCard(page,'slot2').click();await expect(load).toBeInViewport();
   await testInfo.attach('saves-phone.png',{body:await page.screenshot(),contentType:'image/png'});
   await page.setViewportSize({width:1280,height:900});
-  for(const id of ['slot3','slot4'])expect((await page.request.post(`/api/saves/${id}/delete?expectedWorldEpoch=${(await state(page)).worldEpoch}`)).ok()).toBe(true);
-  await closePanel(page);await openPanel(page,'saves');
-  await saveCard(page,'slot1').click();await expect(details.locator('h3')).toHaveText(`${en.saveDetails} · ${en.saveSlot} 1`);
+  for(const id of ['slot3','slot4','slot5'])expect((await page.request.post(`/api/saves/${id}/delete?expectedWorldEpoch=${(await state(page)).worldEpoch}`)).ok()).toBe(true);
+  // Opened again, it starts from the checkpoint and not from the last selection.
+  await expect(saveCard(page,'slot2')).toHaveAttribute('aria-pressed','true');await closePanel(page);await openPanel(page,'saves');
+  await expect(saveCard(page,'checkpoint')).toHaveAttribute('aria-pressed','true');await expect(page.locator('.save-card[aria-pressed="true"]')).toHaveCount(1);
+  await saveCard(page,'slot1').click();await expect(details.locator('h3')).toHaveText('Mine');await expect(details.locator('h3')).toHaveAttribute('title',`${en.saveSlot} 1 · Mine`);
+  await expect(details.getByText(en.worldName,{exact:true})).toHaveCount(0);
   await write.click();await expect(page.getByTestId('save-feedback')).toHaveText('');await expect(write).toBeEnabled();await expect(list).toHaveCount(3);
   // Export downloads the selected save, not the running game.
   const exported=page.getByRole('button',{name:en.downloadSave,exact:true});
@@ -127,7 +131,7 @@ test('the world name, author and description belong to the save and only the Own
   expect((await page.request.post(`/api/saves/slot2/delete?expectedWorldEpoch=${(await state(page)).worldEpoch}`)).ok()).toBe(true);
   await remove.click();await dialog(page).getByRole('button',{name:en.deleteSlot,exact:true}).click();
   await testInfo.attach('save-error.png',{body:await page.screenshot(),contentType:'image/png'});await dismissSaveError(page,en.missingSave);await expect(list).toHaveCount(1);
-  // Long names are cut with an ellipsis, so every card has the same size; the details and the tooltip have the whole name.
+  // Long names are cut with an ellipsis, so every card has the same size; the tooltip has the whole name.
   const names=['Short','A very long world name that goes on well past the edge of its card','とても長い名前の世界'.repeat(8),'W'.repeat(100)];
   const preview={width:30,height:42,levels:6,cash:null,absoluteMinute:null,trains:null,stations:null,thumbnail:null};
   await page.route('**/api/saves',route=>route.fulfill({json:names.map((name,n)=>({id:n?`slot${n}`:'checkpoint',exists:true,updatedAt:'2027-01-01T00:00:00Z',preview:{...preview,name}}))}));
@@ -136,16 +140,31 @@ test('the world name, author and description belong to the save and only the Own
    const cards=await list.evaluateAll(all=>all.map(c=>({height:c.getBoundingClientRect().height,cut:(e=>e.scrollWidth>e.clientWidth)(c.querySelector('strong')!)})));
    expect(cards).toEqual([false,true,true,true].map(cut=>({height:66,cut})));
    await expect(page.locator('.save-slots').getByTestId('scroll-bar')).toHaveCount(0);
+   // The heading of the details is the name, cut in the same way instead of widening the panel.
+   const heading=details.locator('h3');
+   for(const [n,name] of names.entries()){
+    await saveCard(page,n?`slot${n}`:'checkpoint').click();await expect(heading).toHaveText(name);
+    expect(await heading.evaluate(e=>({cut:e.scrollWidth>e.clientWidth,lines:Math.round(e.clientHeight/parseFloat(getComputedStyle(e).lineHeight)),inside:e.getBoundingClientRect().right<=e.closest('.save-browser')!.getBoundingClientRect().right+1}))).toEqual({cut:n>0,lines:1,inside:true});
+   }
+   await testInfo.attach(`saves-heading-${viewport.width}.png`,{body:await page.screenshot(),contentType:'image/png'});
   }
   await saveCard(page,'slot2').click();await expect(details).toContainText(names[2]);await expect(saveCard(page,'slot2')).toHaveAttribute('title',`${en.saveSlot} 2 · ${names[2]}`);
   // An author or a description that is not set shows a dash.
   for(const label of [en.worldAuthor,en.worldDescription])await expect(details.locator('dl > div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText('—');
   await testInfo.attach('saves-long.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
   await page.unroute('**/api/saves');
+  // With every detail and a description that scrolls, both columns end on the same line.
+  const full={...preview,name:'Short',author:'Hoshino',description:'A quiet valley.\n'.repeat(20),cash:1000,absoluteMinute:0,trains:5,stations:6};
+  await page.route('**/api/saves',route=>route.fulfill({json:[{id:'checkpoint',exists:true,updatedAt:'2027-01-01T00:00:00Z',preview:full}]}));
+  await closePanel(page);await openPanel(page,'saves');await expect(details.getByTestId('scroll-bar')).toBeVisible();
+  const bottom=(l:Locator)=>l.evaluate(e=>e.getBoundingClientRect().bottom);
+  expect(Math.abs(await bottom(page.locator('.save-new'))-await bottom(load))).toBeLessThan(1);
+  await testInfo.attach('saves-full.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
+  await page.unroute('**/api/saves');
   // Without a checkpoint a placeholder that cannot be selected keeps its place.
   await page.route('**/api/saves',route=>route.fulfill({json:[{id:'checkpoint',exists:false}]}));
   await closePanel(page);await openPanel(page,'saves');
-  await expect(list).toHaveCount(1);await expect(list.first()).toContainText(en.noCheckpoint);await expect(saveCard(page,'checkpoint')).toHaveCount(0);await expect(load).toBeDisabled();
+  await expect(list).toHaveCount(1);await expect(list.first()).toContainText(en.noCheckpoint);await expect(saveCard(page,'checkpoint')).toHaveCount(0);await expect(details).toContainText(en.selectSave);await expect(load).toBeDisabled();
   await testInfo.attach('saves-empty.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
   await page.unroute('**/api/saves');
   await page.reload();await ready(page);expect((await info(page)).name).toBe('Mine');

@@ -276,7 +276,6 @@
   let menuLeft = $state(0);
   let menuTop = $state(0);
   let scheme = $state(initialScheme());
-  let savedSlot = $state<string>();
   let legacyReport = $state<string>();
   let droppedSave = $state<File>();
   function dragSave(event: DragEvent) {
@@ -991,7 +990,7 @@
           <EmptyWorldControls creator={loginName(view.participantId)} contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
           <DevScenarioControls locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onmodal={() => map.resetInteraction()}/>
         {:else if panel === 'saves'}
-          <SaveControls bind:slot={savedSlot} droppedFile={droppedSave} ondrophandled={() => { droppedSave = undefined; }} onreport={value => { legacyReport = value; }} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
+          <SaveControls droppedFile={droppedSave} ondrophandled={() => { droppedSave = undefined; }} onreport={value => { legacyReport = value; }} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
         {:else if panel === 'settings'}
           {#if preferenceWriteFailed('settings')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>

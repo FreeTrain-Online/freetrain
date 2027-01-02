@@ -10,7 +10,7 @@
   import { formatMoney } from './lib/account-report.ts';
   import { formatGameTime } from './lib/game-time.ts';
   import { saveFormatVersion } from './lib/app-identity.ts';
-  let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable() }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
+  let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File } = $props();
   const text = $derived(messages[locale]);
   // The object kinds the server counts in an import analysis.
   const countNames = {
@@ -34,6 +34,7 @@
   let failure = $state<SaveFailure>(), failureDetail = $state<string>();
   let busy = $state(false);
   let slots = $state<SaveSlot[]>([]);
+  let slot = $state<string>();
   let maximumSlots = $state(0);
   let list = $state<HTMLElement>(), details = $state<HTMLElement>(), newButton = $state<HTMLButtonElement>();
   let savingAvailable=$state(false),loadingAvailable=$state(false),availabilityKnown=$state(false);
@@ -192,6 +193,8 @@
       const [value, status] = await Promise.all([listSaveSlots(), saveStatus()]);
       if (sequence !== refreshSequence) return;
       slots = value;
+      // The panel opens with the checkpoint selected. Later readings of the list leave the selection alone.
+      if (!availabilityKnown && value.some(item => item.id === 'checkpoint' && item.exists)) slot = 'checkpoint';
       availabilityKnown = true;
       savingAvailable = status.savingAvailable;
       loadingAvailable = status.loadingAvailable;
@@ -322,13 +325,12 @@
       {#if availabilityKnown && slotsFull}<p class="hint" id="save-slots-full">{text.slotLimit}</p>{/if}
     </div>
     <section class="save-details" aria-labelledby="save-details-heading" data-testid="save-details" bind:this={details}>
-      <h3 id="save-details-heading">{text.saveDetails}{selected ? ` · ${slotName(selected.id)}` : ''}</h3>
+      <h3 id="save-details-heading" title={selected && slotTitle(selected)}>{selected ? worldName(selected) : text.saveDetails}</h3>
       {#if selected}
         <div class="save-preview">
           {#if selectedCard?.thumbnail}<img src={selectedCard.thumbnail} alt={text.saveMinimap} />{/if}
           <dl class="details">
             {#if preview}
-              <div><dt>{text.worldName}</dt><dd>{preview.name?.trim() || text.unnamedWorld}</dd></div>
               <div><dt>{text.worldAuthor}</dt><dd>{preview.author || '—'}</dd></div>
               <div><dt>{text.saveDimensions}</dt><dd>{preview.width} × {preview.height} × {preview.levels}</dd></div>
               {#if preview.cash != null}<div><dt>{text.cash}</dt><dd>{formatMoney(preview.cash, locale)}</dd></div>{/if}
@@ -435,11 +437,11 @@
 
 <style>
   /* Side by side in a wide panel, otherwise the list above the details. */
-  .save-browser { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-block-end: 10px; padding-block-end: 10px; border-block-end: 1px solid var(--border); }
+  .save-browser { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 8px 12px; margin-block-end: 10px; padding-block-end: 10px; border-block-end: 1px solid var(--border); }
   .save-slots { flex: 1 1 240px; }
   .save-list { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--border); overflow: hidden auto; overscroll-behavior: contain; scroll-padding-block: 4px;
-    /* Always four cards of 66px with their gaps, however many saves there are; less only where that would fill the screen. */
-    block-size: min(calc(4 * 66px + 3 * 4px + 10px), 60vh); }
+    /* Always the same number of 66px cards with their gaps, however many saves there are; less only where that would fill the screen. */
+    --cards: 4; block-size: min(calc(var(--cards) * 70px - 4px + 10px), 60vh); }
   .save-list li + li { margin-block-start: 4px; }
   .save-card { display: flex; align-items: center; gap: 8px; inline-size: 100%; block-size: 66px; padding: 4px; text-align: start; }
   .save-card[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -447,15 +449,15 @@
   .save-thumbnail { flex: 0 0 64px; block-size: 56px; background: #17241e22; }
   .save-thumbnail img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; image-rendering: pixelated; }
   .save-summary { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
-  /* One line each, so that every card has the same size. The details show the whole name. */
+  /* One line each, so that every card has the same size. The tooltip has the whole name. */
   .save-summary > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .save-kind { font-size: 12px; }
   .save-new { inline-size: 100%; margin-block-start: 6px; }
   #save-slots-full { margin-block: 4px 0; }
   .slot-buttons { flex-wrap: wrap; margin-block-start: 8px; }
   .slot-buttons button { white-space: nowrap; }
-  .save-details { flex: 1 1 300px; }
-  .save-details h3 { margin: 0 0 6px; }
+  .save-details { flex: 1 1 300px; min-inline-size: 0; }
+  .save-details h3 { margin: 0 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .save-details p { margin: 0; }
   .save-preview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
   .save-preview img { inline-size: 128px; block-size: 110px; object-fit: contain; object-position: center; image-rendering: pixelated; }
@@ -464,6 +466,12 @@
   .save-preview dd { text-align: end; }
   .save-details .save-description-label { margin-block-start: 6px; color: var(--muted); }
   .save-details .save-description { max-block-size: 9em; overflow: auto; white-space: pre-line; overflow-wrap: anywhere; }
+  /* Side by side (240px + 12px + 300px), a fifth card fills the height of details with a full-length description,
+     which takes the pixels left over, so that both columns end on the same line. */
+  @container (min-width: 552px) {
+    .save-list { --cards: 5; }
+    .save-details .save-description { max-block-size: calc(9em + 30px); }
+  }
   .upload-field { margin-block-end: 4px; }
   #upload-save-help { margin-block-start: 0; }
   [data-testid="save-feedback"]:empty { margin: 0; }
