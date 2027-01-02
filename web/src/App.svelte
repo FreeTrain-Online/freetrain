@@ -889,17 +889,16 @@
         {:else if panel === 'stations'}
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}
-          {#if fleetTrain}<TrainInformation selectable={false} fleet={read?.mixed?.fleet} locale={view.locale} trainId={fleetTrain.id} onselect={chooseInformationTrain} onmove={moveToTrain} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)map.focusTrain(id);}}/>{/if}
-          {#if mapSelection && mapObjectPosition}<p data-testid="selected-object">{mapSelection.kind==='railway'&&mapSelection.component==='road'?text.roadObject:text[mapSelection.kind]} · {mapSelection.kind!=='fence'?`${mapSelection.id} · `:''}{mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
-          {#if mixed && mapObjectPosition}<LandValue {model} {view} position={mapObjectPosition}/>{/if}
+          {#if fleetTrain}<TrainInformation selectable={false} carId={selectedCarId} fleet={read?.mixed?.fleet} locale={view.locale} trainId={fleetTrain.id} onselect={chooseInformationTrain} onmove={moveToTrain} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)map.focusTrain(id);}}/>{/if}
+          <!-- A train's details above already name it and its position; the land below it is not about the train. -->
+          {#if mapSelection && mapSelection.kind!=='train' && mapObjectPosition}<p data-testid="selected-object">{mapSelection.kind==='railway'&&mapSelection.component==='road'?text.roadObject:text[mapSelection.kind]} · {mapSelection.kind!=='fence'?`${mapSelection.id} · `:''}{mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
+          {#if mixed && mapSelection?.kind!=='train' && mapObjectPosition}<LandValue {model} {view} position={mapObjectPosition}/>{/if}
           {#if train}
             <h3>{train.name}</h3><dl class="details"><div><dt>{text.cars}</dt><dd>{train.cars}</dd></div><div><dt>{text.position}</dt><dd data-testid="train-position">{train.position.x}, {train.position.y}, {train.position.z}</dd></div><div><dt>{text.trainState}</dt><dd data-testid="train-state">{text[train.state]}</dd></div></dl>
             <button onclick={() => map.focusTrain(train!.id)}>{text.findTrain}</button>
           {:else if fleetTrain && fleetCar}
-            <h3>{fleetTrain.name}</h3><dl class="details"><div><dt>{text.cars}</dt><dd>{fleetTrain.cars.length}</dd></div><div><dt>{text.position}</dt><dd data-testid="train-position">{fleetCar.state.location ? `${fleetCar.state.location.x}, ${fleetCar.state.location.y}, ${fleetCar.state.location.z}` : text.unavailableObject}</dd></div></dl>
-            <dl class="details"><div><dt>{text.trainCar}</dt><dd data-testid="train-car-id">{fleetCar.id}</dd></div></dl>
             <FleetDeploymentControls {model} {view} trainId={fleetTrain.id} disabled={clockDisabled||synchronizing}/>
-            <FleetControllerAssignment {model} {view} targetId={fleetTrain.id} disabled={clockDisabled||synchronizing}/>
+            <FleetControllerAssignment {model} {view} targetId={fleetTrain.id} effectiveLine="never" disabled={clockDisabled||synchronizing}/>
             <ObjectProvenance id={fleetCar.definition.contributionId} packId={fleetCar.definition.packId} locale={view.locale}/>
           {:else if stationBuilding}
             {@const definition = stationBuilding.definition}

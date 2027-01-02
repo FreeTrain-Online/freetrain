@@ -194,7 +194,7 @@
             {#if conflict}<p role="status">{text.stockRenameConflict}</p>{:else if dirty&&!validName}<p role="status">{text.stockRenameInvalid}</p>{/if}
             {#if dirty}<div class="form-actions"><button class="primary" type="submit" disabled={disabled||conflict||!validName||composing}>{text.stockRename}</button><button type="button" disabled={submitting} onclick={()=>{dirty=false;composing=false;}}>{text.resetDraft}</button></div>{/if}
           </form>
-          <FleetControllerAssignment {model} {view} targetId={train.id} brief disabled={disabled||dirty}/>
+          <FleetControllerAssignment {model} {view} targetId={train.id} effectiveLine="whenDifferent" disabled={disabled||dirty}/>
           <!-- TrainPlacementController.onTrainChange: 種類, 速度, 乗車距離, 両数, 定員. -->
           <dl class="stock-facts">
             <dt>{text.stockType}</dt><dd data-testid="owned-type">{ownedStock?`${stockText(ownedStock,'type',locale)} ${stockText(ownedStock,'name',locale)}`:text.stockUnavailable}</dd>

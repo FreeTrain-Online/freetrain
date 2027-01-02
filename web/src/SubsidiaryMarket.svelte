@@ -6,6 +6,7 @@
  // company's current quote and trades only after Confirm (ECON-D031). Lists and
  // columns are server observations; the mode and selection are local.
  import {untrack} from 'svelte';
+ import ScrollFrame from './ScrollFrame.svelte';
  import {messages} from './lib/localization.ts';
  import {formatGameTime} from './lib/game-time.ts';
  import {isMixedWorld} from './lib/world-identity.ts';
@@ -127,7 +128,7 @@
      tabindex={mode===m?0:-1} onclick={()=>setMode(m)} onkeydown={modeKey}>{text[modeLabels[m]]}</button>
    {/each}
   </div>
-  <div class="table-scroll" aria-busy={!current}>
+  <ScrollFrame><div class="table-scroll" aria-busy={!current}>
    <table data-testid="market-table" data-mode={mode}>
     <caption class="visually-hidden">{text[modeLabels[mode]]}</caption>
     <thead><tr><th scope="col">{text.marketName}</th><th scope="col">{text.marketPrice}</th><th scope="col">{text.marketProfit}</th>
@@ -148,21 +149,11 @@
      {/each}
     </tbody>
    </table>
-  </div>
-  {#if shown&&!rows.length}<p class="hint" data-testid="market-empty">{mode==='buy'?text.marketEmptyOther:text.marketEmptyOwn}</p>{/if}
-  {#if shown}<p class="hint" data-testid="market-observed" data-minute={shown.observedMinute}>{text.marketObservedAt}: {formatGameTime(shown.observedMinute,view.locale,true)}</p>{/if}
-  {#if !shown}<p role="status" data-testid="market-loading">{failed?text.marketFailed:text.marketLoading}</p>{/if}
-  {#if failed}<button type="button" onclick={()=>{failed=false;retry++;}}>{text.retryNow}</button>{/if}
-  <div class="form-actions">
-   <button type="button" data-testid="market-go" disabled={!row} onclick={()=>{if(row)ongo(row.structureId);}}>{text.marketGo}</button>
-   <button type="button" data-testid="market-inspect" disabled={!row} onclick={()=>{if(row)oninspect(row.structureId);}}>{text.marketInspect}</button>
-   <button type="button" id="market-trade" data-testid="market-trade" disabled={!row||blocked||status==='checking'||!!review} onclick={check}>{tradeLabel}</button>
-  </div>
-  {#if view.role==='observer'}<p class="hint" data-testid="market-observer">{text.marketObserverHint}</p>{/if}
+  </div></ScrollFrame>
   {#if review}
    {@const q=review.preview.subsidiary!}
    {@const s=structures.get(q.structureId)}
-   <section class="market-review" aria-labelledby="market-review-title" data-testid="market-review" data-company={q.structureId} data-action={review.mode}>
+   <ScrollFrame><section class="market-review" aria-labelledby="market-review-title" data-testid="market-review" data-company={q.structureId} data-action={review.mode}>
     <h3 id="market-review-title">{review.mode==='buy'?text.marketReviewBuy:text.marketReviewSell}</h3>
     <dl class="details">
      <div><dt>{text.marketName}</dt><dd data-testid="market-review-name">{s?name(s):q.structureId}</dd></div>
@@ -176,16 +167,33 @@
      <button type="button" class="primary" id="market-confirm" data-testid="market-confirm" disabled={blocked||submitting} onclick={confirm}>{review.mode==='buy'?text.marketConfirmBuy:text.marketConfirmSell}</button>
      <button type="button" data-testid="market-cancel" disabled={submitting} onclick={cancel}>{text.marketCancel}</button>
     </div>
-   </section>
+   </section></ScrollFrame>
   {/if}
-  <p role="status" data-testid="market-status">{statusText}</p>
+  <footer>
+   {#if shown&&!rows.length}<p class="hint" data-testid="market-empty">{mode==='buy'?text.marketEmptyOther:text.marketEmptyOwn}</p>{/if}
+   {#if shown}<p class="hint" data-testid="market-observed" data-minute={shown.observedMinute}>{text.marketObservedAt}: {formatGameTime(shown.observedMinute,view.locale,true)}</p>{/if}
+   {#if !shown}<p role="status" data-testid="market-loading">{failed?text.marketFailed:text.marketLoading}</p>{/if}
+   {#if failed}<button type="button" onclick={()=>{failed=false;retry++;}}>{text.retryNow}</button>{/if}
+   <div class="form-actions">
+    <button type="button" data-testid="market-go" disabled={!row} onclick={()=>{if(row)ongo(row.structureId);}}>{text.marketGo}</button>
+    <button type="button" data-testid="market-inspect" disabled={!row} onclick={()=>{if(row)oninspect(row.structureId);}}>{text.marketInspect}</button>
+    <button type="button" id="market-trade" data-testid="market-trade" disabled={!row||blocked||status==='checking'||!!review} onclick={check}>{tradeLabel}</button>
+   </div>
+   {#if view.role==='observer'}<p class="hint" data-testid="market-observer">{text.marketObserverHint}</p>{/if}
+   <p role="status" data-testid="market-status">{statusText}</p>
+  </footer>
  {/if}
 </section>
 <style>
+ :global(.panel-body:has(> .subsidiary-market)){display:flex;flex-direction:column}
+ /* The list yields space to the trade review, keeping the footer in view. */
+ .subsidiary-market{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,auto) auto;min-height:0}
+ footer{grid-row:4}
+ footer p:last-child{margin-block-end:0}
  .market-modes{display:flex;flex-wrap:wrap;gap:.25rem;margin:.5rem 0}
  .market-modes [role="radio"]{flex:1 1 auto;min-width:6em}
  .market-modes [aria-checked="true"]{font-weight:700;outline:2px solid currentColor;outline-offset:-2px}
- .table-scroll{max-width:100%;overflow-x:auto}
+ .table-scroll{overflow:auto;overscroll-behavior:contain}
  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
  th,td{padding:.35em .25em;text-align:end;white-space:nowrap}
  th:first-child{text-align:start;white-space:normal;min-width:9em}
@@ -196,8 +204,11 @@
  tbody small{display:block;opacity:.8}
  td.negative{color:var(--danger,#b3261e)}
  /* The name column stays visible while wide amounts scroll sideways. */
- tbody th,thead th:first-child{position:sticky;inset-inline-start:0;background:var(--ui-window-background)}
- .market-review{border:1px solid var(--border,currentColor);border-radius:.4rem;padding:.5rem .75rem;margin:.75rem 0}
+ tbody th,thead th{position:sticky;background:var(--ui-window-background)}
+ tbody th,thead th:first-child{inset-inline-start:0}
+ thead th{inset-block-start:0;z-index:1}
+ thead th:first-child{z-index:2}
+ .market-review{overflow:auto;overscroll-behavior:contain;border:1px solid var(--border,currentColor);border-radius:.4rem;padding:.5rem .75rem}
  .market-review h3{margin:0 0 .25rem}
  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>

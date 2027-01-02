@@ -307,7 +307,6 @@
   "mapSize": "64 × 64 tiles · 16 levels",
   "train": "Train",
   "cars": "Cars",
-  "trainCar": "Car",
   "controller": "Diagram",
   "automatic": "Default diagram",
   "station": "Station",

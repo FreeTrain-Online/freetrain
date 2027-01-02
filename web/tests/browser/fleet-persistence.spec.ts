@@ -294,9 +294,9 @@ test('production fleet transport moves one coherent consist for two browser peer
    await waitForMapDraw(target);
    await expect(canvas).toHaveAttribute('data-refinement','ready');
    const point=await canvas.evaluate((el,q)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(q.x-x)*z,y:r.y+r.height/2+(q.y-y)*z};},q);
-   await target.mouse.click(point.x,point.y);await expect(target.getByTestId('train-car-id')).toHaveText(c.id);
-   await expect(target.getByText(target===peer?'車両':'Car',{exact:true})).toBeVisible();
-   await expect(target.getByTestId('train-position')).toHaveText(`${p.x}, ${p.y}, ${p.z}`);
+   await target.mouse.click(point.x,point.y);await expect(target.locator('.train-information')).toHaveAttribute('data-car-id',c.id);
+   const head=state.mixed.fleet.trains[0].cars[0].state.location;
+   await expect(target.getByTestId('information-position')).toHaveText(`${head.x}, ${head.y}, ${head.z}`);
    await closePanel(target);
   }
   await pickCar(joined[0]);await pickCar(joined[0],page,1);await pickCar(joined[0]);await pickCar(joined[1],peer);

@@ -3,7 +3,7 @@
   // ExAV TrainPlacementController (車両の配置). A click on the map acts at once: it places the selected train with
   // its tail there, or turns it round when it is already standing there. Adapted (owner direction): 撤去 is a
   // button for the selected train, not a mode for map clicks.
-  import {fleetRecoveryReason,fleetStateLabel,fleetWaitingAtSignal} from './lib/fleet-recovery.ts';
+  import {fleetRecoveryReason,fleetWaitingAtSignal} from './lib/fleet-recovery.ts';
   import type {ShellModel,ShellState} from './lib/shell-model.ts';
   import type {PlacementOutline} from './lib/map-renderer.ts';
   import {placementKey} from './lib/placement-hover.ts';
@@ -72,7 +72,6 @@
 <section class="deployment-controls" aria-label={placement?text.deployTrain:text.fleetOperations}>
   {#if train&&!placement}
     <h3>{text.fleetOperations}</h3>
-    <p data-testid="fleet-state">{text.trainState}: {text[fleetStateLabel[train.state]]}{train.forwarding?` · ${text.fleetForwarding}`:''}</p>
   {/if}
   {#if train&&fleetWaitingAtSignal(read,train)}<p data-testid="fleet-wait-harbor">{text.fleetSignalWaiting}</p>{/if}
   {#if reason}<p role="status" data-testid="fleet-recovery-reason">{text[reason]}{placement?'':` ${text.fleetRecoveryHelp}`}</p>{/if}

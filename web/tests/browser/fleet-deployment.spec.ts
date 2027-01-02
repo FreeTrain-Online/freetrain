@@ -41,7 +41,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} reversal recovery prese
   await waitForExact(async()=>(await state(peer)).mixed.fleet,s.mixed.fleet,"async()=>(await state(peer)).mixed.fleet");
   await expect(canvas).toHaveAttribute('data-camera',camera!);
   await closePanel(page);await pickRecoveryCar(page,s);
-  await expect(page.getByTestId('train-car-id')).toHaveText('39');await expect(page.getByTestId('fleet-state')).toContainText(text.moving);
+  await expect(page.locator('.train-information')).toHaveAttribute('data-car-id','39');await expect(page.getByTestId('information-state')).toContainText(text.moving);
   await owned(page,text);
   await stepClock(peer);
   await expect(page.getByTestId('fleet-recovery-reason')).toContainText(text.fleetMissingTrack);
@@ -160,7 +160,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deplo
   await closePanel(page);const car=s.mixed.fleet.trains[0].cars[0];
   // Inspect the actual car at its independently projected cell center.
   await clickCell(page,car.state.location.x,car.state.location.y,car.state.location.z);
-  await expect(page.getByTestId('train-car-id')).toBeVisible();
+  await expect(page.locator('.train-information')).toHaveAttribute('data-car-id',car.id);
   await expect(canvas).toHaveAttribute('data-instance','deployment-preserved');await expect(canvas).toHaveAttribute('data-camera',camera!);
   await owned(page,text);const accounts=s.mixed.journalCursor;await expect(move).toBeEnabled();await withdraw.click();
   await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].state).toBe('unplaced');await expect(canvas).toHaveAttribute('data-direction-arrow','');await expect(withdraw).toBeDisabled();await expect(hint).toBeVisible();
@@ -236,8 +236,8 @@ for(const locale of ['en','ja'] as const)test(`P5-15 ${locale} equal-minute traf
   // P8-14: the stock market's two registrations on the first minute precede the trains' (+2).
   await assertExact(withoutStocks(s.mixed.queue.pending).map((a:any)=>a.order),['6','7'],"withoutStocks(s.mixed.queue.pending).map((a:any)=>a.order)");
   await expect(page.getByTestId('fleet-recovery-reason')).toHaveCount(0);
-  await closePanel(page);await pickRecoveryCar(page,s);await expect(page.getByTestId('fleet-state')).toContainText(text.moving);
-  await expect(page.getByTestId('train-car-id')).toHaveText(s.mixed.fleet.trains[0].cars[0].id);
+  await closePanel(page);await pickRecoveryCar(page,s);await expect(page.getByTestId('information-state')).toContainText(text.moving);
+  await expect(page.locator('.train-information')).toHaveAttribute('data-car-id',s.mixed.fleet.trains[0].cars[0].id);
   await step();s=await state(page);await page.getByRole('button',{name:text.fleetReverse,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].isReversed).toBe(true);
   let current=await state(page);await assertExact(current.mixed.queue,s.mixed.queue,"current.mixed.queue");await assertExact(current.mixed.journalCursor,s.mixed.journalCursor,"current.mixed.journalCursor");

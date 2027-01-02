@@ -26,16 +26,16 @@ Deno.test('dragging the thumb is the inverse of placing it', () => {
 Deno.test('every scrolling frame uses the shared bar, or is a panel, toolbar or text named here', async () => {
   // Whole panels and their columns, dialogs and menus, toolbars, running text and the credits roll keep native scrolling.
   const native = ['.tool-strip', '.catalog-strip-options', '.panel-body', '.tool-card', '.game-menu', '.fleet-placement .fleet-details', '.fleet-sidebar, .fleet-details',
-    '.error-details', '.roll', '.full', ':global(.decision-dialog:has(iframe) .panel-body)', '.task-review', '.table-scroll@SubsidiaryMarket.svelte'];
+    '.error-details', '.roll', '.full', ':global(.decision-dialog:has(iframe) .panel-body)', '.task-review'];
   const shared = ['.train-strip-cells', '.catalog-content', '.rail-losses', '.fleet-sidebar .catalog', '.catalog-tree-region', '.account-list', '.table-scroll',
-    '.bank-review .details', '.diagram-list', '.import-rules', '.legacy-counts', '.prices', '.holdings-list', '.shares-list', '.stock-description', '.save-details .save-description', '.save-list'];
+    '.bank-review .details', '.market-review', '.diagram-list', '.import-rules', '.legacy-counts', '.prices', '.holdings-list', '.shares-list', '.stock-description', '.save-details .save-description', '.save-list'];
   const src = new URL('../src/', import.meta.url), unknown: string[] = [];
   for await (const file of Deno.readDir(src)) {
     if (!/\.svelte$|^style\.css$/.test(file.name)) continue;
     const text = await Deno.readTextFile(new URL(file.name, src)), css = file.name.endsWith('.css') ? text : text.slice(Math.max(0, text.lastIndexOf('<style>')));
     for (const [, selector] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*overflow(?:-[xy])?:[^;}]*(?:auto|scroll)/g)) {
       const name = selector.trim().replace(/^<style>\s*/, '');
-      if (native.includes(name) || native.includes(`${name}@${file.name}`)) continue;
+      if (native.includes(name)) continue;
       if (!shared.includes(name)) unknown.push(`${file.name}: ${name}`);
       else if (file.name.endsWith('.svelte')) assert.match(text, /<ScrollFrame/, `${file.name} ${name}`);
     }

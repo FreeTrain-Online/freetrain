@@ -74,6 +74,30 @@ test('shared scroll bar JA 390 px touch: the bar shows without scrolling and a d
  }finally{await context.close();}
 });
 
+test('subsidiary trading keeps the timestamp and actions in view while the company list scrolls',async({page,sessions})=>{
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);
+ await sessions.replaceSave(owner,readFileSync('tests/fixtures/subsidiary-market-v16.json'),'subsidiary market');
+ await openPanel(page,'market');
+ const market=page.getByTestId('subsidiary-market'),list=market.locator('.table-scroll');
+ await expect(list.locator('tbody tr')).toHaveCount(2);
+ await expect(barOf(list)).toHaveCount(0);
+ for(const viewport of [{width:1280,height:320},{width:390,height:650}]){
+  await page.setViewportSize(viewport);
+  await expect(barOf(list)).toBeVisible();
+  expect(await barFits(list)).toBe(true);
+  const footer=market.locator('footer'),before=await footer.boundingBox();
+  await list.evaluate(e=>{e.scrollTop=e.scrollHeight;});
+  expect(await top(list)).toBeGreaterThan(0);
+  await expect(list.locator('tbody tr').last()).toBeInViewport();
+  expect(await footer.boundingBox()).toEqual(before);
+  for(const id of ['market-observed','market-go','market-inspect','market-trade']){
+   await expect(page.getByTestId(id)).toBeInViewport({ratio:1});
+  }
+  await list.evaluate(e=>{e.scrollTop=0;});
+ }
+});
+
 test('train description: a bar for a long text, none for a short one, as the selected train changes',async({page})=>{
  test.setTimeout(60000);
  const evidence=await evidenceDirectory('scroll-frame');await page.setViewportSize({width:1280,height:900});await page.goto('/');await ready(page);
