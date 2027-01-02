@@ -1,10 +1,11 @@
 <script lang="ts">
  import {messages} from './lib/localization.ts';
+ import {formatMoney} from './lib/account-report.ts';
  import {landQuery} from './lib/land-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,LandPreview} from './generated/contracts.ts';
  // locationLabel: the Land value inspection panel's readout, which also shows the reply's own location.
- let {model,view,position,locationLabel}:{model:ShellModel;view:ShellState;position?:Position;locationLabel?:string}=$props();
+ let {model,view,position,locationLabel,building=false}:{model:ShellModel;view:ShellState;position?:Position;locationLabel?:string;building?:boolean}=$props();
  const text=$derived(messages[view.locale]);let result=$state<LandPreview>();
  // P9-12: a reply for an earlier position is never shown beside a newer one (the hover readout moves fast).
  const shown=$derived(position&&result&&result.query.anchor.x===position.x&&result.query.anchor.y===position.y&&result.query.anchor.z===position.z?result:undefined);
@@ -26,8 +27,15 @@
  {@const at=display?.query.anchor}
  <p data-testid="land-probe-position">{locationLabel}: {at?`${at.x}, ${at.y}, ${at.z}`:'—'}</p>
 {/if}
-{#if display?.legal}<dl class="details" data-testid="land-inspector"><div><dt>{text.landValue}</dt><dd data-testid="land-current-value">¥{BigInt(display.cells[0].value).toLocaleString(view.locale)}</dd></div></dl><p>{text[display.cells[0].status==='owned'?'landOwned':'landUnowned']}</p>
+{#if display?.legal}
+ {@const cell=display.cells[0]}
+ <dl class="details" data-testid="land-inspector"><div><dt>{building?text.cityLandValue:text.landValue}</dt><dd data-testid="land-current-value">{formatMoney(cell.value,view.locale)}</dd></div></dl>
+ {#if !building && (cell.status==='owned'||cell.status==='vacant')}
+  <p>{cell.status==='owned'?text.landOwned:text.landUnowned}</p>
+ {:else if locationLabel}
+  <p aria-hidden="true">&nbsp;</p>
+ {/if}
 {:else if locationLabel}
  <!-- Nothing answered yet: the readout's layout with no value, so it does not jump on the first reply. -->
- <dl class="details" data-testid="land-inspector-fallback"><div><dt>{text.landValue}</dt><dd>—</dd></div></dl><p>{text.landUnowned}</p>
+ <dl class="details" data-testid="land-inspector-fallback"><div><dt>{text.landValue}</dt><dd>—</dd></div></dl><p aria-hidden="true">&nbsp;</p>
 {/if}

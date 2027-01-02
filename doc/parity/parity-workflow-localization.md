@@ -118,7 +118,7 @@ cars or buses, and the manual (P9-HELP) will explain the category, as the P8 han
 `localization-closure.spec.ts` loads the city fixture (`city-v14.json`: stations, city and economy) and, in
 English and then Japanese, at 1280 × 900 and 360 × 780, opens:
 - the 17 menu panels (New world, Save and restore, Session, View, Settings, Development settings, Help,
-  Station list, Land value inspection, Trains, Sales report, Balance sheet, Subsidiary trading, Bank
+  Station list, Land value inspection, Trains, Sales report, Balance sheet, Property market, Bank
   counter, Loans and deposits, Stock market, Stock holdings);
 - the selected-object inspector (Station list → a station → Station properties);
 - the 17 construction task cards, and the building catalog beside the map (opened by Signals);

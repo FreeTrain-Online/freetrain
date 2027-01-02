@@ -58,13 +58,21 @@ export function currentMarket(report:SubsidiaryMarketReport|undefined,read:ReadS
  return same(report.sell,sell)&&same(report.buy,buy);
 }
 
-// A reviewed quote stays valid while the company shows what was reviewed: the
-// server keeps the whole inspection in the quote fingerprint, so a repricing,
-// listing, delisting, trade or removal needs a fresh review (staleRevision).
+// The player can leave a review open across clock ticks. Changes to the
+// property or the world still invalidate it immediately.
 export function reviewedCompanyChanged(read:ReadState|undefined,preview:EconomyPreview):boolean {
+ if(!read||read.worldEpoch!==preview.query.expectedWorldEpoch||read.contentVersion!==preview.query.expectedContentVersion)return true;
  const q=preview.subsidiary;
  const status=q&&companyStatus(read,q.structureId);
  return !q||!status||status.owned!==q.owned||status.listed!==q.listed||status.marketPrice!==q.marketPrice;
+}
+// A new server quote may have a later minute and revision. Only submit it
+// when the entire offer, including the listing and operating figures, matches.
+export function samePropertyOffer(review:EconomyPreview,fresh:EconomyPreview):boolean {
+ const a=review.subsidiary,b=fresh.subsidiary;
+ return !!a&&!!b&&review.amount===fresh.amount&&a.structureId===b.structureId&&
+  a.owned===b.owned&&a.listed===b.listed&&a.listedMinute===b.listedMinute&&
+  a.marketPrice===b.marketPrice&&a.profit===b.profit&&a.sales===b.sales&&a.cost===b.cost;
 }
 // The source window offers 購入 only in 他社 (an unowned listed company) and 売却
 // only in 自社 (an owned one).

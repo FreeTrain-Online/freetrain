@@ -1,3 +1,4 @@
+import {savedHeatNumbers} from '../helpers/saved-heat.ts';
 import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
@@ -71,6 +72,9 @@ test('P7-29 EN owner and JA narrow touch observer watch seeded development build
   await expect(page.getByTestId('city-building-name')).toContainText('Construction site');
   await expect(page.getByTestId('city-ownership')).toHaveAttribute('data-owned','false');
   await expect(page.getByTestId('city-ownership')).toHaveText(en.cityUnownedSite);
+  await expect(page.getByTestId('market-trade')).toHaveCount(0);
+  await expect(page.getByTestId('land-current-value')).toHaveText(/^¥[\d,]+$/);
+  await expect(page.locator('.primary-panel')).not.toContainText(en.landUnowned);
   await page.screenshot({path:evidence('mixed-city-en-site')});
   await pickCity(peer,building,ja,true);
   await expect(peer.getByTestId('city-building-name')).toContainText('建設現場');
@@ -107,7 +111,8 @@ test('P7-29 EN owner and JA narrow touch observer watch seeded development build
   const bytes=await(await page.request.get('/api/saves/download')).body();
   await sessions.replaceSave(owner,bytes,'reopen completed city');await ready(page);await ready(peer,'ja');
   const reopened=await savedMixed(page);
-  await assertExact(reopened,completed.mixed,'reopened save');
+  const city=completed.mixed.city;
+  await assertExact(reopened,{...completed.mixed,city:{...city,heat:savedHeatNumbers(city.heat)}},'reopened save');
   await restartWorldServer(worldServer);
   for(const p of [page,peer])expect((await p.request.post('/api/access',{data:{secret:p===page?'':'observer-test'}})).ok()).toBe(true);
   await page.reload();await peer.reload();await ready(page);await ready(peer,'ja');

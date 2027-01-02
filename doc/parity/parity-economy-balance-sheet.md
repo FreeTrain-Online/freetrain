@@ -29,7 +29,7 @@ Every line names its ExAV quantity:
 | Funds (資金) | `AccountManager.liquidAssets` | `ConstructionAccounts.Cash` |
 | Bank deposits (預金) | `BankModule.totalDeposit` (ECON-D041; ECON-D011 sums deposits) | `BankState.TotalDeposit` |
 | Stocks (保有株式, assessed) | `StockCompanyModule.calcTotalAssessedAmount`: `StockData.assessedAmount` = `currentPriceU × numOwn` over the retained stocks. ExAV defines it but never calls it. | `StockTrading.Assessed` over companies with `Owned > 0` |
-| Subsidiaries (子会社, market price) | `SubsidiaryCompany.price` of the owned companies (the 自社 list's 評価額) | `SubsidiaryTrading.Market(Sell)`, halves by `OwnedHalves` (ECON-D008), price by ECON-D010 |
+| Investment properties (子会社, market price) | `SubsidiaryCompany.price` of the owned companies (the 自社 list's 評価額) | `SubsidiaryTrading.Market(Sell)`, halves by `OwnedHalves` (ECON-D008), price by ECON-D010 |
 | Land (土地, sale value) | `World.landValue` at each owned `LandPropertyVoxel`, which is what `LandPropertyController` earns when it sells the parcel | `CityHeat.Value` at each `CityProperty` |
 | Trains (車両, resale value) | `Train.sell` reimbursement (ECON-D042) | `RollingStock.ResaleValue` |
 | Bank loans (借入金) | `BankModule.totalDebt` (ECON-D041). The core `Debt` list is always empty (ECON-D005). | `BankState.TotalDebt` |
@@ -130,7 +130,7 @@ A tmp builder authored it once, and the script only compares against it.
 | Funds | ¥14,258,756,105 | unchanged |
 | Bank deposits (1) | ¥1,000,000,000 | unchanged |
 | Stocks (2 companies) | ¥722,630 | ¥724,380 |
-| Subsidiaries (2) | ¥225,379,900 | unchanged |
+| Investment properties (2) | ¥225,379,900 | unchanged |
 | Land (4 parcels) | ¥1,610 | unchanged |
 | Trains (2) | ¥90,000,000 | unchanged |
 | **Asset value** | **¥15,574,860,245** | **¥15,574,861,995** |

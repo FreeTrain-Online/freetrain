@@ -25,7 +25,7 @@
  function count(row:BalanceRow):string|undefined {
   if(row.count===undefined)return undefined;
   const k={deposits:'instruments',loans:'instruments',securities:'companies',
-   subsidiaries:'companies',land:'parcels',trains:'trains'} as const;
+   subsidiaries:'properties',land:'parcels',trains:'trains'} as const;
   return countText(view.locale,k[row.line as keyof typeof k],row.count);
  }
 

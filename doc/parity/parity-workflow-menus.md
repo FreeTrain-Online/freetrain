@@ -35,7 +35,7 @@ The web client shows these menu headings and items in order.
 | Game | File | New world · Open and save · Save image of entire map · Leave game (Ctrl+Q) |
 | | Settings | Options (with Test train colors) · Display (with Show electric poles) · Music & sound effects · City growth parameters (P9-03-A10) |
 | | Help | Online help · Plugin list · About FreeTrain Online |
-| View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Building catalog · Loans and deposits · Station list · Stock holdings · Bank · Stock market · Land value inspection |
+| View | View | Balance sheet · Sales report · Property market · Train information (with Train tracking) · Building catalog · Loans and deposits · Station list · Stock holdings · Bank · Stock market · Land value inspection |
 | Railway | Railway | Lay track · Lay slope · Build station (with Footbridge) · Accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Diagram settings · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
 | Construction | Road | Road construction (with Road accessories) · Cars |
 | | Construction | Buildings (with Half-voxel buildings and Soccer stadium) · Modify terrain (with Rectangle and repair, Terraces and cuts) · Ground cover and land trading · Remove |

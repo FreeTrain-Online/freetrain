@@ -27,6 +27,10 @@
       "one": "{count} company",
       "other": "{count} companies"
     },
+    "properties": {
+      "one": "{count} property",
+      "other": "{count} properties"
+    },
     "parcels": {
       "one": "{count} parcel",
       "other": "{count} parcels"

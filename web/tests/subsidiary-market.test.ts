@@ -4,7 +4,7 @@ import save from './fixtures/subsidiary-market-v16.json' with {type:'json'};
 import market from './fixtures/subsidiary-market-v16.json.market.json' with {type:'json'};
 import stepped from './fixtures/subsidiary-market-v16.json.stepped.json' with {type:'json'};
 import {parseSubsidiaryMarket} from '../src/lib/protocol.ts';
-import {companyStatus,currentMarket,initialMarketMode,marketModes,marketQuery,reviewedCompanyChanged,subsidiaryMarketKey,tradeAllowed} from '../src/lib/subsidiary-market.ts';
+import {companyStatus,currentMarket,initialMarketMode,marketModes,marketQuery,reviewedCompanyChanged,samePropertyOffer,subsidiaryMarketKey,tradeAllowed} from '../src/lib/subsidiary-market.ts';
 import type {EconomyPreview,SubsidiaryMarketReport} from '../src/generated/contracts.ts';
 import type {ReadState} from '../src/lib/session-client.ts';
 
@@ -79,6 +79,7 @@ Deno.test('a review is invalidated by any change of the reviewed company and off
  const preview:EconomyPreview={query:{expectedWorldEpoch:'1',expectedRevision:r.revision,expectedMinute:r.tick,expectedContentVersion:r.contentVersion,subject:'subsidiary',id:'2'},
   reason:null,amount:row.marketPrice,subsidiary:row};
  assert(!reviewedCompanyChanged(r,preview));
+ assert(reviewedCompanyChanged(read(x=>{x.worldEpoch='2';}),preview));
  assert(!reviewedCompanyChanged(read(x=>{x.tick=String(BigInt(x.tick)+60n);x.mixed.city.structures[0].owned=false;}),preview));
  // listed[0] is company 2 (listed a day earlier).
  assert(reviewedCompanyChanged(read(x=>{x.mixed.economy.subsidiaries.listed.shift();}),preview));
@@ -90,4 +91,19 @@ Deno.test('a review is invalidated by any change of the reviewed company and off
  const owned={...preview,query:{...preview.query,id:'1'},amount:market.sell[0].marketPrice,subsidiary:market.sell[0]};
  assert(tradeAllowed(owned,'sell'));assert(!tradeAllowed(owned,'buy'));
  assert(!tradeAllowed({...preview,reason:'operationUnavailable'},'buy'));
+});
+
+Deno.test('a fresh property quote may change the clock and revision but no part of the offer',()=>{
+ const r=read(),row=market.buy[1];
+ const preview:EconomyPreview={query:{expectedWorldEpoch:r.worldEpoch,expectedRevision:r.revision,expectedMinute:r.tick,
+  expectedContentVersion:r.contentVersion,subject:'subsidiary',id:row.structureId},reason:null,amount:row.marketPrice,subsidiary:row};
+ const later=read(x=>{x.tick=String(BigInt(x.tick)+1440n);x.revision=String(BigInt(x.revision)+1440n);});
+ const fresh={...preview,query:{...preview.query,expectedMinute:later.tick,expectedRevision:later.revision}};
+ assert(!reviewedCompanyChanged(later,preview));
+ assert(samePropertyOffer(preview,fresh));
+ assert(!samePropertyOffer(preview,{...fresh,amount:'1'}));
+ for(const change of [{structureId:'1'},{owned:true},{listed:false},{listedMinute:later.tick},
+  {marketPrice:'1'},{profit:'1'},{sales:'1'},{cost:'1'}]){
+  assert(!samePropertyOffer(preview,{...fresh,subsidiary:{...row,...change}}));
+ }
 });

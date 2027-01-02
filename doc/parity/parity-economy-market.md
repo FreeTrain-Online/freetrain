@@ -1,7 +1,7 @@
 # P8-10 subsidiary market browser workflow
 
 P8-10 ships ExAV's market window (`MarketWindow`, title 子会社取引, menu 子会社売買)
-as the browser's **Game ▸ Subsidiary trading** panel. It builds on the
+as the browser's **View ▸ Property market** panel. It builds on the
 [P8-09 subsidiary market domain](parity-economy-subsidiaries.md): listing on
 repricing, ownership, profit/cost/sales and the authoritative `tradeSubsidiary`
 command. The authority is stable ExAV `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`,
@@ -15,8 +15,8 @@ command and save shapes do not change.
 
 | Source (`MarketWindow`) | Browser |
 | --- | --- |
-| Toolbar toggles 自社 (`tbModeSell`, pushed when the window opens) and 他社 (`tbModeBuy`); switching resets the list | Two-option radio group, Own companies (自社) first and selected when the panel opens. Arrow keys, Home and End switch it. Switching clears the selection and any open review. |
-| `ListView` columns 名前, 評価額, 収支, 売上, 経費 (`owner.name`, `currentMarketPrice`, `profit`, `sales`, `cost`) | A table with the same five columns. Each name cell also shows the owner's location. Name, Valuation, Profit, Sales and Expenses in EN. Money uses the raw-amount mapping (ECON-D032); negative values are marked. |
+| Toolbar toggles 自社 (`tbModeSell`, pushed when the window opens) and 他社 (`tbModeBuy`); switching resets the list | The panel opens on My properties (自社). For sale (他社) lists properties available to buy. Arrow keys, Home and End switch it. Switching clears the selection and any open review. |
+| `ListView` columns 名前, 評価額, 収支, 売上, 経費 (`owner.name`, `currentMarketPrice`, `profit`, `sales`, `cost`) | A table with the same five columns. Each name cell also shows the owner's location. The English headings are Property, Market value, Net income, Revenue and Expenses. The footer explains that the operating figures are annual estimates. Money uses the raw-amount mapping (ECON-D032); negative values are marked. |
 | `onAdded` inserts at the top; `onRemoved` drops the row; `onPriceChangedV` updates it | Lists come from the server (below) and refresh live when any company is listed, delisted, bought, sold, repriced, completed or removed. BUY is newest listing first, with structure id breaking ties (ECON-D009). SELL is every owned company in city structure order (the source's hash order is not reproducible). A company leaving the shown list drops the selection. |
 | 移動 (`tbGo`): `primaryMapView.moveTo(owner.locationClue)`, enabled with a selection | **Go to** frames the owner on this browser's map. It is local: no command, no world change. |
 | 購入/売却 (`tbOK`): `selectedProperty.buy()` / `sell()` immediately | **Buy**/**Sell** first reviews the company's current quote (`/api/economy/preview`), then shows the name, location, profit, sales, expenses and price with **Confirm purchase/sale** and **Cancel** (ECON-D031). Only Confirm sends `tradeSubsidiary` with the reviewed price. |
@@ -50,23 +50,37 @@ the key. One request runs at a time, with at most one coalesced follow-up, as fo
 sales report. A report is shown as current only when its rows, order, ownership, listing
 and prices equal the live state.
 
-An open review is cancelled and marked stale ("The company changed since it was
-reviewed") when the reviewed company is repriced, listed, delisted, bought, sold or
-removed, or when the quote expires. It is cancelled without a message when the
-connection drops or the role becomes read-only. The server applies the same rule: the
-whole subsidiary inspection stays in the quote fingerprint, so such a change makes the
-confirmation `staleRevision`. Cancel, Escape and a stale review book nothing and draw
-nothing. A rejected confirmation shows the server's reason.
+Like a train sale, a property review can stay open while the clock runs. Confirm
+requests a fresh server quote, so the 12-hour quote lifetime starts again for the
+transaction. The client checks the property, ownership, listing time, price and
+operating figures against the displayed offer before submitting it. The server
+revalidates the full quote at execution.
+
+A change of ownership, listing, price or removal invalidates an open review.
+The review also closes if the connection drops or the role becomes read-only.
+Cancel, Escape and a stale review book nothing and draw nothing. A rejected
+confirmation shows the server's reason.
 
 ## City inspector
 
-Each completed company in the city inspector gains two rows:
+For completed investment properties, **Owner** shows who holds the building.
+**Market status** (子会社) shows the available trade at the displayed **Market value** (評価額).
 
-- **Subsidiary** (子会社): Own companies (自社), On sale (売出中) or Other companies
-  (他社), from `owned` for fixed and variable owners and from `ownedHalves` for half
-  owners (ECON-D008). A half owner therefore shows Owner = your railway company (P7
-  protection) and Subsidiary = On sale or Other companies until it is bought.
-- **Valuation** (評価額): the current market price.
+| Owner | Market status | Inspector action |
+| --- | --- | --- |
+| Your company | Available to sell (自社) | Sell property |
+| None | For sale (売出中) | Buy property |
+| None | Not listed (他社) | Buy property, disabled until listed |
+
+Both rows use `owned` for fixed and variable buildings and `ownedHalves` for half-voxel
+buildings (ECON-D008). A half-voxel building has development protection even before
+the company buys it.
+
+The inspector and the Property market share the same price review and confirmation
+in `PropertyTrade.svelte`. Escape cancels the review and keeps the panel open.
+Trading leaves the building selected in the inspector. The owner, market status and
+trade button update on every peer. Observers can inspect a property with the trade
+button disabled. Construction sites have no trade button.
 
 ## Not shipped
 
@@ -86,6 +100,6 @@ cd web && deno task build && deno task test:browser:run subsidiary-market.spec.t
 | --- | --- |
 | `SubsidiaryMarketWindowTests` (3) | The report is exactly `SubsidiaryTrading.Market` for both lists. Each row equals the per-company quote. It is read-only (save bytes unchanged). The exact/`latest` fence and stale epoch/revision/minute. A Step lists company 3 newest first; a buy moves company 4 between lists. A city world without economy state reports its owned companies and an empty BUY list; a mixed world without a city is empty. The committed browser fixture, its two list observations and the shared contract fixture are exactly the deterministic world (`FREETRAIN_SUBSIDIARY_MARKET_OUTPUT` rewrites them). |
 | `ContractTests` | `subsidiary-market.json` round-trips. |
-| `subsidiary-market.test.ts` (6) | Report parsing and every inconsistency refusal; the source 自社 default; company status for fixed and half owners and without economy state; the refresh key moves with listings, trades and repricing but not with the clock; report currentness; review invalidation; which trade each list offers. |
+| `subsidiary-market.test.ts` (7) | Report parsing and every inconsistency refusal; the source 自社 default; company status for fixed and half owners and without economy state; the refresh key moves with listings, trades and repricing but not with the clock; report currentness; review invalidation, comparison of fresh offers and the trade each list offers. |
 | `contracts.test.mjs` | `subsidiary-market.json` validates against the schema. |
-| `subsidiary-market.spec.ts` (Chromium) | EN desktop Owner, JA narrow touch Operator and EN Observer on the fixture world: exact rows in both modes for every role, JA headings, keyboard mode switching, Go to moving only the local camera, Observer refusals in the UI and on the server, an Owner review made stale by the Operator's JA purchase (and the held quote refused `staleRevision`), live lists on all peers, the Owner's EN sale with Escape and Cancel booking nothing and one Subsidiaries receipt on Confirm, inspector ownership and valuation (including the half owner), a shell Step listing company 3 on every peer, and a checkpoint restart that reopens the world and lists exactly. |
+| `subsidiary-market.spec.ts` (Chromium) | EN desktop Owner, JA narrow touch Operator and EN Observer on the fixture world: exact rows in both modes for every role, JA headings, keyboard mode switching, Go to moving only the local camera, Observer refusals in the UI and on the server, an Owner review made stale by the Operator's JA purchase (and the held quote refused `staleRevision`), live lists on all peers, the Owner's EN sale with Escape and Cancel booking nothing and one Subsidiaries receipt on Confirm, inspector ownership and valuation (including the half owner), a shell Step listing company 3 on every peer, and a checkpoint restart that reopens the world and lists exactly. The inspector tests also cover a purchase and resale, observer restrictions and a sale confirmed at the displayed price after more than 12 game hours. |

@@ -110,7 +110,7 @@
   "kind/Listener": "population sources",
   "kind/Structure": "buildings and structures",
   "kind/ConstructionSite": "construction sites",
-  "kind/Subsidiary": "subsidiaries",
+  "kind/Subsidiary": "investment properties",
   "kind/Train": "trains",
   "kind/TrainController": "controllers",
   "kind/TransactionHistory": "account histories",

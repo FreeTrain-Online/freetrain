@@ -24,6 +24,9 @@
     "companies": {
       "other": "{count}社"
     },
+    "properties": {
+      "other": "{count}社"
+    },
     "parcels": {
       "other": "{count}区画"
     },

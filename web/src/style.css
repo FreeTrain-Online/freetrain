@@ -417,7 +417,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 }
 @media (min-width: 1024px) {
   .map-stage.fleet-open { --panel: min(780px, 64vw); }
-  /* Sales report, Subsidiary trading and Loans and deposits share one width:
+  /* Sales report, Property market and Loans and deposits share one width:
      wide enough for their tables without horizontal scrolling. */
   .map-stage.wide-panel { --panel: min(760px, 64vw); }
   .fleet-open > .primary-panel { height: min(680px, calc(100% - 60px)); }

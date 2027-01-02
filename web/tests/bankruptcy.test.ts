@@ -84,7 +84,7 @@ Deno.test('receipts present on first sight are history; later ones notify once, 
 Deno.test('one notice per rescuing booking names the count, increment and total in EN and JA',()=>{
  const r=rescue('4',{topUps:'2',increment:'10000000000',cashAfter:'0',genre:'{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}'});
  const en=rescueNoticeText(r,messages.en,'en'),ja=rescueNoticeText(r,messages.ja,'ja');
- assert.equal(en,'Bankrupt. Funds were increased to continue: 2 × ¥10,000,000,000 (¥20,000,000,000) for a Subsidiaries payment. Funds are now ¥0.');
+ assert.equal(en,'Bankrupt. Funds were increased to continue: 2 × ¥10,000,000,000 (¥20,000,000,000) for a Property development payment. Funds are now ¥0.');
  assert(ja.startsWith('破産しました。お金を増やして続行します'));
  assert(ja.includes('子会社')&&ja.includes('2回')&&ja.includes('¥20,000,000,000'));
 });

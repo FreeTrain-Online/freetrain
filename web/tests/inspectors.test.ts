@@ -37,6 +37,11 @@ Deno.test('Road → Accessories and Road → Cars open their own tasks', () => {
 });
 
 Deno.test('the land value panel and the inspector use reviewed English and Japanese wording', () => {
+  const en = messages.en;
+  same([en.landOwned, en.landUnowned], ['Owned by your company', 'Unowned land'], 'land ownership');
+  same([en.cityOwnership, en.cityOwnedByCompany, en.cityUnowned], ['Owner', 'Your company', 'None'], 'building ownership');
+  same([en.citySubsidiary, en.citySubsidiaryOwned, en.citySubsidiaryOnSale, en.citySubsidiaryNotForSale],
+    ['Market status', 'Available to sell', 'For sale', 'Not listed'], 'property market availability');
   for (const key of ['landValueProbeHint', 'landValueProbeUnavailable', 'landValuePointed', 'landUnowned', 'stationInformation', 'landValue'] as const) {
     if (!messages.en[key]?.trim() || !messages.ja[key]?.trim() || messages.en[key] === messages.ja[key]) fail('Missing or untranslated ' + key);
   }

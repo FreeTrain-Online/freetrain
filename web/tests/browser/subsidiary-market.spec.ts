@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,ready,stepClock} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,ready,setGameSpeed,stepClock} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // SubsidiaryMarketWindowTests writes the world and its lists before and after the
@@ -43,6 +43,26 @@ async function quote(p:Page,id:string){
 }
 const download=async(p:Page)=>(await (await p.request.get('/api/saves/download')).json()).mixed;
 
+test('a property sale stays open past the server quote lifetime and confirms at the reviewed price',async({page,sessions})=>{
+ test.setTimeout(90000);
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);
+ await sessions.replaceSave(owner,save,'property sale in a running world');
+ await openPanel(page,'market');await choose(page,'1');await page.getByTestId('market-inspect').click();
+ await page.getByTestId('market-trade').click();
+ const price=company('1').marketPrice;
+ await expect(page.getByTestId('market-review-price')).toHaveText(money(price));
+ const start=BigInt((await state(page)).tick);
+ await setGameSpeed(page,8);
+ await expect.poll(async()=>BigInt((await state(page)).tick)-start,{timeout:60000}).toBeGreaterThan(720n);
+ await expect(page.getByTestId('market-review-price')).toHaveText(money(price));
+ await owner.acceptedAction(()=>page.getByTestId('market-confirm').click());
+ await expect(page.getByTestId('market-status')).toHaveText(texts[0].marketSold);
+ const sales=(await download(page)).accounts.transactions.filter((t:{operation:string})=>t.operation==='subsidiarySell');
+ expect(sales).toHaveLength(1);
+ expect(sales[0].revenue).toBe(price);
+});
+
 test('P8-10 subsidiary market: EN Owner and JA narrow Operator buy and sell with stale-quote and role checks, live peers and checkpoint restart',
  async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(180000);const [en,ja]=texts;
@@ -68,6 +88,9 @@ test('P8-10 subsidiary market: EN Owner and JA narrow Operator buy and sell with
    await expect(p.getByTestId('market-mode-sell')).toHaveAttribute('aria-checked','true');
    await expectRows(p,initial.sell);
   }
+  await expect(page.getByTestId('market-mode-sell')).toHaveText('My properties');
+  await expect(page.getByTestId('market-mode-buy')).toHaveText('For sale');
+  await expect(page.getByTestId('market-observed')).toContainText('annual estimates');
   await expect(table(page).locator('thead th')).toHaveText([en.marketName,en.marketPrice,en.marketProfit,en.marketSales,en.marketCost]);
   await expect(table(operator).locator('thead th')).toHaveText([ja.marketName,ja.marketPrice,ja.marketProfit,ja.marketSales,ja.marketCost]);
   await expect(operator.getByTestId('market-mode-sell')).toHaveText(ja.marketOwnCompanies);
@@ -169,14 +192,21 @@ test('P8-10 subsidiary market: EN Owner and JA narrow Operator buy and sell with
 
   // The city inspector shows subsidiary ownership and market value.
   await choose(page,'2');await page.getByTestId('market-inspect').click();
-  await expect(page.getByTestId('city-subsidiary')).toHaveText(en.marketOwnCompanies);
+  await expect(page.getByTestId('city-ownership')).toHaveText(en.cityOwnedByCompany);
+  await expect(page.getByTestId('city-subsidiary')).toHaveText(en.citySubsidiaryOwned);
+  await expect(page.getByRole('button',{name:en.citySellProperty,exact:true})).toBeEnabled();
   await expect(page.getByTestId('city-market-price')).toHaveText(money(company('2').marketPrice));
   await mode(operator,'buy');await choose(operator,'4');await operator.getByTestId('market-inspect').tap();
   await expect(operator.getByTestId('city-subsidiary')).toHaveText(ja.citySubsidiaryOnSale);
   await expect(operator.getByTestId('city-subsidiary')).toHaveAttribute('data-owned','false');
-  // The half owner stays entity-owned (protected) while not a subsidiary (ECON-D008).
-  await expect(operator.getByTestId('city-ownership')).toHaveAttribute('data-owned','true');
+  // Development protection alone does not make the half-tile building ours (ECON-D008).
+  await expect(operator.getByTestId('city-ownership')).toHaveAttribute('data-owned','false');
+  await expect(operator.getByTestId('city-ownership')).toHaveText(ja.cityUnowned);
   await expect(operator.getByTestId('city-market-price')).toHaveText(money(company('4').marketPrice));
+  await operator.getByRole('button',{name:ja.cityBuyProperty,exact:true}).tap();
+  await expect(operator.getByTestId('market-review-price')).toHaveText(money(company('4').marketPrice));
+  await operator.getByTestId('market-cancel').tap();
+  await expect(operator.getByTestId('city-subsidiary')).toHaveText(ja.citySubsidiaryOnSale);
 
   // One shell Step reprices company 3, which enters 他社 newest first on every peer.
   await openPanel(page,'market');await openPanel(operator,'market','ja');
@@ -197,6 +227,33 @@ test('P8-10 subsidiary market: EN Owner and JA narrow Operator buy and sell with
   await expectRows(page,[owned2,initial.sell[1]]);await expectRows(operator,[owned2,initial.sell[1]]);
   await mode(page,'buy');await mode(operator,'buy');
   await expectRows(page,listed);await expectRows(operator,listed);
+  // Both peers inspect a listed property. The Observer can only read its price.
+  await openPanel(observer,'market');await mode(observer,'buy');
+  for(const p of [page,observer]){
+   await choose(p,'4');await p.getByTestId('market-inspect').click();
+   await expect(p.getByTestId('market-trade')).toHaveText(en.cityBuyProperty);
+  }
+  await expect(observer.getByTestId('market-trade')).toBeDisabled();
+  const action=page.getByTestId('market-trade');
+  await action.click();await expect(page.getByTestId('market-confirm')).toBeFocused();
+  await expect(page.getByRole('button',{name:en.cityRemove,exact:true})).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(action).toBeFocused();await expect(review).toHaveCount(0);
+  await expect(page.getByRole('button',{name:en.cityRemove,exact:true})).toBeVisible();
+  await action.click();
+  await expect(page.getByTestId('market-review-price')).toHaveText(money(company('4').marketPrice));
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/inspector-property-review.png`});
+  await owner.acceptedAction(()=>page.getByTestId('market-confirm').click());
+  await expect(page.getByTestId('market-status')).toHaveText(en.marketBought);
+  await expect(page.getByTestId('city-ownership')).toHaveText(en.cityOwnedByCompany);
+  await expect(action).toHaveText(en.citySellProperty);
+  await expect(observer.getByTestId('market-trade')).toHaveText(en.citySellProperty);
+  await expect(observer.getByTestId('market-trade')).toBeDisabled();
+  await action.click();await expect(page.getByTestId('market-confirm')).toHaveText(en.marketConfirmSell);
+  await owner.acceptedAction(()=>page.getByTestId('market-confirm').click());
+  await expect(page.getByTestId('market-status')).toHaveText(en.marketSold);
+  await expect(page.getByTestId('city-subsidiary')).toHaveText(en.citySubsidiaryNotForSale);
+  await expect(action).toHaveText(en.cityBuyProperty);await expect(action).toBeDisabled();
   expect(errors).toEqual([]);
  }finally{await operatorContext.close();await observerContext.close();}
 });

@@ -10,6 +10,7 @@
   import CityPopulation from './CityPopulation.svelte';
   import DevelopmentSettings,{type DevelopmentDraft} from './DevelopmentSettings.svelte';
   import AccountSummary from './AccountSummary.svelte';
+  import PropertyTrade from './PropertyTrade.svelte';
   import SubsidiaryMarket from './SubsidiaryMarket.svelte';
   import BalanceSheet from './BalanceSheet.svelte';
   import BankCounter from './BankCounter.svelte';
@@ -24,7 +25,7 @@
   import CityOwnerInformation from './CityOwnerInformation.svelte';
   import StadiumProperties from './StadiumProperties.svelte';
   import {isStadium} from './lib/stadium-edit.ts';
-  import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
+  import {cityBuildingName,fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { clockChecked, clockCommands, clockItemEnabled, clockMenu, clockRateLabel, clockRateText, type ClockItem } from './lib/clock.ts';
   import { formatStatusClock } from './lib/game-time.ts';
   import type { HaltReason } from './generated/contracts.ts';
@@ -190,6 +191,7 @@
   let mapExportBusy = $state(false);
   let developmentDraft=$state<DevelopmentDraft>();
   let accountSummary=$state<ReturnType<typeof AccountSummary>>();
+  let inspectorTrade=$state<ReturnType<typeof PropertyTrade>>();
   let subsidiaryMarket=$state<ReturnType<typeof SubsidiaryMarket>>();
   let bankCounter=$state<ReturnType<typeof BankCounter>>();
   // P8-12: one non-blocking notice per loan whose 30-day warning ran (ECON-D016), on every peer.
@@ -737,6 +739,7 @@
     if (catalogOpen && event.target instanceof HTMLElement && event.target.closest('#building-catalog')) { event.preventDefault(); closeCatalog(); return; }
     event.preventDefault();
     if(map?.closeStrip())return;
+    if(panel==='inspector'&&inspectorTrade?.escape())return;
     if(panel==='inspector'&&stadiumProperties?.escape())return;
     if(panel==='accounts'&&accountSummary?.escape())return;
     if(panel==='market'&&subsidiaryMarket?.escape())return;
@@ -892,7 +895,7 @@
           {#if fleetTrain}<TrainInformation selectable={false} carId={selectedCarId} fleet={read?.mixed?.fleet} locale={view.locale} trainId={fleetTrain.id} onselect={chooseInformationTrain} onmove={moveToTrain} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)map.focusTrain(id);}}/>{/if}
           <!-- A train's details above already name it and its position; the land below it is not about the train. -->
           {#if mapSelection && mapSelection.kind!=='train' && mapObjectPosition}<p data-testid="selected-object">{mapSelection.kind==='railway'&&mapSelection.component==='road'?text.roadObject:text[mapSelection.kind]} · {mapSelection.kind!=='fence'?`${mapSelection.id} · `:''}{mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
-          {#if mixed && mapSelection?.kind!=='train' && mapObjectPosition}<LandValue {model} {view} position={mapObjectPosition}/>{/if}
+          {#if mixed && !cityBuilding && mapSelection?.kind!=='train' && mapObjectPosition}<LandValue {model} {view} position={mapObjectPosition}/>{/if}
           {#if train}
             <h3>{train.name}</h3><dl class="details"><div><dt>{text.cars}</dt><dd>{train.cars}</dd></div><div><dt>{text.position}</dt><dd data-testid="train-position">{train.position.x}, {train.position.y}, {train.position.z}</dd></div><div><dt>{text.trainState}</dt><dd data-testid="train-state">{text[train.state]}</dd></div></dl>
             <button onclick={() => map.focusTrain(train!.id)}>{text.findTrain}</button>
@@ -911,12 +914,34 @@
           {:else if station}
             {@render objectName(text.stationName, 120)}
           {:else if cityBuilding}
-            <CityOwnerInformation building={cityBuilding} company={companyStatus(read,cityBuilding.id)} locale={view.locale}/>
+            {@const company=companyStatus(read,cityBuilding.id)}
+            {@const name=cityBuildingName(inspectedCatalog,cityBuilding.definition,view.locale)}
+            <CityOwnerInformation building={cityBuilding} {name} {company} locale={view.locale}/>
             {#if cityStadium}{#key `${read!.worldEpoch}/${cityStadium.ownerId}`}<StadiumProperties bind:this={stadiumProperties} {model} {view} id={cityStadium.ownerId} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{stadiumDirty=dirty;stadiumCanApply=canApply;stadiumDraft=draft;}}/>{/key}{/if}
-            <CityPopulation {model} {view} id={cityBuilding.id}/>
+            {#if read?.mixed?.city?.producers.some(p=>p.ownerId===cityBuilding.id)}
+              <CityPopulation {model} {view} id={cityBuilding.id}/>
+            {:else}
+              <LandValue {model} {view} position={cityBuilding.location} building/>
+            {/if}
             {#if cityBuilding.construction.length}<p data-testid="city-progress">{text.cityProgress}: {cityBuilding.construction.reduce((sum,v)=>sum+v.cell.state,0)}/{4*cityBuilding.construction.length}</p>{/if}
             {#if cityBuilding.halves.length}<ul data-testid="city-halves">{#each cityBuilding.halves as half}<li>{text[half.side==='back'?'cityHalfBack':'cityHalfFore']} · {text[(['signalNorth','signalEast','signalSouth','signalWest'] as const)[half.direction/2]]}<ObjectProvenance id={half.definition.contributionId} packId={half.definition.packId} locale={view.locale}/></li>{/each}</ul>{/if}
-            <button disabled={clockDisabled} onclick={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeCity(p);})}>{text.cityRemove}</button>
+            {#snippet removeBuilding()}
+              <button disabled={clockDisabled} onclick={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeCity(p);})}>{text.cityRemove}</button>
+            {/snippet}
+            {#if company}
+              {#key `${read!.worldEpoch}/${cityBuilding.id}`}
+                <PropertyTrade bind:this={inspectorTrade} {model} {view} property={cityBuilding} {name}
+                  mode={company.owned?'sell':'buy'} label={company.owned?text.citySellProperty:text.cityBuyProperty}
+                  disabled={clockDisabled||synchronizing||(!company.owned&&!company.listed)}>
+                  {#snippet children(button,statusText,reviewing)}
+                    {#if !reviewing}<div class="form-actions">{@render button()}{@render removeBuilding()}</div>{/if}
+                    {#if statusText}<p role="status" data-testid="market-status">{statusText}</p>{/if}
+                  {/snippet}
+                </PropertyTrade>
+              {/key}
+            {:else}
+              {@render removeBuilding()}
+            {/if}
             <ObjectProvenance id={cityBuilding.definition.contributionId} packId={cityBuilding.definition.packId} locale={view.locale}/>
           {:else if building}
             <dl class="details"><div><dt>{text.height}</dt><dd>{building.height}</dd></div><div><dt>{text.position}</dt><dd>{building.position.x}, {building.position.y}, {building.position.z}</dd></div></dl>

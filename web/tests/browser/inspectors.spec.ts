@@ -63,7 +63,12 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   for (const size of [desktop, { width: 430, height: 860 }]) {
     await page.setViewportSize(size);
     const city = await pickStationObject(page, building, en, false);
-    await expect(page.getByTestId('city-ownership')).toBeVisible();
+    await expect(page.getByTestId('city-ownership')).toHaveText(en.cityUnowned);
+    await expect(page.getByTestId('city-subsidiary')).toHaveText(en.citySubsidiaryNotForSale);
+    await expect(page.getByRole('button', { name: en.cityBuyProperty, exact: true })).toBeDisabled();
+    await expect(page.getByTestId('city-land-value')).toHaveText(/^¥[\d,]+$/);
+    await expect(page.getByTestId('land-inspector')).toHaveCount(0);
+    await expect(page.locator('.primary-panel')).not.toContainText(en.landUnowned);
     expect(await lines(page, en.cityOwnership)).toBe(1);
     await page.screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/inspectors-en-owner-${size.width}.png` });
     await closePanel(page);
@@ -88,7 +93,7 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   await expect(page.getByTestId('land-value-inspection')).toContainText(en.landValueProbeHint);
   // Nothing pointed yet: the readout's labels with no value.
   await expect(page.getByTestId('land-inspector-fallback')).toContainText(`${en.landValue}—`);
-  await expect(page.getByTestId('land-value-inspection')).toContainText(en.landUnowned);
+  await expect(page.getByTestId('land-value-inspection')).not.toContainText(en.landUnowned);
   for (const cell of [{ x: 20, y: 20, z: 2 }, { x: 24, y: 21, z: 2 }]) {
     const point = await ground(page, cell), reply = landReply(page);
     await page.mouse.move(point.x, point.y);
@@ -97,6 +102,7 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
     const a = body.query.anchor;
     await expect(page.getByTestId('land-probe-position')).toHaveText(`${en.landValuePointed}: ${a.x}, ${a.y}, ${a.z}`);
     await expect(page.getByTestId('land-current-value')).toHaveText(`¥${BigInt(body.cells[0].value).toLocaleString('en')}`);
+    if (body.cells[0].status === 'vacant') await expect(page.getByTestId('land-value-inspection')).toContainText(en.landUnowned);
     // The heatmap reads the same World.landValue as the readout.
     expect(heat.values).toContain(Number(body.cells[0].value));
   }

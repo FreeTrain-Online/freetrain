@@ -4,7 +4,7 @@ import type {Point} from './map-geometry.ts';
 import type {RenderCatalog} from './content-recipes.ts';
 import {cityProfile,cityStructureByRecipe} from './city-state.ts';
 import {contentText} from './content-localization.ts';
-import {catalogContribution} from './catalog-index.ts';
+import {catalogContribution,catalogHasPack} from './catalog-index.ts';
 import {railwayRevision} from './railway-edit.ts';
 export {stationBuildingFence as fixedCityFence} from './station-building-edit.ts';
 // Exact authored identities carry their own footprint and baked orientation.
@@ -106,6 +106,10 @@ export function cityDefinitionName(catalog:RenderCatalog,contributionId:string,l
  const c=catalogContribution(catalog,contributionId);if(!c)return;
  const localized=(tag:string)=>contentText(catalog,c,tag,contribField(c,tag),locale);
  return localized('name')||localized('group')||undefined;
+}
+export function cityBuildingName(catalog:RenderCatalog|undefined,definition:Pick<Definition,'packId'|'contributionId'>,locale:string):string{
+ const {packId,contributionId}=definition;
+ return (catalog&&catalogHasPack(catalog,packId)?cityDefinitionName(catalog,contributionId,locale):undefined)??contributionId;
 }
 // Completion replaces the site identity. Follow only that one source lifecycle
 // handoff; deletion, rebuilding and replacement must not select another object.

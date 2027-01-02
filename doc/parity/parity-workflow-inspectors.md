@@ -60,7 +60,7 @@ This runtime was delivered by P6. P9-12 binds the source actions to it.
 ExAV's label (カーソルを移動して地価を表示): move the pointer over the map to show the land value there.
 As the pointer moves, the panel shows:
 - the pointed ground location;
-- its current land value, with its ownership.
+- its current land value, with **Owned by your company** for purchased land or **Unowned land** for vacant tiles.
 
 The value comes from the same authoritative land query as the inspector. A click or a tap also reports
 the location, so touch screens work, and it never selects an object.
@@ -163,8 +163,9 @@ The 16 consumer texts:
 - **The spare StationListPlugIn caption** belongs to a class that is never registered.
 
 P9-15 classifies all 16. The new EN/JA keys are `landValueProbeHint`, `landValueProbeUnavailable`,
-and `landValuePointed`. Before anything is pointed, the panel shows the readout's own labels
-(`landValue` with no value, then `landUnowned`).
+and `landValuePointed`. The panel reserves space for the ownership line until it receives a
+reading. Occupied tiles omit that line. A building's own inspector shows its owner and a
+single land value at the building's reference tile.
 
 ## Verification (8 December)
 
@@ -191,8 +192,8 @@ and `landValuePointed`. Before anything is pointed, the panel shows the readout'
     click (`station-controller-v14.json`). Each test checks that the save is unchanged.
   - **Reverting the label rule** makes the Owner check fail (2 lines instead of 1).
   - **Captures:**
-    - `inspectors-en-owner-1280.png` and `inspectors-en-owner-430.png` (unowned building: "Owner" beside
-      "None (city building; development may rebuild it)");
+    - `inspectors-en-owner-1280.png` and `inspectors-en-owner-430.png` (unowned building with
+      "None" beside "Owner" and "Not listed" beside "Market status");
     - `inspectors-en-land-value.png`;
     - `inspectors-ja-land-value.png`.
   - **Directly affected specs, all passed:**

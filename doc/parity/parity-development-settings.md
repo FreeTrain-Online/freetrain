@@ -287,8 +287,8 @@ in the Selected object panel:
 | Row | Source | Port |
 | --- | --- | --- |
 | Building | `Structure.name`: definition name; ConstructionSite 建設現場 | Localized definition name, prefixed by Construction site while building |
-| Owner | `Entity.isOwned` | Your railway company, or None. Sites and city buildings have separate wording: development can rebuild only completed unowned buildings |
-| Current land value | `LandValueInspector` status text | Existing inspector (P7-15), now following the live power |
+| Owner | `SubsidiaryCompany.isOwned` where available, otherwise `Entity.isOwned` | Your company or None. Half-tile buildings retain development protection regardless of the owner |
+| Land value | `World.landValue` | The current value at the building’s location in yen, from its population report or a land query for buildings without a population |
 | Residents/outgoing/incoming | `PopulatedStructure` | Existing P7-13 rows |
 | Construction progress | ConstructionSite voxels | Existing P7-07 row |
 

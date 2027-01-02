@@ -16,7 +16,7 @@ const record:{sheets:{open:Sheet;stepped:Sheet}}=JSON.parse(readFileSync('../doc
 const money=(v:string)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const assets=['deposits','securities','subsidiaries','land','trains'] as const;
 const labels={deposits:'balanceDeposits',securities:'balanceSecurities',subsidiaries:'balanceSubsidiaries',land:'balanceLand',trains:'balanceTrains'} as const;
-const counts={deposits:'instruments',securities:'companies',subsidiaries:'companies',land:'parcels',trains:'trains'} as const;
+const counts={deposits:'instruments',securities:'companies',subsidiaries:'properties',land:'parcels',trains:'trains'} as const;
 const count=(t:Record<string,string>,key:string,n:number)=>((n===1&&phrases.get(t)[key].one)||phrases.get(t)[key].other).replace('{count}',String(n));
 
 async function expectSheet(p:Page,t:Record<string,string>,s:Sheet){

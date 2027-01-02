@@ -340,7 +340,7 @@ for(const ja of [false,true])test(`P7-13 live city population ${ja?'JA narrow to
   await closePanel(page);await setHeightCut(page,2);
   const pixel=await exposeMapPoint(page,await point(page,{x:16*(14-15+12)+16,y:8*(12-(14-15))-32+8}));
   if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);
-  await expect(page.getByTestId('city-residents')).toHaveText('600');await expect(page.getByTestId('city-outgoing')).toHaveText('480');await expect(page.getByTestId('city-incoming')).toHaveText('60');await expect(page.getByTestId('city-land-value')).toHaveText('30');await expect(page.getByTestId('city-height')).toHaveText('5');
+  await expect(page.getByTestId('city-residents')).toHaveText('600');await expect(page.getByTestId('city-outgoing')).toHaveText('480');await expect(page.getByTestId('city-incoming')).toHaveText('60');await expect(page.getByTestId('city-land-value')).toHaveText('¥30');await expect(page.getByTestId('city-height')).toHaveText('5');
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-population-${locale}.png`});await assertExact(await bytes(page),saved,"await bytes(page)");
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();await page.getByRole('button',{name:t.confirmRemoval,exact:true}).click();
   await expect.poll(async()=>(await state(peer)).mixed.city.producers.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");

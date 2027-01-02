@@ -1,5 +1,6 @@
 <script lang="ts">
  import {messages} from './lib/localization.ts';
+ import {formatMoney} from './lib/account-report.ts';
  import {cityQuery} from './lib/city-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {CityPreview} from './generated/contracts.ts';
@@ -24,8 +25,8 @@
 </script>
 {#if population}<div data-testid="city-population">
  <dl class="details">
+  <div><dt>{text.cityLandValue}</dt><dd data-testid="city-land-value">{formatMoney(BigInt(population.landValue),view.locale)}</dd></div>
   <div><dt>{text.cityResidents}</dt><dd data-testid="city-residents">{fmt(population.residents)}</dd></div>
-  <div><dt>{text.cityLandValue}</dt><dd data-testid="city-land-value">{fmt(population.landValue)}</dd></div>
  </dl>
  <div class="population-flow" role="group" aria-label={text.cityFlow}>
   <div class="population-flow-labels">

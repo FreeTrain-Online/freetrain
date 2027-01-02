@@ -10,7 +10,7 @@ Summary
   Plugin references: 52; 32 found, 32 kept in the imported world
   Kept: track voxels 71, stations 2, platforms 2, trains 4, cars 18, buildings and structures 1
   Removed (missing or incompatible plugin): buildings and structures 8, construction sites 4
-  Removed with them: voxels 192, population sources 6, subsidiaries 8, scheduled events 12
+  Removed with them: voxels 192, population sources 6, investment properties 8, scheduled events 12
 
 Plugins not imported (7)
 Counts include every object of the save that uses the plugin, also those listed under "Other removals".

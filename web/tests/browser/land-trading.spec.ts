@@ -46,7 +46,9 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+checkpoint.worldEpoch,{data:purchased})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),purchased,"await bytes(page)");
   // Inspect the actual property sprite, including the observer's read-only view.
   await page.getByRole('button',{name:t.referenceInspect,exact:true}).click();const at=await exposeMapPoint(page,await point(page,14,12));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
-  await expect(page.getByTestId('land-current-value')).toHaveText('¥30');await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/land-${locale}-inspector.png`});await closePanel(page);
+  await expect(page.getByTestId('land-current-value')).toHaveText('¥30');
+  await expect(page.locator('.primary-panel')).toContainText(t.landOwned);
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/land-${locale}-inspector.png`});await closePanel(page);
   await openTask(page,'land');await page.getByLabel(t.landAction,{exact:true}).selectOption('sell');await quote(page,t);
   await expect(confirm).toBeEnabled();await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 3`);
   const q=observedQuery,save=await bytes(page);expect((await command({kind:'tradeLand',query:q,expectedAmount:'91'},'land-wrong-price')).code).toBe('staleRevision');await assertExact(await bytes(page),save,"await bytes(page)");
