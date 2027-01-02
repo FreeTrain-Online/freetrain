@@ -29,7 +29,7 @@ public static class CityValuation
     private static long Valuation(long structurePrice,long landPrice) =>
         checked(structurePrice+landPrice+checked(10*Profit(structurePrice,landPrice)));
 
-    internal static long RepricingDelay(RandomStreams random)
+    public static long RepricingDelay(RandomStreams random)
     {
         const int twoWeeks = 14 * 24 * 60;
         return (long)(random["time-length"].NextDouble() * twoWeeks + twoWeeks);

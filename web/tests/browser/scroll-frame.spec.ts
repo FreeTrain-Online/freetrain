@@ -82,6 +82,7 @@ test('subsidiary trading keeps the timestamp and actions in view while the compa
  const market=page.getByTestId('subsidiary-market'),list=market.locator('.table-scroll');
  await expect(list.locator('tbody tr')).toHaveCount(2);
  await expect(barOf(list)).toHaveCount(0);
+ const evidence=await evidenceDirectory('scroll-frame');
  for(const viewport of [{width:1280,height:320},{width:390,height:650}]){
   await page.setViewportSize(viewport);
   await expect(barOf(list)).toBeVisible();
@@ -94,6 +95,13 @@ test('subsidiary trading keeps the timestamp and actions in view while the compa
   for(const id of ['market-observed','market-go','market-inspect','market-trade']){
    await expect(page.getByTestId(id)).toBeInViewport({ratio:1});
   }
+  await market.screenshot({path:`${evidence}/market-${viewport.width}.png`});
+  await list.getByRole('radio').last().check();
+  await page.getByTestId('market-trade').click();
+  await expect(page.getByTestId('market-confirm')).toBeInViewport({ratio:1});
+  await expect(footer).toBeInViewport({ratio:1});
+  await market.screenshot({path:`${evidence}/market-review-${viewport.width}.png`});
+  await page.getByTestId('market-cancel').click();
   await list.evaluate(e=>{e.scrollTop=0;});
  }
 });

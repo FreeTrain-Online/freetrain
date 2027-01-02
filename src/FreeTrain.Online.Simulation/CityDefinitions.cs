@@ -159,6 +159,8 @@ public sealed class CityProfile
         structureCache.TryAdd(reference!,d);
         return d;
     }
+    public long StructurePrice(CityStructure s) => s.Halves.IsEmpty ? Structure(s.Definition).Price(s.Height) :
+        s.Halves.Aggregate(0L,(sum,h)=>checked(sum+Structure(h.Definition).UnitPrice));
     public CityGroundDefinition GroundDefinition(DefinitionReference reference)
     {
         if(reference!=null && groundCache.TryGetValue(reference,out var cached)) return cached;

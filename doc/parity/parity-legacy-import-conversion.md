@@ -40,6 +40,14 @@ For offline inspection, run the server executable with `--import-legacy IN --rep
 
 The synthetic port fixture has two half-voxel palette indices that its bundled render definition lacks. Conversion selects the first rendered colour and writes an `UnrepresentedState` note. Stadium game payloads now carry opponent identity, date, score, audience, return audience, list membership and pending callbacks into the port's stadium state. The saved population levels and stadium clock phase are carried too. The fixture covers an upcoming game, a played game before audience return and a played game partway through return. Two source opponents share the same strength and popularity; import distinguishes them by their saved names. Unknown names fall back to attributes with a conversion note. ExAV's future-list removal bug is resolved by the port's played state and callbacks, as described in `StadiumState`. The owner's real stadium save confirms the layouts (see below).
 
+## Subsidiary prices and timers
+
+FreeTrain and FreeTrain Ex 1.0, ExAV 0.4 and ExAV 0.6 predate the change from ¥10,000 units to yen in ExAV 2.1.0.1. The old market price also accumulated at each repricing. Multiplying that total by 10,000 would carry the accumulation error into the new world. At conversion, each retained subsidiary gets the [current valuation](parity-economy-subsidiaries.md#econ-d010-assigned-price) from its resolved building price in yen and its saved land-value sample. ExAV 2.1.1.12 already uses yen and keeps its saved price until the next repricing.
+
+The importer preserves the due minute and queue order of each retained `freetrain.world.subsidiaries.SubsidiaryCompany.clockHandler`. If no timer exists, it schedules one using the normal 14–28 day delay and saves the advanced random stream. The saved `SubsidiaryMarketbuy` set supplies the initial listings. Each listing expires at the property's next repricing unless bought first.
+
+These conversions apply when importing a desktop save. Loading a previously converted online save preserves its saved prices and clock queue.
+
 ## Measured budgets (local Mac, Release build, 17 December 2026)
 
 The 0.4 city is a 22 MiB input at the maximum map size (1500×1090×45), and the largest available sample.

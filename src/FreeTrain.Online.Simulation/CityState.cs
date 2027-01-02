@@ -314,8 +314,7 @@ public sealed class CityGraph
         return structureIndex.ContainsKey(ownerId) ? Profile.Structure(p.InitialDefinition).PopulationAt(p.InitialHeight)! :
             Profile.GroundDefinition(p.InitialDefinition).Population!;
     }
-    public long StructurePrice(CityStructure s) => s.Halves.IsEmpty ? Profile.Structure(s.Definition).Price(s.Height) :
-        s.Halves.Aggregate(0L,(sum,h)=>checked(sum+Profile.Structure(h.Definition).UnitPrice));
+    public long StructurePrice(CityStructure s) => Profile.StructurePrice(s);
     // Pure in the immutable graph: a structure's owner is derived once and
     // shared by the repeated world/successor checks (every train move validates
     // the city). Indexed like State.Structures; a racing write stores an equal

@@ -114,6 +114,58 @@ public sealed class LegacyFreeTrainTests
         Assert.Equal(save, SaveCodec.Write(LegacyPortWorldBuilder.Admit(save, RailwayProfiles.Bundled)));
     }
 
+    [Fact]
+    public void ImportedPropertiesUseYenAndKeepTheirRepricingTimers()
+    {
+        var plan = Analyse(Sample(Original + ".ftgd"), Original + ".ftgd").Plan;
+        var imported = Build(plan);
+        var session = imported.State!;
+        var city = session.World.City!;
+        Assert.Equal(4, plan.World.Subsidiaries.Count);
+        foreach (var source in plan.World.Subsidiaries)
+        {
+            var structure = city.Structure(imported.Identities[source.OwnerId!.Value]);
+            var row = SubsidiaryTrading.View(session.World, structure);
+            Assert.Equal(city.StructurePrice(structure) + source.TotalLandValue + 10 * row.Profit, row.MarketPrice);
+            Assert.NotEqual(source.Price, row.MarketPrice);
+            var timer = Assert.Single(plan.World.Clock.Entries, e => e.Handler.TargetId == source.SourceId);
+            var callback = new ScheduledAction(timer.InsertionId, timer.InsertionId, timer.Due.Minutes, CityHandlers.Subsidiary(structure.Id), 0);
+            Assert.Equal(callback, structure.Subsidiary!.Callback);
+            Assert.Contains(callback, session.Clock.Capture().Pending);
+        }
+    }
+
+    [Fact]
+    public void ImportedListingLeavesTheMarketAtItsFirstRepricingAndSchedulesTheNext()
+    {
+        // Put one of the sample's buildings up for sale with its timer due next minute.
+        var plan = Analyse(Sample(Original + ".ftgd"), Original + ".ftgd").Plan;
+        var w = plan.World;
+        var company = w.Subsidiaries.First() with { IsOwned = false, Price = 388_300, TotalLandValue = 100 };
+        var market = Assert.Single(w.SubsidiaryMarkets) with { Key = "SubsidiaryMarketbuy", OnSaleIds = [company.SourceId] };
+        var due = w.Clock.Current.Minutes + 1;
+        var entries = w.Clock.Entries.Select(e => e.Handler.TargetId == company.SourceId ? e with { Due = new(due) } : e)
+            .OrderBy(e => e.Due.Minutes).ThenBy(e => e.InsertionId).ToArray();
+        typeof(LegacyWorldModel).GetProperty(nameof(w.Clock))!.SetValue(w, w.Clock with { Entries = entries });
+        typeof(LegacyWorldModel).GetProperty(nameof(w.SubsidiaryMarkets))!.SetValue(w, new[] { market });
+        typeof(LegacyWorldModel).GetProperty(nameof(w.Subsidiaries))!.SetValue(w, w.Subsidiaries.Skip(1).Prepend(company).ToArray());
+        var imported = Build(plan);
+        var session = imported.State!;
+        var listing = Assert.Single(SubsidiaryTrading.Market(session.World, SubsidiaryTrade.Buy));
+        var before = session.World.City!.Structure(listing.StructureId);
+        Assert.Equal(100, before.Subsidiary!.TotalLandValue);
+        Assert.Equal(session.World.City.StructurePrice(before) + 100 + 10 * listing.Profit, listing.MarketPrice);
+        session.AdvanceOneMinute();
+        Assert.Empty(SubsidiaryTrading.Market(session.World, SubsidiaryTrade.Buy));
+        var after = session.World.City!.Structure(listing.StructureId);
+        var next = Assert.Single(session.Clock.Capture().Pending, a => a.HandlerId == CityHandlers.Subsidiary(after.Id));
+        Assert.InRange(next.DueMinute - due, 14 * GameTime.Day, 28 * GameTime.Day - 1);
+        var expected = CityValuation.Reprice(before.Subsidiary, session.World.City.StructurePrice(after), CityHeat.TotalLandValue(session.World, after));
+        Assert.Equal(expected with { Callback = next }, after.Subsidiary);
+        var bytes = SaveCodec.Write(session);
+        Assert.Equal(bytes, SaveCodec.Write(LegacyPortWorldBuilder.Admit(bytes, RailwayProfiles.Bundled)));
+    }
+
     [LegacySampleFact(Horitake)]
     public void TheLargeFreeTrainExMapConverts()
     {

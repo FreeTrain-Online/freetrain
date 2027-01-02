@@ -29,7 +29,7 @@ public static partial class LegacyPortWorldBuilder
                 var companies = w.Subsidiaries.ToDictionary(s => s.SourceId);
                 // SubsidiaryMarket BUY lists companies for sale; the port lists them by listing minute, which
                 // ExAV does not keep (its BUY is a hash set): every listing takes the import minute.
-                var buy = w.SubsidiaryMarkets.Where(m => m.Key.EndsWith("BUY", StringComparison.Ordinal)).SelectMany(m => m.OnSaleIds).ToHashSet();
+                var buy = w.SubsidiaryMarkets.Where(m => m.Key.EndsWith("buy", StringComparison.OrdinalIgnoreCase)).SelectMany(m => m.OnSaleIds).ToHashSet();
                 foreach (var s in graph.State.Structures.Where(s => s.Subsidiary is not null))
                 {
                     var legacy = w.Structures.First(x => Identities.TryGetValue(x.SourceId, out var id) && id == s.Id);

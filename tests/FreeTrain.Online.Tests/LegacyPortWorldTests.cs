@@ -301,6 +301,28 @@ public sealed class LegacyPortWorldTests
     }
 
     [Fact]
+    public void YenPricesArePreservedAndMissingRepricingTimersAreRegisteredOnce()
+    {
+        const string path = "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd";
+        var (analysis, imported) = ImportSample(path);
+        var session = imported.State!;
+        var pending = session.Clock.Capture().Pending;
+        var random = new RandomStreams();
+        var companies = analysis.Plan.World.Subsidiaries.OrderBy(s => imported.Identities[s.OwnerId!.Value]).ToArray();
+        Assert.Equal(3, companies.Length);
+        foreach (var company in companies)
+        {
+            var id = imported.Identities[company.OwnerId!.Value];
+            var subsidiary = session.World.City!.Structure(id).Subsidiary!;
+            Assert.Equal(company.Price, subsidiary.MarketPrice);
+            var timer = Assert.Single(pending, a => a.HandlerId == CityHandlers.Subsidiary(id));
+            Assert.Equal(timer, subsidiary.Callback);
+            Assert.Equal(session.Clock.Time.AbsoluteMinute + CityValuation.RepricingDelay(random), timer.DueMinute);
+        }
+        Assert.Equal(random["time-length"].NextDouble(), session.Random["time-length"].NextDouble());
+    }
+
+    [Fact]
     public void StadiumGamesAndPendingCallbacksSurviveConversion()
     {
         const string path = "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd";

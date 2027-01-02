@@ -103,7 +103,7 @@ require one.
 | Bank totals | `_totalDebt`/`_totalDeposit` may carry the source errors (ECON-D011/D035). Recompute from the instruments and report any difference. Do not import a negative or stale total silently. |
 | Stock price logs | Zero-initialized slots (ECON-F005) are kept as historical values. ECON-D040 applies only at creation. |
 | Stadium fixtures | A December-built stadium's list may be out of date order (ECON-D034). Sort it by date on import and report it. |
-| Subsidiary prices | Accumulated `price +=` values (CITY-D015, corrected by ECON-D010) are imported as stored. The next repricing assigns the current valuation. |
+| Subsidiary prices | Yen-denominated saves retain the stored price until the next repricing. [Legacy conversion](parity-legacy-import-conversion.md#subsidiary-prices-and-timers) applies ECON-D010 immediately to older ¥10,000-unit saves. |
 | Train purchase times: `boughtThisTrain` is a nullable `Time` | A null purchase time gives no resale payment and a 0 Trains line on the balance sheet (ECON-D042). Never invent a purchase date. |
 | Delegation controller, MRU, native window state, temporary BGM files | Delegation import is P10. MRU and window state are native presentation. A temporary BGM file gets a precise excluded-media diagnostic. |
 

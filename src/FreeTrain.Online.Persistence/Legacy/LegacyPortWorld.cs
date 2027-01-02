@@ -31,7 +31,7 @@ public enum LegacyPortNoteKind
     RegisteredTimer,
     /// <summary>ExAV state the port has no place for (core Debt, ECON-D005).</summary>
     UnrepresentedState,
-    /// <summary>A value recomputed the way ExAV recomputes it on load (stock accounts, bank totals).</summary>
+    /// <summary>A value recomputed on import (stock accounts, bank totals, pre-yen subsidiary prices).</summary>
     Recomputed,
     /// <summary>Unsaved ExAV random state; the port's new-world seeding applies (SAVE-004-RANDOM).</summary>
     Seeded,
@@ -115,6 +115,7 @@ public static partial class LegacyPortWorldBuilder
         public readonly Dictionary<int, long> Identities = [];
         private long nextId = 1;
         private readonly long now;
+        private readonly RandomStreams random = new(RandomStreams.ReferenceSeed);
 
         // Clock: ExAV entries are kept with their due time and insertion ID (Order); callbacks the
         // port adds take fresh orders from the queue's next ID.
@@ -268,7 +269,7 @@ public static partial class LegacyPortWorldBuilder
         // world created in the port; the stock-economy stream continues ExAV's generator exactly.
         private RandomStreamsState Random()
         {
-            var state = new RandomStreams(RandomStreams.ReferenceSeed).Capture();
+            var state = random.Capture();
             Note(LegacyPortNoteKind.Seeded, null, null, "unsaved ExAV generators (development, effects, tables, construction) take the port's new-world seed");
             if (w.StockMarket?.Random is not { } r) return state;
             // System.Random: Next() advances inext and inextp (1..55) before reading SeedArray[inext];

@@ -66,6 +66,8 @@ public static partial class LegacyPortWorldBuilder
                 owners[L(l.Location)] = id;
             }
             var subsidiaries = w.Subsidiaries.ToDictionary(s => s.SourceId);
+            var preYen = w.Profile.Id is LegacyProfileId.FreeTrain10 or LegacyProfileId.Exav04 or LegacyProfileId.Exav06;
+            var repriced = 0;
             foreach (var s in w.Structures.Where(s => s.Kind != LegacyStructureKind.RailStationary))
             {
                 var id = Allocate(s.SourceId);
@@ -92,8 +94,20 @@ public static partial class LegacyPortWorldBuilder
                     structure = new(id, 0, d.Reference, L(s.BaseLocation), height, owned, subsidiary, [], [], CityConstructionCaller.LegacyPlayer);
                     if (d.Population is not null) producers.Add(new(id, d.Reference, height));
                 }
+                // Before ExAV 2.1.0.1 prices accumulated in ¥10,000 units. Scaling that
+                // running sum would preserve the old accumulation bug (ECON-D010).
+                // Use the resolved building's yen price and the last land-value sample,
+                // exactly the inputs the market uses for the operating figures.
+                if (preYen && structure.Subsidiary is { } saved)
+                {
+                    var value = CityValuation.Reprice(saved, city.StructurePrice(structure), saved.TotalLandValue);
+                    structure = structure with { Subsidiary = value };
+                    repriced++;
+                }
                 structures.Add(structure);
             }
+            if (repriced > 0) Note(LegacyPortNoteKind.Recomputed, null, null,
+                $"revalued {repriced} pre-yen subsidiaries at current building prices and saved land values");
             foreach (var site in w.ConstructionSites) structures.Add(Site(site, city));
             var structureIds = structures.ToDictionary(s => s.Id);
             foreach (var s in structures)
@@ -170,12 +184,14 @@ public static partial class LegacyPortWorldBuilder
             return new(d.Reference, side, direction, color);
         }
 
-        private CitySubsidiary? Subsidiary(LegacyStructure s, long id, Dictionary<int, LegacySubsidiary> subsidiaries)
+        private CitySubsidiary Subsidiary(LegacyStructure s, long id, Dictionary<int, LegacySubsidiary> subsidiaries)
         {
             if (s.SubsidiaryId is not { } sub || !subsidiaries.TryGetValue(sub, out var company))
                 throw new ArgumentException($"structure {s.SourceId} has no subsidiary company");
             // SubsidiaryCompany.clockHandler: the company's repricing one-shot.
-            var callback = OneShot(sub, "freetrain.world.structs.SubsidiaryCompany", "clockHandler", CityHandlers.Subsidiary(id));
+            var handler = CityHandlers.Subsidiary(id);
+            var callback = OneShot(sub, LegacyWorldMapper.Subsidiary, "clockHandler", handler)
+                ?? Register(handler, checked(now + CityValuation.RepricingDelay(random)), 0, sub, "the subsidiary had no repricing timer queued");
             return new(company.Price, company.TotalLandValue, callback);
         }
 

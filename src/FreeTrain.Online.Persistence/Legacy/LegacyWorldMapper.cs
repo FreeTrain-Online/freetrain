@@ -132,7 +132,7 @@ public static class LegacyWorldMapper
     private const string ConstructionSite = Structs + "ConstructionSite";
     private const string Listener = Structs + "StationListenerImpl";
     private const string SpecialListener = Structs + "SpecialStationListenerImpl";
-    private const string Subsidiary = "freetrain.world.subsidiaries.SubsidiaryCompany";
+    internal const string Subsidiary = "freetrain.world.subsidiaries.SubsidiaryCompany";
     private const string Contribution = "freetrain.framework.plugin.Contribution+ReferenceImpl";
     private const string RepeatedTimer = "freetrain.world.Clock+RepeatedTimer";
     private const string Holder = "System.DelegateSerializationHolder";
